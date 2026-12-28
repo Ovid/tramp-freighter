@@ -192,6 +192,30 @@ function saveInProgress() {
       modifiers: { ore: 1.5 },
     },
   ];
+  // Every list filled, so each kind of entry is tried with wrong values
+  state.world.shipLoss = {
+    mode: 'normal',
+    system: 'hull',
+    cause: 'flee_pirates',
+    systemId: SOL.id,
+    day: 19,
+    rescue: {
+      cargo: [{ good: 'grain', qty: 5 }],
+      failedJobs: [{ ...cargoRun, bannedFrom: SOL.id, fee: 100 }],
+      days: 21,
+      interest: 300,
+      missedCheckIn: true,
+      favorLapsed: false,
+      favorOffered: true,
+      defaultedLoans: [NPC],
+      tow: 20000,
+      stake: 500,
+      debt: 40000,
+      heatBefore: 5,
+      heatAfter: 13,
+      raised: ['hull'],
+    },
+  };
   return JSON.parse(JSON.stringify(state));
 }
 

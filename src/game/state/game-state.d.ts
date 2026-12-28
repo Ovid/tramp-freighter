@@ -164,6 +164,49 @@ export interface WorldState {
   dangerFlags: DangerFlags;
   narrativeEvents: NarrativeEventsState;
   openEncounter: OpenEncounter | null;
+  /** Set from the loss until the player continues; for good in hard mode */
+  shipLoss: ShipLoss | null;
+}
+
+export type LossCause =
+  | 'jump'
+  | 'flee_pirates'
+  | 'fight_pirates'
+  | 'flee_customs';
+
+export interface ShipLoss {
+  mode: GameMode;
+  system: ShipSystem;
+  cause: LossCause;
+  systemId: number;
+  /** The day of the loss, before the days a rescue takes */
+  day: number;
+  /** Null in hard mode, which has no rescue */
+  rescue: RescueBill | null;
+}
+
+/** What a rescue took and changed, for the player to read */
+export interface RescueBill {
+  /** Job cargo is left out: its job is in failedJobs */
+  cargo: Array<{ good: string; qty: number }>;
+  failedJobs: MissionState['pendingFailureNotices'];
+  days: number;
+  interest: number;
+  missedCheckIn: boolean;
+  /** An offered favor of Cole's went unanswered */
+  favorLapsed: boolean;
+  favorOffered: boolean;
+  /** NPC ids */
+  defaultedLoans: string[];
+  tow: number;
+  /** Credits lent with the tow */
+  stake: number;
+  /** After the tow */
+  debt: number;
+  /** When the ship was lost, before the failed jobs and days raise it */
+  heatBefore: number;
+  heatAfter: number;
+  raised: ShipSystem[];
 }
 
 export interface NPCState {

@@ -4,8 +4,13 @@
  */
 
 import { KARMA_CONFIG, PIRATE_PHASE_CHOICES } from '@game/constants/danger.js';
+import { BASE_PRICES } from '@game/constants/economy.js';
 import { GAME_MODES } from '@game/constants/game.js';
-import { SHIP_CONFIG } from '@game/constants/ship.js';
+import {
+  REPAIR_CONFIG,
+  SHIP_CONFIG,
+  SHIP_LOSS_CAUSES,
+} from '@game/constants/ship.js';
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { missionText, passengerLine } from '@game/mission-text.js';
@@ -194,6 +199,14 @@ export function checkSave(state, starData) {
     return {
       valid: false,
       reason: `${structureFailure}: favor destination ${favorDestination} is not in the star map`,
+    };
+  }
+  // The loss screen names where the ship was lost
+  const lossSystem = state.world.shipLoss?.systemId;
+  if (lossSystem !== undefined && !starData.some((s) => s.id === lossSystem)) {
+    return {
+      valid: false,
+      reason: `${structureFailure}: ship loss system ${lossSystem} is not in the star map`,
     };
   }
   return { valid: true, state };
@@ -414,6 +427,68 @@ const isString = (value) => typeof value === 'string';
 /** @param {unknown} value */
 const isGameMode = (value) => GAME_MODES.some((mode) => mode === value);
 
+/** @param {unknown} value */
+const isShipSystem = (value) =>
+  REPAIR_CONFIG.SYSTEMS.some((system) => system === value);
+
+/** @param {unknown} value */
+const isNpcId = (value) => ALL_NPCS.some((npc) => npc.id === value);
+
+/**
+ * @param {unknown} value
+ * @param {(item: unknown) => boolean} check
+ */
+const isListOf = (value, check) => Array.isArray(value) && value.every(check);
+
+/**
+ * The loss screen is drawn on every reload until the player continues, so a
+ * record it can't draw would lock the player out.
+ *
+ * @param {unknown} value - world.shipLoss, when there is one
+ */
+function isValidShipLoss(value) {
+  return (
+    isPlainObject(value) &&
+    isGameMode(value.mode) &&
+    isShipSystem(value.system) &&
+    SHIP_LOSS_CAUSES.some((cause) => cause === value.cause) &&
+    isNumber(value.systemId) &&
+    isNumber(value.day) &&
+    (value.mode === 'hard'
+      ? value.rescue === null
+      : isValidRescue(value.rescue))
+  );
+}
+
+/** @param {unknown} rescue */
+function isValidRescue(rescue) {
+  return (
+    isPlainObject(rescue) &&
+    isListOf(
+      rescue.cargo,
+      (lost) =>
+        isPlainObject(lost) &&
+        isNumber(lost.qty) &&
+        Object.hasOwn(BASE_PRICES, String(lost.good))
+    ) &&
+    isListOf(rescue.failedJobs, hasMissionText) &&
+    isListOf(rescue.defaultedLoans, isNpcId) &&
+    isListOf(rescue.raised, isShipSystem) &&
+    [
+      rescue.days,
+      rescue.interest,
+      rescue.tow,
+      rescue.stake,
+      rescue.debt,
+      rescue.heatBefore,
+      rescue.heatAfter,
+    ].every(isNumber) &&
+    [rescue.missedCheckIn, rescue.favorLapsed, rescue.favorOffered].every(
+      isBoolean
+    )
+  );
+}
+
 const FULL = SHIP_CONFIG.CONDITION_BOUNDS.MAX;
 
 /**
@@ -520,6 +595,13 @@ export const OPTIONAL_SAVE_FIELDS = [
     path: 'world.openEncounter',
     check: isValidOpenEncounter,
     problem: 'is malformed',
+    fill: () => null,
+  },
+  {
+    path: 'world.shipLoss',
+    check: isValidShipLoss,
+    problem: 'is malformed',
+    nullable: true,
     fill: () => null,
   },
   {

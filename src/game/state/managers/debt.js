@@ -5,6 +5,7 @@
 
 import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { COLE_DEBT_CONFIG, REPUTATION_BOUNDS } from '@game/constants/npcs.js';
+import { SHIP_LOSS_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { generateFavorMission } from '@game/mission-generator.js';
 import { cargoValue } from '@game/utils/cargo-space.js';
@@ -804,6 +805,24 @@ export class DebtManager extends BaseManager {
     this.updateHeat(delta);
     this.emitFinanceChanged();
     this.capabilities.markDirty();
+  }
+
+  /**
+   * Puts a rescue's tow on the debt, with a stake that brings a captain short
+   * of SHIP_LOSS_CONFIG.STAKE up to it. It is not a loan (ADR 0022): it raises
+   * heat by a loan's base amount, and has no early-repayment fee or effect on
+   * the next check-in.
+   *
+   * @returns {number} The stake lent
+   */
+  addTow() {
+    const credits = this.capabilities.getCredits();
+    const stake = Math.max(0, SHIP_LOSS_CONFIG.STAKE - credits);
+    // Debt first: heat doesn't rise for a player who owes nothing
+    this.updateDebt(this.getDebt() + SHIP_LOSS_CONFIG.TOW_COST + stake);
+    if (stake > 0) this.capabilities.updateCredits(credits + stake);
+    this.addHeat(COLE_DEBT_CONFIG.HEAT_BORROW_BASE);
+    return stake;
   }
 
   /** @param {number} delta */

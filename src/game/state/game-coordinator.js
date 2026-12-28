@@ -51,6 +51,7 @@ import { RefuelManager } from './managers/refuel.js';
 import { RepairManager } from './managers/repair.js';
 import { SaveLoadManager } from './managers/save-load.js';
 import { ShipManager } from './managers/ship.js';
+import { ShipLossManager } from './managers/ship-loss.js';
 import { StateManager } from './managers/state.js';
 import { TanakaManager } from './managers/tanaka.js';
 import { TimeManager } from './managers/time.js';
@@ -654,6 +655,25 @@ export class GameCoordinator {
       updatePassengerSatisfaction: (event) =>
         this.updatePassengerSatisfaction(event),
       markDirty: () => this.markDirty(),
+    });
+    this.shipLossManager = new ShipLossManager({
+      getOwnState: () => liveFields(root, { shipLoss: 'world.shipLoss' }),
+      getGameMode: () => this.getGameMode(),
+      getPlayer: () => requireView().player,
+      getShip: () => requireView().ship,
+      getMissions: () => requireView().missions,
+      getNpcs: () => requireView().npcs,
+      failAllForLoss: (noticeIds) =>
+        this.missionManager.failAllForLoss(noticeIds),
+      updateCargo: (cargo) => this.shipManager.updateCargo(cargo),
+      clearHiddenCargo: () => this.shipManager.clearHiddenCargo(),
+      advanceTime: (newDays) => this._updateTimeWithChecksHeld(newDays),
+      addTow: () => this.debtManager.addTow(),
+      updateShipCondition: (...args) =>
+        this.shipManager.updateShipCondition(...args),
+      closeEncounter: () => this.dangerManager.closeEncounter(),
+      markDirty: () => this.markDirty(),
+      emit: (...args) => this.emit(...args),
     });
     /** @type {DebtManager} */
     this.debtManager = new DebtManager({

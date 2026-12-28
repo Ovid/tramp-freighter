@@ -177,6 +177,7 @@ export class InitializationManager {
       dangerFlags: createDefaultDangerFlags(),
       narrativeEvents: createDefaultNarrativeEvents(),
       openEncounter: null,
+      shipLoss: null,
     };
   }
 

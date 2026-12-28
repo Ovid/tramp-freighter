@@ -1323,6 +1323,13 @@
       }
     }
   },
+  "SHIP_LOSS_CAUSES": ["jump", "flee_pirates", "fight_pirates", "flee_customs"],
+  "SHIP_LOSS_CONFIG": {
+    "TOW_COST": 20000,
+    "STAKE": 10000,
+    "RESCUE_DAYS": 21,
+    "RESCUED_CONDITION": 30
+  },
   "SOL_SYSTEM_ID": 0,
   "SOURCE_WIDTH": {
     "INITIAL": 67,

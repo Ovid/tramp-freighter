@@ -151,6 +151,20 @@ export const SHIP_CONFIG = {
   },
 };
 
+// What a rescue costs in normal mode. The tow must stay dearer than repairing
+// every system from 0%, or losing the ship would be the cheap way to fix it.
+export const SHIP_LOSS_CONFIG = {
+  TOW_COST: 20000,
+  STAKE: 10000, // Credits a captain with fewer is lent up to
+  RESCUE_DAYS: 21,
+  RESCUED_CONDITION: 30, // Percentage that every worse system is raised to
+};
+
+export const SHIP_LOSS_CAUSES =
+  /** @type {readonly import('@game/state/game-state').LossCause[]} */ (
+    Object.freeze(['jump', 'flee_pirates', 'fight_pirates', 'flee_customs'])
+  );
+
 export const REPAIR_CONFIG = {
   SYSTEMS: /** @type {import('@game/state/game-state').ShipSystem[]} */ ([
     'hull',
