@@ -31,4 +31,5 @@
   color: var(--color-primary);
   font-weight: bold;
   margin-left: auto;
+  text-align: right;
 }

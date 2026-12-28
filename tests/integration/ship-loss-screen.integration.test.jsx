@@ -161,6 +161,29 @@ describe('the loss screen', () => {
     expect(screen.getByText('A story that waited.')).toBeInTheDocument();
   });
 
+  it('gives each lost good its own line, and keeps wrapped values to the right', async () => {
+    game.updateCargo(
+      ['grain', 'ore'].map((good) => ({
+        good,
+        qty: 5,
+        buyPrice: 100,
+        buySystem: 0,
+        buyDate: 0,
+      }))
+    );
+    await loseByJump();
+    continueGame();
+
+    const goods = [
+      await screen.findByText('5 × Grain'),
+      screen.getByText('5 × Ore'),
+    ];
+    for (const value of [...goods, screen.getByText('Hull')]) {
+      const cell = value.closest('div').lastElementChild;
+      expect(getComputedStyle(cell).textAlign).toBe('right');
+    }
+  });
+
   it('lists what the rescue took and nothing that did not happen', async () => {
     game.updateCargo([
       { good: 'grain', qty: 5, buyPrice: 1, buySystem: 0, buyDate: 0 },

@@ -111,11 +111,11 @@ function Rescue({ rescue, onContinue }) {
       <div className={statStyles.statsGrid}>
         {rescue.cargo.length > 0 && (
           <Row label={t('shipLoss.bill.cargo')}>
-            {list.format(
-              rescue.cargo.map(({ good, qty }) =>
-                t('shipLoss.bill.cargoItem', { good: goodName(good), qty })
-              )
-            )}
+            {rescue.cargo.map(({ good, qty }) => (
+              <span key={good} className={styles.line}>
+                {t('shipLoss.bill.cargoItem', { good: goodName(good), qty })}
+              </span>
+            ))}
           </Row>
         )}
         {rescue.failedJobs.length > 0 && (
