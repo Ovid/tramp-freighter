@@ -515,6 +515,7 @@ project-root/
 │   │   ├── navigation/           # StarMapCanvas (Three.js), SystemPanel
 │   │   ├── refuel/               # Refueling panel
 │   │   ├── repair/               # Repair panel
+│   │   ├── ship-loss/            # The screen shown when the ship is lost
 │   │   ├── ship-status/          # Ship status panel
 │   │   ├── sound/                # Sound dialog
 │   │   ├── station/              # StationMenu, PanelContainer
