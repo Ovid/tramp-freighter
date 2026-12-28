@@ -256,11 +256,19 @@ From then on, every new or changed English message needs that language too.
 - **Some elements are placed by the code** (a bold part of a sentence) through a
   placeholder, by `src/i18n/with-elements.jsx`. Move the placeholder anywhere in
   the sentence.
-- **Some messages start or end with a space**, because another piece of text is
-  joined to them. `dialogue.rodriguez_procyon.greeting.loanOwed` starts with one:
-  keep it only if the language puts a space between sentences. Labels such as
-  `station.menu.system` end with one: keep it unless the label ends in full-width
-  punctuation, whose right half is blank already.
+- **Some messages start or end with a space or a blank line**, because another
+  piece of text is joined to them.
+  - Rusty's and Whisper's loan reminders (such as
+    `dialogue.rodriguez_procyon.greeting.loanOwed`) start with `\n\n`, which
+    makes them a paragraph of their own. Keep it in every language. If the whole
+    message is a `select`, put it in every option.
+  - The `dialogue.faction.*` remarks start with a space in English. It has no
+    effect, because `joinSentences()` drops it and adds what the language needs.
+  - `infoBroker.panel.wasCost` starts with a space. Keep it unless the message
+    starts with a full-width bracket, whose left half is blank already.
+  - Labels such as `station.menu.system`, and a sentence before a link
+    (`title.loadError.copyKept`), end with a space. Keep it unless the text ends
+    in full-width punctuation, whose right half is blank already.
 
 ### Grammar around inserted names
 
@@ -458,7 +466,9 @@ look for:
 - **Spaces between translated pieces.** Join whole sentences with
   `joinSentences()`, never with `+=` or a space in a template string: Japanese
   and Chinese have none there, except that Japanese puts a full-width space
-  after ！ or ？. The literal lock doesn't flag a space. To find template
+  after ！ or ？. A text that starts its own paragraph with `\n\n`, such as a
+  loan reminder, is not joined this way: `joinSentences()` would drop the blank
+  line. The literal lock doesn't flag a space. To find template
   strings, use ``grep -rnE '[`}] \$\{t\(' src``. JSX `{' '}`
   (`grep -rn "{' '}" src`) has the same fault after full-width punctuation, so a
   label ending in a colon, or a sentence before a link, carries its own space at
