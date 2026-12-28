@@ -1693,3 +1693,31 @@ Rejected in part:
 2. **Logic & Correctness (A) F1 and Error Handling & Edge Cases (A) F2**, the same keys in the six older languages
    - Claim: one fault of this branch, across seven catalogs.
    - Reason: those lines are older than the branch, and it doesn't change how they behave. They are out of scope, as `9b180fd9`.
+
+## ovid/clean-landing-page @ 4aad426d — 2026-12-28
+
+Report: `paad/code-reviews/ovid-clean-landing-page-2026-12-28-11-14-52-4aad426d.md`
+
+Rejected:
+
+1. **Logic & Correctness (B) 4**, tests/property/ship-name-sanitization-dialog.property.test.jsx:77-79 and tests/property/import-resolution.property.test.js:246-251
+   - Claim: they assert the length in UTF-16 units, not in characters as the player sees them.
+   - Reason: ship-manager.test.js:38-47 already pins the real rule with emoji. The generators make only printable ASCII, where the two counts are equal.
+2. **Contract & Integration (A) 2**, docs/specs/react-migration/design.md:523-570 and tasks.md:154, 156
+   - Claim: the `ShipNamingDialog` sample and the task list use names this branch removed, and contradict Properties 57 and 58.
+   - Reason: they are the plan of a finished migration and were already wrong on main. The branch updated the parts that set rules.
+3. **Language (pt-BR) 1**, `components.captainForm.neutral`
+   - Claim: "Neutro" should agree with "forma", as "Neutra".
+   - Reason: the current text is also correct. It names a grammatical gender, as "No masculino" and "No feminino" beside it do.
+
+Rejected in part:
+
+1. **Logic & Correctness (B) 2**, tests/unit/ship-naming-dialog.test.jsx:43, 48 and tests/property/ship-name-sanitization-dialog.property.test.jsx:140 (S9)
+   - Claim: typing the default name can't tell a submitted name from a lost one.
+   - Reason: other tests submit and trim names that aren't the default. Only the case in captain-settings.test.jsx stands.
+2. **Contract & Integration (A) 1**, docs/plans/2026-12-27-captain-name-design.md:57 (S5)
+   - Claim: the warning about `sanitizeShipName()` is stale.
+   - Reason: it describes the code as it was when the task was set, not a standing decision.
+3. **Security (A) 1**, src/game/utils/ship-name.js:18 (S2), the bug class and the fix
+   - Claim: the finding is a security one, and `/<[^<>]*>/g` fixes it.
+   - Reason: no attacker can supply a name, so it is Error Handling. The pattern leaves tag-shaped text from nested input, which an existing property test forbids.
