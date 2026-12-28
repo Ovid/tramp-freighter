@@ -898,7 +898,9 @@ Found during the review of `ovid/german` on 2026-12-27.
 
 ## A few station rows overflow on a 320px phone
 
-At 320px wide, three rows run past their panel by 6 to 42px: "Next check-in" or "Next interest" in Finance, the stacks under "Your Cargo" in Trade, and the repair buttons in Repairs. German, Spanish, and Indonesian all do it, and all fit at 375px. The rows are `.info-row` in `FinancePanel.module.css`, `.cargo-stack` in `TradePanel.module.css`, and `.repair-buttons` in `RepairPanel.module.css`.
+At 320px wide, UAT saw two rows run past their panel: "Next check-in" or "Next interest" in Finance, and the repair buttons in Repairs. It was in German, Spanish, and Indonesian, and all fit at 375px. The rows are `.info-row` in `FinancePanel.module.css` and `.repair-buttons` in `RepairPanel.module.css`.
+
+Check this in the running game before fixing it. On 2026-12-28 neither row overflowed at 320px in any language, in a test page with the game's CSS and text but hand-made markup.
 
 Possible fix: let the row or the button group wrap, and check German at 320px, which is the widest.
 
