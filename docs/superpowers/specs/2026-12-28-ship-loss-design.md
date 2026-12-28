@@ -150,6 +150,7 @@ The rescue is not a loss of the career: quests, reputation, story flags, and ach
 
 - The rules live in the managers behind `GameCoordinator`, not in React. Text goes through the catalogs in all eight languages, and state holds ids, never text.
 - The mode is a new field in `state.meta`. It and the pending rescue record are additions, with defaults for old saves and validation on load, so the save version doesn't change (ADR 0014).
+- The loader also refuses a save holding a job whose destination is present but not a number, because that job could never be delivered. This goes beyond losing the ship, and was kept on purpose after code review.
 - Numbers go in the constants modules.
 - A choice that throws is undone today (`_undoIfThrows`). The deletion can't be undone, so it must come after everything that can throw.
 - The new screen is a view mode, with a page title and focus moved to its heading.
