@@ -56,6 +56,10 @@ const REJECTED = [
   [/略奪した民間人/u, '民間人からの略奪 (civilians looted)'],
   // 反応 is a chemical or nuclear reaction, not recoil
   [/反応質量/u, '推進剤 (reaction mass)'],
+  // まで reads as the damage left over, not as the most that is repaired
+  [/損傷を[^。]*まで修理/u, '最大…分修理 (up to N% of damage)'],
+  // Xには…が見える says that X sees it
+  [/目には厄介事が見え/u, '厄介事を抱えた目 (trouble in your eyes)'],
   // Internet slang dates quickly and other readers may not know it
   [/ガチ|エモい|草生え|ワンチャン/u, 'plain wording'],
 ];

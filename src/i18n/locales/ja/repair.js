@@ -47,9 +47,9 @@ const JA = {
   'repair.panel.freeRepair': '無料修理',
   'repair.panel.tier.family': '「家族」：',
   'repair.panel.tier.trusted': '「信頼」：',
-  'repair.panel.tierLimit': '船体損傷を{percent}%まで修理',
+  'repair.panel.tierLimit': '船体損傷を最大{percent}%分修理',
   'repair.panel.tierLimitPerVisit':
-    '船体損傷を{percent}%まで修理（訪問ごとに1回）',
+    '船体損傷を最大{percent}%分修理（訪問ごとに1回）',
   'repair.panel.oncePerVisit': '訪問ごとに1回まで',
   'repair.panel.willRepair': '修理量：船体損傷{percent}',
   'repair.panel.noDamage': '修理する船体損傷はありません',

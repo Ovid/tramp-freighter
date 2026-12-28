@@ -294,7 +294,7 @@ const JA = {
   'dialogue.faction.karma.good.neutral':
     '{register, select, tu {頼りになりそうだ。} other {頼りになりそうです。}}',
   'dialogue.faction.karma.veryBad.lawful':
-    '{register, select, tu {その目には厄介事が見える。} other {その目には厄介事が見えます。}}',
+    '{register, select, tu {厄介事を抱えた目をしている。} other {厄介事を抱えた目をしていらっしゃいます。}}',
   'dialogue.faction.karma.veryBad.chaotic':
     '{register, select, tu {この宙域の本当の仕組みを知る{captainForm, select, masculine {男} feminine {女} other {人}}が来たようだ。} other {この宙域の本当の仕組みを知る{captainForm, select, masculine {男性} feminine {女性} other {方}}がいらしたようです。}}',
   'dialogue.faction.karma.veryBad.neutral':
