@@ -79,13 +79,13 @@ describe('getChoiceRisks', () => {
     expect(risks({ type: 'inspection', hull: 6 })).toEqual({});
   });
 
-  it('warns of a fight with no sure way out', () => {
-    expect(risks({ hull: 20, cargo: [] })).toEqual({
-      fight: 'leads_to_loss',
-      flee: 'destroys',
-    });
-    // Return Fire and the rest are deadly here, but the cargo can be dumped
-    expect(risks({ hull: 20 })).toEqual({ flee: 'destroys' });
+  it('warns of a fight that Return Fire could lose, even with cargo to dump', () => {
+    for (const cargo of [[], GRAIN]) {
+      expect(risks({ hull: 30, cargo })).toMatchObject({
+        fight: 'leads_to_loss',
+      });
+      expect(risks({ hull: 31, cargo })).not.toHaveProperty('fight');
+    }
   });
 
   it('warns when a failed flee would leave no sure way out', () => {
