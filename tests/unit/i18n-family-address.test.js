@@ -164,18 +164,28 @@ describe('forms of address in Japanese', () => {
     'いいか？',
     '危ないぞ',
     '分かってるな？',
+    'そうなんだ。',
+    '行くんだ。',
+    'もう行った？',
+    '何が要らない？',
+    'もう話したか？',
+    '一人でいるのか？',
   ])('counts %s as plain and not polite', (text) => {
     expect(text).toMatch(JA_PLAIN);
     expect(text).not.toMatch(JA_POLITE);
   });
 
-  it.each(['目を覚ます。', 'まだ。', '返済。今日。'])(
-    'counts %s as neither',
-    (text) => {
-      expect(text).not.toMatch(JA_PLAIN);
-      expect(text).not.toMatch(JA_POLITE);
-    }
-  );
+  it.each([
+    '目を覚ます。',
+    'まだ。',
+    '返済。今日。',
+    '本を読んだ。',
+    'はい？',
+    'あなた？',
+  ])('counts %s as neither', (text) => {
+    expect(text).not.toMatch(JA_PLAIN);
+    expect(text).not.toMatch(JA_POLITE);
+  });
 });
 
 describe.each(Object.entries(ADDRESS))('forms of address in %s', (lang, r) => {
