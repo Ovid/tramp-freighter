@@ -127,9 +127,9 @@ const JA = {
     '「貨物投棄」の消費燃料：{value, number, ::sign-except-zero}',
   'game.ship.failedJob.withCosts': '{title}（{costs}）',
   'game.ship.failedJob.factionRep':
-    '{faction, select, authorities {当局} traders {交易商} outlaws {無法者} civilians {民間人} other {{faction}}}の評判{change, number, ::sign-except-zero}',
+    '{faction, select, authorities {当局} traders {交易商} outlaws {無法者} civilians {民間人} other {{faction}}}からの評判{change, number, ::sign-except-zero}',
   'game.ship.failedJob.coleRep':
-    'コールの評判{change, number, ::sign-except-zero}',
+    'コールからの評判{change, number, ::sign-except-zero}',
   'game.ship.failedJob.heat': '警戒度{change, number, ::sign-except-zero}',
   'game.ship.eventTimeLeft': '{days, plural, =0 {最終日} other {残り#日}}',
   'game.ship.date': '{year}-{month}-{day}',

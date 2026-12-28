@@ -31,7 +31,7 @@ const JA = {
   'navigation.systemPanel.starEntry': '{name}：{type}、{kind}',
   'navigation.systemPanel.jumpFailed': 'ジャンプ失敗：{reason}',
   'navigation.systemPanel.jumpError': 'ジャンプ中に問題が発生しました。',
-  'navigation.systemPanel.shipDamaged': '船体損傷',
+  'navigation.systemPanel.shipDamaged': '船の損傷',
   'navigation.systemPanel.dockForRepairs':
     'ジャンプの前に、ステーションにドッキングして修理してください。',
   'navigation.systemPanel.understood': '了解',

@@ -31,7 +31,7 @@ const JA = {
     '{register, select, tu {「運ぶものはない{captainForm, select, masculine {、ミスター} feminine {、マダム} other {}}。私の言う場所にドッキングするだけだ。誰の差し金か、向こうには分かる」} other {「運ぶものはありません{captainForm, select, masculine {、ミスター} feminine {、マダム} other {}}。私の言う場所にドッキングするだけです。誰の差し金か、向こうには分かります」}}',
   'game.mission.cole.accept': '引き受ける。',
   'game.mission.cole.decline': '今回はやめておく。',
-  'game.mission.cole.declineCost': '警戒度+{heat} · コールの評判−{rep}',
+  'game.mission.cole.declineCost': '警戒度+{heat} · コールからの評判−{rep}',
   'game.mission.cole.destination':
     '目的地：{system}。{days, plural, other {#日}}。',
   'game.mission.cole.mandatory':
@@ -96,9 +96,9 @@ const JA = {
   'game.npc.storageFull': '預かり枠がいっぱいです',
   'game.npc.unknownFavor': '不明な頼み事です：{favor}',
   'game.npc.favorCooldown': '最近頼み事をしたばかりです（あと{days}日）',
-  'game.npc.loanOutstanding': '先に今の借金を返す必要があります',
-  'game.npc.loanReceived': '緊急の借金として{amount}を受け取りました',
-  'game.npc.noLoan': '返す借金はありません',
+  'game.npc.loanOutstanding': '先に、今受けている融資を返済する必要があります',
+  'game.npc.loanReceived': '緊急融資{amount}を受け取りました',
+  'game.npc.noLoan': '返済する融資はありません',
   'game.npc.insufficientCredits': 'クレジットが足りません',
   'game.npc.loanRepaid': '借りた{amount}を返しました',
   'game.npc.nothingSelected': '何も選択されていません',
@@ -131,6 +131,6 @@ const JA = {
   'game.negotiation.passengerSeized':
     '支払えませんでした。海賊は乗客の{name}を連れ去りました。',
   'game.negotiation.shipDamaged':
-    '支払えませんでした。海賊は去り際に{system, select, hull {船体} engine {エンジン} lifeSupport {生命維持} other {{system}}}を破壊していきました。',
+    '支払えませんでした。海賊は去り際に{system, select, hull {船体} engine {エンジン} lifeSupport {生命維持} other {{system}}}に損傷を与えていきました。',
 };
 export default JA;

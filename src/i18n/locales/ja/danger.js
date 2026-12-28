@@ -85,12 +85,13 @@ const JA = {
   'danger.warning.engineFactor': 'エンジンの状態が悪く、海賊に狙われやすい',
   'danger.warning.shipFactor': '船の特性により、海賊との遭遇率が低下',
   'danger.warning.authorityGoodFactor':
-    '当局の評判が良く、海賊と検査の危険が低下',
+    '当局からの評判が良く、海賊と検査の危険が低下',
   'danger.warning.authorityPoorFactor':
-    '当局の評判が悪く、海賊と検査の危険が上昇',
+    '当局からの評判が悪く、海賊と検査の危険が上昇',
   'danger.warning.outlawGoodFactor':
-    '無法者の評判が、一部の海賊を思いとどまらせることも',
-  'danger.warning.outlawPoorFactor': '無法者の評判が悪く、海賊がより攻撃的に',
+    '無法者からの評判が、一部の海賊を思いとどまらせることも',
+  'danger.warning.outlawPoorFactor':
+    '無法者からの評判が悪く、海賊がより攻撃的に',
   'danger.warning.restrictedHeading': '目的地での規制品',
   'danger.warning.restrictedGood':
     '{good}：検査を受けると、税関に没収される恐れがあります',
@@ -325,7 +326,7 @@ const JA = {
     '「なあ、そっちにも暮らしがあるのは分かる。でも、その額はきつい。もう少し手頃なところで手を打たないか？」',
   'danger.negotiation.sympathyChanceLabel': '同情を得る確率：',
   'danger.negotiation.requiresLabel': '条件：',
-  'danger.negotiation.medicineName': '医薬品を訴える',
+  'danger.negotiation.medicineName': '医薬品の輸送を訴える',
   'danger.negotiation.medicineType': '人道的',
   'danger.negotiation.medicineQuote':
     '「待ってくれ！　外縁の星系の民間人に、医療物資を運んでいるんだ。これが届かなければ、人が死ぬ」',
@@ -342,7 +343,7 @@ const JA = {
   'danger.negotiation.creditDemandLabel': 'クレジットの要求額：',
   'danger.negotiation.cantPayLabel': '支払えない場合：',
   'danger.negotiation.cantPayOutcome':
-    '海賊が乗客を連れ去るか、船を破壊する恐れがあります',
+    '海賊が乗客を連れ去るか、船に損傷を与える恐れがあります',
   'danger.outcome.closeLabel': '遭遇の結果を閉じる',
   'danger.outcome.title': '遭遇の結果',
   'danger.outcome.resultHeading': '結果',
@@ -352,7 +353,7 @@ const JA = {
   'danger.outcome.failure': '失敗',
   'danger.outcome.choiceLabel': '選んだ行動：',
   'danger.outcome.choice':
-    '{choice, select, accept_demand {要求をのむ} acknowledge {了解} bribe {賄賂を渡す} call_for_help {救助を呼ぶ} cooperate {協力する} counter_proposal {逆提案} distress_call {救難信号} dump_cargo {貨物投棄} emergency_restart {緊急再始動} evasive {回避機動} fight {戦う} flee {逃走} ignore {信号を無視する} jury_rig {間に合わせの修理} loot {残骸を漁る} medicine_claim {医薬品を訴える} negotiate {交渉する} respond {救難信号に応じる} return_fire {反撃} surrender {降伏する} other {不明}}',
+    '{choice, select, accept_demand {要求をのむ} acknowledge {了解} bribe {賄賂を渡す} call_for_help {救助を呼ぶ} cooperate {協力する} counter_proposal {逆提案} distress_call {救難信号} dump_cargo {貨物投棄} emergency_restart {緊急再始動} evasive {回避機動} fight {戦う} flee {逃走} ignore {信号を無視する} jury_rig {間に合わせの修理} loot {残骸を漁る} medicine_claim {医薬品の輸送を訴える} negotiate {交渉する} respond {救難信号に応じる} return_fire {反撃} surrender {降伏する} other {不明}}',
   'danger.outcome.resolved': '遭遇が終わりました。',
   'danger.outcome.consequencesHeading': '影響',
   'danger.outcome.resourcesHeading': '船と資源',
@@ -401,7 +402,7 @@ const JA = {
   'danger.pirate.negotiateDescription':
     '話し合いと駆け引きで事態の打開を図ります。',
   'danger.pirate.counterChanceLabel': '逆提案：',
-  'danger.pirate.medicineChanceLabel': '医薬品への同情：',
+  'danger.pirate.medicineChanceLabel': '医療任務への同情：',
   'danger.pirate.counterCargo':
     '成功：支払いが減る（貨物の{demand}%ではなく{percent}%）',
   'danger.pirate.counterCredits':
@@ -417,6 +418,6 @@ const JA = {
     '確実：貨物の{percent}%を支払い、安全に通過',
   'danger.pirate.creditDemand': 'クレジットの要求額：{range}',
   'danger.pirate.cantPay':
-    '支払えない場合：海賊が乗客を連れ去るか、船を破壊する恐れがあります',
+    '支払えない場合：海賊が乗客を連れ去るか、船に損傷を与える恐れがあります',
 };
 export default JA;

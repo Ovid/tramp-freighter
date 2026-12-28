@@ -38,7 +38,7 @@ const JA = {
   'jobs.complete.satisfaction.dissatisfied': '不満',
   'jobs.complete.satisfaction.veryDissatisfied': '非常に不満',
   'jobs.complete.payment': '報酬：',
-  'jobs.complete.unpaid': '報酬なし。コールの評判+{rep}',
+  'jobs.complete.unpaid': '報酬なし。コールからの評判+{rep}',
   'jobs.complete.fareCut': '満足度が低いため運賃を減額',
   'jobs.complete.onTimeBonus': '期限内到着のボーナスを含む',
   'jobs.complete.coleCut': 'コールの取り分：-{amount}（借金は減りません）',
