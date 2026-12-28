@@ -270,7 +270,7 @@ const JA = {
   'dialogue.vasquez_epsilon.request_storage.decline':
     '{captainRegister, select, tu {気持ちだけもらっておく。} other {お気持ちだけいただきます。}}',
   'dialogue.vasquez_epsilon.retrieve_cargo':
-    '荷物の引き取りだね？　もちろん！*（預かり記録を確かめる）*ちゃんと無事に預かっているよ。船に積み直そう。貨物室がいっぱいになりそうなら言って。何とかするからさ。',
+    '荷物の引き取りだね？　もちろん！　*（預かり記録を確かめる）*ちゃんと無事に預かっているよ。船に積み直そう。貨物室がいっぱいになりそうなら言って。何とかするからさ。',
   'dialogue.vasquez_epsilon.retrieve_cargo.decline':
     '{captainRegister, select, tu {先に場所を空けてくる。} other {先に場所を空けてきます。}}',
   'dialogue.vasquez_epsilon.trading_talk':
@@ -346,7 +346,7 @@ const JA = {
   'dialogue.vasquez_epsilon.request_loan.think':
     '{captainRegister, select, tu {先に少し考えさせて。} other {先に少し考えさせてください。}}',
   'dialogue.vasquez_epsilon.repay_loan':
-    '返済だね？　もちろん！*（記録を確かめる）*{amount, number}クレジット、期限どおりだ。約束を守る交易商はありがたいよ。この商売は、そうやって信頼で回っているんだ。',
+    '返済だね？　もちろん！　*（記録を確かめる）*{amount, number}クレジット、期限どおりだ。約束を守る交易商はありがたいよ。この商売は、そうやって信頼で回っているんだ。',
   'dialogue.vasquez_epsilon.repay_loan.pay':
     '{captainRegister, select, tu {これがそのクレジット。助けてくれてありがとう。} other {これがそのクレジットです。助けてくださってありがとうございました。}}',
   'dialogue.vasquez_epsilon.repay_loan.moreTime':

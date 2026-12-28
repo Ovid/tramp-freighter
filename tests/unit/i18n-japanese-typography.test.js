@@ -113,11 +113,8 @@ const RULES = [
 
 /** Problems in one message, as readable descriptions */
 export function typographyProblems(message) {
-  // The dialogue panel removes the asterisks around an action, whose brackets
-  // already part it from speech
-  const shown = message
-    .replaceAll(/(?<=[！？])\*(?=（)/gu, '\u3000')
-    .replaceAll('*', '');
+  // The dialogue panel removes the asterisks around an action
+  const shown = message.replaceAll('*', '');
   const all = shownTexts(shown, 'ja');
   const withJapanese = [...all, ...shownTexts(shown, 'ja', '字')];
   return RULES.filter(([broken, , japaneseToo]) =>
@@ -164,7 +161,7 @@ describe('Japanese typography', () => {
     }
     expect(
       typographyProblems(
-        '「本当？　待て……」{n, number, ::.0}光年――50%（2.3）！？　次！*（笑う）*よし！'
+        '「本当？　待て……」{n, number, ::.0}光年――50%（2.3）！？　次！　*（笑う）*よし！'
       )
     ).toEqual([]);
   });
