@@ -4,6 +4,7 @@ import { DISTRESS_CONFIG } from '@game/constants/danger.js';
 import { respondCosts } from '@game/utils/encounter-costs.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
+import { systemLostTo } from '@game/utils/taken-costs.js';
 import { outcomeDescription } from '@i18n/keyed-text.js';
 
 import { BaseManager } from './base-manager.js';
@@ -15,7 +16,7 @@ import { BaseManager } from './base-manager.js';
  * @property {function(): string} getGameSeed
  * @property {function(): number} getCurrentSystem
  * @property {function(): number} getFuel
- * @property {function(): number} getLifeSupport
+ * @property {() => import('@game/state/game-state').ShipCondition} getShipCondition
  *
  * @property {(flagName: keyof import('@game/state/game-state').DangerFlags) => void} incrementDangerFlag
  */
@@ -83,11 +84,11 @@ export class DistressManager extends BaseManager {
     return this.capabilities.getFuel() >= DISTRESS_CONFIG.RESPOND.FUEL_COST;
   }
 
-  /** @returns {boolean} Whether there is life support enough to respond */
+  /** @returns {boolean} Whether the ship's life support would outlast the trip */
   hasRespondLifeSupport() {
     return (
-      this.capabilities.getLifeSupport() >=
-      DISTRESS_CONFIG.RESPOND.LIFE_SUPPORT_COST
+      systemLostTo(respondCosts(), this.capabilities.getShipCondition()) ===
+      null
     );
   }
 

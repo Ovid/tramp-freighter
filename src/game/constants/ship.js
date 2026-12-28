@@ -21,6 +21,8 @@ export const SHIP_CONFIG = {
     MIN: 0,
     MAX: 100,
   },
+  // Where damage that can't destroy the ship stops
+  SURVIVED_CONDITION: 1,
   // Must match FAILURE_CONFIG's, since each warning tells of that failure
   CONDITION_WARNING_THRESHOLDS: {
     HULL: 50,

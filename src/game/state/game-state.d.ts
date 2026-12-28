@@ -757,6 +757,8 @@ export interface OutcomeCosts {
   hull?: number;
   engine?: number;
   lifeSupport?: number;
+  /** Damage stops at 1%, so these costs can't lose the ship */
+  survivable?: true;
   credits?: number;
   /** A fine's unpaid rest goes onto the debt; other costs' is waived */
   isFine?: boolean;

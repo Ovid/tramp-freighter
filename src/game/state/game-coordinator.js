@@ -487,7 +487,7 @@ export class GameCoordinator {
       getGameSeed: () => this.requireState().meta.seed,
       getCurrentSystem: () => this.requireState().player.currentSystem,
       getFuel: () => this.requireState().ship.fuel,
-      getLifeSupport: () => this.requireState().ship.lifeSupport,
+      getShipCondition: () => this.shipManager.getShipCondition(),
       incrementDangerFlag: (flagName) =>
         this.dangerManager.incrementDangerFlag(flagName),
     });

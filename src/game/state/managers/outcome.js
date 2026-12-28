@@ -364,7 +364,7 @@ export class OutcomeManager extends BaseManager {
    * Returns what `costs` would take from this player if applied, so a choice
    * can show that rather than its full price. Rounded as apply reports it.
    *
-   * @param {Partial<Record<import('@game/utils/taken-costs.js').TakenResource, number>>} costs
+   * @param {Parameters<typeof takenCosts>[0]} costs
    */
   previewTaken(costs) {
     const taken = takenCosts(costs, this.resourcesHeld(this.playerAndShip()));

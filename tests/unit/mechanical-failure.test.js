@@ -144,6 +144,7 @@ describe('MechanicalFailureManager', () => {
         costs: {
           hull: FAILURE_CONFIG.HULL_BREACH.HULL_DAMAGE,
           cargoLoss: true,
+          survivable: true,
         },
         rewards: {},
         descriptionKey: 'game.ship.failure.hullBreach',
@@ -187,6 +188,7 @@ describe('MechanicalFailureManager', () => {
         costs: {
           credits: FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST,
           days: FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.DAYS_DELAY,
+          survivable: true,
         },
         rewards: {},
         descriptionKey: 'game.ship.failure.callForHelp',
@@ -226,6 +228,7 @@ describe('MechanicalFailureManager', () => {
         success: false,
         costs: {
           lifeSupport: FAILURE_CONFIG.LIFE_SUPPORT.EMERGENCY_COST,
+          survivable: true,
         },
         rewards: {},
         descriptionKey: 'game.ship.failure.lifeSupport',

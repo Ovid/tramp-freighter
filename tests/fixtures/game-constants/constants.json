@@ -1198,6 +1198,7 @@
       "MIN": 0,
       "MAX": 100
     },
+    "SURVIVED_CONDITION": 1,
     "CONDITION_WARNING_THRESHOLDS": {
       "HULL": 50,
       "ENGINE": 30,
