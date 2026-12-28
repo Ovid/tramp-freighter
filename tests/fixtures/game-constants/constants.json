@@ -502,6 +502,7 @@
       "PRICE_PER_UNIT": 50
     }
   },
+  "GAME_MODES": ["normal", "hard"],
   "GAME_START_DATE": "2167-06-20",
   "INSPECTION_CONFIG": {
     "SECURITY_LEVEL_THRESHOLDS": {
