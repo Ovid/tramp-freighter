@@ -24,7 +24,7 @@ Neglect and bad gambles should be frightening, so that repairing, fleeing, and t
 - Different prices, odds, or wear in hard mode.
 - Anything inherited by the next captain, a hall of fame, or new achievements.
 - Protecting the save from a player who copies browser storage by hand.
-- Changing how often encounters happen, or Cole's rules.
+- Changing how often encounters happen, or how Cole's existing rules work. The tow is a new cause of heat, not a change to the others.
 
 ## Anti-goals
 
@@ -108,6 +108,10 @@ On arrival:  Hull 58% → 56%   Engine 71% → 70%
 
 Each choice that could destroy the ship at its present condition says so in words, for example "Could destroy your ship". It uses the damage this ship would take, after quirks and upgrades, and covers success as well as failure. Damage that stops at 1% is previewed as what it would really take.
 
+The warning also looks one step ahead. Fight and Flee on the first pirate screen can lead to the combat screen, which has no surrender. Each says so, for example "If this fails, you may not survive the fight", when it could leave the player there with no choice that is sure to spare the ship. Dump Cargo is such a choice only when there is cargo to dump.
+
+The × button goes from the first pirate screen, the combat screen, and the negotiation screen, where it picks Flee without showing the risk. The player leaves by choosing a card. Combat and negotiation stop accepting "flee", which nothing offers there any more. Other panels keep their ×.
+
 ### When the ship is lost
 
 One new full screen serves both modes. After a jump it appears when the animation ends, as encounters do. It replaces the encounter's outcome panel.
@@ -122,20 +126,21 @@ Applied at once and saved before the screen appears, so reloading can't avoid it
 
 - **Cargo:** everything in the hold and the hidden compartment is lost. Goods stored with an NPC are safe.
 - **Jobs:** every active job fails through `MissionManager.failMission` (ADR 0007), with its usual penalties and no contract fee, because the player didn't walk out. The rescue screen lists them, so they don't also raise separate failure notices.
-- **Time:** 21 days pass. **(call)** Jobs fail before the days are counted, so none is charged as expired.
-- **Money:** the tow costs ₡20,000, added to Cole's debt even if the player has the credits or had cleared the debt. **(call)** Credits are kept. It doesn't raise Cole's heat.
+- **Time:** 21 days pass. **(call)** They count as any other days do, so a check-in with Cole can be missed, a favor settled or offered, interest charged, and an NPC's loan defaulted. Jobs fail before the days are counted, so none is charged as expired. The rescue screen lists all of these results.
+- **Money:** the tow costs ₡20,000, added to Cole's debt even if the player has the credits or had cleared the debt. **(call)** Credits are kept. The tow is added after the 21 days, so no interest or check-in applies to it during the rescue. It raises Cole's heat by 8, the base amount of any loan (`HEAT_BORROW_BASE`), because he worries about a borrower who loses ships. Repaying the ₡20,000 at once cools the same 8. It has no other effect of a loan: the next check-in doesn't move, and there is no early repayment fee.
+- **Stake:** a captain left with less than ₡10,000 after the 21 days is lent the difference, so they have ₡10,000 to start again. It is part of the tow: it is added to Cole's debt with the ₡20,000, raises no heat beyond the tow's 8, and has no other effect of a loan. The rescue screen lists it. Without it, losing the cargo leaves most traders with nothing to trade (see Balance).
 - **Ship:** every system below 30% is raised to 30%. **(call)** Upgrades, quirks, and fuel are unchanged.
 - **Place:** the ship is at the system it had reached. When the player continues, it docks there by the ordinary route, with the usual fee and dock events. Every connected system has a station.
 
 A full repair of all three systems from zero costs ₡15,000, so the rescue always costs more than the repairs it replaces. A test should hold that relationship.
 
-The rescue is not a loss of the career: quests, reputation, story flags, and achievements stay, apart from the penalties of the failed jobs.
+The rescue is not a loss of the career: quests, reputation, story flags, and achievements stay, apart from the penalties of the failed jobs and whatever the 21 days bring.
 
 ## The death
 
 - The save is deleted synchronously in the same step that decides the ship is lost, before anything is drawn.
 - Deleting also cancels the pending autosave, clears the dirty flag, and blocks further writes for that game. Otherwise the debounce or the flush on closing the page would recreate the save. Starting a new game allows writes again.
-- A tab whose saves are suspended, because another tab wrote the save later, must not delete that save. It still shows the death screen. **(call)**
+- A tab whose saves are suspended, because another tab wrote the save later, must not delete that save. The message about the other tab stays on top, as it does today, and the death screen need not show.
 - Deleting the save already suspends other tabs through the storage event.
 - The game stays in memory for the death screen only. Leaving or reloading goes to a title screen with no Continue.
 - A copy of a refused save (`REJECTED_SAVE_KEY`) is left alone. It is an older save that the game couldn't load.
@@ -159,13 +164,16 @@ The rescue is not a loss of the career: quests, reputation, story flags, and ach
 
 Measured on 2026-12-28 with 30 seeds of four bots for 300 days, with triple wear and no safeguards on surrender or breakdowns: bots that repair early lost a ship in 1 of 240 careers, and bots that repair late in 153 of 240. The bots ignored the forecast.
 
+The rescue was measured the same day, applied once at the first dock on or after day 100, over 30 seeds of up to 500 days. Without the stake, 4 of 30 `mixed` careers and none of the `trader` careers paid off Cole; with it, all 30 of each did, as they do with no rescue. The lost cargo caused it, not the tow: without the tow's debt and heat, just as few paid off.
+
 - After the change, run `make balance`. Its existing bands must still hold in normal mode.
 - Add a check that a bot which repairs early and refuses fatal forecasts loses its ship in fewer than 1 career in 20. **(call)**
+- Add a check that a rescue doesn't end a career: of `mixed` bot careers rescued at the first dock on or after day 100, at least 8 in 10 pay off Cole within 500 days. **(call)**
 - If life support still rarely matters, raise its own multiplier rather than the shared one.
 
 ## Documentation
 
-`DEVELOPMENT.md`, the view-mode line in `CLAUDE.md`, and the in-game instructions describe the new rules. An ADR records why surrender and breakdowns can't destroy the ship.
+`DEVELOPMENT.md`, the view-mode line in `CLAUDE.md`, and the in-game instructions describe the new rules. One ADR records why surrender and breakdowns can't destroy the ship, and another why the tow raises heat but has no other effect of a loan, and why it includes a stake.
 
 ## Left to the builder
 
