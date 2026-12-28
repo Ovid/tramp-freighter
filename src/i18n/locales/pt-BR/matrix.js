@@ -72,7 +72,7 @@ const PT_BR = {
   'matrix.region.trade.about':
     'Compra, venda, carga e aquela dívida que você está tentando quitar. Sua nave também está aqui: combustível, reparos e melhorias.',
   'matrix.region.language.about':
-    'É assim que o jogo fala inglês, francês, alemão, espanhol, português, indonésio e chinês. Daqui também saem todos os sons.',
+    'É assim que o jogo fala inglês, francês, alemão, espanhol, português, indonésio, chinês e japonês. Daqui também saem todos os sons.',
   'matrix.region.state.about':
     'Tudo o que o jogo lembra sobre você, junto com o código que salva, carrega e repara esses dados quando algo dá errado.',
   'matrix.region.rules.about':

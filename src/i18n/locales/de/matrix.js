@@ -73,7 +73,7 @@ const DE = {
   'matrix.region.trade.about':
     'Kaufen, Verkaufen, Fracht und die Schulden, die du loswerden willst. Auch dein Schiff ist hier: Treibstoff, Reparaturen und Upgrades.',
   'matrix.region.language.about':
-    'So spricht das Spiel Englisch, Deutsch, Französisch, Spanisch, Portugiesisch, Indonesisch und Chinesisch. Auch alle Klänge entstehen hier.',
+    'So spricht das Spiel Englisch, Deutsch, Französisch, Spanisch, Portugiesisch, Indonesisch, Chinesisch und Japanisch. Auch alle Klänge entstehen hier.',
   'matrix.region.state.about':
     'Alles, was das Spiel über dich weiß, und der Code, der es speichert, lädt und repariert, wenn etwas schiefgeht.',
   'matrix.region.rules.about':

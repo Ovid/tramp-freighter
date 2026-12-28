@@ -120,6 +120,18 @@ describe('t', () => {
     }
   );
 
+  it.each(['ja', 'ja-JP'])(
+    'starts in Japanese for a browser in %s',
+    async (tag) => {
+      localStorage.removeItem('trampFreighterLocale');
+      const languages = vi
+        .spyOn(navigator, 'languages', 'get')
+        .mockReturnValue([tag, 'en']);
+      expect(await startingLocale()).toBe('ja');
+      languages.mockRestore();
+    }
+  );
+
   it.each(['id', 'id-ID'])(
     'starts in Indonesian for a browser in %s',
     async (tag) => {
@@ -161,16 +173,39 @@ describe('joining', () => {
     expect(unitList('de').format(['A', 'B', 'C'])).toBe('A, B und C');
     expect(unitList('fr').format(['A', 'B', 'C'])).toBe('A, B et C');
     expect(unitList('zh-Hans').format(['A', 'B', 'C'])).toBe('A、B和C');
+    expect(unitList('ja').format(['A', 'B', 'C'])).toBe('A、B、C');
   });
 
   it('puts a space between sentences only where the language has one', () => {
-    for (const lang of Object.keys(LOCALES).filter((l) => l !== 'zh-Hans')) {
+    const without = ['ja', 'zh-Hans'];
+    for (const lang of Object.keys(LOCALES)) {
       setLocale(lang);
-      expect(joinSentences('A.', 'B.', 'C.')).toBe('A. B. C.');
+      expect(joinSentences('A.', 'B.', 'C.'), lang).toBe(
+        without.includes(lang) ? 'A.B.C.' : 'A. B. C.'
+      );
     }
-    setLocale('zh-Hans');
-    expect(joinSentences('甲。', '乙。', '丙。')).toBe('甲。乙。丙。');
   });
+
+  it('parts ！ and ？ from the next sentence in Japanese alone', () => {
+    setLocale('ja');
+    expect(joinSentences('甲？', '乙。', '丙！', '丁。')).toBe(
+      '甲？\u3000乙。丙！\u3000丁。'
+    );
+    setLocale('zh-Hans');
+    expect(joinSentences('甲？', '乙。')).toBe('甲？乙。');
+  });
+
+  it.each([
+    ['en', 'A?', 'B.', 'A? B.'],
+    ['ja', '甲？', '乙。', '甲？\u3000乙。'],
+  ])(
+    'skips an empty sentence and ignores spaces around one in %s',
+    (lang, first, last, joined) => {
+      setLocale(lang);
+      expect(joinSentences(first, '', ` ${last}`)).toBe(joined);
+      expect(joinSentences(first, '')).toBe(first);
+    }
+  );
 });
 
 describe('credits and day counts', () => {

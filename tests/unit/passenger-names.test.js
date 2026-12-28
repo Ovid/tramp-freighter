@@ -28,8 +28,22 @@ describe('a generated passenger name', () => {
     );
   });
 
-  it('reads the same in every language but Chinese', () => {
-    for (const lang of Object.keys(LOCALES).filter((l) => l !== 'zh-Hans')) {
+  it.each([
+    ['a Western name', 'ava', 'amir', 'エイヴァ・アミール'],
+    ['a Japanese name', 'jun', 'tanaka', '田中ジュン'],
+    ['another East Asian name', 'jun', 'chen', 'チェン・ジュン'],
+    ['a Western first name', 'ava', 'tanaka', 'エイヴァ・田中'],
+    ['a Western last name', 'jun', 'petrov', 'ジュン・ペトロフ'],
+  ])('is written the Japanese way: %s', (_, first, last, expected) => {
+    setLocale('ja');
+    expect(nameOf(first, last)).toBe(expected);
+  });
+
+  it('reads the same in every language in Latin letters', () => {
+    const others = ['ja', 'zh-Hans'];
+    for (const lang of Object.keys(LOCALES).filter(
+      (l) => !others.includes(l)
+    )) {
       setLocale(lang);
       expect(nameOf('ava', 'amir'), lang).toBe('Ava Amir');
       expect(nameOf('jun', 'tanaka'), lang).toBe('Jun Tanaka');
@@ -51,7 +65,7 @@ describe('a generated passenger name', () => {
       expect(new Set(names).size, lang).toBe(
         FIRST_NAMES.length * LAST_NAMES.length
       );
-      if (lang === 'zh-Hans') {
+      if (lang === 'ja' || lang === 'zh-Hans') {
         expect(names.filter((name) => /\p{Script=Latin}/u.test(name))).toEqual(
           []
         );

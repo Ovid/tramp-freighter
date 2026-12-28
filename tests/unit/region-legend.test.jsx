@@ -36,6 +36,7 @@ describe('RegionLegend', () => {
     es: 'Confín Exterior (o sin región)',
     fr: 'Confins (ou sans région)',
     id: 'Tepian Luar (atau di luar wilayah)',
+    ja: '外縁宙域（または所属なし）',
     'pt-BR': 'Confins Exteriores (ou sem região)',
     'zh-Hans': '外缘星域（或不属于任何星域）',
   };

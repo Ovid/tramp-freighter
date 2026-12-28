@@ -413,6 +413,19 @@ describe('the code sphere at each level', () => {
     expect(THREE.WebGLRenderer).toHaveBeenCalledOnce();
   });
 
+  // Chinese and Japanese share a region's name, but not the font it is drawn in
+  it('draws a name again that a switch of language leaves the same', () => {
+    const before = drawn()
+      .of('label')
+      .map(({ material }) => material.map);
+    scene.relabel();
+    const after = drawn()
+      .of('label')
+      .map(({ material }) => material.map);
+    expect(before.length).toBeGreaterThan(0);
+    for (const texture of before) expect(after).not.toContain(texture);
+  });
+
   it('makes nothing new from one frame to the next', () => {
     const before = drawn().root.children.length;
     const labelTexture = drawn().of('label')[0].material.map;

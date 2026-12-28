@@ -22,6 +22,8 @@ const LANGUAGE_CODE = [
   /\bcapitalizeFirst\(/,
   // Chooses the letters a language can be drawn with
   /\bfontFamily:|--font-family-mono:/,
+  // Does something for one language only
+  /\bgetLocale\(\) ===|:lang\(/,
 ];
 
 export const isLanguageCode = (text) =>
@@ -56,6 +58,7 @@ describe('the guide to adding a language', () => {
       false
     );
     expect(isLanguageCode('new Intl.Segmenter(getLocale())')).toBe(true);
+    expect(isLanguageCode(':lang(ja) {}')).toBe(true);
     expect(isLanguageCode("t('common.ok')")).toBe(false);
   });
 

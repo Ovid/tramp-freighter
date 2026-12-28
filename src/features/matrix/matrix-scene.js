@@ -516,11 +516,13 @@ export function createMatrixScene(
       labelled.push(star);
     };
 
-    /** Only regions have names that are translated. */
+    /**
+     * Only regions have names that are translated. One that reads the same in
+     * the new language is drawn again too, because its font may differ.
+     */
     const relabel = () => {
       for (const [id, middle] of middles) {
         const text = regionName(id);
-        if (text === middle.text) continue;
         middle.text = text;
         if (!middle.label) continue;
         const { material, userData } = middle.label;

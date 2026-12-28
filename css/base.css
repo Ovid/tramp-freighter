@@ -35,10 +35,22 @@
   background: var(--fill-hover);
 }
 
-/* Chinese has no italics: a browser slants the upright characters, which reads
-   badly. Latin letters keep their real italics. */
-:lang(zh) {
+/* Chinese and Japanese have no italics: a browser slants the upright characters,
+   which reads badly. Latin letters keep their real italics. */
+:lang(zh),
+:lang(ja) {
   font-synthesis-style: none;
+}
+
+/* Japanese may break between any two characters. This keeps phrases whole
+   where the browser can find them, and small kana off the start of a line. It
+   is on the root, to be inherited: :lang(ja) alone would match every element
+   and beat a component's class. A wrap of "anywhere" here would let a flex row
+   squeeze its buttons until an amount breaks inside the number. */
+:root:lang(ja) {
+  word-break: auto-phrase;
+  overflow-wrap: break-word;
+  line-break: strict;
 }
 
 /* Capitals change nothing in Chinese but the Greek letter in a star's name */

@@ -132,7 +132,7 @@
 }
 
 .repair-btn {
-  padding: 10px 12px;
+  padding: 10px 8px;
   background-color: var(--bg-button);
   color: var(--color-primary);
   border: 1px solid var(--border-primary);
@@ -423,11 +423,4 @@
 .cannibalize-btn:hover:not(:disabled) {
   background-color: var(--color-warning) !important;
   color: var(--color-black) !important;
-}
-
-/* --breakpoint-mobile */
-@media (max-width: 600px) {
-  .panel h2 {
-    word-break: break-word;
-  }
 }

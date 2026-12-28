@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_NPCS, FATHER_OKONKWO } from '@game/data/npc-data.js';
 
 import { FAMILIAR, FORMAL } from '../indonesian-address.js';
+import { JA_PLAIN, JA_POLITE } from '../japanese-address.js';
 import { playerLineKeys } from '../player-lines.js';
 import { TRANSLATIONS } from '../translations.js';
 
@@ -47,6 +48,12 @@ const ADDRESS = {
     quotes: ['“', '”'],
     formal: FORMAL,
     familiar: FAMILIAR,
+  },
+  // Politeness is in the verb, not in a word for "you"
+  ja: {
+    quotes: ['「', '」'],
+    formal: JA_POLITE,
+    familiar: JA_PLAIN,
   },
   'zh-Hans': {
     quotes: ['“', '”'],
@@ -131,6 +138,87 @@ describe('forms of address in Indonesian', () => {
     'does not count %s',
     (text) => expect(text).not.toMatch(FAMILIAR)
   );
+});
+
+describe('forms of address in Japanese', () => {
+  it.each([
+    'そうです。',
+    '行きますか？',
+    '知りません',
+    'お待ちください。',
+    '始めましょう',
+    'ございました。',
+    'いらっしゃいませ。',
+    '言っていましたね。',
+    'いい走りでしたよ。',
+    'お待ちくださいね。',
+    'そうですよね。',
+    '行きましたの？',
+  ])('counts %s as polite and not plain', (text) => {
+    expect(text).toMatch(JA_POLITE);
+    expect(text).not.toMatch(JA_PLAIN);
+  });
+
+  it.each([
+    'そうだ。',
+    '行くよ。',
+    '見てくれ！',
+    'お前か',
+    '君の船',
+    '何が要る？',
+    'いいか？',
+    '危ないぞ',
+    '分かってるな？',
+    'そうなんだ。',
+    '行くんだ。',
+    'もう行った？',
+    '何が要らない？',
+    'もう話したか？',
+    '一人でいるのか？',
+    '行ったよ。',
+    '来たな。',
+    'もう着いたぞ。',
+    'いいね。',
+    '行くね。',
+    'だよね。',
+    'するの？',
+    '行ったの？',
+    '大丈夫か？',
+    '飲むか？',
+    '行こうか？',
+    '昔のままだ。',
+    'あなただ。',
+    'ますます危険だ。',
+  ])('counts %s as plain and not polite', (text) => {
+    expect(text).toMatch(JA_PLAIN);
+    expect(text).not.toMatch(JA_POLITE);
+  });
+
+  it.each([
+    '目を覚ます。',
+    'まだ。',
+    '返済。今日。',
+    '本を読んだ。',
+    'はい？',
+    'あなた？',
+    'また？',
+    'またね。',
+    'どうぞ。',
+    'あなたの？',
+    '何か？',
+    'どなたか？',
+    '今はまだ。',
+    '子供ですら知っている。',
+  ])('counts %s as neither', (text) => {
+    expect(text).not.toMatch(JA_PLAIN);
+    expect(text).not.toMatch(JA_POLITE);
+  });
+
+  it('checks the ending of every quoted passage, not only the last', () => {
+    expect(
+      speech('「行くよ」田中は船を見る。「行きます」', ADDRESS.ja.quotes)
+    ).toMatch(JA_PLAIN);
+  });
 });
 
 describe.each(Object.entries(ADDRESS))('forms of address in %s', (lang, r) => {

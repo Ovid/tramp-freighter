@@ -625,6 +625,7 @@
   "LABEL_CONFIG": {
     "maxFontSize": 18,
     "fontFamily": "ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace",
+    "fontFamilyJapanese": "ui-monospace, 'SF Mono', Menlo, Consolas, 'Hiragino Sans', Meiryo, 'Noto Sans CJK JP', monospace",
     "color": "#ffffff",
     "outlineColor": "rgba(0, 0, 0, 0.85)",
     "outlineWidth": 4,

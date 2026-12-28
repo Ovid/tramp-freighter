@@ -241,7 +241,7 @@
 .stack-info {
   flex: 1;
   /* min-width, not flex-basis: the mobile column would read a basis as height */
-  min-width: 260px;
+  min-width: min(260px, 100%);
 }
 
 .stack-name {
@@ -395,10 +395,6 @@
 
 /* --breakpoint-mobile */
 @media (max-width: 600px) {
-  .panel h2 {
-    word-break: break-word;
-  }
-
   .good-actions {
     flex-wrap: wrap;
   }

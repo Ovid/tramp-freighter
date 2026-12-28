@@ -10,6 +10,7 @@ import {
   REPUTATION_BOUNDS,
   NPC_BENEFITS_CONFIG,
 } from '../../src/game/constants/npcs.js';
+import { LOCALES, setLocale, withParams } from '@i18n/index.js';
 
 const LENDERS = {
   CAPTAIN_VASQUEZ_DIALOGUE,
@@ -35,6 +36,41 @@ describe('Lender loan reminders', () => {
       const text = dialogue.greeting.text(REPUTATION_BOUNDS.WARM_MIN, context);
       expect(text).toMatch(/\b1 day\b/);
       expect(text).not.toMatch(/\b1 days\b/);
+    }
+  );
+
+  const { LOAN_REPAYMENT_DEADLINE, LOAN_REMINDER_DAYS } = NPC_BENEFITS_CONFIG;
+  const DAYS_SINCE_LOAN = {
+    owed: LOAN_REPAYMENT_DEADLINE - LOAN_REMINDER_DAYS - 1,
+    'due soon': LOAN_REPAYMENT_DEADLINE - 1,
+    'due today': LOAN_REPAYMENT_DEADLINE,
+  };
+
+  describe.each(Object.entries({ RUSTY_RODRIGUEZ_DIALOGUE, WHISPER_DIALOGUE }))(
+    '%s',
+    (_name, dialogue) => {
+      it.each(Object.entries(DAYS_SINCE_LOAN))(
+        'puts a loan that is %s in its own paragraph in every language',
+        (_status, daysElapsed) => {
+          const greeting = (npcState) =>
+            dialogue.greeting.text(REPUTATION_BOUNDS.WARM_MIN, {
+              npcState,
+              daysElapsed,
+              karma: 0,
+              factionReps: { civilians: 0, authorities: 0, outlaws: 0 },
+            });
+          for (const lang of Object.keys(LOCALES)) {
+            setLocale(lang);
+            for (const form of ['tu', 'vous']) {
+              withParams({ register: form, captainRegister: form }, () => {
+                const plain = greeting({ loanAmount: null, loanDay: null });
+                const reminded = greeting({ loanAmount: 500, loanDay: 0 });
+                expect(reminded.startsWith(`${plain}\n\n`), lang).toBe(true);
+              });
+            }
+          }
+        }
+      );
     }
   );
 });

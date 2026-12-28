@@ -1751,3 +1751,90 @@ Rejected in part:
 7. **Spec Compliance (A) 2**, docs/specs/ship-personality/requirements.md:68, :144-148 (S4)
    - Claim: the branch made the blank-name rules (4.3 and 10.4) stale, and the requirements should be rewritten.
    - Reason: main's dialog already refused a blank name. It is the spec of a finished feature, so a note is enough.
+
+## ovid/japanese @ 25c66b08 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-japanese-2026-12-28-12-48-50-25c66b08.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec B, finding 8 | `tutorial.js:12` (`tutorial.replay`), `components.js:34` (`components.errorBoundary.reload`) | Two button labels are longer than they need to be | Both are correct translations ("Replay tutorial", "Reload Application"). The finding only compares text widths; nothing was rendered, and no overflow or bad wrap was shown. It is a preference. |
+| Language (ja), finding 10 | `game-ship.js:84` (`game.ship.failure.hullBreach`), `danger.js:284` (`danger.failure.breachDescription`) | 貨物室の空気が宇宙に噴き出しました narrows the loss to air | The English is "the hold vented to space", which is literally that. The current text is also correct, and `danger.failure.breachEffects` (`danger.js:287`) states the cargo loss. |
+| Language (ja), finding 16 | `game-npc.js:29` (`game.mission.cole.cole_passenger.offer`, polite branch) | 友人を一人、乗せていただきます doesn't say who carries the friend | 〜ていただきます is a standard firm "you will do this for me". It suits Cole's cold politeness, and the context (his friend, the captain's ship, a job offer) settles who carries whom. The current text is also correct. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic A 1, Error A 1 | `css/base.css:51` | Main proposal: `break-word` in the bare `:lang(ja)` rule, with `anywhere` on the specific items | `:lang(ja)` would beat a one-class `.upgrade-name { overflow-wrap: anywhere }`, and upgrade names overflow by 24-25 px at 320 px. The rule must move to `:root:lang(ja)`. |
+| Logic A 1, Error A 1, Contract A 1 | `css/base.css:51`, `.finance-btn` | Alternative: exempt only the finance buttons and keep `anywhere` global | It fixes the buttons but leaves min-content at one character everywhere else. |
+| Spec A 1 | `docs/adding-a-language.md:464-468`, `SystemPanel.module.css:131` | Fix: add `overflow-wrap: normal` beside `keep-all` on each label | It treats each label separately. Moving the global rule to the root with `break-word` removes the cause. The guide update from this finding is kept in I1. |
+| Spec B 3, Language (ja) 6 | `danger.js:45, 65, 153, 154, 196, 209, 212, 215, 223, 225, 231, 320, 390`; `trade.js:46, 48` | からの is needed in the compact labels too | As a label or before a number (当局の評判−5), the short form is normal and clear. Spec B itself says these can stay. |
+| Spec A 3, Spec B 5 | `dialogue-station.js:144` | Change Zara's line to 兄さん / 姉さん | The English is a joking "boss man / boss lady", and the current words fit it. The guide is what needs the exception. |
+| Spec B 2 | `matrix.js:60-61` | Severity Important, the length argument, and 依存先 / 依存元 as the fix | It affects only the code viewer. Length alone is not a bug. 依存元 is itself ambiguous. |
+| Spec B 7 | `upgrades.js:39` onward | Alternative fix: change the strings to です・ます | Plain item text is standard in Japanese games. Only the guide needs the change. |
+
+## ovid/japanese @ 95f8f9f8 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-japanese-2026-12-28-13-13-34-95f8f9f8.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Contract A, finding 2 | `css/variables.css:206-210`; `src/components/LanguageSelect.jsx:16-20`; `src/components/CustomSelect.jsx:296` | The picker draws 日本語 in a Chinese font on other pages, and 简体中文 in a Japanese font on a Japanese page | Both labels were rendered with both font lists on macOS. At 16 px they look the same, and at 60 px the difference is barely visible. Every character is correct and readable. |
+| Spec A, finding 1 | `docs/adding-a-language.md:99-105`; `missions.js` (`passenger.fullName.eastAsian`); `src/game/mission-text.js:140-147` | The 田中 `select` contradicts ADR 0019 and `CLAUDE.md`, and the guide's reason is only partly true | It is the author's recorded decision after the last review. The guide names the ADR and says why the case is safe, and `passenger-names.test.js` pins 田中ジュン. The reason holds: `i18n-catalogs.test.js` requires the English placeholders, so an id needs one in every language or a new exemption. |
+| Spec B, finding 1 | `src/i18n/locales/ja/npcs.js:6`; `dialogue-traders.js:137, 184, 187`; `docs/adding-a-language.md:75, 99-100` | ウェイ・チェン should be チェン・ウェイ, or the guide should limit the surname-first rule | The guide's NPC row records ウェイ・チェン as the choice, and the surname-first rule is in the passage on generated passenger names. A katakana name in Western order with a dot is normal for a character known by an English-order name. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic A, finding 2 | `i18n-japanese-glossary.test.js:95` | Widening only the lookahead catches `tu {行くわ}` | く isn't in the class before わ. The fix in S2 widens that class too. |
+| Logic A, finding 3; Error A, finding 1 | `tests/japanese-address.js:22-24` | Their separate patterns | Replaced by one merged pattern, which also fixes また？ and どうぞ。 |
+| Contract A, finding 1 | `TradePanel.module.css:399` | Alternative fix: `overflow-wrap: anywhere` | Not needed. With the rule deleted, nothing overflows in any language from 320 to 430 px. |
+| Error B, finding 1 | `dialogue-tanaka.js:192` (`stage2Done`) | Change its つ to 個 for consistency | The value is always 5, and 5つ is correct. |
+| Language (ja), finding 2 | `story.js:8, 10` | 15の星系 and 30の星系 are wrong | Both are normal Japanese at 10 and above. A change there is only for consistency. |
+
+## ovid/japanese @ 399f3db5 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-japanese-2026-12-28-13-46-32-399f3db5.md`
+
+Rejected outright: none.
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic B, finding 1 | `src/game/data/dialogue/captain-vasquez.js:76-107` | The example that joins Vasquez's `metBefore` greeting with `goodKarma` | The code never makes that pair: `metBefore` is used only below warm, and `goodKarma` only at warm or better. The `warm`, `friendly`, and `family` greetings do show the fault. |
+| Logic B, finding 1 | `src/game/data/dialogue/whisper.js:62-90` | Whisper has the fault at warm or better | Only the `warm` greeting ends in ？. `friendly` and `trusted` end in 。 and join correctly. |
+| Logic B, finding 1; Error A, finding 2 | `dialogue.faction.karma.*`, `dialogue.faction.attitude.*` in the other catalogs | Fix: drop the leading space in every catalog | With `trim()` in `joinSentences()`, the other seven languages stay the same, and no catalog or existing test has to change. |
+| Logic A, finding 2; Contract A, finding 1; Spec A, finding 1 | `docs/adding-a-language.md:596-599` | Alternative fix: narrow the wording to "compares `getLocale()` with one language" | It leaves `css/base.css` out of a table that claims to list every such file. One pattern and one row fix both. |
+| Logic A, finding 2; Contract A, finding 1 | `tests/unit/i18n-language-guide.test.js:25-26` | The pattern also misses `locale === 'ja'`, `useLocale() === 'ja'`, and `getLocale() !== 'ja'` | True, but no file in `src/` has any of these today. S1's fix adds the first one only to `src/i18n/index.js`, which already has a row. |
+| Spec B, finding 1 | `docs/adding-a-language.md:78` | Alternative fix: record the exception in the guide and make the other lines match it | It would change eight correct lines to suit two. |
+| Language (ja), finding 2 | `src/i18n/locales/ja/dialogue-tanaka.js:297` | The polite wording `…目をしておいでです` | It is old-fashioned beside its siblings, which use いらっしゃる. The report uses `していらっしゃいます`. |
+
+## ovid/japanese @ 898fe435 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-japanese-2026-12-28-14-39-03-898fe435.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec B, finding 1; Language (ja), finding 1 | `danger.js:45, 65, 154, 155, 197, 210, 213, 216, 224, 226, 232, 321, 391`; `trade.js:46, 48` | 当局の評判−5 must be 当局からの評判−5, and the fence button contradicts its accessible label | Decided at 25c66b08 for the same lines, and nothing here is new. That report already cited the accessible label as the right form for a sentence. These lines are labels or fragments that end in a number, not sentences such as 評判が悪い. The visible and spoken fence texts differ in the same way in English. The glossary pattern stops at が and を because only a sentence can be misread. |
+| Language (ja), finding 2 | `dialogue-tanaka.js:296-297`, `dialogue.faction.karma.veryBad.lawful` | 厄介事を抱えた目 sounds sympathetic; use 厄介事を起こしそうな目 | The current wording is also correct. The English can mean "troubled" too. Spanish, French, and Portuguese keep the image of the eyes; German, Indonesian, and Chinese choose the wary sense. 厄介事 is bad business, not sorrow, so someone who carries it is someone to be wary of. The line was reworded one commit ago on the last review's advice. |
+| Language (ja), finding 3 | `dialogue-cole.js:199`, `dialogue.okonkwo_ross154.help.whatHelp` | どんな助けをしてくれるの isn't natural | It is grammatical, has the right meaning, and suits both registers. 力になる is smoother, but that is a preference. |
+| Spec B, finding 3 | `dialogue-cole.js:73, 49`, `defiant_response.neutral`, `debt_talk.high` | Plain sentences in Cole's formal text must become です・ます | The report at 25c66b08 asked for `そちらは私に借金がある。` in both branches. Cole's data asks for "short clipped sentences" (`npc-data.js:59`), and polite sentences surround them. |
+| Spec B, finding 4 | `dialogue-tanaka.js:13`, `greeting.vasquezUnderstood` | The captain's polite line must say バスケス船長, not バスケス | Yuki Tanaka, whom the captain is answering, says plain バスケス in her own polite lines. Repeating the name as she says it is correct. The guide's さん rule is about the captain's name. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic A, finding 1 | `tests/japanese-address.js:26` | Its replacement for the か pattern | Its list of exceptions lacks 確, なぜ, なに, どちら, ほか, and いくつ, and it also matches か before a space, 。, or the end of the text. The report's version needs か？. |
+| Logic A, finding 2 | `rusty-rodriguez.js:54`, `whisper.js:105` | Move `\n\n` from the messages into the code | The code and catalogs are right; only the guide is wrong. |
+| Spec A, finding 1; Contract A, finding 1 | `docs/adding-a-language.md:259-263` | That this branch caused the `loanOwed` error | It is on `main`, so it is out of scope, as `e5143d94`. |
+| Spec B, finding 2 | `ja/hud.js:10` | Alternative fix: take out the space, or use ： | The space keeps the name apart from the number, and the test records it as deliberate. |

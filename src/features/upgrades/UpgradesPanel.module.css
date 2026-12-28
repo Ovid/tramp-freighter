@@ -94,6 +94,8 @@
   color: var(--color-primary);
   font-size: var(--font-size-xlarge);
   font-weight: bold;
+  /* A long Japanese name has no space to break at */
+  overflow-wrap: anywhere;
 }
 
 .upgrade-warning-symbol {
