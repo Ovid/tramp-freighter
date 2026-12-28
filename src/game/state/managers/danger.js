@@ -82,9 +82,10 @@ export const ENCOUNTER_RISK_EVENTS = Object.freeze([
 ]);
 
 /**
- * `destroys` could lose the ship at once. `leads_to_loss` could lose it on the
- * combat screen: for a fight, to Return Fire; for a failed escape, when no
- * choice there is sure to spare it.
+ * `destroys` could lose the ship at once, or for a fight, to Return Fire even
+ * when it succeeds. `leads_to_loss` could lose it on the combat screen: for a
+ * fight, to a failed Return Fire; for a failed escape, when no choice there is
+ * sure to spare it.
  * @typedef {'destroys' | 'leads_to_loss'} ChoiceRisk
  */
 
@@ -505,9 +506,13 @@ export class DangerManager extends BaseManager {
 
     /** @type {Record<string, ChoiceRisk>} */
     const risks = {};
+    const { evasive, returnFire } = this.capabilities.getCombatHullDamage();
     // Even with cargo to dump: the card shows what Return Fire would take
-    if (this._combatRisks(have).return_fire) risks.fight = 'leads_to_loss';
-    const { evasive } = this.capabilities.getCombatHullDamage();
+    if (systemLostTo({ hull: returnFire.success }, have)) {
+      risks.fight = 'destroys';
+    } else if (this._combatRisks(have).return_fire) {
+      risks.fight = 'leads_to_loss';
+    }
     if (this._combatRisks(have)[PIRATE_CHOICE_ALIASES.flee]) {
       risks.flee = 'destroys';
     } else if (

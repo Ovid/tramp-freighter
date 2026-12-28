@@ -88,6 +88,11 @@ describe('getChoiceRisks', () => {
     }
   });
 
+  it('does not imply that a won fight is safe when it is not', () => {
+    expect(risks({ hull: 10 })).toMatchObject({ fight: 'destroys' });
+    expect(risks({ hull: 11 })).toMatchObject({ fight: 'leads_to_loss' });
+  });
+
   it('warns when a failed flee would leave no sure way out', () => {
     expect(risks({ hull: 40, cargo: [] })).toEqual({ flee: 'leads_to_loss' });
     expect(risks({ hull: 40 })).toEqual({});
