@@ -1751,3 +1751,27 @@ Rejected in part:
 7. **Spec Compliance (A) 2**, docs/specs/ship-personality/requirements.md:68, :144-148 (S4)
    - Claim: the branch made the blank-name rules (4.3 and 10.4) stale, and the requirements should be rewritten.
    - Reason: main's dialog already refused a blank name. It is the spec of a finished feature, so a note is enough.
+
+## ovid/japanese @ 25c66b08 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-japanese-2026-12-28-12-48-50-25c66b08.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec B, finding 8 | `tutorial.js:12` (`tutorial.replay`), `components.js:34` (`components.errorBoundary.reload`) | Two button labels are longer than they need to be | Both are correct translations ("Replay tutorial", "Reload Application"). The finding only compares text widths; nothing was rendered, and no overflow or bad wrap was shown. It is a preference. |
+| Language (ja), finding 10 | `game-ship.js:84` (`game.ship.failure.hullBreach`), `danger.js:284` (`danger.failure.breachDescription`) | 貨物室の空気が宇宙に噴き出しました narrows the loss to air | The English is "the hold vented to space", which is literally that. The current text is also correct, and `danger.failure.breachEffects` (`danger.js:287`) states the cargo loss. |
+| Language (ja), finding 16 | `game-npc.js:29` (`game.mission.cole.cole_passenger.offer`, polite branch) | 友人を一人、乗せていただきます doesn't say who carries the friend | 〜ていただきます is a standard firm "you will do this for me". It suits Cole's cold politeness, and the context (his friend, the captain's ship, a job offer) settles who carries whom. The current text is also correct. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic A 1, Error A 1 | `css/base.css:51` | Main proposal: `break-word` in the bare `:lang(ja)` rule, with `anywhere` on the specific items | `:lang(ja)` would beat a one-class `.upgrade-name { overflow-wrap: anywhere }`, and upgrade names overflow by 24-25 px at 320 px. The rule must move to `:root:lang(ja)`. |
+| Logic A 1, Error A 1, Contract A 1 | `css/base.css:51`, `.finance-btn` | Alternative: exempt only the finance buttons and keep `anywhere` global | It fixes the buttons but leaves min-content at one character everywhere else. |
+| Spec A 1 | `docs/adding-a-language.md:464-468`, `SystemPanel.module.css:131` | Fix: add `overflow-wrap: normal` beside `keep-all` on each label | It treats each label separately. Moving the global rule to the root with `break-word` removes the cause. The guide update from this finding is kept in I1. |
+| Spec B 3, Language (ja) 6 | `danger.js:45, 65, 153, 154, 196, 209, 212, 215, 223, 225, 231, 320, 390`; `trade.js:46, 48` | からの is needed in the compact labels too | As a label or before a number (当局の評判−5), the short form is normal and clear. Spec B itself says these can stay. |
+| Spec A 3, Spec B 5 | `dialogue-station.js:144` | Change Zara's line to 兄さん / 姉さん | The English is a joking "boss man / boss lady", and the current words fit it. The guide is what needs the exception. |
+| Spec B 2 | `matrix.js:60-61` | Severity Important, the length argument, and 依存先 / 依存元 as the fix | It affects only the code viewer. Length alone is not a bug. 依存元 is itself ambiguous. |
+| Spec B 7 | `upgrades.js:39` onward | Alternative fix: change the strings to です・ます | Plain item text is standard in Japanese games. Only the guide needs the change. |
