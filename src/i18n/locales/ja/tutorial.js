@@ -10,7 +10,7 @@ const JA = {
   'tutorial.shrink': 'チュートリアルをたたむ',
   'tutorial.expand': 'チュートリアルを表示',
   'tutorial.replay': 'チュートリアルをもう一度見る',
-  'tutorial.openBar': '先に、画面上部のバーを開いてください。',
+  'tutorial.openBar': 'まず、画面上部のバーを開いてください。',
   'tutorial.closePanel':
     'この画面を閉じてから、画面上部のバーを開いてください。',
   'tutorial.closePanelFirst': '先に、この画面を閉じてください。',

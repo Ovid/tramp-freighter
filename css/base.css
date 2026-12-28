@@ -43,9 +43,12 @@
 }
 
 /* Japanese may break between any two characters. This keeps phrases whole
-   where the browser can find them, and small kana off the start of a line. */
+   where the browser can find them, and small kana off the start of a line.
+   A phrase wider than its box, such as a long upgrade name on a phone, still
+   breaks. */
 :lang(ja) {
   word-break: auto-phrase;
+  overflow-wrap: anywhere;
   line-break: strict;
 }
 
