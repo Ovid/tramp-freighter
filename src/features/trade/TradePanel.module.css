@@ -241,7 +241,7 @@
 .stack-info {
   flex: 1;
   /* min-width, not flex-basis: the mobile column would read a basis as height */
-  min-width: 260px;
+  min-width: min(260px, 100%);
 }
 
 .stack-name {
