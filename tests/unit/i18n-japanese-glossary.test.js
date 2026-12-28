@@ -44,6 +44,14 @@ const REJECTED = [
   // An X with 評判が悪い has a bad name of its own
   [/(?<!から)の評判[がを]/u, 'からの評判 (standing with someone)'],
   [/網羅率/u, 'カバレッジ (coverage)'],
+  // つ has no zero and stops at nine
+  [
+    /number\}つ/u,
+    '個 (a count of things)',
+    ['dialogue.tanaka_barnards.greeting.line.stage2Done'],
+  ],
+  // 5の星系 can read as star system number 5
+  [/number\}の星系/u, 'か所 (a count of systems)'],
   // Internet slang dates quickly and other readers may not know it
   [/ガチ|エモい|草生え|ワンチャン/u, 'plain wording'],
 ];

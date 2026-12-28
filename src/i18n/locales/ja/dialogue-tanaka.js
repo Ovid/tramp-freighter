@@ -191,7 +191,7 @@ const JA = {
   'dialogue.tanaka_barnards.greeting.line.stage2Done':
     '{register, select, tu {「サンプル{needed, number}つ、全部見つけたのね。見事だわ」} other {「サンプル{needed, number}つ、すべて見つけたのですね。お見事です」}}田中は丁寧に調べていく。{register, select, tu {「同位体比は完璧。先へ進めるわ」} other {「同位体比は完璧です。先へ進めます」}}',
   'dialogue.tanaka_barnards.greeting.line.stage2Progress':
-    '{register, select, tu {「エキゾチック物質はまだ捜索中。サンプルは今のところ{needed, number}つのうち{found, number}つ」} other {「エキゾチック物質はまだ捜索中です。サンプルは今のところ{needed, number}つのうち{found, number}つです」}}計器を確かめる。{register, select, tu {「太陽系から{distance, number}光年より先のステーションを探し続けて」} other {「太陽系から{distance, number}光年より先のステーションを探し続けてください」}}',
+    '{register, select, tu {「エキゾチック物質はまだ捜索中。サンプルは今のところ{needed, number}個のうち{found, number}個」} other {「エキゾチック物質はまだ捜索中です。サンプルは今のところ{needed, number}個のうち{found, number}個です」}}計器を確かめる。{register, select, tu {「太陽系から{distance, number}光年より先のステーションを探し続けて」} other {「太陽系から{distance, number}光年より先のステーションを探し続けてください」}}',
   'dialogue.tanaka_barnards.greeting.line.stage1Claimed':
     '{register, select, tu {「ドライブの改造は問題なく持ちこたえているわ」} other {「ドライブの改造は問題なく持ちこたえています」}}計器の表示を指で叩く。{register, select, tu {「また頼みたい仕事があるの」} other {「またお願いしたい仕事があります」}}',
   'dialogue.tanaka_barnards.greeting.line.stage1Done':

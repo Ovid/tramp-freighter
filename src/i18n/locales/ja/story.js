@@ -3,11 +3,11 @@
 /** @type {Partial<Record<import('../en/index.js').MessageKey, string>>} */
 const JA = {
   'achievement.exploration_1.name': '最初の一歩',
-  'achievement.exploration_1.description': '{target, number}の星系を訪れる',
+  'achievement.exploration_1.description': '星系を{target, number}か所訪れる',
   'achievement.exploration_2.name': '道を拓く者',
-  'achievement.exploration_2.description': '{target, number}の星系を訪れる',
+  'achievement.exploration_2.description': '星系を{target, number}か所訪れる',
   'achievement.exploration_3.name': '星図を描く者',
-  'achievement.exploration_3.description': '{target, number}の星系を訪れる',
+  'achievement.exploration_3.description': '星系を{target, number}か所訪れる',
   'achievement.exploration_4.name': '銀河の放浪者',
   'achievement.exploration_4.description': '到達できる星系をすべて訪れる',
   'achievement.trading_1.name': '小銭稼ぎ',
