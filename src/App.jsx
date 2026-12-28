@@ -610,19 +610,22 @@ export default function App({ devMode = false }) {
                   />
                 )}
 
-                <nav aria-label={t('app.hudLabel')}>
-                  <HUD
-                    compact={compactHud}
-                    onDock={handleDock}
-                    onSystemInfo={handleOpenSystemInfo}
-                    panelActive={
-                      activePanel !== null ||
-                      viewMode === VIEW_MODES.ENCOUNTER ||
-                      lossOnScreen !== null ||
-                      showSystemPanel
-                    }
-                  />
-                </nav>
+                {/* From the start of the flight, or it would show the
+                    rescue's bill before the ship is lost */}
+                {!shipLoss && (
+                  <nav aria-label={t('app.hudLabel')}>
+                    <HUD
+                      compact={compactHud}
+                      onDock={handleDock}
+                      onSystemInfo={handleOpenSystemInfo}
+                      panelActive={
+                        activePanel !== null ||
+                        viewMode === VIEW_MODES.ENCOUNTER ||
+                        showSystemPanel
+                      }
+                    />
+                  </nav>
+                )}
                 <RumorAlert />
 
                 <main id="main-content" ref={mainRef} tabIndex={-1}>

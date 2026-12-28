@@ -102,6 +102,27 @@ describe('the loss screen', () => {
     expect(heading('Rescued')).toBeInTheDocument();
   });
 
+  it('hides the HUD from the start of the flight until the rescue is over', async () => {
+    const hud = () => screen.queryByRole('navigation', { name: 'Game HUD' });
+    continueGame();
+    expect(hud()).toBeInTheDocument();
+    act(() => game.updateShipCondition(6, 100, 100));
+    let finish;
+    act(() => {
+      finish = holdJump(game);
+    });
+
+    // It would show the tow, the days, and the empty hold before the loss
+    expect(hud()).toBeNull();
+
+    await act(async () => {
+      await finish();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+    expect(hud()).toBeInTheDocument();
+  });
+
   it('replaces the outcome of the encounter that lost the ship', () => {
     continueGame();
     loseToCustoms();

@@ -57,7 +57,7 @@ export function ShipLossScreen({ loss, onContinue, onReturnToTitle }) {
   const t = useT();
   /** @type {import('react').RefObject<HTMLDivElement>} */
   const screenRef = useRef(null);
-  // The HUD and the map are still there behind it
+  // The map is still there behind it
   useFocusTrap(screenRef);
   const { rescue } = loss;
   const system = starName(loss.systemId);

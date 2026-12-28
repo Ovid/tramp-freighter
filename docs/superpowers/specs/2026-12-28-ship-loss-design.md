@@ -114,7 +114,7 @@ The × button goes from the first pirate screen, the combat screen, and the nego
 
 ### When the ship is lost
 
-One new full screen serves both modes. After a jump it appears when the animation ends, as encounters do. The flight stops at a random point well short of the destination, with no arrival effect. It replaces the encounter's outcome panel.
+One new full screen serves both modes. After a jump it appears when the animation ends, as encounters do. The flight stops at a random point well short of the destination, with no arrival effect. The HUD is hidden from the start of that flight, or it would show the rescue's bill before the loss. It replaces the encounter's outcome panel.
 
 **Normal, the rescue:** what failed and where, an itemized list of what was lost, and a button to continue.
 
