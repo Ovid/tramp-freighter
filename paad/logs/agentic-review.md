@@ -1678,3 +1678,18 @@ Rejected in part:
 2. **Contract & Integration (B) 1**, app.js:45 `app.encounterOutcome.crewEscalates` (S3)
    - Claim: "Gagal: awak perompak makin ganas: Kuat (…)" runs two colons together.
    - Reason: the second colon introduces the new level after a full clause, so the sense is clear. German is built the same way.
+
+## ovid/indonesian @ d6c3e6c2 — 2026-12-28
+
+Report: `paad/code-reviews/ovid-indonesian-2026-12-28-10-02-57-d6c3e6c2.md`
+
+No finding was rejected outright.
+
+Rejected in part:
+
+1. **Logic & Correctness (A) F1 and Error Handling & Edge Cases (A) F2**, `danger.combat.returnFireFailureJobs` and `danger.inspection.hiddenPenalty` (S1), the fix
+   - Claim: replace the colon before `{jobs}` with a dash and change nothing else.
+   - Reason: after a list with commas, the dash can seem to explain the whole list, and the debt would still follow the last job's cost. The report has a semicolon, the dash, and the debt beside the fine.
+2. **Logic & Correctness (A) F1 and Error Handling & Edge Cases (A) F2**, the same keys in the six older languages
+   - Claim: one fault of this branch, across seven catalogs.
+   - Reason: those lines are older than the branch, and it doesn't change how they behave. They are out of scope, as `9b180fd9`.

@@ -25,3 +25,21 @@ Roll each day from oldDays + 1 to newDays, then lower the chances with make bala
 - **First seen:** 2026-12-25 on branch `ovid/uat` at `e95cfb48`
 - **Last seen:** 2026-12-25 on branch `ovid/uat` at `e95cfb48`
 - **Severity:** Suggestion
+
+## `9b180fd9` — Return Fire and hidden-cargo previews put a job title after a second colon in six languages
+- **File (at first sighting):** `src/i18n/locales/en/danger.js:50`
+- **Symbol:** `danger.combat.returnFireFailureJobs`
+- **Bug class:** Logic
+- **Description:**
+```text
+danger.combat.returnFireFailureJobs and danger.inspection.hiddenPenalty end in "jobs failed: {jobs}", and a job title has a colon of its own: "jobs failed: Cargo Run: Ore to Sirius". Same in de, es, fr, pt-BR, and zh-Hans. The result screen uses a dash. In hiddenPenalty the debt clause also follows the last job's cost, though the debt comes from the fine.
+```
+- **Suggested fix:**
+```text
+In every catalog, write "; jobs failed — {jobs}" with the language's own dash and semicolon spacing, and in hiddenPenalty move the hasDebt clause to just after the fine. Add both keys to BESIDE_COLON in tests/unit/i18n-catalogs.test.js, and update the three tests that pin "jobs failed:". Do it together with the Indonesian lines, or the check fails.
+```
+- **Confidence:** Medium
+- **Found by:** Logic & Correctness, Error Handling & Edge Cases (`claude-opus-5-6`)
+- **First seen:** 2026-12-28 on branch `ovid/indonesian` at `d6c3e6c2`
+- **Last seen:** 2026-12-28 on branch `ovid/indonesian` at `d6c3e6c2`
+- **Severity:** Suggestion
