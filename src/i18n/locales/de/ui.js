@@ -8,6 +8,7 @@ const DE = {
   'view.orbit': 'Sternenkarte',
   'view.station': 'Station',
   'view.encounter': 'Begegnung',
+  'view.shipLost': 'Schiff verloren',
   'view.pavonisRun': 'Pavonis-Flug',
   'view.epilogue': 'Epilog',
   'title.continueGame': 'Spiel fortsetzen',

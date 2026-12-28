@@ -7,6 +7,7 @@ const ZH_HANS = {
   'view.orbit': '星图',
   'view.station': '空间站',
   'view.encounter': '遭遇',
+  'view.shipLost': '飞船失事',
   'view.pavonisRun': '孔雀座之行',
   'view.epilogue': '尾声',
   'title.continueGame': '继续游戏',

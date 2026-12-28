@@ -315,18 +315,19 @@ describe('station panels fit a 375px phone', () => {
     );
   });
 
+  const STATS = 'src/components/CareerStats.module.css';
+
   it('Epilogue: a statistic wraps and the panel can shrink to the phone', () => {
     const css = 'src/features/endgame/Epilogue.module.css';
     expect(rule(css, 'epilogue-panel')).toMatch(/min-width:\s*0/);
-    expect(rule(css, 'stat-row')).toMatch(/flex-wrap:\s*wrap/);
+    expect(rule(STATS, 'stat-row')).toMatch(/flex-wrap:\s*wrap/);
   });
 
   // `gap` would also space the wrapped lines, leaving a blank line between a
   // long Spanish label and its value
   it('Epilogue: a wrapped value sits right under its label', () => {
-    const css = 'src/features/endgame/Epilogue.module.css';
-    expect(rule(css, 'stat-row')).toMatch(/column-gap:/);
-    expect(rule(css, 'stat-row')).not.toMatch(/(?<!column-)gap:/);
+    expect(rule(STATS, 'stat-row')).toMatch(/column-gap:/);
+    expect(rule(STATS, 'stat-row')).not.toMatch(/(?<!column-)gap:/);
   });
 
   // "Jefe de estación Kowalski ... Jefe de estación" needs about 620px, inside

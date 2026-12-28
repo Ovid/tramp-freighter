@@ -13,11 +13,10 @@ import {
 } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { gameDayToDate } from '@game/utils/date-utils.js';
-import { formatCredits } from '@game/utils/string-utils.js';
 import { useT } from '@hooks/useLocale.js';
 
 import { Button } from '@components/Button.jsx';
+import { CareerStats } from '@components/CareerStats.jsx';
 import { Portrait } from '@components/portraits/Portrait.jsx';
 import { getArtUrl } from '@components/portraits/portrait-url.js';
 import { CREDITS_CONFIG } from '@components/ui-config.js';
@@ -92,38 +91,7 @@ export function Epilogue({ onCreditsComplete }) {
         <div id="epilogue" className={styles.epilogue}>
           <div className={styles.epiloguePanel}>
             <h2>{t('endgame.epilogue.statsTitle')}</h2>
-            <div className={styles.statsGrid}>
-              <div className={styles.statRow}>
-                <span>{t('endgame.epilogue.finalDate')}</span>
-                <span>{gameDayToDate(stats.daysElapsed ?? 0)}</span>
-              </div>
-              <div className={styles.statRow}>
-                <span>{t('endgame.epilogue.systemsVisited')}</span>
-                <span>{stats.systemsVisited}</span>
-              </div>
-              <div className={styles.statRow}>
-                <span>{t('endgame.epilogue.creditsEarned')}</span>
-                <span>{formatCredits(stats.creditsEarned)}</span>
-              </div>
-              <div className={styles.statRow}>
-                <span>{t('endgame.epilogue.jobsCompleted')}</span>
-                <span>{stats.missionsCompleted}</span>
-              </div>
-              <div className={styles.statRow}>
-                <span>{t('endgame.epilogue.trustedNpcs')}</span>
-                <span>{stats.trustedNPCs}</span>
-              </div>
-              <div className={styles.statRow}>
-                <span>{t('endgame.epilogue.cargoHauled')}</span>
-                <span>
-                  {t('endgame.epilogue.units', { count: stats.cargoHauled })}
-                </span>
-              </div>
-              <div className={styles.statRow}>
-                <span>{t('endgame.epilogue.jumpsMade')}</span>
-                <span>{stats.jumpsCompleted}</span>
-              </div>
-            </div>
+            <CareerStats stats={stats} />
             <Button onClick={handleCreditsClick} disabled={isFading}>
               {t('endgame.epilogue.credits')}
             </Button>

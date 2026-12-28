@@ -12,9 +12,9 @@ describe('labels keep their distance from their values', () => {
   // "NPCs at Trusted or higher:" fills the row, and space-between alone would
   // leave its value pressed against the colon.
   it('epilogue stat rows have a gap', () => {
-    expect(
-      rule('src/features/endgame/Epilogue.module.css', '.stat-row')
-    ).toMatch(/gap:\s*\S+;/);
+    expect(rule('src/components/CareerStats.module.css', '.stat-row')).toMatch(
+      /gap:\s*\S+;/
+    );
   });
 
   // The row's gap already parts them, and a full-width colon adds a blank half

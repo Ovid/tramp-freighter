@@ -7,6 +7,7 @@ const JA = {
   'view.orbit': 'スターマップ',
   'view.station': 'ステーション',
   'view.encounter': '遭遇',
+  'view.shipLost': '船の喪失',
   'view.pavonisRun': 'パヴォニスへの航海',
   'view.epilogue': 'エピローグ',
   'title.continueGame': '続きから',

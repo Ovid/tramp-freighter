@@ -8,6 +8,7 @@ export default {
   'view.orbit': 'Starmap',
   'view.station': 'Station',
   'view.encounter': 'Encounter',
+  'view.shipLost': 'Ship Lost',
   'view.pavonisRun': 'Pavonis Run',
   'view.epilogue': 'Epilogue',
   'title.continueGame': 'Continue Game',

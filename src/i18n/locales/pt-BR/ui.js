@@ -7,6 +7,7 @@ const PT_BR = {
   'view.orbit': 'Mapa estelar',
   'view.station': 'Estação',
   'view.encounter': 'Encontro',
+  'view.shipLost': 'Nave perdida',
   'view.pavonisRun': 'Salto para Pavonis',
   'view.epilogue': 'Epílogo',
   'title.continueGame': 'Continuar jogo',

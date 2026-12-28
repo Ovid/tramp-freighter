@@ -7,6 +7,7 @@ const ID = {
   'view.orbit': 'Peta Bintang',
   'view.station': 'Stasiun',
   'view.encounter': 'Insiden',
+  'view.shipLost': 'Kapal Hilang',
   'view.pavonisRun': 'Pelayaran Pavonis',
   'view.epilogue': 'Epilog',
   'title.continueGame': 'Lanjutkan',
