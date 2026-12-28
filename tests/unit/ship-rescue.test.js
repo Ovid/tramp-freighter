@@ -385,6 +385,20 @@ describe('a saved ship loss', () => {
     expect(game.state.world.shipLoss).toEqual(saved.world.shipLoss);
   });
 
+  // Saves from older builds can hold a package without its job
+  it('is still there when it took a package that belonged to no job', () => {
+    const game = createRealGame({ seed: 'stray package' });
+    game.updateCargo([stack('sealed_package', 1)]);
+    game.shipLossManager.loseShip(LOST, game.shipLossManager.beginStep());
+    game.saveGame();
+
+    const reloaded = createRealGame();
+    expect(reloaded.loadGame()).not.toBeNull();
+    expect(reloaded.state.world.shipLoss.rescue.cargo).toEqual([
+      { good: 'sealed_package', qty: 1 },
+    ]);
+  });
+
   it.each([
     ['mode', 'easy'],
     ['system', 'galley'],

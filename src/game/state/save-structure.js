@@ -4,7 +4,6 @@
  */
 
 import { KARMA_CONFIG, PIRATE_PHASE_CHOICES } from '@game/constants/danger.js';
-import { BASE_PRICES } from '@game/constants/economy.js';
 import { GAME_MODES } from '@game/constants/game.js';
 import {
   REPAIR_CONFIG,
@@ -478,8 +477,8 @@ function isValidRescue(rescue) {
       rescue.cargo,
       (lost) =>
         isPlainObject(lost) &&
-        isNumber(lost.qty) &&
-        Object.hasOwn(BASE_PRICES, String(lost.good))
+        // The hold's own rule, as the entry was a stack there
+        findStackProblem({ ...lost, buyPrice: 0 }, 'cargo') === null
     ) &&
     isListOf(
       rescue.failedJobs,
