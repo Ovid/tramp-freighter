@@ -67,6 +67,18 @@ describe('useJumpValidation refreshes when what the preview reads changes', () =
     expect(hook.result.current.fuelCost).toBeLessThan(before);
   });
 
+  it('forecasts less hull wear once a leaking quirk is gone', () => {
+    const { game, hook } = setup();
+    act(() => game.addQuirk('leaky_seals'));
+    const before = hook.result.current.forecast.systems.hull.after;
+
+    act(() => game.removeQuirk('leaky_seals'));
+
+    expect(hook.result.current.forecast.systems.hull.after).toBeGreaterThan(
+      before
+    );
+  });
+
   it('refuses the jump once an encounter opens', () => {
     const { game, hook } = setup();
     expect(hook.result.current.valid).toBe(true);

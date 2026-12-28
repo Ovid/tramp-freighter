@@ -718,6 +718,21 @@ export type PirateOddsFactor =
 /** A ship system that has a condition and can be repaired */
 export type ShipSystem = keyof ShipCondition;
 
+/** A jump's wear, in the whole percentages the player is shown */
+export interface JumpForecast {
+  systems: Record<
+    ShipSystem,
+    {
+      now: number;
+      after: number;
+      /** At or below the critical line, now or on arrival, before rounding */
+      critical: boolean;
+    }
+  >;
+  /** The system whose failure would lose the ship */
+  fatal: ShipSystem | null;
+}
+
 /** Payload of the DOCKED and UNDOCKED events */
 export interface DockedEvent {
   systemId: number;

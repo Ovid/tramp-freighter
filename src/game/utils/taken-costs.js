@@ -1,4 +1,9 @@
-/** @fileoverview Limits what an outcome takes to what the player has. */
+/**
+ * @fileoverview Limits what an outcome takes to what the player has, and says
+ * whether what is left of the ship's condition loses the ship.
+ */
+
+import { REPAIR_CONFIG } from '@game/constants/ship.js';
 
 /** @typedef {'fuel' | 'hull' | 'engine' | 'lifeSupport' | 'credits'} TakenResource */
 
@@ -28,4 +33,16 @@ export function takenCosts(costs, have) {
     taken[key] = Math.min(costs[key] ?? 0, have[key]);
   }
   return taken;
+}
+
+/**
+ * The system that loses the ship: the first that the player is shown at 0%.
+ *
+ * @param {import('@game/state/game-state').ShipCondition} condition
+ * @returns {import('@game/state/game-state').ShipSystem | null}
+ */
+export function firstFailedSystem(condition) {
+  return (
+    REPAIR_CONFIG.SYSTEMS.find((id) => Math.round(condition[id]) <= 0) ?? null
+  );
 }

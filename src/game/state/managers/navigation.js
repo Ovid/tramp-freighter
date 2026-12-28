@@ -7,11 +7,13 @@ import {
   INTELLIGENCE_CONFIG,
 } from '@game/constants/economy.js';
 import { PASSENGER_CONFIG } from '@game/constants/missions.js';
+import { REPAIR_CONFIG } from '@game/constants/ship.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { NavigationSystem } from '@game/game-navigation.js';
 import { TradingSystem } from '@game/game-trading.js';
 import { ceilCredits } from '@game/utils/credits.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
+import { firstFailedSystem } from '@game/utils/taken-costs.js';
 
 import { BaseManager } from './base-manager.js';
 
@@ -83,7 +85,7 @@ export const JUMPING_EVENTS = Object.freeze([EVENT_NAMES.JUMPING_CHANGED]);
 /**
  * Events that change what previewJump reads. A new read there needs its event
  * here, or a shown preview goes stale. Quirks and upgrades change fuel
- * consumption.
+ * consumption and wear.
  */
 export const PREVIEW_JUMP_EVENTS = Object.freeze([
   EVENT_NAMES.LOCATION_CHANGED,
@@ -111,16 +113,17 @@ export class NavigationManager extends BaseManager {
   /**
    * Returns whether the ship can jump to `targetSystemId`, and what the jump
    * would cost. The jump itself validates through this, so a preview shows
-   * exactly what it will charge.
+   * exactly what it will charge. The forecast is null without a route.
    *
    * @param {number} targetSystemId
    * @returns {{valid: boolean, reason: string|null, code: string|null,
-   *   fuelCost: number, distance: number, jumpTime: number}}
+   *   fuelCost: number, distance: number, jumpTime: number,
+   *   forecast: import('@game/state/game-state').JumpForecast|null}}
    */
   previewJump(targetSystemId) {
     const ship = this.capabilities.getShip();
     const { currentSystem } = this.capabilities.getOwnState();
-    const preview = this.capabilities.validateJump(
+    const validation = this.capabilities.validateJump(
       currentSystem,
       targetSystemId,
       ship.fuel,
@@ -129,6 +132,14 @@ export class NavigationManager extends BaseManager {
       ship.quirks || [],
       this.capabilities.calculateShipCapabilities().fuelConsumption
     );
+    const preview = {
+      ...validation,
+      // validateJump gives a jump with no route no time
+      forecast:
+        validation.jumpTime > 0
+          ? this.#forecastWear(validation.jumpTime)
+          : null,
+    };
     // An encounter met on a jump opens while the map is still on screen, so the
     // Jump button there has to be refused too
     if (preview.valid && this.capabilities.hasOpenEncounter()) {
@@ -142,6 +153,47 @@ export class NavigationManager extends BaseManager {
     return preview;
   }
 
+  /** @param {number} jumpTime - Days */
+  #forecastWear(jumpTime) {
+    const ship = this.capabilities.getShip();
+    const worn = this.#wearAfter(jumpTime);
+    /** @param {import('@game/state/game-state').ShipSystem} id */
+    const forecast = (id) => ({
+      now: Math.round(ship[id]),
+      after: Math.round(worn[id]),
+      critical:
+        Math.min(ship[id], worn[id]) <= REPAIR_CONFIG.CRITICAL_SYSTEM_THRESHOLD,
+    });
+    return {
+      systems: {
+        hull: forecast('hull'),
+        engine: forecast('engine'),
+        lifeSupport: forecast('lifeSupport'),
+      },
+      fatal: firstFailedSystem(worn),
+    };
+  }
+
+  /**
+   * The ship's condition after a jump of `jumpTime` days, for the jump and its
+   * forecast alike.
+   *
+   * @param {number} jumpTime
+   */
+  #wearAfter(jumpTime) {
+    const ship = this.capabilities.getShip();
+    const { hullDegradation, lifeSupportDrain } =
+      this.capabilities.calculateShipCapabilities();
+    return NavigationSystem.applyJumpDegradation(
+      ship,
+      jumpTime,
+      this.capabilities.applyQuirkModifiers,
+      ship.quirks || [],
+      hullDegradation,
+      lifeSupportDrain
+    );
+  }
+
   /**
    * Returns whether the ship jumped. A jump's fuel, time, location, and wear
    * are committed before any animation, so progress survives an interrupted
@@ -153,10 +205,6 @@ export class NavigationManager extends BaseManager {
    */
   executeJump(targetSystemId) {
     const ship = this.capabilities.getShip();
-    const quirks = ship.quirks || [];
-    const shipCapabilities = this.capabilities.calculateShipCapabilities();
-    const applyQuirkModifiers = this.capabilities.applyQuirkModifiers;
-
     const validation = this.previewJump(targetSystemId);
 
     if (!validation.valid) {
@@ -173,14 +221,7 @@ export class NavigationManager extends BaseManager {
       this.updateLocation(targetSystemId);
       this.capabilities.getOwnState().pendingArrival = true;
 
-      const worn = NavigationSystem.applyJumpDegradation(
-        ship,
-        validation.jumpTime,
-        applyQuirkModifiers,
-        quirks,
-        shipCapabilities.hullDegradation,
-        shipCapabilities.lifeSupportDrain
-      );
+      const worn = this.#wearAfter(validation.jumpTime);
       this.capabilities.updateShipCondition(
         worn.hull,
         worn.engine,
