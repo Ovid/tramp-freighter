@@ -117,6 +117,71 @@ describe('balance harness', () => {
     expect(remembered).toEqual(seen);
   });
 
+  // A rescue passes 21 days and fixes the prices again
+  it('pairs prices fixed after a rescue with the event of that day', async () => {
+    /** @type {Record<string, number>|undefined} */
+    let seen;
+    /** @type {Record<string, number>|undefined} */
+    let remembered;
+    let destination = -1;
+    const unlucky = {
+      ...wanderer,
+      /** @type {typeof wanderer.chooseDestination} */
+      chooseDestination(game) {
+        if (destination !== -1) return wanderer.chooseDestination(game);
+        destination = wanderer.chooseDestination(game);
+        const jump = game.executeJump.bind(game);
+        vi.spyOn(game, 'executeJump').mockImplementationOnce(async (to) => {
+          const day = game.getDaysElapsed();
+          game.updateActiveEvents([
+            {
+              id: 'brief_strike',
+              type: 'mining_strike',
+              systemId: to,
+              startDay: day,
+              endDay: day + 15,
+              modifiers: { ore: 1.5 },
+            },
+          ]);
+          const result = await jump(to);
+          game.updateShipCondition(0.6, 100, 100);
+          game.startEncounter({
+            type: 'inspection',
+            encounter: {
+              type: 'inspection',
+              systemId: to,
+              severity: 'routine',
+            },
+          });
+          const choose = game.chooseEncounterOption.bind(game);
+          vi.spyOn(game, 'chooseEncounterOption').mockImplementationOnce(() =>
+            choose('flee')
+          );
+          return result;
+        });
+        return destination;
+      },
+      /** @type {typeof wanderer.stationBusiness} */
+      stationBusiness(game, ctx) {
+        const here = game.getCurrentSystem().id;
+        if (here !== destination || seen) return;
+        expect(game.getActiveEventForSystem(here)).toBeNull();
+        seen = { ...game.getCurrentSystemPrices() };
+        remembered = ctx.memory.get(here)?.prices;
+      },
+    };
+
+    const { shipLosses } = await runCareer({
+      seed: 'b1',
+      bot: unlucky,
+      maxDays: 40,
+    });
+
+    expect(shipLosses).toBe(1);
+    expect(seen).toBeDefined();
+    expect(remembered).toEqual(seen);
+  });
+
   it('is deterministic per seed', async () => {
     const a = await runCareer({ seed: 'b1', bot: wanderer, maxDays: 30 });
     const b = await runCareer({ seed: 'b1', bot: wanderer, maxDays: 30 });

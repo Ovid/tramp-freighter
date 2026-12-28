@@ -346,9 +346,11 @@ A third of all strikes and emergencies used to happen where no player could go. 
 | courier | 30 | — / — / — | 0% | -94755 / -88124 / -82597 | -95637 / -83053 / -71563 | -99811 / -76737 / -51752 | 72072 / 91220 / 97722 | 1 | 7, 0 | 0% |
 | trader | 30 | 121 / 175 / 231 | 100% | -76161 / -62220 / -33890 | -32335 / -5054 / 28943 | 22800 / 55357 / 109511 | 0 / 18615 / 40785 | 0 | 0, 0 | 0% |
 | chaser | 30 | 89 / 132 / 197 | 100% | -73066 / -61902 / -12308 | -5103 / 32770 / 69866 | 31917 / 98202 / 144017 | 0 / 0 / 35101 | 0 | 0, 0 | 0% |
-| rescued | 30 | 192 / 246 / 291 | 100% | -78814 / -59587 / -29648 | -75688 / -51710 / -23542 | 13052 / 38354 / 63115 | 29164 / 68284 / 82281 | 0 | 0, 0 | 0% |
+| rescued | 30 | 192 / 246 / 274 | 100% | -78814 / -59587 / -29648 | -67432 / -51358 / -22691 | 17579 / 41472 / 56546 | 28270 / 67987 / 79786 | 0 | 0, 0 | 0% |
 
 **The four old bots** repair at 60%, so the new rules hardly reach them. Only the courier's figures move: one career in 30 now stalls (`balance-17`), against none before, which its band allows.
+
+**The `rescued` row was measured again the same day**, after a rescue began to fix the station's prices anew and the harness learned which event those prices come from. It had sometimes remembered an event's prices as the station's normal ones. A system shown at 20% also counts as critical now, even when it is a fraction above. The other rows came out the same.
 
 **A rescue costs a mixed career about 75 days:** the median payoff goes from 171 to 246, and every career still pays off.
 

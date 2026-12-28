@@ -116,8 +116,9 @@ export async function runCareer({
     );
   };
 
-  // The event behind the prices fixed on arrival. Resolving an encounter can
-  // pass days, and by the time the ship docks another event may be on.
+  // The event behind the prices fixed on arrival, or after a rescue. Resolving
+  // an encounter can pass days, and by the time the ship docks another event
+  // may be on.
   let pricedUnder = game.getActiveEventForSystem(game.getCurrentSystem().id);
   resolveOpenEvents(game, ctx.log);
   for (;;) {
@@ -190,6 +191,7 @@ export async function runCareer({
     pricedUnder = game.getActiveEventForSystem(to);
     resolveOpenEvents(game, ctx.log);
     if (game.getShipLoss()) {
+      pricedUnder = game.getActiveEventForSystem(to);
       if (!wrecked) result.shipLosses++;
       game.acknowledgeShipLoss();
       ctx.log(wrecked ? 'wrecked on purpose' : 'lost the ship');
