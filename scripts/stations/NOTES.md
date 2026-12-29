@@ -3,7 +3,7 @@
 Stations 0 (Sol), 7 (Sirius), 32 (L 372-58), and 5 (Wolf 359), with a shared kit and a local viewer.
 The guides are in `docs/stations/`. The game does not use these models yet.
 
-Run the commands from `scripts/stations/`. They need macOS, Blender, Chrome, ImageMagick, and `cwebp`. The built models, pictures, and temporary files are ignored by git: `build.sh` and `shots.mjs` make them again.
+Run the commands from `scripts/stations/`. They need macOS, Node 22 or later (the scripts use its built-in `WebSocket`), Blender, Chrome, ImageMagick, and `cwebp`. The built models, pictures, and temporary files are ignored by git: `build.sh` and `shots.mjs` make them again.
 
 ## Commands
 
@@ -39,9 +39,10 @@ For the other 43, step 8 should become one list that every script reads. With fo
 
 - **Look at the back and the sun view, not only the opening.** Inside-out faces, hollow boulders, and floating lamps all showed up there first.
 - **Move a whole storey, not each part by its own height.** Station 5's lean first left the beacon floating beside its mast, and sank windows into walls.
+- **Bend long things to a curved floor with `round_floor()`.** The villa at 32 first stood on one flat slab, and its ends were buried in the ground.
 - **Color settings need `convertSRGBToLinear()`.** Color management is off in this copy of three.js, so a dark pane set as a plain hex color turned every window gray.
 - **Walk a lathe profile upward,** or pass `down=True`. Otherwise it is inside out.
-- **Read the bake's count of covered window strips.** All of Sirius's sat just inside its end caps, and no picture showed that they were missing.
+- **Read the bake's count of covered window strips.** All of Sirius's sat just inside its end caps, and no picture showed that they were missing. Station 5 has one, pressed against the module behind it.
 - **The bake stops with a named error when two faces share the same corners.** They would flicker.
 - **The near plane must clear everything,** including parts outside the framing. It cut through Sirius's traffic lamps until it did.
 - **Round parts cost the most stored triangles.** Store a 30 or 45 degree piece, and place it 12 or 8 times.
@@ -70,7 +71,8 @@ Still missing for the other 43, as far as the guides show: inflated fabric, ice,
 | Station 7 | "A little over a third of a turn" | 142 degrees, which agrees | Nothing |
 | Station 7 | No distance between the cylinders, and no mirror angle | Mirrors that turn with their cylinders would hit the other cylinder's mirrors if set wide | 16 km between axles, and mirrors 15 degrees out |
 | Station 7 | Hang 80 degrees, on a diagonal | At 80 the near end tips up, which hides the land | Hang 100: the same angle from level, with the near end dipped |
-| Station 32 | The villa is "tiny with distance", yet is the thing to remember | At true size it is a few pixels on a phone | Enlarged 1.4 times |
+| Station 32 | The villa is "tiny with distance", yet is the thing to remember | At true size it is a few pixels on a phone | Enlarged 1.4 times, to 90 m, which the guide now gives |
+| Station 32 | The window stays still while the drum turns | The drum's rim would slide past it at 47 m/s, and no airtight seal 1.4 km round holds at that speed | The window turns with the drum, and only the dock's short seal slides. The guide now says so |
 | Station 32 | Sun after "a little under half a turn" | 120 degrees, a third of a turn | Kept |
 | Station 32 | No character lives there | The contact sheet needs a portrait | Used Tanaka |
 | Station 5 | Camera "looking up at the tower", and at least 5 degrees above the ground | A camera above the ground looks down | It sits at 5 degrees, and the picture is shifted so that the tower rises above the horizon |

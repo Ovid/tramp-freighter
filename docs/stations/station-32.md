@@ -4,14 +4,15 @@ Hollowed-out asteroid · M5.5 star · Sirius Compact, contested
 
 Read [the style guide](STYLE-GUIDE.md) first. This page says only what is particular to this station.
 
+## Silhouette
+
+An egg-shaped asteroid, about 900 m long and 650 m wide, with its near end cut off flat. A great round window fills the cut. From behind, it is only a rock, which is how its owner likes it.
+
 ## Story
 
 A Sirius Compact magnate had the rock hollowed out as a private estate, and wanted nobody to know it was there. Then the money ran short. One wing of the villa was shut and left dark, and the dock was opened to traders to pay for the air.
 
 About a thousand people keep the place alive: gardeners, dockhands, and mechanics, with their families. They live in the terraces at the drum's far end, behind the rows of lit windows, and the trade, repairs, and bar are there too. The gardens are still off limits to them, which is why so much land stands empty. The magnate still lives in the wing with the lights on.
-
-
-An egg-shaped asteroid, about 900 m long and 650 m wide, with its near end cut off flat. A great round window fills the cut. From behind, it is only a rock, which is how its owner likes it.
 
 ## Which way is up
 
@@ -53,7 +54,7 @@ The drum and its window turn together, once every 30 seconds. The rock, the dark
 
 ## Shared parts
 
-Rock tile, round dock, hub collar, and lander for the launch. The garden is one 45-degree strip, placed eight times with different tints. One of them carries the villa.
+Rock tile, round dock, hub collar, and tug for the launch, in dark plate. The garden is one 45-degree strip, placed eight times with different tints. One of them carries the villa.
 
 ## What a slow device drops
 

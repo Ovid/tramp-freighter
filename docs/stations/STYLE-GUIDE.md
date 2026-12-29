@@ -109,8 +109,10 @@ survive. See [its page](station-76.md).
   Two cases may break this: a linked pair turning opposite ways (Sirius), and a sphere
   with a heavy belt (Ross 248).
 - Anything long and thin, such as a train of fuel pods, doesn't spin.
-- Large stations carry flat radiator panels on a still part, edge-on to the star. Sirius
-  (7) is the exception: it has almost no triangles to spare on phones.
+- A station whose spinning part is more than 1 km wide carries flat radiator panels on a
+  still part, edge-on to the star. That means 0, 15, and 91. Sirius (7) is the exception:
+  it has almost no triangles to spare on phones. A smaller one, such as L 372-58 (32),
+  needs none, unless its own page asks for them.
 
 ## Materials and wear
 
@@ -290,7 +292,7 @@ is large, irregular plates, in place of the mockup's brick pattern.
 | Tank: sphere, and capsule | Fuel, silos, and organ pipes |
 | Dome, small and large | Moon bases |
 | Machine arm | Yards, factories, and docks |
-| Radiator panel | Large stations |
+| Radiator panel | Spinning parts more than 1 km wide, and the foundry (48) |
 | Turret | The Outer Reach |
 | Lander, tug, and barge | Visiting ships |
 | Beacon, work lamp, and dish | Small clutter |
@@ -445,7 +447,7 @@ estimate, and its radius is a guess.
 | 23 | Two equal cube-like blocks at the ends of one long straight girder | 1.9 | 250 | 1.01 | 0.21 |
 | 27 | A thin, solid round disc with four jointed arms bent over its face, like a spider on a coin | 1.5 | 250 | 0.63 | 0.08 |
 | 31 | A squat twelve-sided drum with a clear round ball standing off its front on a stalk | 1.9 | 250 | 1.01 | 0.51 |
-| 32 | A smooth egg of rock with one end sliced flat and a round ribbed window set in the cut | 2 | 225 | 1.01 | 0.65 |
+| 32 | A smooth egg of rock with one end sliced flat and a round ribbed window set in the cut | 2 | 225 | 1.01 | 0.66 |
 | 33 | A huge horseshoe frame gripping a freighter sliced clean in half | 0 | – | 0.00 | – |
 | 34 | Two opposite wedges, wider toward the outside, like a bow tie | 1.7 | 225 | 0.73 | 0.20 |
 | 35 | One immensely long straight ramp on lattice legs, rising at a low angle from flat ground | 0 | – | 0.07 | – |
