@@ -116,12 +116,17 @@ for n in range(SEG):  # the floor, and the first wall, which grows from nothing 
         )
     else:
         pit.face([pt(0, edge(0), 0), pt(1, edge(1) + 0.05, 0.0), pt(1, edge(1), zed(1))], BANDS[4])
+# The upright gap beside the road's first step, where the plain on one side meets the drop on the other
+foot = (edge(SEG), zed(SEG))
+pit.face(
+    [pt(0, edge(SEG) + 0.05, 0), pt(0, inner(0), 0), pt(0, *mid(0, foot)), pt(0, *foot)], BANDS[4]
+)
 st.put("road")
 st.put("pit wall")
 # The plain, whose inner edge follows the first turn of the road
 hgt = lambda x, y: (
     0.0
-    if math.hypot(x, y) < 20.5
+    if math.hypot(x, y) < 21  # past the first ring, so that both edges of the seam are level
     else 0.35 * noise.noise(Vector((x, y, 5)) * 0.09)
     + min(1, (math.hypot(x, y) - 20) / 90)
     * (0.8 + 4.0 * max(0, noise.noise(Vector((x, y, 9)) * 0.018) + 0.15))
@@ -213,7 +218,7 @@ st.put("crane", facing(foot.lerp(tip, 0.02), tip - foot))
 st.put("crane", facing(foot.lerp(tip, 0.82), tip - foot))
 block(st, Matrix.Translation(foot + Vector((0, 0, 0.3))) @ RZ(38), (2.0, 1.8, 0.8), STEEL)
 block(st, Matrix.Translation(cu * 22.8 + Vector((0, 0, 0.5))) @ RZ(38), (1.4, 1.2, 1.0), OCHRE)
-st.lamp(Matrix.Translation(tip + Vector((0, 0, 0.45))) @ S(0.30), tint=RED_LAMP)
+st.lamp(Matrix.Translation(tip + Vector((0, 0, 0.18))) @ S(0.30), tint=RED_LAMP)
 rod(st, tip, tip - Vector((0, 0, 6.0)), 0.035, STEEL)
 st.group(
     "drift hook",
