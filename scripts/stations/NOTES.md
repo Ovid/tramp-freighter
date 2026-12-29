@@ -11,8 +11,8 @@ Run the commands from `scripts/stations/`. They need macOS, Blender, Chrome, Ima
 |---|---|
 | `bash build.sh` | Deletes `viewer/data`, then rebuilds the three tiles and all four stations at once |
 | `node cdp.mjs 8790` | Serves the viewer at `http://127.0.0.1:8790/?id=0` |
-| `node measure.mjs` | Prints the size table, and fails if anything is over a limit. `--fps` adds frame times |
-| `node check.mjs` | What turns, flicker, brightness behind the panels, reduced motion, dragging, steps 1, 5, 6, and 7, and console errors |
+| `node measure.mjs` | Prints the size table, and fails if a download, a triangle count, or a station's texture size is over its limit. `--fps` adds frame times |
+| `node check.mjs` | What turns, flicker, brightness behind the panels, reduced motion, dragging, steps 1, 5, 6, and 7, failed loads, what the server hands out, and console errors |
 | `node switches.mjs` | Proves that steps 2, 3, and 4 of the dropped effects change the picture |
 | `node shots.mjs ROUND [id ...]` | Five pictures per station, into `shots/ROUND/` |
 | `node sheet.mjs` | `shots/contact-sheet.png`: model, painting, and portrait |
@@ -41,6 +41,7 @@ For the other 43, step 8 should become one list that every script reads. With fo
 - **Move a whole storey, not each part by its own height.** Station 5's lean first left the beacon floating beside its mast, and sank windows into walls.
 - **Color settings need `convertSRGBToLinear()`.** Color management is off in this copy of three.js, so a dark pane set as a plain hex color turned every window gray.
 - **Walk a lathe profile upward,** or pass `down=True`. Otherwise it is inside out.
+- **Read the bake's count of covered window strips.** All of Sirius's sat just inside its end caps, and no picture showed that they were missing.
 - **The bake stops with a named error when two faces share the same corners.** They would flicker.
 - **The near plane must clear everything,** including parts outside the framing. It cut through Sirius's traffic lamps until it did.
 - **Round parts cost the most stored triangles.** Store a 30 or 45 degree piece, and place it 12 or 8 times.
@@ -65,7 +66,7 @@ Still missing for the other 43, as far as the guides show: inflated fabric, ice,
 | Style guide | Dark plate and mirror roughness and metalness | The mirror came out black, because there is nothing for it to reflect, and dark plate blew out to white | Mirror: metalness 0.35, roughness 0.42. Dark plate: roughness 0.8. Highlights are capped |
 | Style guide | Limits on drawn triangles | It doesn't say whether shadows, sky, and glow count. They add 5,000 to 12,000 | I counted everything. The table shows both numbers |
 | Station 0 | Sun in view after "a little under half a turn" | 114 degrees, close to a third of a turn | Kept the lighting, which suits the wheel |
-| Station 7 | Near ends point at Sirius | The whole hull is then in shadow, because light only grazes it | The axle is about 24 degrees off the star |
+| Station 7 | Near ends point at Sirius | The whole hull is then in shadow, because light only grazes it | The axle is about 28 degrees off the star, and 34 on the phone |
 | Station 7 | "A little over a third of a turn" | 142 degrees, which agrees | Nothing |
 | Station 7 | No distance between the cylinders, and no mirror angle | Mirrors that turn with their cylinders would hit the other cylinder's mirrors if set wide | 16 km between axles, and mirrors 15 degrees out |
 | Station 7 | Hang 80 degrees, on a diagonal | At 80 the near end tips up, which hides the land | Hang 100: the same angle from level, with the near end dipped |
@@ -74,6 +75,8 @@ Still missing for the other 43, as far as the guides show: inflated fabric, ice,
 | Station 32 | No character lives there | The contact sheet needs a portrait | Used Tanaka |
 | Station 5 | Camera "looking up at the tower", and at least 5 degrees above the ground | A camera above the ground looks down | It sits at 5 degrees, and the picture is shifted so that the tower rises above the horizon |
 | Station 5 | Signs "glow against its dark side" when the sun is behind the tower | The signs face the opening camera, so from the far side we see their backs | Kept them facing the opening view. Their color still spills on the walls |
+| Station 5 | On the phone, "come closer and lose the outer landers" | The tower and its mast already fill the frame's height, so coming closer cuts them off | The phone view keeps everything |
+| Station 32 | A slow device drops the reflection in the glass | It is a few shader steps, so dropping it saves nothing worth having | Kept |
 | Station 5 | Sun after "about half a turn" | 116 degrees, a third of a turn | Kept |
 
 ## What I would change in the guides before the other 43
@@ -93,6 +96,7 @@ Still missing for the other 43, as far as the guides show: inflated fabric, ice,
 
 - Windows are drawn by a shader on flat strips, so they add almost no triangles and don't shimmer when small.
 - The dropped effects are switches only. The viewer never steps down by itself.
+- The viewer needs WebGL. Showing the painting when WebGL is missing is left to the game.
 - "Phone" means the 16:10 frame. Phone triangle counts are for the same model, because nothing is removed by default.
 - The panels, names, and prices round the picture are stand-ins that copy the game's layout.
 - Frosted skylights and lamps are dimmer than the guide's color, or they glare.
