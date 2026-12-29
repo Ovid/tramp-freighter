@@ -2029,3 +2029,26 @@ Rejected in part:
 | Spec B, finding 10 | `scripts/stations/station_64.py:25` | The brown dwarf's light is too strong and too red | `NOTES.md:215` records "Red gleam, darker". |
 | Spec B, finding 5 | `scripts/stations/station_76.py:13` | Too few dark windows | `NOTES.md:220` records "brighter cabins". |
 | Error Handling B, finding 1 | `scripts/stations/station_76.py:189` | Crater rims are painted on the drum and the cable | Not confirmed. The missing paint on the rocks is real. See S12. |
+
+## ovid/blender-2 @ 753f273a — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-2-2026-12-29-19-29-25-753f273a.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec A, finding 6 | `scripts/stations/station_1.py:158-175` | Six ships break the style guide's limit of five | The page asks for "five ships at once" and, separately, "One tug creeps toward an empty clamp". The model has exactly that, and a page's own figure wins over the general rule. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Spec B, finding 6 | `scripts/stations/station_46.py:203` | The tug and barge at 46 are too short | The page calls all three "market boats", and the rule is for tugs and barges. |
+| Spec B, finding 4 | `scripts/stations/station_63.py:123` | Dropping all 150 unlit lanterns is a fault | It drops more than the page asks, but they are dark anyway. |
+| Spec B, finding 3 | `scripts/stations/station_39.py:186` | Hut 5 is the nearest to the camera | It is the second nearest. With the view's roll, hut 4 is nearer. |
+| Spec A, finding 3; Spec B, finding 4 | stations 1, 12, 15, 16, 76, and 91 | Adding `small=True` is enough | It would leave holes, detached torn ends, or bare rocks, or there is no fixed far side. See S4. |
+| Concurrency B, finding 1 | `scripts/stations/station_75.py:54` | Rotating the rows to index 7 or 11 gives a clear section | Rooftop blocks stand at 68, 72, and 108 degrees and would print there instead. |
+| Concurrency B, root fix | `scripts/stations/kit.py:1564` | Keep the first copy's scale for every `plain` part | It would re-bake every rod and block. Make it opt-in. See S9. |
+| Logic A, finding 3 | `scripts/stations/station_14.py:222` | Start the arm at (5.3, 0, 0) with a slide of -1.7 | It reaches past the range that was checked for clearance. See S11. |
+| Concurrency A, finding 1 | `scripts/stations/build/check-65.txt` | Station 82's 7% against 43% shows the shared picture | 82 was rebuilt between the two runs. The other stations' figures do show it. See I3. |
