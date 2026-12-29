@@ -21,13 +21,12 @@ for (const id of ids) {
   };
   await shot('opening', {});
   await shot('half', { turn: 180 });
-  // Turn sideways in small steps until the sun's middle is inside the old square and nothing hides it
-  const at = await p.ev(
-      `(() => { const [az] = viewer.st.sun; const side = 12; return az > 0 ? az - 180 + side : az + 180 - side; })()`
-    ),
-    turn = await p.ev(`viewer.st.sunTurn ?? ${at}`);
+  // Toward the sun, and 12 degrees to one side so that the station is less likely to hide it. check.mjs tests that it can be seen
+  const turn = await p.ev(
+    `(() => { const [az] = viewer.st.sun; const side = 12; return az > 0 ? az - 180 + side : az + 180 - side; })()`
+  );
   await shot('sun', { turn });
-  console.log(id, 'sun in view after a sideways turn of', turn, 'degrees');
+  console.log(id, 'turned', turn, 'degrees toward the sun');
   await shot('black', { black: true });
   await p.ev('viewer.black(false)');
   await shot('phone', { frame: 'phone' });
