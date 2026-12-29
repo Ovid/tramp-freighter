@@ -169,7 +169,7 @@ for end in (1, -1):
             "port",
             (T(x, 0, L + 0.42 + 0.55) if end > 0 else T(x, 0, -L - 0.97) @ RX(180)) @ S(1.25),
         )
-        st.put("bay", T(x, 0, end * (L + 0.30) - (0.42 if end < 0 else 0)) @ S(0.9, 0.9, 0.72))
+        st.put("bay", T(x, 0, end * (L + 0.30) - (0.72 if end < 0 else 0)) @ S(0.9, 0.9, 0.72))
 for x in (-GAP, GAP):
     for i in range(8):
         st.lamp(T(x, 0, L + 1.32) @ RZ(45 * i) @ T(0.50, 0, 0) @ S(0.045), tint=(1.9, 1.15, 0.36))
