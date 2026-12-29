@@ -1097,6 +1097,51 @@ def drum_gore(p, prof, deg, chords):
     p.lathe(prof, chords, -deg / 2, deg / 2)
 
 
+def crag(p, pts, c, edge=None, w=0.06, r=random, sharp=18):
+    """A rock with broad, flat facets: the tightest skin round a set of points. edge paints a thin line of light along each sharp ridge.
+    Returns the facets, as (middle, normal), for things that stand on it."""
+    b = bmesh.new()
+    for q in pts:
+        b.verts.new(q)
+    out = bmesh.ops.convex_hull(b, input=list(b.verts))
+    for v in {
+        e for e in out["geom_interior"] + out["geom_unused"] if isinstance(e, bmesh.types.BMVert)
+    }:
+        b.verts.remove(v)
+    b.normal_update()
+    bmesh.ops.recalc_face_normals(b, faces=list(b.faces))
+    facets = []
+    for f in b.faces:
+        p.face([tuple(v.co) for v in f.verts], vary(c, 0.12, r))
+        facets.append((f.calc_center_median(), f.normal.copy()))
+    if edge:
+        for e in b.edges:
+            if len(e.link_faces) != 2 or math.degrees(e.calc_face_angle(0)) < sharp:
+                continue
+            u, v = [x.co for x in e.verts]
+            for f in e.link_faces:
+                t = f.normal.cross((v - u).normalized())
+                if t.dot(f.calc_center_median() - u) < 0:
+                    t = -t
+                o = f.normal * 0.012
+                i, j = [
+                    t * w * r.uniform(0.15, 1.3) for _ in "uv"
+                ]  # uneven, or it looks like a wire frame
+                q = [u + o, v + o, v + j + o, u + i + o]
+                if (q[1] - q[0]).cross(q[2] - q[0]).dot(f.normal) < 0:
+                    q = q[::-1]
+                p.face([tuple(x) for x in q], vary(edge, 0.25, r))
+    b.free()
+    return facets
+
+
+def bundle(p, r, c=ROCK):
+    """A bag of rubble or scrap about a unit across, held in a tight net."""
+    pts = [(r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1)) for _ in range(14)]
+    pts = [Vector(q).normalized() * r.uniform(0.38, 0.52) for q in pts]
+    crag(p, pts, c, hexc("#a8a493"), 0.035, r, sharp=5)
+
+
 # ---------------------------------------------------------------- painted land, seen from above
 def landscape(w, h, seed, fields=0.0, town=0.0, path=(0.62, 0.54, 0.38), zoom=1.0):
     """Lawns, woods, a winding river or paths, and patchwork fields. It repeats at every edge. Returns the picture and where the woods are."""
