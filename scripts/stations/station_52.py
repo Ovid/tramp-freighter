@@ -107,7 +107,7 @@ for i in range(24):
         W,
         (0.95 + 0.08 * (i % 3),) * 3 if i in GREEN else fade[(i * 7) % 5],
     )
-    st.put("net", RZ(15 * i), W, small=True)
+    st.put("net", RZ(15 * i), W)
     st.put("hoop", RZ(15 * i + 7.5), W)
 # Hundreds of patches, each sewn on by somebody
 pt = st.part("patch", "fabric", texel=0.6)
@@ -148,7 +148,6 @@ while count < 330:
         RZ(15 * i) @ facing(p0, n, r_.choice((0, 0, 90, 8, -6))) @ S(w, l, 1),
         W,
         to(vary(r_.choice(cols), 0.1, r_), k=0.95),
-        count % 3 == 0,
     )
     count += 1
 # Four thin cables to a very small hub
@@ -169,7 +168,7 @@ round_dock(d, 0.46, 0.9, 16, PALE, OCHRE)
 st.put("dock", T(0, 0, 0.55))
 st.put("dock", RX(180) @ T(0, 0, 0.55) @ S(1, 1, 0.5))
 boat(st.part("boat", texel=1.0), CREAM, OLIVE)
-shuttle(st, T(0, 0, 1.35), "boat", 1.3)
+shuttle(st, T(0, 0, 1.35), "boat", 1.3, small=True)
 for i in range(4):
     st.lamp(RZ(90 * i + 50) @ T(0.42, 0, 1.36) @ S(0.075), tint=(1.8, 1.2, 0.5))
     st.lamp(RZ(90 * i + 7.5) @ T(6.58, 0, 0.62) @ S(0.10), W, (1.6, 1.1, 0.35))
