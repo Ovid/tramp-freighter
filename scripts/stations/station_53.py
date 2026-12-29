@@ -50,9 +50,13 @@ for n in ("gate", "gate frame"):
     for z in (-Z, Z):  # the two outer gates are the same hoop, but they stand still
         st.rows[n] += [(T(0, 0, z) @ m, "still", t, s) for m, _, t, s in rows]
 rows = list(st.rows["strip"])
-st.rows["strip"] += [(T(0, 0, z) @ m, "still", t, s) for z in (-Z, Z) for m, _, t, s in rows[::2]]
+st.rows["strip"] += [
+    (T(0, 0, z) @ m, "still", t, s)
+    for z in (-Z, Z)
+    for m, _, t, s in [r for i, r in enumerate(rows) if i % 4 < 2]
+]
 for i in range(24):  # the offices' roof windows look inward at every ship
-    m = RZ(15 * i) @ T(g["ri"] - 0.012, 0, 0) @ RY(180)
+    m = RZ(15 * i) @ T(g["ri"] * math.cos(math.radians(7.5)) - 0.012, 0, 0) @ RY(180)
     st.strip(m, 0.50, 0.30, W)
 for i in range(16):
     for z, grp in ((-Z, "still"), (0, W), (Z, "still")):
@@ -116,7 +120,7 @@ for i in range(5):
     st.put("freighter", S(1.5), f"ship {i}")
     st.group(f"ship {i} lamp", 0, (0, 0, 10.4), **k)
     st.lamp(T(0, 0.32, -0.5) @ S(0.08), f"ship {i} lamp", (1.95, 1.7, 1.2))
-# Held ships berth at a still, round collar behind the last gate, out of the way of the lane
+# Held ships berth at a still, round collar on the last gate's rim, pointing away from the lane
 d = st.part("dock", texel=1.3)
 d.lathe(
     [
@@ -131,15 +135,9 @@ d.lathe(
     ],
     18,
 )
-st.put("dock", T(0, 0, -Z - 1.4))
+DM = RZ(45) @ T(3.02, 0, -Z) @ RY(90) @ S(0.6) @ T(0, 0, 0.7)
+st.put("dock", DM)
 for i in range(4):
-    rod(
-        st,
-        RZ(90 * i) @ Vector((0.8, 0, -Z - 1.65)),
-        RZ(90 * i) @ Vector((RR - 0.1, 0, -Z - 0.85)),
-        0.06,
-        STEEL,
-    )
-    st.lamp(RZ(90 * i + 45) @ T(0.80, 0, -Z - 1.3) @ S(0.08), tint=(1.9, 1.5, 0.9))
+    st.lamp(DM @ RZ(90 * i + 45) @ T(0.80, 0, 0.1) @ S(0.13), tint=(1.9, 1.5, 0.9))
     st.lamp(RZ(90 * i) @ T(RR, 0, Z + 1.0) @ S(0.11), tint=RED_LAMP)
 st.bake(ao=0.4, wear=0.45, grime=0.4).save()
