@@ -44,12 +44,12 @@ st = Station(
     mats=dict(
         ice=dict(scale=2.4, relief=0.04, double=True),
         hull=dict(relief=0.04, double=True),
-        grow=dict(emit=0.45, tileMix=0.2, double=True),
+        grow=dict(emit=0.5, tileMix=0.2, double=True),
     ),
     star=STARS["M"],
     sun=[93, 5],
     pools=[
-        dict(at=[1.5, 4.2, -7.0], color="#8fd0f0", power=6, reach=18),
+        dict(at=[1.5, 4.2, -4.5], color="#8fd0f0", power=3.5, reach=18),
         dict(at=[1.5, 2.2, 2.0], color="#8fd0f0", power=2.5, reach=12),
     ],
     view=dict(
@@ -131,7 +131,7 @@ rg.loft(
 )
 st.put("tunnel ring", TM)
 gw = st.part("tunnel glow", "grow", texel=0.6)
-B1, B2, B3 = hexc("#4f9cc4"), hexc("#74bfe0"), hexc("#b4e4f6")
+B1, B2, B3 = hexc("#2a6f9a"), hexc("#3d8ab2"), hexc("#6db4d2")
 gw.lathe(
     [
         (TR, 0.0, hexc("#5f93b0")),
