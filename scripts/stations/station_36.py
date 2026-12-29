@@ -232,5 +232,5 @@ for i in range(3):
     )
     st.lamp(RZ(120 * i + 90) @ T(1.27, 0, 11.14) @ S(0.13), tint=(1.95, 1.2, 0.4))
 boat(st.part("boat", texel=0.9), hexc("#a08a5a"), hexc("#5f5e56"))
-st.put("boat", T(0.5, 0.6, 12.9) @ S(1.5))
+st.put("boat", T(0.5, 0.6, 12.9) @ S(1.5), small=True)
 st.bake(ao=0.5, wear=0.5, grime=0.5).save()

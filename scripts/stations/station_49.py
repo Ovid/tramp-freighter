@@ -174,7 +174,7 @@ round_dock(d, 0.60, 2.6, 18, P[1], P[0])
 barge(st.part("barge", texel=1.0))
 m = T(X1 + 0.1, 0, 0) @ RY(90)
 st.put("dock", m)
-shuttle(st, m @ T(0, 0, 2.55), "barge", 3.0)
+shuttle(st, m @ T(0, 0, 2.55), "barge", 2.4)
 for s in (-1, 1):
     st.lamp(m @ T(s * 0.62, 0, 2.5) @ S(0.18), tint=(1.95, 0.85, 0.2))
 # A few chips hang near the claw, almost still

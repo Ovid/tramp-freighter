@@ -16,7 +16,7 @@ st = Station(
     tile=5,
     glow=2.7,
     mats=dict(hull=dict(relief=0.035, double=True)),
-    nocast=["pod", "rail", "clamp"],
+    nocast=["pod", "clamp"],
     star=dict(**STARS["M"], flare=True),
     companion=[64, 1.5, "#ffb070", 17],
     sun=[44, 4],
@@ -165,6 +165,6 @@ barge(st.part("barge", texel=0.9))
 for i in range(3):
     m = RZ(120 * i + 40) @ T(0.98, 0, 2.7)
     block(st, m @ T(0, 0, 0.04), (0.34, 0.34, 0.14), P[3])
-    shuttle(st, m, "barge", (1.9, 1.6, 1.75)[i], 0.08)
+    shuttle(st, m, "barge", (1.9, 1.6, 1.75)[i], 0.08, small=i == 2)
     st.lamp(RZ(120 * i + 100) @ T(1.38, 0, 2.72) @ S(0.12), tint=(1.95, 0.85, 0.22))
 st.bake(ao=0.5, wear=0.45, wear_col=(0.50, 0.50, 0.47), grime=0.45).save()

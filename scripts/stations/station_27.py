@@ -148,6 +148,7 @@ for i, (a, r1) in enumerate(REACH):
         0.62,
         hexc("#8f9089"),
         g,
+        i == 1,
     )
     for r, z in ((r1 * 0.42, 4.6), (r1 * 0.86, 3.6)):
         block(
@@ -156,10 +157,12 @@ for i, (a, r1) in enumerate(REACH):
             (0.36, 0.36, 1.05),
             BRASS,
             g,
-            False,
+            i == 1,
             "brass",
         )
-    st.lamp(facing(q(r1 * 0.97, 1.95), (0, 0, 1)) @ S(0.24, 0.24, 0.14), g, (1.95, 1.2, 0.4))
+    st.lamp(
+        facing(q(r1 * 0.97, 1.95), (0, 0, 1)) @ S(0.24, 0.24, 0.14), g, (1.95, 1.2, 0.4), i == 1
+    )
 for i in range(12):
     st.lamp(RZ(30 * i) @ T(0.96, 0, 1.17) @ S(0.12, 0.2, 0.06), tint=(1.95, 1.2, 0.4))
 # A smaller wafer, parked behind, with a bite broken out of its edge
@@ -197,9 +200,9 @@ for i in range(-7, 7):
         if all(inside(*p) for p in f4):
             cr.face([(*p, 0.15) for p in f4], vary(r_.choice(GOLDS), 0.12, r_))
 PARK = T(-9.0, 6.0, -4.6) @ RX(-10) @ RY(8) @ RZ(48)
-st.put("cracked wafer", PARK)
+st.put("cracked wafer", PARK, small=True)
 for a, r in ((235, 3.4), (305, 3.4), (270, 1.2)):
-    rod(st, (0, 0, -3.2), PARK @ RZ(a) @ Vector((r, 0, -0.1)), 0.10, STEEL)
+    rod(st, (0, 0, -3.2), PARK @ RZ(a) @ Vector((r, 0, -0.1)), 0.10, STEEL, small=True)
 # At the back, away from the clean side: a still collar with one sealed courier
 d = st.part("dock", "dark", texel=1.1)
 d.lathe(

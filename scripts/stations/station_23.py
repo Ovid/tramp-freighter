@@ -16,7 +16,7 @@ st = Station(
     tile=5.5,
     glow=2.6,
     mats=dict(hull=dict(relief=0.035, double=True)),
-    nocast=["lift", "tug"],
+    nocast=["lift"],
     star=STARS["M"],
     companion=[66, 1.5, "#ffa860", 17],
     sun=[44, 4],
@@ -143,7 +143,7 @@ d.lathe(
 st.put("dock")
 st.put("dock", RX(180))
 barge(st.part("barge", texel=0.9))
-shuttle(st, T(0, 0, 2.35), "barge", 1.8)
+shuttle(st, T(0, 0, 2.35), "barge", 1.8, small=True)
 for i in range(4):
     for s in (0, 180):
         st.lamp(RX(s) @ RZ(90 * i + 45) @ T(0.94, 0, 2.42) @ S(0.11), tint=(1.9, 1.5, 0.9))

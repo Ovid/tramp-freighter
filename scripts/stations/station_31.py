@@ -198,7 +198,7 @@ ball.lathe(
     ],
     8,
 )
-st.put("handball", Matrix(), "drift ball", (1.5, 1.2, 1.0))
+st.put("handball", Matrix(), "drift ball", (1.5, 1.2, 1.0), True)
 # At the back: a square, still dock, and one freighter exactly in line
 d = st.part("dock", texel=1.6)
 sq = lambda w, z: [(-w, -w, z), (w, -w, z), (w, w, z), (-w, w, z)]
@@ -220,7 +220,7 @@ for a in range(4):
     d.box((1.35, 1.35, 7.9), (0.34, 0.34, 0.12), HAZARD_DARK, RZ(90 * a))
 st.put("dock", RX(180))
 barge(st.part("barge", texel=1.0))
-st.put("barge", RX(180) @ T(0, 0, 9.3) @ S(2.4))
+st.put("barge", RX(180) @ T(0, 0, 9.3) @ S(2.4), small=True)
 for i in range(4):
     st.lamp(RX(180) @ RZ(90 * i + 45) @ T(2.2, 0, 7.88) @ S(0.14), tint=(1.95, 0.85, 0.22))
     st.strip(RX(180) @ RZ(90 * i) @ T(1.905, 0, 6.72), 1.5, 0.17)

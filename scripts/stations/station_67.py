@@ -10,7 +10,7 @@ st = Station(
     67,
     name="LP 944-20",
     unit_m=20,
-    **{**OUTER, "dark": 0.55},
+    **OUTER,
     pitch=[0.15, 0.18],
     bay=4,
     tile=5,
@@ -238,7 +238,7 @@ st.put("turret base", RX(180))
 turret(st.part("turret", texel=0.7))
 st.put("turret", RX(180) @ T(0, 0, 2.25) @ RZ(60) @ S(1.3))
 tug(st.part("tug", texel=0.8), GRAY)
-shuttle(st, T(0, 0, 2.8), "tug", 1.7)
+shuttle(st, T(0, 0, 2.8), "tug", 1.7, small=True)
 st.lamp(RZ(35) @ T(0.82, 0, 2.90) @ S(0.15), tint=BLUE_LAMP)
 st.lamp(RZ(215) @ T(0.82, 0, 2.90) @ S(0.11), tint=(1.7, 0.8, 0.25))
 st.bake(ao=0.5, wear=0.6, grime=0.6).save()

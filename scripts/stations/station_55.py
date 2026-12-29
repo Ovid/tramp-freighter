@@ -10,7 +10,7 @@ st = Station(
     55,
     name="L 145-141",
     unit_m=50,
-    **{**OUTER, "dark": 0.55},
+    **OUTER,
     pitch=[0.065, 0.075],
     bay=4,
     tile=4,

@@ -124,7 +124,7 @@ for w_ in (0, 180):
                         m @ S(LAY - 0.05, wide - 0.07, 1.62),
                         W,
                         to(c, k=1.25),
-                        small=False,
+                        small=k % 2 == 1,
                     )
         for i in range(4):  # straps over the stacks
             top = {0: 10.4, 1: 8.4, 2: 6.4, 3: 4.4}[i]
@@ -299,7 +299,7 @@ st.put("dock")
 for a in (20, 120, 200):
     rod(st, RZ(a) @ Vector((1.80, 0, 1.3)), RZ(a) @ Vector((0.82, 0, 4.7)), 0.07, STEEL)
 barge(st.part("barge", texel=0.9))
-shuttle(st, T(0, 0, 5.2), "barge", 1.9)
+shuttle(st, T(0, 0, 5.2), "barge", 1.9, small=True)
 for i in range(3):
     st.lamp(RZ(120 * i) @ T(0.86, 0, 5.24) @ S(0.11), tint=(1.95, 1.18, 0.34))
 st.bake(ao=0.5, wear=0.45, grime=0.4).save()
