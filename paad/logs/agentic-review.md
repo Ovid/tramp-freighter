@@ -1989,3 +1989,23 @@ Rejected in part:
 | Contract A, finding 1 | `scripts/stations/viewer/app.js:394` | Pass the converted threshold as a second uniform | `check.mjs` lights every room by setting only `dark` to 0, so a second uniform would leave some dark. S1 converts inside the shader. |
 | Error Handling A, finding 1 | `scripts/stations/build.sh:8` | Test Blender with `[ -x "$BLENDER" ]` | It refuses a command name found on the PATH. S5 uses `command -v`. |
 | Spec A, finding 8 | `scripts/stations/check.mjs` | `SPIN` must change to match | Only if the spin rate changes. Correcting the page's figures touches no code. |
+
+## ovid/blender-1 @ d1c19fa0 — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-1-2026-12-29-14-32-30-d1c19fa0.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Contract B, finding 2 | `scripts/stations/viewer/app.js:686-687` | `v.cx` and `v.cyShift` are read, but no station sets them, and someone could set `cx` expecting it to work like `cy` | Nothing sets or documents them, but nothing goes wrong either. This is unused code, not a bug. Removing both is harmless if the file is being edited anyway. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Contract A, finding 2; Spec A, finding 1 | `docs/stations/station-6.md:43`, `station-82.md:43` | Pages 6 and 82 also contradict the phone rule | Both start from a low camera and give no angle, so "a little higher" can still fit under the limit. |
+| Contract A, finding 2; Spec A, finding 1 | `docs/stations/station-45.md`, `station-50.md` | Rewording the phone lines is enough | Page 50's desktop view has the same fault. See S2. |
+| Spec A, finding 2 | `docs/stations/STYLE-GUIDE.md:239` | Change "well under 10" to a figure that 9 meets | Sol and Sirius lose the sun on the phone at a total of 8. |
+| Error Handling B, finding 1 | `scripts/stations/check.mjs:328-337` | Adding `t=abc&turn=abc` to the address tests the fix | The check passes with the bug present. It needs its own assertion. See S5. |
+| Concurrency A, finding 1 | `scripts/stations/build.sh:11` | The old build is deleted, and every Blender is killed | Not reproduced. From zsh, the script died before the `rm` in all 10 runs. From bash 3.2, the build carried on. The lost shell is real. See S4. |
