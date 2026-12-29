@@ -92,12 +92,18 @@ export async function open({
     ws.onopen = ok;
     ws.onerror = () => no(new Error('Chrome refused the connection'));
   });
-  let n = 0;
+  let n = 0,
+    why = 'Chrome closed the connection';
   const wants = new Map(),
     errors = [];
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
-    if (m.error) wants.get(m.id).no(new Error(m.error.message));
+    if (m.method === 'Inspector.targetCrashed') {
+      // The socket stays open, but nothing sent to a dead page is ever answered
+      why = 'The page crashed';
+      errors.push(why);
+      ws.close();
+    } else if (m.error) wants.get(m.id).no(new Error(m.error.message));
     else if (m.id) wants.get(m.id).ok(m.result);
     else if (m.method === 'Runtime.exceptionThrown')
       errors.push(
@@ -117,7 +123,7 @@ export async function open({
     else if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error')
       errors.push(m.params.entry.text + ' ' + (m.params.entry.url ?? ''));
   };
-  const lost = () => new Error('Chrome closed the connection');
+  const lost = () => new Error(why);
   ws.onclose = () => wants.forEach(({ no }) => no(lost()));
   const send = (method, params = {}) =>
     new Promise((ok, no) => {

@@ -389,6 +389,20 @@ say(
   'a lost WebGL context is reported as an error'
 );
 await l.close();
+const z = await open({ query: '?id=0' });
+z.send('Page.crash').catch(() => {});
+const crashed = await Promise.race([
+  z.ev('new Promise(() => {})').then(
+    () => 'answered',
+    (e) => e.message
+  ),
+  z.wait(5000).then(() => 'nothing, for 5 seconds'),
+]);
+say(
+  /page crashed/.test(crashed) && z.errors.some((e) => /page crashed/.test(e)),
+  `a crashed page stops the script, which says: ${crashed}`
+);
+await z.close();
 const server = await serve(),
   status = (path) =>
     new Promise((done) =>
