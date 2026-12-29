@@ -314,6 +314,16 @@ say(
   'with no model at all, the painting stays in its frame and the Frame menu still works'
 );
 await r.close();
+const l = await open({ query: '?id=0&t=3' });
+await l.ev(
+  'viewer.renderer.getContext().getExtension("WEBGL_lose_context").loseContext()'
+);
+await l.wait(300);
+say(
+  l.errors.some((e) => /WebGL context/.test(e)),
+  'a lost WebGL context is reported as an error'
+);
+await l.close();
 const server = await serve(),
   status = (path) =>
     new Promise((done) =>

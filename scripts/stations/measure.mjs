@@ -16,7 +16,8 @@ const stored = (id) => {
   return h.parts.reduce((n, p) => n + p.ni / 3, 0);
 };
 const limit = (what, v, max) => {
-  if (v > max) bad.push(`${what}: ${v} is over ${max}`);
+  if (!(v > 0)) bad.push(`${what}: ${v}, so nothing was measured`);
+  else if (v > max) bad.push(`${what}: ${v} is over ${max}`);
   return v;
 };
 const p = await open({

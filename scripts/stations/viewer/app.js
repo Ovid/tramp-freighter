@@ -68,6 +68,10 @@ const renderer = new THREE.WebGLRenderer({
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.info.autoReset = false;
+// Without this, a lost context leaves an empty picture and a count of 0 triangles, and nothing says so
+renderer.domElement.addEventListener('webglcontextlost', () =>
+  console.error('The browser lost the WebGL context')
+);
 const scene = new THREE.Scene(),
   camera = new THREE.PerspectiveCamera(32, 1, 1, 400),
   dpr = { value: 1 };

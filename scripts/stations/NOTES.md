@@ -12,7 +12,7 @@ Run the commands from `scripts/stations/`. They need macOS, Node 22 or later (th
 | `bash build.sh` | Deletes `viewer/data`, then rebuilds the three tiles and all four stations at once |
 | `node cdp.mjs 8790` | Serves the viewer at `http://127.0.0.1:8790/?id=0` |
 | `node measure.mjs` | Prints the size table, and fails if a download, a triangle count, or a station's texture size is over its limit. `--fps` adds frame times |
-| `node check.mjs` | What turns, flicker, holes, brightness behind the panels, reduced motion, dragging, steps 1, 5, 6, and 7, failed loads, what the server hands out, and console errors |
+| `node check.mjs` | What turns, flicker, holes, brightness behind the panels, reduced motion, dragging, steps 1, 5, 6, and 7, failed loads, a lost WebGL context, what the server hands out, and console errors |
 | `node switches.mjs` | Proves that steps 2, 3, and 4 of the dropped effects change the picture |
 | `node shots.mjs ROUND [id ...]` | Five pictures per station, into `shots/ROUND/` |
 | `node sheet.mjs` | `shots/contact-sheet.png`: model, painting, and portrait |
