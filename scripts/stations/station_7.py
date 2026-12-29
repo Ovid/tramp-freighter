@@ -15,7 +15,7 @@ st = Station(
     bay=8,
     tile=3.2,
     glow=3,
-    nofit=["lamp"],
+    nofit=["lamp", "beacon"],
     nocast=["hoop", "mullion", "brass", "block", "stay", "lid"],
     # double: the walls, hoops, and mirrors are open skins, and we see their inner sides through the glass
     mats=dict(
@@ -189,5 +189,5 @@ for i, (x, off, period, start, size, glow) in enumerate(
     st.group(f"ship {i}", 0, **away)
     st.group(f"ship {i} beacon", 0, **away)
     st.lamp(S(size), f"ship {i}", tuple(glow * c for c in (1.0, 0.96, 0.86)), True)
-    st.lamp(T(0.05, 0, 0.03) @ S(0.022), f"ship {i} beacon", (1.9, 0.16, 0.1), True)
+    st.lamp(T(0.05, 0, 0.03) @ S(0.022), f"ship {i} beacon", (1.9, 0.16, 0.1), True, True)
 st.bake(ao=0.5, wear=0.35, wear_col=(0.32, 0.31, 0.28), grime=0.3).save()

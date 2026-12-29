@@ -14,8 +14,8 @@ st = Station(
     bay=7,
     tile=6,
     glow=2.6,
-    mats=dict(hull=dict(relief=0.035, double=True), steel=dict(relief=0.04)),
-    nocast=["ring keel", "berth"],
+    mats=dict(hull=dict(relief=0.035, double=True)),
+    nocast=["berth"],
     star=STARS["K"],
     belt=dict(pole=[0.25, 0.93, -0.28], color="#c9a877", power=0.028, width=0.035),
     sun=[48, 4],
@@ -144,5 +144,5 @@ for i in range(4):
 st.group("ship 0", 0, (0, 0, 9.0), slide=[0, 0, -4.2], period=120, start=0.35)
 st.put("tug", S(1.2), "ship 0", (1.1, 0.8, 0.6), small=True)
 for i in range(4):
-    st.lamp(RZ(90 * i + 60) @ T(2.5, 0, 1.12) @ S(0.12), W, RED_LAMP)
+    st.lamp(RZ(90 * i + 60) @ T(2.5, 0, 1.12) @ S(0.12), W, RED_LAMP, beacon=True)
 st.bake(ao=0.5, wear=0.45, wear_col=(0.50, 0.50, 0.47), grime=0.45).save()

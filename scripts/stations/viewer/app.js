@@ -639,11 +639,7 @@ async function load(id) {
         M = new THREE.Matrix4(),
         c = new THREE.Color(),
         seeds = new Float32Array(rows.length),
-        pulse =
-          p.mat === 'lamp' &&
-          rows.every(
-            (i) => tint[i * 4] > 2 * tint[i * 4 + 1] && tint[i * 4 + 1] < 60
-          );
+        pulse = p.name === 'beacon';
       rows.forEach((i, j) => {
         M.compose(
           new V3().fromArray(at, i * 10),
@@ -695,10 +691,10 @@ async function load(id) {
       gs[k & 127].add(m);
     }
   }
-  const lights = (s.pools ?? []).map(({ at, color, power, reach }) => {
+  const lights = (s.pools ?? []).map(({ at, color, power, reach, keep }) => {
     const l = new THREE.PointLight(color, power, reach, 1.6);
     l.position.fromArray(at);
-    l.userData.power = power;
+    l.userData = { power, keep };
     r.add(l);
     return l;
   });
@@ -942,7 +938,8 @@ function apply(changed) {
   if (changed === 'msaa' || !composer) buildComposer();
   bloom.enabled = opt.glow;
   for (const m of smallMeshes) m.visible = opt.small;
-  for (const l of pools) l.intensity = opt.small ? l.userData.power : 0;
+  for (const l of pools)
+    l.intensity = opt.small || l.userData.keep ? l.userData.power : 0;
   if (changed === 'frame') {
     sun.shadow.mapSize.setScalar(opt.frame === 'phone' ? 2048 : 4096);
     sun.shadow.map?.dispose();

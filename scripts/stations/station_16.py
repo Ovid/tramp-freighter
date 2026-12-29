@@ -129,7 +129,7 @@ for i in range(3):
     st.put("arm", m, W, (0.82, 0.78, 0.72) if i == SHABBY else (1, 1, 1))
     spoke_windows(st, m, 2.3, 4.9, 1.25, 1.15, 4, W, tall=0.13)
     for s in (-1, 1):
-        st.lamp(m @ T(L1 - 0.25, 0, s * (R + 0.14)) @ S(0.14), W, RED_LAMP)
+        st.lamp(m @ T(L1 - 0.25, 0, s * (R + 0.14)) @ S(0.14), W, RED_LAMP, beacon=True)
 hub(st, "hub", W, 2.2, 1.25, n=6, paint=(CR, PALE, STEEL, NEAR_BLACK), sides=4)
 # Still: a short tube on the axle, with a round dock on its end, clear of the arms
 d = st.part("dock", texel=1.4)

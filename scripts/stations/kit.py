@@ -657,10 +657,15 @@ def block(st, m, size, c=STEEL, group="still", small=False, mat="hull"):
     st.put(n, m @ S(*size), group, to(c), small)
 
 
-def truss(st, a, b, w, n, c=(1, 1, 1), group="still", small=False, t=0.09):
-    """A square girder of n bays from a to b."""
+def truss(st, a, b, w, n, c=(1, 1, 1), group="still", small=False, t=None):
+    """A square girder of n bays from a to b. All of a station's girders are copies of one bay, so only the first call can set its thickness, t."""
     if "bay" not in st.parts:
-        girder_bay(st.part("bay", "steel", texel=0.8), 1.0, t, STEEL)
+        p = st.part("bay", "steel", texel=0.8)
+        p.thick = t or 0.09
+        girder_bay(p, 1.0, p.thick, STEEL)
+    assert t in (None, getattr(st.parts["bay"], "thick", None)), (
+        f"a girder asks for a thickness of {t}, but the first one has set another"
+    )
     m = aim(a, b)
     for i in range(n):
         st.put("bay", m @ S(w, w, 1 / n) @ T(0, 0, i), group, c, small)
@@ -813,12 +818,7 @@ def hub(
         (r * 1.02, d * 0.24, body),
         (r * 0.975, d * 0.22, dark),
     ]
-    back = [
-        (q, -z, c)
-        for (q, z, _), c in zip(
-            half[::-1], [dark, dark, body, trim, body, steel, body, steel, steel]
-        )
-    ]
+    back = [(q, -z, c) for (q, z, _), c in zip(half[::-1], [dark] + [c for *_, c in half[:0:-1]])]
     p.lathe(half + back, sides, -180 / n, 180 / n, down=True)
     for s in (-1, 1):
         p.box((r * (bore + 0.42), 0, s * d * 0.74), (r * 0.12, r * 0.18, d * 0.12), steel)
@@ -859,9 +859,9 @@ def boat(p, c=OCHRE, c2=STEEL):
     p.cyl(0.08, 0.13, 0.37, 0.5, 7, SOOT)
 
 
-def shuttle(st, at, ship, size, collar=0.02):
+def shuttle(st, at, ship, size, collar=0.02, small=False):
     """Puts a ship nose in at a port: at has the port's face at its origin, and Z pointing out."""
-    st.put(ship, at @ T(0, 0, size / 2 + collar) @ S(size))
+    st.put(ship, at @ T(0, 0, size / 2 + collar) @ S(size), small=small)
 
 
 def arc_tube(p, pts, r, n, c, m=None, caps=(False, False)):
@@ -1065,8 +1065,9 @@ def net(p, rad, back, front, lines=8, hoops=5, w=0.09, lift=0.07, c=STEEL, steps
         strap(pts, lambda q: Vector((0, 0, 1)))
 
 
-def machine_arm(st, pts, w, c=OCHRE, group="still", small=False):
-    """A jointed arm through a list of points: tapered limbs with a heavy knuckle at every joint. The last point is its hand."""
+def machine_arm(st, pts, w, c=OCHRE, group="still", small=False, hand=None):
+    """A jointed arm through a list of points: tapered limbs with a heavy knuckle at every joint. The last point is its hand.
+    hand names a group for the last limb and its fingers, so that they can move while the rest stays."""
     if "limb" not in st.parts:
         p = st.part("limb", texel=0.9)
         p.loft([chamfer(1.0, 1.0, 0, 0.25), chamfer(0.72, 0.72, 1, 0.25)], MID)
@@ -1077,19 +1078,24 @@ def machine_arm(st, pts, w, c=OCHRE, group="still", small=False):
         k.cyl(0.45, 0.45, -0.92, 0.92, 8, tuple(v * 0.4 for v in MID), RX(90))
     pts = [Vector(p) for p in pts]
     n = len(pts) - 1
+    own = T(*(-v for v in st.groups[hand]["at"])) if hand else Matrix()
     for i in range(n):
         k = w * (1 - 0.35 * i / n)
-        st.put("limb", aim(pts[i], pts[i + 1]) @ S(k, k, 1), group, to(c), small)
+        limb = aim(pts[i], pts[i + 1]) @ S(k, k, 1)
+        if hand and i == n - 1:
+            st.put("limb", own @ limb, hand, to(c), small)
+        else:
+            st.put("limb", limb, group, to(c), small)
         d = pts[min(i + 1, n)] - pts[i]
         st.put("knuckle", facing(pts[i], d) @ S(k), group, to(STEEL), small)
     m = facing(pts[-1], pts[-1] - pts[-2])
     for a in (0, 120, 240):  # three fingers
         block(
             st,
-            m @ RZ(a) @ T(w * 0.30, 0, w * 0.30) @ RY(-14),
+            own @ m @ RZ(a) @ T(w * 0.30, 0, w * 0.30) @ RY(-14),
             (w * 0.16, w * 0.24, w * 0.75),
             STEEL,
-            group,
+            hand or group,
             small,
         )
 
@@ -1198,7 +1204,7 @@ def landing_pad(st, x, y, z=0.0, r=2.0, lamp=(1.8, 1.0, 0.35), n=6):
         st.lamp(Matrix.Translation(q + Vector((0, 0, 0.34))) @ S(0.10), tint=lamp)
 
 
-def tunnel(st, a, b, r=0.42, c=DARK):
+def tunnel(st, a, b, r=0.42, c=DARK, small=False):
     """A half-buried passage between two buildings."""
     if "tunnel" not in st.parts:
         p = st.part("tunnel", texel=0.8)
@@ -1216,16 +1222,16 @@ def tunnel(st, a, b, r=0.42, c=DARK):
     a, b = Vector((*a, 0)), Vector((*b, 0))
     d = b - a
     m = Matrix.Translation(a) @ RZ(math.degrees(math.atan2(d.y, d.x))) @ RY(90) @ RZ(90)
-    st.put("tunnel", m @ S(r, r, d.length), tint=to(c))
+    st.put("tunnel", m @ S(r, r, d.length), tint=to(c), small=small)
 
 
-def bank(st, x, y, r, h=0.3, c="#7a6f5c"):
+def bank(st, x, y, r, h=0.3, c="#7a6f5c", small=False):
     """Dust pushed up against the foot of a round building."""
     if "bank" not in st.parts:
         st.part("bank", "dust", texel=1.0).lathe(
             [(1.28, -0.05, MID), (1.10, 0.62, MID), (0.98, 1.0, MID)], 14
         )
-    st.put("bank", T(x, y, 0) @ RZ(37 * x) @ S(r, r, h), tint=to(hexc(c)))
+    st.put("bank", T(x, y, 0) @ RZ(37 * x) @ S(r, r, h), tint=to(hexc(c)), small=small)
 
 
 # ---------------------------------------------------------------- painted land, seen from above
@@ -1497,10 +1503,12 @@ class Station:
             )
         s.put("strip", m @ S(1, l, h), group, tint, small)
 
-    def lamp(s, m, group="still", tint=(1, 1, 1), small=False):
-        if "lamp" not in s.parts:
-            s.part("lamp", "lamp").box((0, 0, 0), (1, 1, 1), (1, 1, 1))
-        s.put("lamp", m, group, tint, small)
+    def lamp(s, m, group="still", tint=(1, 1, 1), small=False, beacon=False):
+        """A glowing box. The viewer makes a beacon pulse, and keeps every other lamp steady, whatever its colour."""
+        n = "beacon" if beacon else "lamp"
+        if n not in s.parts:
+            s.part(n, "lamp").box((0, 0, 0), (1, 1, 1), (1, 1, 1))
+        s.put(n, m, group, tint, small)
 
     def paint_strip(s, px):
         """A painted picture (rows from the top) kept in the bottom of the station's texture. Faces use uv from 0 to 1 inside it."""
