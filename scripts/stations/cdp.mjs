@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile, mkdtemp, rm } from 'node:fs/promises';
 import { writeFileSync } from 'node:fs';
-import { join, extname, normalize } from 'node:path';
+import { join, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 const HERE = import.meta.dirname,
   TYPES = {
@@ -16,10 +16,13 @@ const HERE = import.meta.dirname,
 const ROOT = join(HERE, '../..'),
   ELSEWHERE = { three: 'node_modules/three', portraits: 'public/portraits' };
 const fileFor = (p) => {
-  const [, first, ...rest] = p.split('/');
-  return Object.hasOwn(ELSEWHERE, first)
-    ? join(ROOT, ELSEWHERE[first], ...rest)
-    : join(HERE, 'viewer', p);
+  const [, first, ...rest] = p.split('/'),
+    [dir, file] = Object.hasOwn(ELSEWHERE, first)
+      ? [join(ROOT, ELSEWHERE[first]), join(...rest)]
+      : [join(HERE, 'viewer'), p],
+    f = join(dir, file);
+  if (!f.startsWith(dir + sep)) throw new Error('outside the served folders');
+  return f;
 };
 export const serve = (port = 0) =>
   new Promise((done) => {
@@ -48,8 +51,7 @@ export async function open({
   headless = true,
 } = {}) {
   const server = await serve(),
-    dir = await mkdtemp(join(tmpdir(), 'viewer-')),
-    port = 9400 + Math.floor(Math.random() * 500);
+    dir = await mkdtemp(join(tmpdir(), 'viewer-'));
   const c = spawn(
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     [
@@ -58,30 +60,38 @@ export async function open({
       '--no-first-run',
       '--no-default-browser-check',
       `--user-data-dir=${dir}`,
-      `--remote-debugging-port=${port}`,
+      '--remote-debugging-port=0',
       `--window-size=${width},${height}`,
       ...flags,
       'about:blank',
     ],
     { stdio: 'ignore' }
   );
+  const gone = new Promise((r) => c.once('exit', r));
+  process.once('exit', () => c.kill()); // a script that throws never reaches close()
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   let t;
   for (let i = 0; i < 80 && !t; i++) {
     await wait(150);
-    t = await fetch(`http://127.0.0.1:${port}/json`)
+    t = await readFile(join(dir, 'DevToolsActivePort'), 'utf8')
+      .then((f) => fetch(`http://127.0.0.1:${f.split('\n')[0]}/json`))
       .then((r) => r.json())
       .then((l) => l.find((x) => x.type === 'page'))
       .catch(() => 0);
   }
+  if (!t) throw new Error('Chrome did not start');
   const ws = new WebSocket(t.webSocketDebuggerUrl);
-  await new Promise((r) => (ws.onopen = r));
+  await new Promise((ok, no) => {
+    ws.onopen = ok;
+    ws.onerror = () => no(new Error('Chrome refused the connection'));
+  });
   let n = 0;
   const wants = new Map(),
     errors = [];
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
-    if (m.id) wants.get(m.id)(m.result ?? m.error);
+    if (m.error) wants.get(m.id).no(new Error(m.error.message));
+    else if (m.id) wants.get(m.id).ok(m.result);
     else if (m.method === 'Runtime.exceptionThrown')
       errors.push(
         m.params.exceptionDetails.exception?.description ??
@@ -100,9 +110,12 @@ export async function open({
     else if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error')
       errors.push(m.params.entry.text + ' ' + (m.params.entry.url ?? ''));
   };
+  const lost = () => new Error('Chrome closed the connection');
+  ws.onclose = () => wants.forEach(({ no }) => no(lost()));
   const send = (method, params = {}) =>
-    new Promise((r) => {
-      wants.set(++n, r);
+    new Promise((ok, no) => {
+      if (ws.readyState !== WebSocket.OPEN) return no(lost()); // send() would drop it without a word
+      wants.set(++n, { ok, no });
       ws.send(JSON.stringify({ id: n, method, params }));
     });
   const ev = async (x) => {
@@ -130,10 +143,13 @@ export async function open({
   await send('Page.navigate', {
     url: `http://127.0.0.1:${server.address().port}/${query}`,
   });
-  for (let i = 0; i < 150; i++) {
+  let ready;
+  for (let i = 0; i < 150 && !ready; i++) {
     await wait(100);
-    if (await ev('document.body?.dataset.ready ?? ""').catch(() => '')) break;
+    ready = await ev('document.body?.dataset.ready ?? ""').catch(() => '');
   }
+  if (!ready)
+    throw new Error(`The viewer never got ready. ${errors.join(' | ')}`);
   return {
     send,
     ev,
@@ -154,7 +170,6 @@ export async function open({
       ),
     close: async () => {
       ws.close();
-      const gone = new Promise((r) => c.once('exit', r));
       c.kill();
       await gone;
       server.close();
