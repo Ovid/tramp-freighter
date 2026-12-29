@@ -1969,3 +1969,23 @@ Rejected in part:
 | Logic B, finding 4 | `scripts/stations/station_0.py:103-104` | The foot can't take a second corner cut, so cap the shaft | Matching the two corner cuts closes the slit at no cost. |
 | Spec A, finding 1 | `scripts/stations/station_5.py:71` | `cy` of about 0.515 fixes the phone crop | The beacon only grazes the edge, and the "Drag to turn" note lands on the pad. S5 gives values that were tried. |
 | Spec A, finding 2 | `scripts/stations/viewer/app.js:273` | The default mirror comes out black | With those values Sirius's mirrors came out darker and grayer, not black. |
+
+## ovid/blender-1 @ 480f705a — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-1-2026-12-29-13-10-15-480f705a.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Logic A, finding 3 | `scripts/stations/station_7.py:138-139` | Sirius's two shutter panels overlap by 0.02 units, which would flicker | The overlap is real, but closing it in the viewer changed at most 2 pixels of 1.5 million over seven turns, and the flicker test in `check.mjs` passed. Placing the second copy at z = 1 is harmless if the file is being edited anyway. |
+| Spec A, finding 5 | `docs/stations/STYLE-GUIDE.md:244` against stations 12, 31, 45, 51, 56, and 73 | Pages that ask for 45 to 65 percent break the 70 to 85 percent rule, so a builder can't tell which wins | Each page opens by saying that it holds "what is particular to this station", so its own figure wins over the general one. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Spec B, finding 1 | `scripts/stations/viewer/app.js:638` | A larger `cy` would also bring the sun into the phone view | It would put the station's center about 80 percent of the way down the frame. Only a lower camera works. See I1. |
+| Contract A, finding 1 | `scripts/stations/viewer/app.js:394` | Pass the converted threshold as a second uniform | `check.mjs` lights every room by setting only `dark` to 0, so a second uniform would leave some dark. S1 converts inside the shader. |
+| Error Handling A, finding 1 | `scripts/stations/build.sh:8` | Test Blender with `[ -x "$BLENDER" ]` | It refuses a command name found on the PATH. S5 uses `command -v`. |
+| Spec A, finding 8 | `scripts/stations/check.mjs` | `SPIN` must change to match | Only if the spin rate changes. Correcting the page's figures touches no code. |
