@@ -63,7 +63,7 @@ The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` 
 
 - **Two sets of axes.** Parts, group positions, and slides use the kit's axes, where the axle is Z. A view's `target`, and `pools`, use the viewer's: kit (x, y, z) is viewer (x, z, -y).
 - **`aim(a, b)` stretches Z by the distance.** A move along Z after it is a fraction of the length, not units.
-- **Only the first copy of a part gets baked shadows, and every copy wears them.** Put the plainest copy first, or set `part.plain = True`. Shadows of sewn patches once showed on every panel of the balloon.
+- **Only the first copy of a part gets baked shadows, and every copy wears them.** Put the plainest copy first, or set `part.plain = True`. That bakes the part at scale 1, so for a part that is stretched when it is placed, set `"scaled"`. Shadows of sewn patches once showed on every panel of the balloon.
 - **Touching boxes with faces in one plane flicker, or stop the bake.** Make one shape with bands of color instead.
 - **A lamp's color comes from its tint,** not from the part's colors.
 - **A pool light inside a small room burns it white.** Stand it outside, and let the room glow by itself.
@@ -163,6 +163,7 @@ These hold for many stations:
 | 31                 | A longer axle                                                                                                       | The glass ball merged with the drum in the black shape                                                |
 | 34                 | The still collar stands on three legs in front of the door                                                          | A collar straight on the hub would hide the vault door, which is the thing to remember                |
 | 35                 | The lamps don't dim as a pod passes, and the pod moves at a steady speed                                            | The viewer has no such motion, and it would be for one station                                        |
+| 35                 | The rail is about 750 m long, not 3.4 km, and its end shows against the sky                                         | At eight degrees, the far end of 3.4 km would stand on legs more than 450 m tall                      |
 | 39                 | The lander stands to one side                                                                                       | It hid the row of silos                                                                               |
 | 45                 | One step is always dimmer, and all the lamps swell together                                                         | The viewer has one swell for each station, not one for each lamp                                      |
 | 48, 64, 105        | Their axles only roughly point at the star                                                                          | Exactly in line, the lit side can't be seen from the opening view                                     |
@@ -195,7 +196,7 @@ I looked at the opening, sun, phone, and black pictures of each. "Weak" is blank
 
 | Station | Fixed                                                                  | Still weak                                                             |
 | ------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 1       | Wheels moved apart and turned more side-on, triangles cut              | Its download is 2.5 KB under the limit                                 |
+| 1       | Wheels moved apart and turned more side-on, triangles cut              | Its download is 0.7 KB under the limit                                 |
 | 4       | Smaller window panes, phone frame                                      | The dock covers one module in the black shape                          |
 | 6       | Closer view, thinner jet, brighter brass                               |                                                                        |
 | 9       | Bigger, brighter pods                                                  |                                                                        |
@@ -211,7 +212,7 @@ I looked at the opening, sun, phone, and black pictures of each. "Weak" is blank
 | 31      | Less glow, ball clear of the drum                                      | On the phone the ball stands in front of the glass, and is hard to see |
 | 33      | Hull shape, warm light in the cabins, phone frame                      |                                                                        |
 | 34      | Vault door turned to us, lighter, triangles cut                        |                                                                        |
-| 35      | Rail runs away over the horizon, hoops the right way up, triangles cut |                                                                        |
+| 35      | Rail climbs past the horizon, hoops the right way up, triangles cut |                                                                        |
 | 36      | Decks stepped, darker plate                                            |                                                                        |
 | 39      | Lander moved off the row, flicker, triangles cut                       |                                                                        |
 | 42      | Softer pink, phone frame                                               |                                                                        |
