@@ -18,7 +18,7 @@ Toward the hub. The outer face of the rim is a solid, ribbed floor with no windo
 
 ## Docking
 
-On both ends of the axle, on a round collar that doesn't turn. Five visiting freighters and tugs sit nose in at the near end. Each is a sliver, about 1/40 of the wheel's width.
+At the near end of the axle, on a round collar that doesn't turn. The far end has a matching collar, but the radiator mast fills it, so nothing docks there. Five visiting freighters and tugs sit nose in at the near end. Each is a sliver, about 1/40 of the wheel's width.
 
 ## Materials
 

@@ -109,7 +109,8 @@ survive. See [its page](station-76.md).
   Two cases may break this: a linked pair turning opposite ways (Sirius), and a sphere
   with a heavy belt (Ross 248).
 - Anything long and thin, such as a train of fuel pods, doesn't spin.
-- Large stations carry flat radiator panels on a still part, edge-on to the star.
+- Large stations carry flat radiator panels on a still part, edge-on to the star. Sirius
+  (7) is the exception: it has almost no triangles to spare on phones.
 
 ## Materials and wear
 
@@ -252,8 +253,9 @@ station chooses its orbit, and an eye adapts.
 - **Little else moves.** A beacon, a visiting ship creeping in, a lift car. Light changes
   slowly: abrupt flicker looks like a rendering fault.
 - **Reduced motion:** nothing moves by itself, and beacons stay lit. Dragging still works.
-- **Visiting ships:** at most five, 30 to 60 m long, and nose in at the dock. They are
-  boxy landers, tugs, and barges. **Never the player's ship:** no cream freighter with two
+- **Visiting ships:** at most five. Tugs and barges are 30 to 60 m long, and nose in at
+  the dock. Boxy landers are about 10 m long, so that they don't dwarf a moon base's
+  modules. **Never the player's ship:** no cream freighter with two
   nacelles and an orange panel. There is no undocking scene.
 
 ## Shared parts and tiles
