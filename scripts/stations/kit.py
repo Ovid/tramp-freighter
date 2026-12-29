@@ -457,22 +457,28 @@ def tree(p, h=1.0, n=5):
     )
 
 
-def villa(p, c=hexc("#c8bfa8"), roof=hexc("#6d5a48")):
-    """A country house 1.3 wide on Y and facing +X: a main block, two wings, hipped roofs, and a portico."""
-    p.box((0, 0, 0.02), (0.86, 1.56, 0.10), STONE)
+def round_floor(y, r):
+    """Where something stands y along the curved floor of a drum, level with the floor there. The axle is r above the origin, and parallel to X."""
+    return T(0, 0, r) @ RX(math.degrees(y / r)) @ T(0, 0, -r)
+
+
+def villa(p, r, c=hexc("#c8bfa8"), roof=hexc("#6d5a48")):
+    """A country house 1.3 wide on Y and facing +X: a main block, two wings, hipped roofs, and a portico. Each block has its own level platform on a floor that curves round an axle r above."""
     for y, l, w, h in ((0, 0.52, 0.36, 0.22), (0.44, 0.40, 0.24, 0.15), (-0.44, 0.40, 0.24, 0.15)):
-        p.box((0, y, 0.07 + h / 2), (w, l, h), c)
+        m = round_floor(y, r)
+        p.box((0, 0, 0.02), (0.86, l + 0.12, 0.10), STONE, m)
+        p.box((0, 0, 0.07 + h / 2), (w, l, h), c, m)
         z = 0.07 + h
         a, b = w / 2 + 0.02, l / 2 + 0.02
-        q = [(-a, y - b, z), (a, y - b, z), (a, y + b, z), (-a, y + b, z)]
-        r = [(0, y - b + a, z + 0.10), (0, y + b - a, z + 0.10)]
+        q = [(-a, -b, z), (a, -b, z), (a, b, z), (-a, b, z)]
+        e = [(0, a - b, z + 0.10), (0, b - a, z + 0.10)]
         for f in (
-            [q[0], q[1], r[0]],
-            [q[1], q[2], r[1], r[0]],
-            [q[2], q[3], r[1]],
-            [q[3], q[0], r[0], r[1]],
+            [q[0], q[1], e[0]],
+            [q[1], q[2], e[1], e[0]],
+            [q[2], q[3], e[1]],
+            [q[3], q[0], e[0], e[1]],
         ):
-            p.face(f, roof)
+            p.face(f, roof, m)
     p.box((0.23, 0, 0.27), (0.12, 0.24, 0.035), c)
     for y in (-0.10, -0.035, 0.035, 0.10):
         p.box((0.27, y, 0.16), (0.022, 0.022, 0.20), PALE)
@@ -861,7 +867,9 @@ class Station:
 
     def put(s, part, m=None, group="still", tint=(1, 1, 1), small=False):
         """small marks clutter that step 5 of the guide's list drops."""
-        assert max(tint) * 128 < 255.5, f"{part}: a tint of {max(tint)} is over 1.99, the most a byte can hold"
+        assert max(tint) * 128 < 255.5, (
+            f"{part}: a tint of {max(tint)} is over 1.99, the most a byte can hold"
+        )
         s.rows[part].append((m or Matrix(), group, tint, small))
 
     def strip(s, m, l, h, group="still", small=False, tint=(1, 1, 1)):
@@ -871,7 +879,9 @@ class Station:
             p.face([(0, -0.5, -0.5), (0, 0.5, -0.5), (0, 0.5, 0.5), (0, -0.5, 0.5)], (1, 1, 1))
         if s.groups[group]["rpm"]:
             up, at = m.to_3x3().col[2], m.translation
-            assert up.x * at.x + up.y * at.y < 1e-6, "a window strip's ceiling points away from the axle"
+            assert up.x * at.x + up.y * at.y < 1e-6, (
+                "a window strip's ceiling points away from the axle"
+            )
         s.put("strip", m @ S(1, l, h), group, tint, small)
 
     def lamp(s, m, group="still", tint=(1, 1, 1), small=False):

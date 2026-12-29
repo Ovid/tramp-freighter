@@ -1,4 +1,4 @@
-"""Station 32, L 372-58: a still asteroid with a spinning garden inside. One unit is 50 m. The window is at +Z."""
+"""Station 32, L 372-58: a still asteroid with a spinning garden and window inside. One unit is 50 m. The window is at +Z."""
 
 import os, sys
 
@@ -42,7 +42,7 @@ rock_skin(rock, rad, back, Z, 4.8, 1080)
 st.put("rock")
 B = Z - 0.35 - DEPTH  # the drum's far end
 
-# Still parts: a frame of dark plate, brass ribs, glass, and the port on the axle
+# Still parts: a frame of dark plate on the rock, and the port on the axle
 frame = st.part("frame", "dark", texel=1.0)
 frame.lathe(
     [
@@ -58,16 +58,6 @@ frame.lathe(
     30,
 )
 [st.put("frame", T(0, 0, Z) @ RZ(30 * i)) for i in range(12)]
-rib = st.part("rib", "brass", texel=0.5)
-rib.box((2.62, 0, 0), (4.1, 0.062, 0.10), BRASS)
-for i in range(12):
-    st.put("rib", T(0, 0, Z + 0.02) @ RZ(30 * i + 15))
-for n, r in (("ring", 2.0), ("ring2", 3.35)):
-    band(st.part(n, "brass", texel=0.5), r, 0.09, 0.055, 4, BRASS, 0, 30, free=True)
-    [st.put(n, T(0, 0, Z + 0.02) @ RZ(30 * i)) for i in range(12)]
-gl = st.part("glass", "glass")
-gl.lathe([(4.62, 0, BRASS), (0.6, 0, BRASS)], 4, 0, 30, down=False)
-[st.put("glass", T(0, 0, Z - 0.03) @ RZ(30 * i)) for i in range(12)]
 port = st.part("port", "brass", texel=1.2)
 round_dock(port, 0.62, 0.55, 24, BRASS, STEEL)
 port.lathe([(0.62, -0.5, DARK), (0.62, 0, DARK)], 24)
@@ -77,7 +67,27 @@ st.put("launch", T(0, 0, Z + 0.86) @ RZ(20) @ S(0.72), tint=(1.05, 1, 0.92))
 for i in range(6):
     st.lamp(T(0, 0, Z + 0.50) @ RZ(60 * i) @ T(0.56, 0, 0.05) @ S(0.045), tint=(1.9, 1.15, 0.36))
 
-# The drum turns: a steel lip, eight strips of garden, terraces at the far end, and the villa
+# The window turns with the drum, so that no airtight seal has to slide at the rim's 47 m/s.
+# Its hoop and collar stand clear of the still frame and port
+hoop = st.part("hoop", "steel", texel=0.6)
+band(hoop, 4.46, 0.45, 0.10, 5, STEEL, 0, 30, free=True)
+collar = st.part("collar", "brass", texel=1.2)
+band(collar, 0.66, 0.16, 0.09, 3, BRASS, 0, 30, free=True)
+rib = st.part("rib", "brass", texel=0.5)
+rib.box((2.6, 0, 0), (3.8, 0.062, 0.10), BRASS)
+for n, r in (("ring", 2.0), ("ring2", 3.35)):
+    band(st.part(n, "brass", texel=0.5), r, 0.09, 0.055, 4, BRASS, 0, 30, free=True)
+gl = st.part("glass", "glass")
+gl.lathe([(4.5, 0, BRASS), (0.7, 0, BRASS)], 4, 0, 30, down=False)
+for i in range(12):
+    st.put("hoop", T(0, 0, Z - 0.135) @ RZ(30 * i), D)
+    st.put("collar", T(0, 0, Z + 0.02) @ RZ(30 * i), D)
+    st.put("rib", T(0, 0, Z + 0.02) @ RZ(30 * i + 15), D)
+    st.put("ring", T(0, 0, Z + 0.02) @ RZ(30 * i), D)
+    st.put("ring2", T(0, 0, Z + 0.02) @ RZ(30 * i), D)
+    st.put("glass", T(0, 0, Z - 0.03) @ RZ(30 * i), D)
+
+# The rest of the drum: a steel lip, eight strips of garden, terraces at the far end, and the villa
 lip = st.part("lip", "steel", texel=0.6)
 lip.lathe(
     [
@@ -186,20 +196,33 @@ while count < 300:
     )
     count += 1
 house = st.part("villa", "garden", texel=2.2)
-villa(house)
+AXLE = (FLOOR - 0.02) / 1.4  # how far above the villa the axle is, in the villa's own units
+villa(house, AXLE)
 V = stand(VA, FLOOR - 0.02, VZ) @ S(1.4)
+deepest = max((V @ Vector(v)).to_2d().length for v in house.v)
+assert deepest < FLOOR + 0.06, (
+    f"the villa is sunk {(deepest - FLOOR) * 50:.1f} m into the curved ground"
+)
 st.put("villa", V, D, (1.5, 1.45, 1.32))
 for i in range(17):  # a dark wood behind the house, so that its pale walls stand out
     st.put(
         "tree",
         V
-        @ T(-0.55 - 0.22 * (i % 2), (i - 8) * 0.105, 0)
+        @ round_floor((i - 8) * 0.105, AXLE)
+        @ T(-0.55 - 0.22 * (i % 2), 0, 0)
         @ S(0.22, 0.22, random.uniform(0.24, 0.34)),
         D,
         (0.7, 0.8, 0.7),
     )
 for i in range(6):
-    st.put("tree", V @ T(0.62, (i - 2.5) * 0.26, 0.0) @ S(0.09, 0.09, 0.2), D, (0.8, 0.9, 0.8))
+    st.put(
+        "tree",
+        V @ round_floor((i - 2.5) * 0.26, AXLE) @ T(0.62, 0, 0) @ S(0.09, 0.09, 0.2),
+        D,
+        (0.8, 0.9, 0.8),
+    )
 st.strip(V @ T(0.187, 0, 0.18), 0.44, 0.15, D)
-st.strip(V @ T(0.127, 0.44, 0.145), 0.32, 0.075, D)  # the other wing stays dark
+st.strip(
+    V @ round_floor(0.44, AXLE) @ T(0.127, 0, 0.145), 0.32, 0.075, D
+)  # the other wing stays dark
 st.bake(ao=0.6, wear=0.3, wear_col=(0.46, 0.42, 0.34), grime=0.25).save()

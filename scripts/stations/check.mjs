@@ -34,6 +34,12 @@ for (const id of ['0', '7', '32', '5']) {
         `${n} turns ${turn.toFixed(3)} times a minute: ${kids.join(', ')}`
       );
   }
+  if (id === '32')
+    say(
+      ['glass', 'rib', 'hoop'].every((n) => b.drum[1].includes(n)) &&
+        ['rock', 'frame', 'port'].every((n) => b.still[1].includes(n)),
+      'the window turns with the drum, and the rock and the dock do not'
+    );
   // Two faces at the same height swap when the depth range moves a little. Nothing else in the picture should change
   let worst = 0;
   for (const turn of [0, 47, 95, 140, 180, 233, 290]) {
