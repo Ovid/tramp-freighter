@@ -1,12 +1,17 @@
 /** @fileoverview Prints the size table, then checks the budget. With --fps it also times frames at full size on this machine. */
 import { statSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { open } from './cdp.mjs';
 const D = `${import.meta.dirname}/viewer/data/`,
   size = (f) => statSync(D + f).size,
   dim = (f) =>
-    execSync(`magick identify -format "%wx%h" "${D + f}"`).toString(),
+    execFileSync('magick', [
+      'identify',
+      '-format',
+      '%wx%h',
+      D + f,
+    ]).toString(),
   kb = (n) => (n / 1000).toFixed(1),
   IDS = [0, 7, 32, 5],
   bad = [];
@@ -122,6 +127,8 @@ if (process.argv.includes('--fps')) {
     }
     console.log(`\n${label}. GPU: ${gpu}`);
     console.table(out);
+    if (f.errors.length) console.log('Console errors:', f.errors);
+    p.errors.push(...f.errors);
     await f.close();
   }
 }
