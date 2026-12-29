@@ -12,7 +12,7 @@ Run the commands from `scripts/stations/`. They need macOS, Node 22 or later (th
 | `bash build.sh` | Deletes `viewer/data`, then rebuilds the three tiles and all four stations at once |
 | `node cdp.mjs 8790` | Serves the viewer at `http://127.0.0.1:8790/?id=0` |
 | `node measure.mjs` | Prints the size table, and fails if a download, a triangle count, or a station's texture size is over its limit. `--fps` adds frame times |
-| `node check.mjs` | What turns, flicker, brightness behind the panels, reduced motion, dragging, steps 1, 5, 6, and 7, failed loads, what the server hands out, and console errors |
+| `node check.mjs` | What turns, flicker, holes, brightness behind the panels, reduced motion, dragging, steps 1, 5, 6, and 7, failed loads, what the server hands out, and console errors |
 | `node switches.mjs` | Proves that steps 2, 3, and 4 of the dropped effects change the picture |
 | `node shots.mjs ROUND [id ...]` | Five pictures per station, into `shots/ROUND/` |
 | `node sheet.mjs` | `shots/contact-sheet.png`: model, painting, and portrait |
@@ -38,6 +38,7 @@ For the other 43, step 8 should become one list that every script reads. With fo
 ### Traps
 
 - **Look at the back and the sun view, not only the opening.** Inside-out faces, hollow boulders, and floating lamps all showed up there first.
+- **A skin with an open side is drawn from one side only.** From the other, it is a hole. Where that side can show, even through glass, set `double=True` for its material in `mats`. It adds no triangles. `check.mjs` looks for these holes, but not for gaps between parts.
 - **Move a whole storey, not each part by its own height.** Station 5's lean first left the beacon floating beside its mast, and sank windows into walls.
 - **Bend long things to a curved floor with `round_floor()`.** The villa at 32 first stood on one flat slab, and its ends were buried in the ground.
 - **Color settings need `convertSRGBToLinear()`.** Color management is off in this copy of three.js, so a dark pane set as a plain hex color turned every window gray.

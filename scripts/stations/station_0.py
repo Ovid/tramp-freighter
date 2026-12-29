@@ -15,7 +15,8 @@ st = Station(
     bay=6,
     tile=7,
     glow=3.2,
-    mats=dict(hull=dict(relief=0.022)),
+    # double: the roof plant, the ribs, and the rim's bands each have an open side that shows from some angle
+    mats=dict(hull=dict(relief=0.022, double=True)),
     star=dict(disc="#fff1d8", light="#ffe9c4", power=1.0),
     sun=[54, 4],
     view=dict(

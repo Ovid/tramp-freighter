@@ -17,7 +17,13 @@ st = Station(
     glow=3,
     nofit=["lamp"],
     nocast=["hoop", "mullion", "brass", "block", "stay"],
-    mats=dict(dark=dict(relief=0.02)),
+    # double: the walls, hoops, and mirrors are open skins, and we see their inner sides through the glass
+    mats=dict(
+        dark=dict(relief=0.02, double=True),
+        steel=dict(double=True),
+        brass=dict(double=True),
+        mirror=dict(double=True),
+    ),
     star=dict(disc="#cad7ff", light="#a9c4ff", power=1.2, size=0.9),
     companion=[30, 6.2],
     sun=[26, 4],

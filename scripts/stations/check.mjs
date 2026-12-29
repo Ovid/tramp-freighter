@@ -70,6 +70,32 @@ for (const id of ['0', '7', '32', '5']) {
     worst < 40,
     `flicker: at most ${worst} of 1,515,000 pixels change when the depth range moves, over seven angles`
   );
+  // Where the nearest surface is the back of a one-sided face, the picture has a hole. A few pixels along edges are only rounding
+  let hole = [0, 'none'];
+  for (const turn of [0, 45, 90, 135, 180, 225, 270, 315]) {
+    await set({ id, turn, t: 3 });
+    const found = await p.ev(`(async () => {
+      const T = await import('three'), r = viewer.renderer, s = viewer.scene, W = 1500, H = 1010, to = new T.WebGLRenderTarget(W, H), px = new Uint8Array(W * H * 4), was = [], names = [''], sky = s.background;
+      s.background = null;
+      s.traverse((m) => {
+        if (!m.isMesh && !m.isPoints) return;
+        was.push([m, m.material, m.visible]);
+        if (!m.isInstancedMesh || m.material.transparent) { m.visible = false; return; }
+        const back = m.material.side === T.DoubleSide ? 0 : names.push(m.name) - 1;
+        m.material = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: 'void main(){ gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
+          fragmentShader: 'void main(){ gl_FragColor = vec4(gl_FrontFacing ? 0. : ' + (back / 255).toFixed(6) + ', 0., 0., 1.); }' });
+      });
+      r.setRenderTarget(to); r.clear(); r.render(s, viewer.camera); r.readRenderTargetPixels(to, 0, 0, W, H, px); r.setRenderTarget(null); to.dispose();
+      s.background = sky; for (const [m, mat, v] of was) { if (m.material !== mat) m.material.dispose(); m.material = mat; m.visible = v; }
+      const n = {}; for (let i = 0; i < px.length; i += 4) if (px[i]) { const k = names[px[i]]; n[k] = (n[k] ?? 0) + 1; }
+      return Object.entries(n).map(([k, v]) => [v, k]);
+    })()`);
+    for (const f of found) if (f[0] > hole[0]) hole = [...f, turn];
+  }
+  say(
+    hole[0] < 150,
+    `holes: at most ${hole[0]} pixels look through the back of a part (${hole[1]}), over eight angles`
+  );
   await set({ id, t: 3 });
   await p.wait(200);
   await p.snap(tmp + 'bare.png');

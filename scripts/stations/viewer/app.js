@@ -292,7 +292,8 @@ async function surface(kind, st, map) {
     map,
     roughness: k.rough,
     metalness: k.metal,
-    side: kind === 'land' ? THREE.DoubleSide : THREE.FrontSide,
+    side: kind === 'land' || k.double ? THREE.DoubleSide : THREE.FrontSide,
+    shadowSide: k.double ? THREE.BackSide : null, // as for a one-sided skin, or lit faces would shadow themselves
   });
   mat.customProgramCacheKey = () => `${kind}${st.id}`;
   mat.onBeforeCompile = (sh) => {
