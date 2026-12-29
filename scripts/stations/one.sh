@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # @fileoverview Rebuilds one station and takes its pictures: bash one.sh ID ROUND
 set -euo pipefail
-set -m # each step gets a process group of its own, so that an interrupted build can stop its Blender too
 [ $# -eq 2 ] || { echo "usage: bash one.sh ID ROUND" >&2; exit 2; }
 cd "$(dirname "$0")"
 BLENDER=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}
-trap 'kill -TERM -- "-$pid" 2>/dev/null || true; exit 130' INT TERM HUP
+# Stops the step's Blender too. build.sh says why this isn't "set -m"
+trap 'kill -TERM $(pgrep -P "$pid") "$pid" 2>/dev/null || true; exit 130' INT TERM HUP
 step() {
   "$@" &
   pid=$!

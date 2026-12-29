@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # @fileoverview Rebuilds the tiles and every station from nothing. Needs Blender, and cwebp (brew install webp).
 set -euo pipefail
-set -m # each job gets a process group of its own, so that an interrupted build can stop its Blender too
 cd "$(dirname "$0")"
 BLENDER=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}
 STATIONS="0 7 32 5"
@@ -23,7 +22,8 @@ run() {
 
 # ponytail: every station at once, which suits these four. Cap the jobs when there are many more
 pids=()
-trap 'for p in "${pids[@]}"; do kill -TERM -- "-$p" 2>/dev/null || true; done; exit 130' INT TERM HUP
+# Stops each job's Blender too, which is a child of the job. "set -m" would also do it, but in macOS's bash 3.2, "bash build.sh &" then closes the terminal
+trap 'for p in "${pids[@]}"; do kill -TERM $(pgrep -P "$p") "$p" 2>/dev/null || true; done; exit 130' INT TERM HUP
 run tiles kit.py -- tiles &
 pids+=($!)
 for id in $STATIONS; do
