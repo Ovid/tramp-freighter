@@ -14,7 +14,6 @@ st = Station(
     pitch=[0.13, 0.15],
     bay=3,
     tile=5,
-    rockTile=5,
     glow=4.2,
     fillLight=1.8,
     mats=dict(steel=dict(double=True), hull=dict(double=True)),
@@ -181,10 +180,12 @@ d.lathe(
 d.lathe([(0.35, 15.3, STEEL), (0, 15.3, STEEL)], 16, down=True)
 st.put("dock")
 tug(st.part("tug", texel=0.8), OLIVE)
-shuttle(st, T(0, 0, 16.05), "tug", 1.5)
+shuttle(st, T(0, 0, 16.05), "tug", 1.5, small=True)
 turret(st.part("turret", texel=0.7))
 st.put("turret", RX(180) @ T(0, 0, 15.0) @ RZ(90) @ S(1.4))
 st.lamp(RZ(35) @ T(0.84, 0, 16.14) @ S(0.15), tint=BLUE_LAMP)
 st.lamp(RZ(215) @ T(0.84, 0, 16.14) @ S(0.11), tint=(1.7, 0.8, 0.25))
-st.pits = smooth.pits
+st.pits = [
+    (A @ Vector(p), r) for p, r in smooth.pits
+]  # the paint is made on the first rock, where it stands
 st.bake(ao=0.5, wear=0.55, grime=0.5).save()
