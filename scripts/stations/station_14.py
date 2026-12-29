@@ -53,7 +53,7 @@ for n, x in enumerate(XS):
         else:
             st.put("cage bar", aim(a, b))
         if n < 6 and (n + k) % 2 == 0:
-            rod(st, a, C(XS[n + 1], k + 1), 0.055, STEEL, small=k % 2 == 1)
+            rod(st, a, C(XS[n + 1], k + 1), 0.055, STEEL, small=True)
 # The unfinished ship: a keel, a crown beam, and ribs in three sizes, like a whale
 rb = st.part("rib", texel=1.2)
 N = 14
@@ -133,14 +133,14 @@ for a in range(0, 360, 60):
 for k in range(6):  # clamps reach in from all six sides
     x = (-4.1, 2.0, -1.0, 4.6, -2.6, 3.4)[k]
     s = size(x) * 1.02
-    a, b = C(x + 0.9, k), C(x + 0.9, k + 1)
-    root = a.lerp(b, 0.5)
+    foot = min(XS, key=lambda v: abs(v - x - 0.9))  # on a bar of the cage
+    root = C(foot, k).lerp(C(foot, k + 1), 0.5)
     out = Vector((0, root.y, root.z)).normalized()
     machine_arm(
         st,
         [
             root,
-            Vector((x + 0.2, 0, 0)) + out * (s + 0.45) + Vector((0.6, 0, 0)),
+            Vector(((x + foot) / 2, 0, 0)) + out * (s + 0.45),
             Vector((x, 0, 0)) + out * (s + 0.12),
         ],
         0.42,
@@ -158,12 +158,12 @@ for i in range(22):
         continue
     a, b = C(XS[n] + r_.uniform(0.9, 2.4), k), C(0, k + 1)
     b.x = a.x
-    m = a.lerp(b, r_.choice((0.32, 0.68)))
+    m = a.lerp(b, r_.choice((0.18, 0.82)))
     out = Vector((0, a.y + b.y, a.z + b.z)).normalized()
     c = r_.choice((hexc("#9c4f33"), hexc("#9c4f33"), GRAY, STONE, PALE))
     st.put(
         "plate",
-        Matrix.Translation(m + out * 0.16)
+        Matrix.Translation(m + out * 0.30)
         @ RX(60 * k + 60 - 90)
         @ S(r_.uniform(1.3, 2.2), r_.uniform(1.0, 1.5), 1),
         tint=to(vary(c, 0.1, r_)),
@@ -229,7 +229,7 @@ machine_arm(
     "drift plate",
     True,
 )
-for k in (2, 5):  # loops of loose cable
+for k in (4, 5):  # loops of loose cable, on girders that no moving arm rides
     cb = st.part(f"cable {k}", "steel", texel=0.4)
     q = [
         C(8.5 - 0.9 * i, k) * 1.0
