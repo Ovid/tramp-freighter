@@ -9,6 +9,8 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "viewer", "data")
 TMP = os.path.join(HERE, "build")
+for d in (DATA, TMP):
+    os.makedirs(d, exist_ok=True)
 CWEBP = "/opt/homebrew/bin/cwebp"
 hexc = lambda h: tuple(
     (lambda v: v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4)(
@@ -884,6 +886,8 @@ class Station:
         quality=74,
         floor=None,
     ):
+        for n, rows in s.rows.items():
+            assert rows, n + " is never placed"
         sc = bpy.context.scene
         baked = [
             p
@@ -1127,7 +1131,6 @@ class Station:
         stored = drawn = 0
         for p in s.parts.values():
             rows = s.rows[p.name]
-            assert rows, p.name + " is never placed"
             k = max(abs(c) for v in p.v for c in v)
             seen = {}
             vs = []
