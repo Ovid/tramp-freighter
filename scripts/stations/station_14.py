@@ -186,12 +186,12 @@ for i in range(18):
     st.lamp(
         Matrix.Translation(a * 0.90 + Vector((a.x * 0.1, 0, 0))) @ S(0.20), tint=(1.95, 0.85, 0.2)
     )
-# One welding arc, just clear of a rib, where no girder or plate hides it from the opening view, with a few straight sparks
+# One welding arc, just clear of a rib, where no girder or plate hides it from the opening view, and high among them, with a few straight sparks
 at = TILT @ Vector(
     (
-        XR[8] + 0.30,
-        0.93 * size(XR[8]) * math.cos(math.radians(150)),
-        0.98 * size(XR[8]) * math.sin(math.radians(150)),
+        XR[5] + 0.30,
+        0.93 * size(XR[5]) * math.cos(math.radians(110)),
+        0.98 * size(XR[5]) * math.sin(math.radians(110)),
     )
 )
 arc = st.part("arc", "grow", texel=0.4)
@@ -214,12 +214,12 @@ for i in range(7):
     )
 machine_arm(
     st,
-    [C(XR[8] + 1.6, 2), at + Vector((1.3, 0.3, 0.9)), at + Vector((0.42, 0.1, 0.2))],
+    [C(XR[5] + 1.3, 1), at + Vector((0.3, 1.2, 0.9)), at + Vector((0.09, 0.36, 0.27))],
     0.30,
     STEEL,
 )
-# One arm rides along a girder. It carries a plate a short way, and stops
-st.group("drift plate", 0, (6.2, 0, 0), slide=[-2.2, 0, 0], period=90, start=0.2, back=True)
+# One arm rides along a girder, between two bars of the cage. It carries a plate a short way, and stops
+st.group("drift plate", 0, (5.7, 0, 0), slide=[-1.7, 0, 0], period=90, start=0.2, back=True)
 st.put("plate", T(0, -2.4, 2.0) @ RX(40) @ S(1.5, 1.2, 1), "drift plate", to(hexc("#9c4f33")), True)
 machine_arm(
     st,
