@@ -136,8 +136,7 @@ round_dock(d, 0.85, 0.75, 20, PALE, P[0])
 st.put("dock", RX(180) @ T(0, 0, 1.0))
 barge(st.part("barge", texel=0.9))
 for a in (30, 210):
-    shuttle(st, RX(180) @ RZ(a) @ T(0.45, 0, 1.6), "barge", 1.0)
-st.rows["barge"][1] = (*st.rows["barge"][1][:3], True)
+    shuttle(st, RX(180) @ RZ(a) @ T(0.45, 0, 1.6), "barge", 1.0, small=a == 210)
 radiator(st.part("radiator", texel=0.8), 3.0, 0.9, PALE)
 rod(st, (0, 0, -1.7), (0, 0, -3.6), 0.10, STEEL)
 e = Vector(
@@ -145,11 +144,11 @@ e = Vector(
 ).normalized()  # flat to the axle's own plane, so that the panels stay edge-on to the star
 for k, z in enumerate((-2.5, -3.2)):
     for f in (0, 180):
-        a = math.degrees(math.atan2(e.y, e.x)) + 90 + f
+        a = math.degrees(math.atan2(e.y, e.x)) + f
         st.put("radiator", T(0, 0, z) @ RZ(a) @ RX(90) @ S(1 - 0.2 * k, 0.55, 1))
 for i in range(6):
-    st.lamp(RZ(60 * i + 15) @ T(1.1, 0, 0.86) @ S(0.07), W, RED_LAMP)
-st.lamp(Matrix.Translation(M @ Vector((8.95, 0, 0))) @ S(0.12), tint=RED_LAMP)
-st.lamp(Matrix.Translation(M @ Vector((-8.95, 0, 0))) @ S(0.12), tint=RED_LAMP)
+    st.lamp(RZ(60 * i + 15) @ T(1.1, 0, 0.86) @ S(0.07), W, RED_LAMP, beacon=True)
+st.lamp(Matrix.Translation(M @ Vector((8.95, 0, 0))) @ S(0.12), tint=RED_LAMP, beacon=True)
+st.lamp(Matrix.Translation(M @ Vector((-8.95, 0, 0))) @ S(0.12), tint=RED_LAMP, beacon=True)
 st.lamp(RX(180) @ T(0, 0, 3.65) @ S(0.08), tint=(1.8, 1.4, 0.8))
 st.bake(ao=0.5, wear=0.3, grime=0.3).save()

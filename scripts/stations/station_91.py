@@ -108,13 +108,15 @@ round_dock(st.part("dock", texel=1.4), 0.98, 0.62, 24, STEEL, GRAY)
 st.put("dock", T(0, 0, 0.92))
 st.put("dock", RX(180) @ T(0, 0, 0.92))
 tug(st.part("tug", texel=0.8), RUST)
-shuttle(st, RZ(200) @ T(0.62, 0, 1.52), "tug", 0.62)
+shuttle(st, RZ(200) @ T(0.62, 0, 1.52), "tug", 0.62, small=True)
 turret(st.part("turret", texel=0.7))
 st.put("turret", RZ(20) @ T(0.80, 0, 1.36) @ S(0.62))
 radiator(st.part("radiator", texel=0.8), 2.6, 0.85, GRAY)
 rod(st, (0, 0, -1.4), (0, 0, -2.9), 0.13)
-for a, z, k in ((45, -1.95, 1.0), (225, -1.95, 0.6), (225, -2.5, 0.8)):
-    st.put("radiator", T(0, 0, z) @ RZ(a) @ RX(90) @ S(k, 0.5, 1))
+s = sun_dir(st)
+star = math.degrees(math.atan2(s.y, s.x))  # the panels stay edge-on to it
+for a, z, k in ((0, -1.95, 1.0), (180, -1.95, 0.6), (180, -2.5, 0.8)):
+    st.put("radiator", T(0, 0, z) @ RZ(star + a) @ RX(90) @ S(k, 0.5, 1))
 st.lamp(RZ(200) @ T(0.98, 0, 1.30) @ S(0.07), tint=(1.7, 0.9, 0.3))
 st.lamp(RX(180) @ T(0, 0, 2.95) @ S(0.09), tint=RED_LAMP)
 # A loose cable at one torn end. Spin flings it outward
