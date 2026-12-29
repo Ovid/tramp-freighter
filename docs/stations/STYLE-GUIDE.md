@@ -235,7 +235,8 @@ station chooses its orbit, and an eye adapts.
   level (**measured** from the mockup). Every station keeps to that, whatever angle its
   axle hangs at. On the phone the camera circles from 2 degrees up, because the crop would
   cut off the sun from 10. The viewer tips the station by the other 8, so its page's angles
-  give the same opening picture on both. If a page sets its own phone camera, its height
+  give the same opening picture on both. A moon's ground can't tip, so a moon settlement
+  is seen from about 5 degrees up in both frames. If a page sets its own phone camera, its height
   and the sun's must add up to well under 10 degrees.
 - **Stars crowd toward a faint Milky Way,** as in the mockup: 4,200 points and one
   painted cube map (**measured**), shared by all stations. No nebulas, no colored

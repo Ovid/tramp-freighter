@@ -25,7 +25,7 @@ The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` 
 
 1. Read its guide. Pick the unit (`unit_m`) so that the station is 10 to 20 units across.
 2. Copy the nearest of the four scripts: 0 for a wheel, 7 for a cylinder, 32 for a rock or an interior, and 5 for a moon base.
-3. Set `Station(...)`: star color, sun direction, lamp color, and the two views. `hang` tilts the axle from upright, `lean` turns it sideways, and `fill` is the share of the square's width. List in `nofit` anything that should not count toward the framing, such as traffic lamps and ground.
+3. Set `Station(...)`: star color, sun direction, lamp color, and the two views. `hang` tilts the axle from upright, `lean` turns it sideways, and `fill` is the share of the square's width. List in `nofit` anything that should not count toward the framing, such as traffic lamps and ground. A moon (`ground=True`) is seen from 5 degrees up in both frames, unless a view sets its own height with `el`.
 4. Make each part once with `st.part`, and place it with `st.put(part, matrix, group)`. A group is whatever turns together. Docks stay in `still`.
 5. Lit windows are `st.strip`, never modeled panes. Lamps are `st.lamp`.
 6. Mark small clutter `small=True`, so that step 5 of the dropped effects removes it.

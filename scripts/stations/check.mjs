@@ -24,6 +24,22 @@ const SPIN = {
   7: { left: 0.473, right: -0.473 },
   32: { drum: 2 },
 };
+/** The sideways turns, out of every fifth degree, at which the sun is in the picture and nothing solid hides it. */
+const sunTurns = (id, frame) =>
+  p.ev(`(async () => {
+  const T = await import('three'), ray = new T.Raycaster(), seen = [];
+  for (let turn = 0; turn < 360; turn += 5) {
+    await viewer.set({ id: '${id}', frame: '${frame}', turn, t: 0 });
+    const [az, up] = viewer.st.sun.map((d) => d * Math.PI / 180), to = new T.Vector3(Math.sin(az) * Math.cos(up), Math.sin(up), Math.cos(az) * Math.cos(up));
+    viewer.scene.updateMatrixWorld(); viewer.camera.updateMatrixWorld();
+    const at = viewer.camera.position.clone().addScaledVector(to, 400).project(viewer.camera);
+    if (to.dot(viewer.camera.getWorldDirection(new T.Vector3())) < 0 || Math.abs(at.x) > .92 || Math.abs(at.y) > .92) continue;
+    ray.set(viewer.camera.position, to);
+    const solid = []; viewer.scene.traverse((m) => { if (m.isInstancedMesh && !m.material.transparent) solid.push(m); });
+    if (!ray.intersectObjects(solid, false).length) seen.push(turn);
+  }
+  return seen;
+})()`);
 for (const id of ['0', '7', '32', '5']) {
   console.log(`Station ${id}`);
   await set({ id });
@@ -64,20 +80,7 @@ for (const id of ['0', '7', '32', '5']) {
   }
   // The guide's rule: a sideways turn alone brings the sun into view, on the phone too
   for (const frame of ['desktop', 'phone']) {
-    const seen = await p.ev(`(async () => {
-      const T = await import('three'), ray = new T.Raycaster(), seen = [];
-      for (let turn = 0; turn < 360; turn += 5) {
-        await viewer.set({ id: '${id}', frame: '${frame}', turn, t: 0 });
-        const [az, up] = viewer.st.sun.map((d) => d * Math.PI / 180), to = new T.Vector3(Math.sin(az) * Math.cos(up), Math.sin(up), Math.cos(az) * Math.cos(up));
-        viewer.scene.updateMatrixWorld(); viewer.camera.updateMatrixWorld();
-        const at = viewer.camera.position.clone().addScaledVector(to, 400).project(viewer.camera);
-        if (to.dot(viewer.camera.getWorldDirection(new T.Vector3())) < 0 || Math.abs(at.x) > .92 || Math.abs(at.y) > .92) continue;
-        ray.set(viewer.camera.position, to);
-        const solid = []; viewer.scene.traverse((m) => { if (m.isInstancedMesh && !m.material.transparent) solid.push(m); });
-        if (!ray.intersectObjects(solid, false).length) seen.push(turn);
-      }
-      return seen;
-    })()`);
+    const seen = await sunTurns(id, frame);
     say(
       seen.length > 0,
       `${frame}: the sun is in view and unhidden at ${seen.length} of 72 sideways turns: ${seen.join(', ') || 'none'}`
@@ -256,6 +259,20 @@ for (const id of ['0', '7', '32', '5']) {
       ),
       'reduced motion moves the dish before its last shadow is drawn'
     );
+}
+// A moon whose page gives no camera height. Tipping the ground would slope the horizon, and put the camera underneath it
+await set({ id: '5' });
+await p.ev('for (const v of Object.values(viewer.st.view)) delete v.el; 1');
+for (const frame of ['desktop', 'phone']) {
+  await set({ id: '5', frame });
+  const level = await p.ev(
+    `(async () => { const T = await import('three'), g = viewer.scene.getObjectByName('still'); g.updateWorldMatrix(true, false); return new T.Vector3(0, 1, 0).transformDirection(g.matrixWorld).y; })()`
+  );
+  const seen = await sunTurns('5', frame);
+  say(
+    level > 1 - 1e-6 && seen.length > 0,
+    `${frame}, a moon with no camera height of its own: the ground is ${((Math.acos(Math.min(1, level)) * 180) / Math.PI).toFixed(1)} degrees off level, and the sun is in view at ${seen.length} turns`
+  );
 }
 // Reduced motion and the frame limit need a running clock
 await p.close();

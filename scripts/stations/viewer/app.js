@@ -642,12 +642,13 @@ function frame() {
       new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), v.roll * DEG)
     );
   // The phone's crop cuts off a sun seen from 10 degrees up, and no sideways drag can reach it. So its camera sits
-  // lower, and the station tips toward it by the difference, which keeps the opening picture as it was
-  const low = v.el === undefined && opt.frame === 'phone' ? 8 : 0;
+  // lower, and the station tips toward it by the difference, which keeps the opening picture as it was. A moon's ground
+  // can't tip, so there both cameras start low enough to see the sun
+  const low = v.el === undefined && opt.frame === 'phone' && !st.ground ? 8 : 0;
   root.quaternion.premultiply(
     new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), low * DEG)
   );
-  const el = ((v.el ?? 10) - low) * DEG,
+  const el = ((v.el ?? (st.ground ? 5 : 10)) - low) * DEG,
     target = new V3(...(v.target ?? [0, 0, 0])),
     dir = new V3(0, Math.sin(el), Math.cos(el)),
     tan = Math.tan(16 * DEG);
