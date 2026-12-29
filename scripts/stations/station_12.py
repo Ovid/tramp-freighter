@@ -227,7 +227,7 @@ cap = st.part("dock back", texel=0.7)
 round_dock(cap, 0.95, 0.9, 14)
 st.put("dock back", RX(180) @ T(0, 0, z1 + 0.4))
 barge(st.part("barge", texel=1.0))
-shuttle(st, T(0, 0, 12.4), "barge", 2.1, small=True)
+shuttle(st, T(0, 0, 12.4), "barge", 1.25, small=True)
 for i in range(4):
     st.lamp(RZ(90 * i + 45) @ T(0.98, 0, 12.48) @ S(0.12), tint=(1.9, 1.5, 0.9))
 for i in range(6):

@@ -19,7 +19,7 @@ st = Station(
     mats=dict(hull=dict(relief=0.04, double=True), steel=dict(double=True)),
     nocast=["wire"],
     star=STARS["M"],
-    companion=[-131, 9, "#ff9a4a", 13],
+    companion=[50, 6, "#ff9a4a", 13],
     sun=[44, 4],
     view=dict(
         desktop=dict(hang=42, lean=0, roll=0, fill=0.82, cy=0.47),
@@ -212,5 +212,8 @@ for a, kind, k in ((20, "boat", 1.0), (140, "tug", 0.85), (260, "barge", 1.25)):
     rod(st, m.translation, m @ Vector((0, 0, 0.14)), 0.14, STEEL)
     st.put(kind, m @ T(0, 0, 0.12 + k / 2) @ S(k), small=kind != "barge")
     st.lamp(RZ(a + 60) @ T(0.80, 0, 1.5) @ S(0.07), tint=(1.9, 1.2, 0.4))
+cover = st.part("hub cover", texel=0.5)  # shuts the hub's far end, and holds a lamp
+cover.cyl(0.46, 0.46, -0.76, -0.68, 12, STEEL)
+st.put("hub cover", None, W)
 st.lamp(RX(180) @ T(0, 0, 0.8) @ S(0.10), W, RED_LAMP)
 st.bake(ao=0.5, wear=0.55, grime=0.5).save()

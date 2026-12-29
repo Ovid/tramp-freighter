@@ -143,7 +143,7 @@ d.lathe(
 st.put("dock")
 st.put("dock", RX(180))
 barge(st.part("barge", texel=0.9))
-shuttle(st, T(0, 0, 2.35), "barge", 1.8, small=True)
+shuttle(st, T(0, 0, 2.35), "barge", 1.25, small=True)
 for i in range(4):
     for s in (0, 180):
         st.lamp(RX(s) @ RZ(90 * i + 45) @ T(0.94, 0, 2.42) @ S(0.11), tint=(1.9, 1.5, 0.9))
