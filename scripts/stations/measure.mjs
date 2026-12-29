@@ -6,12 +6,7 @@ import { open } from './cdp.mjs';
 const D = `${import.meta.dirname}/viewer/data/`,
   size = (f) => statSync(D + f).size,
   dim = (f) =>
-    execFileSync('magick', [
-      'identify',
-      '-format',
-      '%wx%h',
-      D + f,
-    ]).toString(),
+    execFileSync('magick', ['identify', '-format', '%wx%h', D + f]).toString(),
   kb = (n) => (n / 1000).toFixed(1),
   IDS = [0, 7, 32, 5],
   bad = [];
