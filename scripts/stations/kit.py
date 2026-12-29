@@ -1460,8 +1460,17 @@ def tiles():
 
 
 # ---------------------------------------------------------------- a station: parts, placements, baking, and packing
+# Every option that the kit or the viewer reads
+OPTIONS = set(
+    "name unit_m ground lamp dark pitch bay tile glow fillLight shadowR nofit nocast noshadow mats star companion sun"
+    " view pools breathe polar swing sway belt air axis back".split()
+)
+
+
 class Station:
     def __init__(s, id, seed=None, **meta):
+        unknown = [k for k in meta if k not in OPTIONS]
+        assert not unknown, f"there is no such option: {', '.join(unknown)}"
         bpy.ops.wm.read_factory_settings(use_empty=True)
         random.seed(id if seed is None else seed)
         s.id = id

@@ -20,7 +20,7 @@ st = Station(
         grow=dict(emit=0.18, tileMix=0.1),
         steel=dict(double=True),
     ),
-    nocast=["court ring", "court glass", "hazard"],
+    nocast=["court ring", "hazard"],
     star=STARS["G"],
     sun=[44, 4],
     view=dict(
