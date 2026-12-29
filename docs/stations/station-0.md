@@ -39,7 +39,7 @@ The unbroken line of lit windows running right round the rim, with not one of th
 
 ## Camera
 
-- **Full window:** Hang 34 degrees, as in the mockup. The wheel fills 85 percent of the square's width and reads as a wide oval. The sun comes into view after a little under half a turn.
+- **Full window:** Hang 34 degrees, as in the mockup. The wheel fills 85 percent of the square's width and reads as a wide oval. The sun comes into view after a turn of 114 degrees.
 - **Phone, 16:10:** The oval already suits 16:10. Fill 90 percent of the width, and tilt until the oval is about half as tall as it is wide.
 
 ## Motion

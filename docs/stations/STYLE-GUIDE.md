@@ -123,10 +123,10 @@ Everything is matte. In the mockup, low roughness blew out to white under Sol, s
 |---|---|---|---|---|
 | Painted plate | `#bfb39b` | 0.85 | 0.08 | Most hulls |
 | Bare steel | `#8e9089` | 0.75 | 0.25 | Eridani, structure, and repairs |
-| Dark polished plate | `#3a3b39` | 0.60 | 0.30 | Sirius Compact |
+| Dark polished plate | `#3a3b39` | 0.80 | 0.30 | Sirius Compact. At 0.60 it blew out to white |
 | Brass | `#a8843f` | 0.55 | 0.60 | Thin bands in Sirius Compact |
 | Frosted glass | `#c9cdbd` | 0.90 | 0.00 | Skylights and lamp panels, lit from inside |
-| Mirror | `#a9aca6` | 0.35 | 0.80 | Reflectors only, faceted so that each flat catches light alone |
+| Mirror | `#a9aca6` | 0.42 | 0.35 | Reflectors only, faceted so that each flat catches light alone. More metal than this comes out black, because space gives it nothing to reflect |
 | Coated fabric | `#c9b894` | 0.95 | 0.00 | The inflatable ring and the balloon |
 | Frosted tank | `#d3d6ce` | 0.90 | 0.00 | Outer Reach fuel, frosted evenly on all sides |
 | Rock and dust | `#6b6153` | 1.00 | 0.00 | Asteroids and moons |

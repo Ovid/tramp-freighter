@@ -39,8 +39,8 @@ Three glowing sign panels, one green, one amber, and one pink, showing only plai
 
 ## Camera
 
-- **Full window:** Slightly above the pad, looking up at the tower, which fills 75 percent of the width with its landers. The camera circles the whole base, and stays at least 5 degrees above the ground. After about half a turn, the sun stands just over the hills behind the tower, and the signs glow against its dark side.
-- **Phone, 16:10:** Come closer and lose the outer landers. The three signs make a triangle that must sit wholly inside the crop.
+- **Full window:** Slightly above the pad, looking up at the tower, which fills 78 percent of the width with its landers. The camera circles the whole base, and stays at least 5 degrees above the ground. After a turn of 116 degrees, the sun stands just over the hills behind the tower. The signs face the opening view, so from here we see their backs, and their light on the walls.
+- **Phone, 16:10:** Keep everything, landers included. Coming closer would cut off the tower and its mast. The three signs make a triangle that must sit wholly inside the crop.
 
 ## Motion
 

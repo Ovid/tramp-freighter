@@ -62,6 +62,8 @@ Still missing for the other 43, as far as the guides show: inflated fabric, ice,
 
 ## Where a guide was wrong, silent, or couldn't be built as written
 
+"What it says" is what the guide said when the station was built. The style guide's mirror and dark plate, and the camera sections of all four pages, now give the built versions.
+
 | Guide | What it says | What happened | What I did |
 |---|---|---|---|
 | Style guide | Sun 4 degrees up | Under ordinary shading, flat ground at 4 degrees is almost black | Rock and dust use the Lommel-Seeliger law, which is how real moons reflect light |
@@ -85,8 +87,8 @@ Still missing for the other 43, as far as the guides show: inflated fabric, ice,
 ## What I would change in the guides before the other 43
 
 1. **Say what the triangle limits count.** I suggest every pass, as here. Sirius has only 20 triangles to spare on the phone, so either raise that limit or let phones skip live shadows, which saves about 8,400.
-2. **Give the sun as an angle** from the opening view, instead of "a little under half a turn". Three of the four phrases were wrong.
-3. **Replace the mirror and dark plate values** with the ones above.
+2. **Give the sun as an angle** from the opening view, instead of "a little under half a turn". Three of the four phrases were wrong. Those three pages now give an angle, and nearly all the others still use a phrase.
+3. **Replace the mirror and dark plate values** with the ones above. Done.
 4. **State the shading for rock and dust.** All nine moon settlements and the rocks depend on it.
 5. **Say which way the axle tips** as well as how far.
 6. **Give the gap and clearance** wherever two parts turn past each other.

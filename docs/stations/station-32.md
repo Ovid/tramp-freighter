@@ -45,7 +45,7 @@ One grand villa, tiny with distance, riding slowly round the inside of the drum.
 
 ## Camera
 
-- **Full window:** Hang 80 degrees, with the window turned about 25 degrees away from us, so that we see both the garden and the rock's flank. It fills 70 percent of the width. A little under half a turn shows the bare back of the rock, with the sun beyond it.
+- **Full window:** Hang 80 degrees, with the window turned about 25 degrees away from us, so that we see both the garden and the rock's flank. It fills 70 percent of the width. A turn of 120 degrees shows the bare back of the rock, with the sun beyond it.
 - **Phone, 16:10:** Turn the window a little more toward us, and let the back of the rock run out of frame. The whole window must fit inside the crop, even if it has to be smaller.
 
 ## Motion
