@@ -241,7 +241,7 @@ tunnel(st, (-6.4, -2.0), (-9.8, -2.7), 0.40, DARK)
 block(st, T(-9.8, -2.7, 0.35) @ RZ(12), (0.5, 0.9, 0.9), BRASS)
 lander(st.part("lander", texel=1.4))
 st.put("lander", T(-11.8, -3.2, 0.05) @ RZ(35) @ S(0.95), small=True)
-boulders(st, height, 46, 10, 38, lambda x, y: abs(x) > 15.5 or abs(y) > 10, r_)
+boulders(st, 46, 10, 38, lambda x, y: abs(x) > 15.5 or abs(y) > 10, r_)
 for i in range(7):
     q = (-9.0 + 3.1 * i, -7.4 + 0.8 * math.sin(i))
     rod(st, (*q, 0), (*q, 0.7), 0.04, BRASS)

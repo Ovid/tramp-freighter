@@ -238,19 +238,19 @@ st.put("turret", T(-6.2, 0.6, height(-6.2, 0.6) - 0.05) @ RZ(190) @ S(1.15))
 beacon_mast(st.part("aerial", "steel", texel=0.3), 1.6)
 st.put("aerial", T(5.6, 2.9, height(6.6, 2.7) + 1.0) @ S(1, 1, 1.6), small=True)
 # A cleared patch below the hill, one little lander, and a path of stakes up to the dome
-LX, LY = -7.6, -8.2
+LX, LY = -8.8, -9.6
 landing_pad(st, LX, LY, max(0.02, height(LX, LY)) + 0.05, 2.0, (1.8, 1.0, 0.35), 5)
 lander(st.part("lander", texel=1.4), hexc("#b7a98a"), hexc("#94563a"))
 st.put("lander", T(LX, LY, max(0.02, height(LX, LY)) + 0.09) @ RZ(28) @ S(1.0))
+drawn = as_drawn(st)
 sk = st.part("stake", texel=0.4)
 sk.box((0, 0, 0.35), (0.06, 0.06, 0.7), HAZARD)
 for i in range(11):
     t = i / 10
-    x, y = -5.4 + 5.2 * t + 0.9 * math.sin(3 * t), -7.4 + 4.6 * t - 0.8 * math.sin(3 * t)
-    st.put("stake", T(x, y, height(x, y) - 0.05), small=True)
+    x, y = -6.6 + 6.4 * t + 0.9 * math.sin(3 * t), -8.8 + 6.0 * t - 0.8 * math.sin(3 * t)
+    st.put("stake", T(x, y, drawn(x, y)[0].z - 0.05), small=True)
 boulders(
     st,
-    height,
     60,
     4.6,
     34,

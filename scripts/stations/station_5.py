@@ -128,6 +128,7 @@ for x, y, a, s in (
 stone = st.part("rock", "rock", texel=0.4)
 r_ = random.Random(3)
 boulder(stone, r_)
+drawn = as_drawn(st)
 for i in range(46):
     a, d = r_.uniform(0, math.tau), 9 + 26 * r_.random() ** 1.3
     s = r_.uniform(0.12, 0.6) * (1 if r_.random() < 0.8 else 1.8)
@@ -135,7 +136,7 @@ for i in range(46):
     if abs(x) > 9 or abs(y + 6) > 12:
         st.put(
             "rock",
-            T(x, y, height(x, y))
+            facing(*drawn(x, y))
             @ RZ(r_.uniform(0, 360))
             @ RX(r_.uniform(-14, 14))
             @ S(s, s * r_.uniform(0.6, 1.2), s * r_.uniform(0.6, 1.1)),

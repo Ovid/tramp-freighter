@@ -218,5 +218,5 @@ st.group(
 )
 block(st, Matrix(), (0.55, 0.4, 0.6), OC, "drift lift", small=True)
 st.lamp(T(0, -0.24, 0.1) @ S(0.26, 0.1, 0.26), "drift lift", (1.9, 1.4, 0.6), small=True)
-boulders(st, height, 44, 12, 40, lambda x, y: abs(x) > 14 or y > 5 or y < -15, r_)
+boulders(st, 44, 12, 40, lambda x, y: abs(x) > 14 or y > 5 or y < -15, r_)
 st.bake(ao=0.9, wear=0.45, wear_col=(0.46, 0.43, 0.36), grime=0.45, quality=74).save()

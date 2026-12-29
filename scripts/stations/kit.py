@@ -1168,21 +1168,31 @@ def plain(seed=3.0, flat=12, hills=5.6):
     return height
 
 
-def boulders(st, height, n, near, far, keep=lambda x, y: True, r=random, big=0.6, every=2):
+def as_drawn(st):
+    """Finds the ground under a place, as (point, normal). A height function is no use for small things, because between its corners the drawn ground is flat."""
+    g = st.parts["ground"]
+    tree = BVHTree.FromPolygons(g.v, g.f)
+    return lambda x, y: tree.ray_cast(Vector((x, y, 500)), Vector((0, 0, -1)))[:2]
+
+
+def boulders(st, n, near, far, keep=lambda x, y: True, r=random, big=0.6, every=2):
     """Loose rocks on the ground, wherever keep says there is room for one. Step 5 drops one in every so many, and 1 drops them all."""
     if "rock" not in st.parts:
         p = st.part("rock", "rock", texel=0.4)
         p.plain = "scaled"
         boulder(p, r)
+    drawn = as_drawn(st)
     while n:
         a, d = r.uniform(0, math.tau), near + (far - near) * r.random() ** 1.3
         x, y = d * math.cos(a), d * math.sin(a)
         s = r.uniform(0.2 * big, big) * (1 if r.random() < 0.8 else 1.8)
         n -= 1
         if keep(x, y):
-            m = T(x, y, height(x, y)) @ RZ(r.uniform(0, 360)) @ RX(r.uniform(-14, 14))
+            m = facing(*drawn(x, y)) @ RZ(r.uniform(0, 360)) @ RX(r.uniform(-14, 14))
             st.put(
-                "rock", m @ S(s, s * r.uniform(0.6, 1.2), s * r.uniform(0.6, 1.1)), small=n % every == 0
+                "rock",
+                m @ S(s, s * r.uniform(0.6, 1.2), s * r.uniform(0.6, 1.1)),
+                small=n % every == 0,
             )
 
 

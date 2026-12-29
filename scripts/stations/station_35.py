@@ -102,7 +102,8 @@ lg = st.part("leg", "steel", texel=0.8)
 lg.box((0, 0, 0.5), (0.16, 0.16, 1), STEEL, bottom=False)
 for i in range(1, 17):
     q = P0 + D * (8.0 * i - 3)
-    g = height(q.x, q.y) - 0.1
+drawn = as_drawn(st)
+    g = drawn(q.x, q.y)[0].z - 0.1
     top = q.z - 0.5
     w0 = 0.55 + 0.09 * (top - g)
     feet = []
@@ -112,7 +113,7 @@ for i in range(1, 17):
             + SIDE * a * w0
             + Vector((D.x, D.y, 0)).normalized() * b * w0 * 0.55
         )
-        foot.z = g
+        foot.z = drawn(foot.x, foot.y)[0].z - 0.1
         head = Vector((q.x, q.y, top)) + SIDE * a * 0.5 + D * b * 0.3
         st.put("leg", aim(foot, head), tint=(1.1, 1.1, 1.06))
         feet.append((foot, head))
@@ -228,7 +229,6 @@ for x, y, s in ((-6.8, -6.8, 0.8), (-5.8, -6.9, 0.55), (-14.6, -3.4, 0.9), (0.6,
 off = lambda x, y: abs(Vector((x - P0.x, y - P0.y, 0)).dot(SIDE)) > 2.4 or x < P0.x
 boulders(
     st,
-    height,
     60,
     12,
     46,

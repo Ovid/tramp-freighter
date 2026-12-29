@@ -211,5 +211,5 @@ st.put("aerial", T(8.4, 4.6, 1.3) @ S(1.2, 1.2, 1.4), small=True)
 free = lambda x, y: (
     not (-9.5 < x < 11.5 and -8.5 < y < 8) and not (y > 3 and abs(x) > 17) and y < 18
 )
-boulders(st, height, 70, 8, 40, free, r_, 1.0, every=1)
+boulders(st, 70, 8, 40, free, r_, 1.0, every=1)
 st.bake(ao=1.2, wear=0.35, wear_col=(0.42, 0.38, 0.32), grime=0.5, quality=74).save()
