@@ -2,9 +2,10 @@
 import { mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { open } from './cdp.mjs';
-import { picked } from './ids.mjs';
+import { LIST, picked } from './ids.mjs';
 const round = process.argv[2];
-if (!round) {
+// An id here means that the round was forgotten
+if (!round || LIST.some((s) => String(s.id) === round)) {
   console.error('usage: node shots.mjs ROUND [id ...]');
   process.exit(2);
 }

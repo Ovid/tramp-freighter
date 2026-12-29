@@ -1,8 +1,8 @@
-/** @fileoverview One sheet: each model beside its painting and a portrait. usage: node sheet.mjs */
+/** @fileoverview One sheet: each model beside its painting and a portrait. usage: node sheet.mjs [id ...] */
 import { mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { open } from './cdp.mjs';
-import { LIST, picked } from './ids.mjs';
+import { BUILT, LIST, picked } from './ids.mjs';
 const D = import.meta.dirname,
   b = `${D}/build/`,
   ids = picked(),
@@ -41,7 +41,7 @@ execFileSync('magick', [
   '640x640+5+5',
   '-background',
   '#0a0e0b',
-  `${D}/shots/contact-sheet.png`,
+  `${D}/shots/contact-sheet${ids !== BUILT ? `-${ids.join('-').slice(0, 60)}` : ''}.png`,
 ]);
 await p.close();
 if (p.errors.length) console.log('console errors:', p.errors);
