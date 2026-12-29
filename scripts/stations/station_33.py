@@ -22,7 +22,7 @@ st = Station(
         grow=dict(emit=0.6, tileMix=0.15),
         steel=dict(double=True),
     ),
-    nocast=["bundle", "limb", "knuckle", "bay"],
+    nocast=["bundle a", "bundle b", "limb", "knuckle", "bay"],
     star=STARS["M"],
     sun=[46, 4],
     view=dict(
@@ -138,7 +138,7 @@ for f in range(5):
                 tint=(t * 1.15, t * r_.uniform(0.55, 0.72), t * r_.uniform(0.16, 0.34)),
             )
             st.lamp(q @ T(0, 0.9, DK - 0.10) @ S(0.55, 0.16, 0.05), tint=(1.6, 1.0, 0.45))
-            st.put("furniture", q @ S(1 if f % 2 else -1, 1, 1))
+            st.put("furniture", q, small=True)
         elif r_.random() < 0.6:
             block(
                 st,
@@ -174,18 +174,16 @@ for a, y in ((75, 0.4), (128, -0.4), (180, 0.6), (232, -0.4), (285, 0.4)):
     machine_arm(st, [root, root.lerp(hold, 0.5) + at(a + 90, 0.55), hold], 0.72, OCHRE)
 # One arm draws a hull plate slowly away
 root = at(A0 + 30, R - 0.4, -1.0)
-hand = Vector((4.4, -5.4, 2.6))
-machine_arm(st, [root, Vector((6.4, -3.6, 5.0)), hand], 0.55, STEEL)
-st.group(
+elbow, hand = Vector((6.4, -3.6, 5.0)), Vector((4.4, -5.4, 2.6))
+st.group("drift plate", 0, tuple(elbow), drift=16)
+machine_arm(st, [root, elbow, hand], 0.55, STEEL, hand="drift plate")
+block(
+    st,
+    Matrix.Translation(hand - elbow + Vector((-0.6, -0.1, -0.5))) @ RY(-40) @ RZ(12),
+    (0.10, 1.9, 1.7),
+    OL,
     "drift plate",
-    0,
-    tuple(hand + Vector((-0.6, -0.1, -0.5))),
-    slide=[0.9, -0.3, 0.9],
-    period=80,
-    start=0.1,
-    back=True,
 )
-block(st, RY(-40) @ RZ(12), (0.10, 1.9, 1.7), OL, "drift plate")
 # Nets of sorted scrap along the outside
 for n, c in (("a", RUST), ("b", GRAY)):
     bundle(st.part("bundle " + n, texel=0.9), r_, c)
