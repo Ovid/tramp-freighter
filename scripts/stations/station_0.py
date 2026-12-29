@@ -101,7 +101,7 @@ for i in range(54):
 # Spokes: a lift shaft with a painted lane line, and flared feet
 sp = st.part("spoke", texel=1.6)
 lane = lambda i, j: PALE if j in (1, 5) else CREAM
-beam(sp, 2.15, 2.9, 1.15, 0.92, 0.16, STEEL, w1=0.66, h1=0.60, caps=False)
+beam(sp, 2.15, 2.9, 1.15, 0.92, 0.12, STEEL, w1=0.66, h1=0.60, caps=False)
 beam(sp, 2.9, 7.55, 0.66, 0.60, 0.12, lane, caps=False)
 beam(sp, 7.55, 8.42, 0.66, 0.60, 0.12, STEEL, w1=1.35, h1=0.98, caps=False)
 for x in (3.7, 4.55, 5.4, 6.25, 7.1):
