@@ -24,13 +24,11 @@ st = Station(
     breathe=[24, 0.28],
     nofit=[
         "ground",
-        "rock",
         "pad",
         "lamp",
         "rod",
         "lander",
         "strip",
-        "limb",
         "block",
         "turret",
         "blade",

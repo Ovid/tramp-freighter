@@ -1485,6 +1485,9 @@ class Station:
         assert max(tint) * 128 < 255.5, (
             f"{part}: a tint of {max(tint)} is over 1.99, the most a byte can hold"
         )
+        assert m is None or m.determinant() > 0, (
+            f"{part}: a mirrored copy is inside out, and is lit from the wrong side"
+        )
         s.rows[part].append((m or Matrix(), group, tint, small))
 
     def strip(s, m, l, h, group="still", small=False, tint=(1, 1, 1)):
@@ -1526,6 +1529,15 @@ class Station:
     ):
         for n, rows in s.rows.items():
             assert rows, n + " is never placed"
+        mats = {p.mat for p in s.parts.values()}
+        for k, have in (
+            ("nocast", s.parts),
+            ("nofit", s.parts),
+            ("noshadow", s.parts),
+            ("mats", mats),
+        ):
+            unknown = [n for n in s.meta.get(k, ()) if n not in have]
+            assert not unknown, f"{k} names what this station doesn't have: {', '.join(unknown)}"
         sc = bpy.context.scene
         baked = [
             p
