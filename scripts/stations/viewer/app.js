@@ -35,7 +35,7 @@ $('services').innerHTML = [
 
 // Everything the controls can set. The address bar can set the same things, for screenshots.
 const q = new URLSearchParams(location.search),
-  num = (k, d) => (q.has(k) ? +q.get(k) : d),
+  num = (k, d) => (q.has(k) && Number.isFinite(+q.get(k)) ? +q.get(k) : d),
   above0 = (k, d) => (num(k, d) > 0 ? num(k, d) : d),
   on = (k) => q.has(k) && q.get(k) !== '0';
 const opt = {
@@ -772,7 +772,7 @@ function pose() {
     g.rotation.y = (g.phase ?? 0) * DEG + (g.rpm * time * Math.PI) / 30;
     if (g.userData.slide) {
       const { at, slide, period, start } = g.userData,
-        way = (time / period + start) % 1;
+        way = THREE.MathUtils.euclideanModulo(time / period + start, 1);
       g.position.fromArray(at).addScaledVector(slide, way);
       // it grows from nothing and shrinks away again, so that starting over never shows
       g.scale.setScalar(Math.max(0.001, Math.min(1, 12 * way, 12 * (1 - way))));

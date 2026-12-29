@@ -77,6 +77,15 @@ for (const id of ['0', '7', '32', '5']) {
       ships > 0 && pops === 0,
       'ships fade in and out, and never jump while in sight'
     );
+    say(
+      await p.ev(`(async () => {
+      const ships = async (t) => { await viewer.set({ id: '7', t }); const o = []; viewer.scene.traverse((g) => { if (/^ship \\d+$/.test(g.name)) o.push([g.position.clone(), g.scale.x, g.userData.period]); }); return o; };
+      const early = await ships(-100);
+      for (const [i, [at, size, period]] of early.entries()) { const [q, k] = (await ships(period - 100))[i]; if (q.distanceTo(at) > 1e-6 || Math.abs(k - size) > 1e-6) return false; }
+      return early.length > 0;
+    })()`),
+      'ships before time 0 are where they are one trip later'
+    );
   }
   // The guide's rule: a sideways turn alone brings the sun into view, on the phone too
   for (const frame of ['desktop', 'phone']) {
@@ -343,14 +352,16 @@ say(
   'phone: dragging turns sideways only, and leaves up and down to the page'
 );
 await r.send('Page.navigate', {
-  url: (await r.ev('location.origin')) + '/?id=0&calm=0&fps=0&res=abc&msaa=abc',
+  url:
+    (await r.ev('location.origin')) +
+    '/?id=0&calm=0&fps=0&res=abc&msaa=abc&t=abc&turn=abc',
 });
 await r.wait(2500);
 say(
   await r.ev(
-    'viewer.frames > 5 && viewer.renderer.domElement.width > 0 && viewer.opt.fps === 60 && viewer.opt.res === 2 && viewer.opt.msaa === 4'
+    'viewer.frames > 5 && viewer.renderer.domElement.width > 0 && viewer.opt.fps === 60 && viewer.opt.res === 2 && viewer.opt.msaa === 4 && viewer.time === 0 && Number.isFinite(viewer.camera.position.x)'
   ),
-  'a frame limit, resolution, or sample count that makes no sense is ignored'
+  'a frame limit, resolution, sample count, time, or turn that makes no sense is ignored'
 );
 await r.ev('viewer.set({ id: "0", frame: "phone" })');
 const before = [...r.errors]; // after this, loads are made to fail
