@@ -164,8 +164,10 @@ tug(st.part("tug", texel=0.6), OLIVE)
 shuttle(st, T(0, 0, Z + 0.76), "tug", 0.55)
 turret(st.part("turret", texel=0.6))
 st.put("turret", T(0, 0, Z) @ RZ(200) @ T(0.29, 0, 0.62) @ RY(90) @ S(0.34))
-st.lamp(T(0, 0, Z) @ RZ(35) @ T(0.27, 0, 0.80) @ S(0.075), tint=BLUE_LAMP)
-st.lamp(T(0, 0, Z) @ RZ(150) @ T(0.27, 0, 0.80) @ S(0.055), tint=(1.8, 0.8, 0.25))
+st.lamp(T(0, 0, Z) @ RZ(35) @ T(0.27, 0, 0.80) @ S(0.16), tint=BLUE_LAMP)
+st.lamp(T(0, 0, Z) @ RZ(150) @ T(0.27, 0, 0.80) @ S(0.13), tint=(1.99, 1.6, 1.0))
 for i in range(6):
-    st.lamp(RZ(60 * i) @ T(16.6, 0, bowl(16.6)) @ S(0.16), tint=RED_LAMP)
+    st.lamp(
+        RZ(60 * i) @ T(16.6, 0, bowl(16.6)) @ S(0.24), tint=RED_LAMP if i % 3 else (1.99, 1.7, 1.2)
+    )
 st.bake(ao=0.35, wear=0.4, grime=0.5).save()

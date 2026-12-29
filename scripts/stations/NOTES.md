@@ -212,7 +212,7 @@ I looked at the opening, sun, phone, and black pictures of each. "Weak" is blank
 | 56      | Boom at the back, bigger petals, triangles cut, sun height             | The bite is filled in by the tanks behind it in the black shape        |
 | 57      | Darker sky, clean panels, pear shape                                   | Its hanging hoses are cut off on the phone                             |
 | 63      | Phone crop                                                             |                                                                        |
-| 64      | Red gleam, darker, phone frame                                         | The small drum is hard to find                                         |
+| 64      | Red gleam, darker, phone frame, two white lamps on the rim             | The small drum is hard to find                                         |
 | 65      | Darker back, wheel further forward, more contrast, new outline         | The masts are cut off on the phone                                     |
 | 67      | Fits the frame, duller paint                                           |                                                                        |
 | 73      | Lander, a path of stakes, and the fallen window strip                  | The lander is mostly under the hint on the phone                       |
