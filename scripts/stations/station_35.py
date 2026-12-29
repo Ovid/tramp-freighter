@@ -29,11 +29,9 @@ st = Station(
         "rail",
         "leg",
         "strip",
-        "tunnel",
         "pod",
-        "block",
     ],
-    nocast=["ground", "pad", "bank", "rock", "bay", "rod", "block"],
+    nocast=["ground", "pad", "bank", "rock", "bay", "rod"],
     mats=dict(
         dust=dict(scale=1.5, relief=0.06, tileMix=0.55),
         hull=dict(relief=0.04, double=True),
@@ -140,11 +138,10 @@ for i in range(1, 17):
 pd = st.part("pod", texel=1.0)
 capsule(pd, 0.42, 1.9, 10, STONE)
 pd.box((0, 0, -0.42), (1.5, 0.95, 0.12), HAZARD)
-PM = Matrix.Translation(Vector((0, 0, 1.18))) @ AX @ RY(-90) @ RX(90)
-sled = lambda: AX @ T(0, -1.18, 0) @ RY(90) @ RX(-90) @ RZ(0)
+sled = lambda: AX @ T(0, -1.18, 0) @ RY(90) @ RX(90)
 st.put("pod", Matrix.Translation(P0 + D * 1.6) @ sled())
 st.group("ship pod", 0, tuple(P0 + D * 4.4), slide=list(D * 420), period=20, start=0.0)
-st.put("pod", sled(), "ship pod")
+st.put("pod", sled(), "ship pod", small=True)
 # The bunker: thick, squat, and banked with dust
 bk = st.part("bunker", texel=1.8)
 bk.loft(
