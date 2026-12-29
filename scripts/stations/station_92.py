@@ -149,10 +149,11 @@ for i in range(4):
         rod(st, Vector((p[2], 0, 0)) + p[4] * p[5], Vector((q[3], 0, 0)) + q[4] * q[5], 0.09, CLAMP)
 TAIL = X
 # Two small cabins behind the ring
-cabin(st.part("cabin", texel=1.3), 2.0, 1.0, 0.95, hexc("#8a8370"), r_)
+CABIN = hexc("#8a8370")
+cabin(st.part("cabin", texel=1.3), 2.0, 1.0, 0.95, CABIN, r_)
 for s, c in ((1, OL), (-1, CR)):
     m = T(7.5, 0, 0) @ RX(90 - 90 * s + 20) @ T(0, 0, 0.55)
-    st.put("cabin", m, tint=to(c, k=1.05))
+    st.put("cabin", m, tint=to(c, CABIN, 1.05))
     for e in (-1, 1):
         st.strip(m @ T(0, e * 0.505, 0.55) @ RZ(90 * e), 1.4, 0.2)
 truss(st, (6.0, 0, 0), (8.9, 0, 0), 1.0, 3, (0.95, 0.72, 0.58), t=0.14)

@@ -160,7 +160,8 @@ for k in range(3):  # flat braces on the outside
                 n == 0 and k == 2
             ) else None
 # The crawl tunnel bends twice on its way through, and leaves by a long, caged boom
-cabin(st.part("cabin", texel=1.3), 2.4, 0.75, 0.75, hexc("#847d6a"), r_)
+CABIN = hexc("#847d6a")
+cabin(st.part("cabin", texel=1.3), 2.4, 0.75, 0.75, CABIN, r_)
 path = [
     Vector((X[0] - 0.6, 0, gz[1])),
     Vector((0, 0, gz[1])),
@@ -176,7 +177,7 @@ for a, b in zip(path, path[1:]):
         p = a.lerp(b, (i + 0.5) / n)
         L = (b - a).length / n
         m = facing(p, b - a) @ RY(-90) @ RX(-90) @ S(L / 2.4 * 0.98, 1, 1) @ T(0, 0, -0.37)
-        st.put("cabin", m, tint=to(vary(r_.choice((OLIVE, RUST, STONE, OLIVE)), 0.1, r_)))
+        st.put("cabin", m, tint=to(vary(r_.choice((OLIVE, RUST, STONE, OLIVE)), 0.1, r_), CABIN))
         if b.y > X[1] + 1 and i in (4, 7):
             st.strip(m @ T(0, -0.38, 0.42) @ RZ(-90), 0.9, 0.17)
 for i in range(9):  # the cage round the boom
@@ -189,6 +190,9 @@ for i in range(9):  # the cage round the boom
         (0.95, 0.75, 0.6),
         t=0.10,
     )
+block(
+    st, T(-G, X[1] + 14.93, gz[2]), (1.65, 0.2, 1.65), RUST
+)  # closes the cage, and holds the dock
 end = Vector((-G, X[1] + 15.0, gz[2]))
 m = facing(end, (0, 1, 0))
 d = st.part("dock", texel=1.0)

@@ -137,7 +137,7 @@ for x, y, z in (
     (5.4, 1.45, 0.35),
     (1.0, 1.5, 0.35),
 ):
-    st.put("tank", T(x, y, HZ + z), B, to(vary(r_.choice((CR, RU, OL)), 0.1, r_), k=1.1))
+    st.put("tank", T(x, y, HZ + z), B, to(vary(r_.choice((CR, RU, OL)), 0.1, r_), STONE, 1.1))
 block(st, T(0, 0, HZ - 0.10), (18.2, 1.0, 0.22), STEEL, B)
 for s in (-1, 1):
     truss(

@@ -51,7 +51,8 @@ pts = [
     (0.75 + 9.0 * math.sin(t) ** 0.9, 0, 0.35 + 7.0 * math.cos(t))
     for t in (math.pi / 2 * i / 9 for i in range(10))
 ]
-arc_tube(arm, pts, lambda u: 0.30 + 0.16 * (1 - math.sin(math.pi * u)), 6, STONE)
+# CREAM is the base that odd is worked out from
+arc_tube(arm, pts, lambda u: 0.30 + 0.16 * (1 - math.sin(math.pi * u)), 6, CREAM)
 for i in range(4):
     st.put("arm", RZ(90 * i) @ (RX(180) if i % 2 else Matrix()), W, odd[i * 2])
 cuff = st.part("cuff", "steel", texel=1.0)
@@ -119,7 +120,7 @@ for i in range(300):
     p = verts[e[0]].lerp(verts[e[1]], r_.uniform(0.12, 0.88))
     on = i % 2 == 0
     st.lamp(
-        facing(p * 0.955, -p) @ S(0.12, 0.12, 0.17),
+        facing(p * 0.975, -p) @ S(0.12, 0.12, 0.17),
         tint=(1.95, 0.98, 0.24) if on else (0.05, 0.04, 0.03),
         small=not on,
     )
