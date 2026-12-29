@@ -8,7 +8,6 @@ from kit import *
 st = Station(
     32,
     name="L 372-58",
-    title="L 372-58 Station",
     noshadow=["rock"],
     nocast=["tree"],
     back="#4a4236",

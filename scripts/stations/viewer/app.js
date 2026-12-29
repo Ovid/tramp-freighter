@@ -9,11 +9,12 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 const $ = (id) => document.getElementById(id),
   DEG = Math.PI / 180,
   V3 = THREE.Vector3;
+// Who is there, and the system's name and distance, which show before the model loads, and beside the painting if it can't
 const PEOPLE = {
-  0: ['cole_sol', 'Marcus Cole', 'Loan Shark', '0.0'],
-  7: ['whisper_sirius', 'Whisper', 'Information Broker', '8.6'],
-  32: ['tanaka_barnards', 'Tanaka', 'Engineer', '12.1'],
-  5: ['liu_wolf359', '"Lucky" Liu', 'Gambler', '7.8'],
+  0: ['cole_sol', 'Marcus Cole', 'Loan Shark', 'Sol', '0.0'],
+  7: ['whisper_sirius', 'Whisper', 'Information Broker', 'Sirius', '8.6'],
+  32: ['tanaka_barnards', 'Tanaka', 'Engineer', 'L 372-58', '12.1'],
+  5: ['liu_wolf359', '"Lucky" Liu', 'Gambler', 'Wolf 359', '7.8'],
 };
 $('services').innerHTML = [
   ['jobs', 'Job Board'],
@@ -249,7 +250,9 @@ scene.add(sky, fill); // the mockup's fill at half strength
 
 // ---------------------------------------------------------------- materials
 const tex = async (f, repeat) => {
-  const t = await new THREE.TextureLoader().loadAsync(f);
+  const t = await new THREE.TextureLoader().loadAsync(f).catch(() => {
+    throw new Error(`${f} could not load`); // three.js rejects with a bare event, which names nothing
+  });
   t.flipY = false;
   t.anisotropy = 8;
   t.encoding = THREE.sRGBEncoding;
@@ -718,7 +721,7 @@ function fit() {
   document.body.classList.toggle('phone', opt.frame === 'phone');
   if (canvas.parentNode !== home) home.prepend(canvas);
   const { clientWidth: w, clientHeight: h } = home;
-  if (!w || !h || !st) return;
+  if (!w || !h || !st?.fit || painted()) return;
   dpr.value = Math.min(
     devicePixelRatio,
     opt.res,
@@ -798,7 +801,7 @@ function render() {
 function apply(changed) {
   $('painting').hidden = !painted();
   $('view').style.visibility = painted() ? 'hidden' : '';
-  if (!st) return;
+  if (!st) return fit();
   if (changed === 'msaa' || !composer) buildComposer();
   bloom.enabled = opt.glow;
   for (const m of smallMeshes) m.visible = opt.small;
@@ -809,6 +812,7 @@ function apply(changed) {
     sun.shadow.map = null;
     frame();
   }
+  pose(); // before fit(), which may draw the only shadow map
   shadowsDirty = true;
   fit();
 }
@@ -827,6 +831,9 @@ async function show() {
     $('npcArt').src = `/portraits/npc/${p[0]}.webp`;
     $('npcName').textContent = p[1];
     $('npcRole').textContent = p[2];
+    $('title').textContent = `${p[3]} Station`;
+    $('hudSystem').textContent = p[3];
+    $('dist').textContent = `${p[4]} LY`;
     const l = await (cache[id] ??= load(id));
     if (opt.id !== id) return;
     if (root) scene.remove(root);
@@ -838,9 +845,6 @@ async function show() {
     fitPoints = l.points;
     pools = l.lights;
     scene.add(root);
-    $('title').textContent = st.title ?? `${st.name} Station`;
-    $('hudSystem').textContent = st.name;
-    $('dist').textContent = `${p[3]} LY`;
     sun.color.set(st.star.light);
     sun.intensity = 1.85 * st.star.power;
     sunMat.uniforms.color.value.set(st.star.disc);
@@ -853,7 +857,6 @@ async function show() {
       .set(st.axis?.color ?? '#000')
       .multiplyScalar(st.axis?.power ?? 0);
     $('note').textContent = 'Drag to turn';
-    pose(); // before apply(), which may draw the only shadow map
     apply('frame');
     document.body.dataset.ready = id;
   } catch (err) {

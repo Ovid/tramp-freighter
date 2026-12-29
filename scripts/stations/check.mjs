@@ -147,6 +147,13 @@ for (const id of ['0', '7', '32', '5']) {
     tris['resolution 0.75'] !== tris['all on'],
     `step 1 goes to ${tris['resolution 0.75'].split(', ')[1]}`
   );
+  if (id === '5')
+    say(
+      await p.ev(
+        `viewer.set({ id: '5', shadow: 'once' }).then(() => { const dish = viewer.scene.getObjectByName('dish'), was = dish.rotation.y; viewer.opt.calm = true; viewer.apply('calm'); return was > 0.1 && dish.rotation.y === 0; })`
+      ),
+      'reduced motion moves the dish before its last shadow is drawn'
+    );
 }
 // Reduced motion and the frame limit need a running clock
 await p.close();
@@ -216,6 +223,27 @@ say(
   ),
   'phone: dragging turns sideways only, and leaves up and down to the page'
 );
+const before = [...r.errors]; // after this, loads are made to fail
+const shown = (id) =>
+  r.ev(
+    `viewer.set({ id: '${id}', frame: 'desktop' }).then(() => 'loaded', (e) => e.message)`
+  );
+await r.ev(
+  `{ const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(v) { src.set.call(this, String(v).replace('data/station_32', 'data/missing')); } }); window.mend = () => Object.defineProperty(HTMLImageElement.prototype, 'src', src); } 1`
+);
+const lostTexture = await shown(32);
+say(
+  /station_32\.webp/.test(lostTexture),
+  `a texture that can't load is named: ${lostTexture}`
+);
+await r.ev(
+  `{ mend(); const add = viewer.scene.add; viewer.scene.add = function () { viewer.scene.add = add; throw new Error('made to fail late'); }; } 1`
+);
+const late = await shown(32);
+say(
+  late === 'made to fail late',
+  `a failure after the files have loaded is reported as itself: ${late}`
+);
 // Station 5 fails after a second, and 99 does not exist
 await r.ev(
   '{ const real = fetch; window.fetch = (u) => /station_5/.test(u) ? new Promise((_, no) => setTimeout(no, 1000, new Error("made to fail"))) : real(u); } 1'
@@ -229,6 +257,13 @@ say(
   (await load(5)) === 'failed' && (await r.ev(painting)),
   'a failed load is reported, and shows the painting'
 );
+const names = await r.ev(
+  '["title", "hudSystem", "dist"].map((i) => document.getElementById(i).textContent).join(", ")'
+);
+say(
+  names === 'Wolf 359 Station, Wolf 359, 7.8 LY',
+  `the painting has its own station's name, system, and distance: ${names}`
+);
 say(
   (await load(0)) === 'loaded' && !(await r.ev(painting)),
   'the next station shows its model again'
@@ -241,6 +276,17 @@ say(
   'a failure that arrives late leaves the station on screen alone'
 );
 say((await load(99)) === 'failed', 'a station that does not exist is reported');
+// The very first load fails, so there is no model at all
+await r.send('Page.navigate', {
+  url: (await r.ev('location.origin')) + '/?id=99',
+});
+await r.wait(1500);
+say(
+  await r.ev(
+    `(() => { const wide = document.getElementById('hero').classList.contains('wide'), menu = document.querySelector('[name=frame]'); menu.value = 'phone'; menu.dispatchEvent(new Event('change', { bubbles: true })); return !wide && document.body.classList.contains('phone'); })()`
+  ),
+  'with no model at all, the painting stays in its frame and the Frame menu still works'
+);
 await r.close();
 const server = await serve(),
   status = (path) =>
@@ -258,7 +304,7 @@ say(
   'the server hands out only the viewer, three.js, and the portraits'
 );
 server.close();
-const errs = [...p.errors, ...q.errors];
+const errs = [...p.errors, ...q.errors, ...before];
 say(
   !errs.length,
   `console errors: ${errs.length ? errs.slice(0, 4).join(' | ') : 'none'}`

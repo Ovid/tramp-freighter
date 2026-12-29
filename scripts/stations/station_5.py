@@ -27,7 +27,6 @@ SIGNS = [(tuple(Vector(p) + slide(p[2])), *rest) for p, *rest in SIGNS]
 st = Station(
     5,
     name="Wolf 359",
-    title="Wolf 359 Station",
     unit_m=5,
     ground=True,
     sway=True,
