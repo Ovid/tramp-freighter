@@ -20,7 +20,7 @@ Toward the axle, in every direction at once. We look in along the axle, so lawns
 
 ## Spin and size
 
-**2 turns a minute**, or one turn every 30 seconds. The lowest floor is 225 m from the axle, which gives **1.01 g**. The spinning part is 460 m wide and 300 m deep along the axle. **The rock never turns.** A steel drum inside it does, on bearings at each end, with a narrow dark gap between drum and rock. The window belongs to the drum, and turns with it. The drum holds all the air, and the gap is in vacuum. If the window stayed still, the drum's rim would slide past it at 47 m/s, and no seal 1.4 km round would hold air at that speed.
+**2 turns a minute**, or one turn every 30 seconds. The lowest floor is 225 m from the axle, which gives **1.01 g**. The spinning part is 460 m wide and 303 m deep along the axle. **The rock never turns.** A steel drum inside it does, on bearings at each end, with a narrow dark gap between drum and rock. The window belongs to the drum, and turns with it. The drum holds all the air, and the gap is in vacuum. If the window stayed still, the drum's rim would slide past it at 47 m/s, and no seal 1.4 km round would hold air at that speed.
 
 ## Docking
 

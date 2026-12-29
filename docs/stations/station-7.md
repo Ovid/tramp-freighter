@@ -18,7 +18,7 @@ Toward each cylinder's own axle. Land covers the inside of the hull in three str
 
 ## Docking
 
-On the axle at the near end of each cylinder, in a small brass-ringed port that doesn't turn. The cylinders are 32 km long, so a ship is no more than a pixel. Show traffic only as a few slow points of light in a line, leading to the port.
+On the axle at the near end of each cylinder, in a small brass-ringed port that doesn't turn. The cylinders are 32 km long, so a ship is no more than a pixel. Show traffic only as a few slow points of light in a line, leading to the port. The far ends have matching ports, but nothing docks there.
 
 ## Materials
 
