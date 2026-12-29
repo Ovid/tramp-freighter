@@ -32,8 +32,17 @@ describe('the ids named on a station script’s command line', () => {
     expect(() => picked()).toThrow('"99" is not a station id');
   });
 
-  it('gives the built list itself when no id is named, so that a caller can tell', () => {
+  // The built models aren't in git, so a fresh clone has none
+  it.runIf(BUILT.length)(
+    'gives the built list itself when no id is named, so that a caller can tell',
+    () => {
+      withArgs('--fps');
+      expect(picked()).toBe(BUILT);
+    }
+  );
+
+  it.skipIf(BUILT.length)('says how to build when nothing is built', () => {
     withArgs('--fps');
-    expect(picked()).toBe(BUILT);
+    expect(() => picked()).toThrow('No station is built yet');
   });
 });
