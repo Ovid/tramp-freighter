@@ -18,6 +18,7 @@ st = Station(
     glow=2.6,
     shadowR=30,
     fillLight=1.3,
+    swing=150,  # further round, the camera would pass through the rail
     nofit=[
         "ground",
         "rock",

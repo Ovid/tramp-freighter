@@ -41,7 +41,8 @@ The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` 
 | ------------------------- | --------------------------------------------------------------------------- | ---------------------------------- |
 | `breathe=[period, depth]` | Glowing parts swell and fade                                                | 14, 33, 45, 48, 51, 56, 78, 82, 92 |
 | `polar=[min, max]`        | How far the camera may tip on a moon                                        | 45, 50                             |
-| `swing=degrees`           | How far the camera may turn each way, so that it can't pass through a cliff | 45, 78, 82                         |
+| `swing=degrees`           | How far the camera may turn each way, so that it can't pass through a cliff | 35, 45, 78, 82                     |
+| `flare` in `star`         | `True` flares once a minute. `"steady"` is a small spot that stays          | 65, and 9 for the steady one       |
 | `belt`                    | A thin band of dust across the sky                                          | 13, 49                             |
 | `companion`               | A second star, or a list of them: `[azimuth, height, color, size]`          | the double stars                   |
 | `air`                     | A sky instead of stars, with haze and two layers of cloud                   | 57                                 |
