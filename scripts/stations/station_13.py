@@ -141,7 +141,7 @@ for i in range(4):
     kind, k = (("tug", 1.35), ("barge", 1.8), ("tug", 1.2), ("barge", 1.6))[i]
     st.put(kind, m @ T(0, 0, 0.26 + k / 2) @ S(k))
     st.lamp(RZ(90 * i + 75) @ T(1.42, 0, 3.62) @ S(0.12), tint=(1.95, 0.85, 0.22))
-st.group("ship 0", 0, (0, 0, 9.0), slide=[0, -4.2, 0], period=120, start=0.35)
+st.group("ship 0", 0, (0, 0, 9.0), slide=[0, 0, -4.2], period=120, start=0.35)
 st.put("tug", S(1.2), "ship 0", (1.1, 0.8, 0.6), small=True)
 for i in range(4):
     st.lamp(RZ(90 * i + 60) @ T(2.5, 0, 1.12) @ S(0.12), W, RED_LAMP)

@@ -111,7 +111,7 @@ f.box((0, 0, 0.40), (0.40, 0.34, 0.12), STEEL)
 for s in (-1, 1):
     f.cyl(0.06, 0.09, 0.46, 0.54, 6, SOOT, T(s * 0.11, 0, 0))
 for i in range(5):
-    k = dict(slide=[0, -9.0, 0], period=300, start=((i + 0.55) / 5) % 1, steps=5)
+    k = dict(slide=[0, 0, -9.0], period=300, start=((i + 0.55) / 5) % 1, steps=5)
     st.group(f"ship {i}", 0, (0, 0, 10.4), **k)
     st.put("freighter", S(1.5), f"ship {i}")
     st.group(f"ship {i} lamp", 0, (0, 0, 10.4), **k)

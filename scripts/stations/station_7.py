@@ -185,7 +185,7 @@ for i, (x, off, period, start, size, glow) in enumerate(
     )
 ):
     away = dict(at=(x + off[0], off[1], L + 1.5 + off[2]), period=period, start=start)
-    away["slide"] = [-off[0], -off[2], off[1]]  # in the viewer's axes, where Y is up
+    away["slide"] = [-v for v in off]
     st.group(f"ship {i}", 0, **away)
     st.group(f"ship {i} beacon", 0, **away)
     st.lamp(S(size), f"ship {i}", tuple(glow * c for c in (1.0, 0.96, 0.86)), True)

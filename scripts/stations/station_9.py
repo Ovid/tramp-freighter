@@ -115,7 +115,7 @@ for i in range(5):
 st.group(
     "pod on the move",
     1.8,
-    slide=[2.7 * math.cos(math.radians(72)), 0, -2.7 * math.sin(math.radians(72))],
+    slide=[2.7 * math.cos(math.radians(72)), 2.7 * math.sin(math.radians(72)), 0],
     period=260,
     start=0.16,
     back=True,

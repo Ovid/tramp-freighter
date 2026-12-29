@@ -186,7 +186,7 @@ for s in (-1, 1):  # the two goals
         tint=to(HAZARD, PALE),
     )
     st.lamp(T(0, s * (BALL - 0.25), ZB) @ S(0.4, 0.06, 0.06), tint=(1.6, 1.6, 1.5))
-st.group("drift ball", 0, (-1.7, -0.4, ZB - 0.7), slide=[3.2, 1.7, -0.5], period=34, start=0.35)
+st.group("drift ball", 0, (-1.7, -0.4, ZB - 0.7), slide=[3.2, 0.5, 1.7], period=34, start=0.35)
 ball = st.part("handball", texel=0.5)
 ball.lathe(
     [

@@ -169,7 +169,7 @@ for i in range(12):
 # A tug that creeps toward an empty clamp
 m = RZ(188) @ T(1.47, 0, 6.21)
 at = m.translation
-st.group("ship 0", 0, (at.x, at.y, at.z + 4.0), slide=[0, -3.2, 0], period=140, start=0.45)
+st.group("ship 0", 0, (at.x, at.y, at.z + 4.0), slide=[0, 0, -3.2], period=140, start=0.45)
 st.put("tug", S(0.8), "ship 0", small=True)
 st.lamp(T(0, 0, 6.43) @ S(0.16), tint=(1.8, 1.5, 0.9))
 for i in range(8):

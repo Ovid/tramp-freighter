@@ -551,11 +551,13 @@ def rock_skin(p, rad, back, front, inner, tris, c=ROCK):
     bpy.data.objects.remove(o)
 
 
-def ground(p, height, r0, r1, sectors=48, rings=11, c=ROCK):
-    """Open country round a moon base out to its horizon. height(x, y) gives the hills."""
+def ground(p, height, r0, r1, sectors=48, rings=11, c=ROCK, radii=None):
+    """Open country round a moon base out to its horizon. height(x, y) gives the hills. radii sets the rings by hand, for a crater."""
+    radii = radii or [r0 * (r1 / r0) ** (i / rings) for i in range(rings + 1)]
+    rings = len(radii) - 1
     P = lambda i, j: (
         lambda r, a: (r * math.cos(a), r * math.sin(a), height(r * math.cos(a), r * math.sin(a)))
-    )(r0 * (r1 / r0) ** (i / rings), math.tau * (j + 0.5 * (i % 2)) / sectors)
+    )(radii[i], math.tau * (j + 0.5 * (i % 2)) / sectors)
     for j in range(sectors):
         p.face([(0, 0, height(0, 0)), P(0, j), P(0, j + 1)], c)
         for i in range(rings):
@@ -1142,6 +1144,90 @@ def bundle(p, r, c=ROCK):
     crag(p, pts, c, hexc("#a8a493"), 0.035, r, sharp=5)
 
 
+def plain(seed=3.0, flat=12, hills=5.6):
+    """The height of open moon country: level in the middle, and hills on the horizon that stay below the sun."""
+    from mathutils import noise
+
+    def height(x, y):
+        r = math.hypot(x, y)
+        far = min(1, max(0, (r - 26) / 90))
+        h = 0.22 * noise.noise(Vector((x, y, 0)) * 0.14) * min(1, max(0, (r - flat) / 10)) - 0.05
+        big = max(0, noise.fractal(Vector((x, y, seed)) * 0.021, 1.0, 2.0, 4) + 0.22)
+        return h + far * (1.2 + hills * big) * (r / 120) ** 0.5
+
+    return height
+
+
+def boulders(st, height, n, near, far, keep=lambda x, y: True, r=random, big=0.6):
+    """Loose rocks on the ground, wherever keep says there is room for one."""
+    if "rock" not in st.parts:
+        boulder(st.part("rock", "rock", texel=0.4), r)
+    while n:
+        a, d = r.uniform(0, math.tau), near + (far - near) * r.random() ** 1.3
+        x, y = d * math.cos(a), d * math.sin(a)
+        s = r.uniform(0.2 * big, big) * (1 if r.random() < 0.8 else 1.8)
+        n -= 1
+        if keep(x, y):
+            m = T(x, y, height(x, y)) @ RZ(r.uniform(0, 360)) @ RX(r.uniform(-14, 14))
+            st.put(
+                "rock", m @ S(s, s * r.uniform(0.6, 1.2), s * r.uniform(0.6, 1.1)), small=n % 2 == 0
+            )
+
+
+def landing_pad(st, x, y, z=0.0, r=2.0, lamp=(1.8, 1.0, 0.35), n=6):
+    """A round, scorched pad, with lamps on short posts round it."""
+    if "pad" not in st.parts:
+        p = st.part("pad", "dust", texel=1.2)
+        c = [hexc(h) for h in ("#8f8570", "#857b68", "#7d7362", "#4a4238")]
+        p.lathe(
+            [
+                (1.12, -0.03, ROCK),
+                (1.04, 0.03, c[0]),
+                (0.78, 0.035, c[1]),
+                (0.40, 0.035, SOOT),
+                (0.18, 0.04, c[3]),
+                (0, 0.04, c[2]),
+            ],
+            20,
+        )
+    st.put("pad", T(x, y, z) @ S(r, r, 1))
+    for i in range(n):
+        a = math.tau * (i + 0.5) / n
+        q = Vector((x + r * 1.05 * math.cos(a), y + r * 1.05 * math.sin(a), z))
+        rod(st, q, q + Vector((0, 0, 0.3)), 0.03, STEEL, small=True)
+        st.lamp(Matrix.Translation(q + Vector((0, 0, 0.34))) @ S(0.10), tint=lamp)
+
+
+def tunnel(st, a, b, r=0.42, c=DARK):
+    """A half-buried passage between two buildings."""
+    if "tunnel" not in st.parts:
+        p = st.part("tunnel", texel=0.8)
+        arc = [(math.cos(t), math.sin(t)) for t in [math.pi * i / 6 for i in range(7)]]
+        p.loft(
+            [[(x, y, z) for x, y in arc] for z in (0, 1)], MID, closed=False, caps=(False, False)
+        )
+        for z in (0.24, 0.5, 0.76):
+            p.loft(
+                [[(1.07 * x, 1.07 * y, z + d) for x, y in arc] for d in (-0.02, 0.02)],
+                tuple(v * 0.7 for v in MID),
+                closed=False,
+                caps=(False, False),
+            )
+    a, b = Vector((*a, 0)), Vector((*b, 0))
+    d = b - a
+    m = Matrix.Translation(a) @ RZ(math.degrees(math.atan2(d.y, d.x))) @ RY(90) @ RZ(90)
+    st.put("tunnel", m @ S(r, r, d.length), tint=to(c))
+
+
+def bank(st, x, y, r, h=0.3, c="#7a6f5c"):
+    """Dust pushed up against the foot of a round building."""
+    if "bank" not in st.parts:
+        st.part("bank", "dust", texel=1.0).lathe(
+            [(1.28, -0.05, MID), (1.10, 0.62, MID), (0.98, 1.0, MID)], 14
+        )
+    st.put("bank", T(x, y, 0) @ RZ(37 * x) @ S(r, r, h), tint=to(hexc(c)))
+
+
 # ---------------------------------------------------------------- painted land, seen from above
 def landscape(w, h, seed, fields=0.0, town=0.0, path=(0.62, 0.54, 0.38), zoom=1.0):
     """Lawns, woods, a winding river or paths, and patchwork fields. It repeats at every edge. Returns the picture and where the woods are."""
@@ -1678,7 +1764,12 @@ class Station:
                 dict(
                     name=n,
                     at=[round(g["at"][0], 4), round(g["at"][2], 4), round(-g["at"][1], 4)],
-                    **{k: v for k, v in g.items() if k != "at"},
+                    **{k: v for k, v in g.items() if k not in ("at", "slide")},
+                    **(
+                        {"slide": [g["slide"][0], g["slide"][2], -g["slide"][1]]}
+                        if "slide" in g
+                        else {}
+                    ),
                 )
                 for n, g in s.groups.items()
             ],
