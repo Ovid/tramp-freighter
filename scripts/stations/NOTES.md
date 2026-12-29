@@ -1,23 +1,25 @@
-# Station models: notes from the first four
+# Station models: notes
 
-Stations 0 (Sol), 7 (Sirius), 32 (L 372-58), and 5 (Wolf 359), with a shared kit and a local viewer.
+All 47 stations, with a shared kit and a local viewer. Stations 0 (Sol), 7 (Sirius), 32 (L 372-58), and 5 (Wolf 359) came first, as pilots. The sections about "the first four" were written then. The other 43 have their own sections at the end.
 The guides are in `docs/stations/`. The game does not use these models yet.
 
 Run the commands from `scripts/stations/`. They need macOS, Node 22 or later (the scripts use its built-in `WebSocket`), Blender, Chrome, ImageMagick, and `cwebp`. The built models, pictures, and temporary files are ignored by git: `build.sh` and `shots.mjs` make them again.
 
 ## Commands
 
-| Command | What it does |
-|---|---|
-| `bash build.sh` | Deletes `viewer/data`, then rebuilds the three tiles and all four stations at once |
-| `node cdp.mjs 8790` | Serves the viewer at `http://127.0.0.1:8790/?id=0` |
-| `node measure.mjs` | Prints the size table, and fails if a download, a triangle count, or a station's texture size is over its limit. `--fps` adds frame times |
-| `node check.mjs` | What turns, flicker, holes, brightness behind the panels, reduced motion, dragging, steps 1, 5, 6, and 7, failed loads, a lost WebGL context, what the server hands out, and console errors |
-| `node switches.mjs` | Proves that steps 2, 3, and 4 of the dropped effects change the picture |
-| `node shots.mjs ROUND [id ...]` | Five pictures per station, into `shots/ROUND/` |
-| `node sheet.mjs` | `shots/contact-sheet.png`: model, painting, and portrait |
-| `bash one.sh ID ROUND` | Rebuilds one station and takes its pictures |
-| `bash all.sh` | All of the above, for the final evidence |
+| Command                          | What it does                                                                                                                                                                                |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bash build.sh`                  | Deletes `viewer/data`, then rebuilds the three tiles and all 47 stations, five at a time (`JOBS=n` changes that), and compares the ids                                                      |
+| `node ids.mjs`                   | Compares the ids in the style guide's table with the build scripts, the models, the textures, and the viewer's list                                                                         |
+| `node cdp.mjs 8790`              | Serves the viewer at `http://127.0.0.1:8790/?id=0`                                                                                                                                          |
+| `node measure.mjs`               | Prints the size table, and fails if a download, a triangle count, or a station's texture size is over its limit. `--fps` adds frame times                                                   |
+| `node check.mjs`                 | What turns, flicker, holes, brightness behind the panels, reduced motion, dragging, steps 1, 5, 6, and 7, failed loads, a lost WebGL context, what the server hands out, and console errors |
+| `node switches.mjs`              | Proves that steps 2, 3, and 4 of the dropped effects change the picture                                                                                                                     |
+| `node shots.mjs ROUND [id ...]`  | Five pictures per station, into `shots/ROUND/`                                                                                                                                              |
+| `node contact.mjs ROUND opening` | One labelled sheet of a round's pictures, in id order. Also `black`, `sun`, and `phone`, and a list of ids                                                                                  |
+| `node sheet.mjs`                 | `shots/contact-sheet.png`: model, painting, and portrait                                                                                                                                    |
+| `bash one.sh ID ROUND`           | Rebuilds one station and takes its pictures                                                                                                                                                 |
+| `bash all.sh`                    | All of the above, for the final evidence                                                                                                                                                    |
 
 The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` freezes the clock, and `bare=1` hides the panels.
 
@@ -30,10 +32,20 @@ The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` 
 5. Lit windows are `st.strip`, never modeled panes. Lamps are `st.lamp`.
 6. Mark small clutter `small=True`, so that step 5 of the dropped effects removes it.
 7. Finish with `st.bake(...).save()`.
-8. Add the id to `build.sh`, `measure.mjs`, `check.mjs`, `shots.mjs`, `switches.mjs`, and `sheet.mjs`, to the menu in `viewer/index.html`, and to `PEOPLE` in `viewer/app.js`. Give `check.mjs` its spin rate in `SPIN`, and `switches.mjs` its sun angle. Stations 50 and 45 look down into a hole, so let `check.mjs` skip the sun check for them if the sun can't be seen, and lower the viewer's limit of 60 degrees (`minPolarAngle`), which holds a desktop camera on a moon to 30 degrees up. Its painting and portrait come from `public/portraits/`.
+8. Add its id, name, distance, and character to `viewer/stations.json`. Every script reads that list, and the spin rates come from the style guide's table. Stations 45 and 50 look down into a hole, so `check.mjs` skips the sun check for them.
 9. Run `one.sh`, look at all five pictures at full size, fix, and repeat.
 
-For the other 43, step 8 should become one list that every script reads. With four stations it wasn't worth it.
+### Viewer options that only some stations need
+
+| Option                    | What it does                                                                | Used by                            |
+| ------------------------- | --------------------------------------------------------------------------- | ---------------------------------- |
+| `breathe=[period, depth]` | Glowing parts swell and fade                                                | 14, 33, 45, 48, 51, 56, 78, 82, 92 |
+| `polar=[min, max]`        | How far the camera may tip on a moon                                        | 45, 50                             |
+| `swing=degrees`           | How far the camera may turn each way, so that it can't pass through a cliff | 45, 78, 82                         |
+| `belt`                    | A thin band of dust across the sky                                          | 13, 49                             |
+| `companion`               | A second star, or a list of them: `[azimuth, height, color, size]`          | the double stars                   |
+| `air`                     | A sky instead of stars, with haze and two layers of cloud                   | 57                                 |
+| `nocast`                  | Parts that cast no shadow, which saves triangles                            | several                            |
 
 ### Traps
 
@@ -48,6 +60,14 @@ For the other 43, step 8 should become one list that every script reads. With fo
 - **The near plane must clear everything,** including parts outside the framing. It cut through Sirius's traffic lamps until it did.
 - **Round parts cost the most stored triangles.** Store a 30 or 45 degree piece, and place it 12 or 8 times.
 
+- **Two sets of axes.** Parts, group positions, and slides use the kit's axes, where the axle is Z. A view's `target`, and `pools`, use the viewer's: kit (x, y, z) is viewer (x, z, -y).
+- **`aim(a, b)` stretches Z by the distance.** A move along Z after it is a fraction of the length, not units.
+- **Only the first copy of a part gets baked shadows, and every copy wears them.** Put the plainest copy first, or set `part.plain = True`. Shadows of sewn patches once showed on every panel of the balloon.
+- **Touching boxes with faces in one plane flicker, or stop the bake.** Make one shape with bands of color instead.
+- **A lamp's color comes from its tint,** not from the part's colors.
+- **A pool light inside a small room burns it white.** Stand it outside, and let the room glow by itself.
+- **Node drops a WebSocket message over 4 MB,** so pictures come from Chrome as WebP, not PNG.
+
 ## What the kit was missing
 
 The mockup's kit made one wheel. These had to be added:
@@ -58,32 +78,32 @@ The mockup's kit made one wheel. These had to be added:
 - A rock tile and a dust tile, and light for rough ground
 - Mirrors, a truss, and a frame between two bodies that turn opposite ways
 
-Still missing for the other 43, as far as the guides show: inflated fabric, ice, frosted tanks, nets and hoses, greenhouses, nested rings, old ship hulls, and a cut-open ship.
+The other 43 added, among others: wheel rims and hubs of any size, trusses between two points, nets, patches of old hull, disc wedges, sewn drums, machine arms, faceted crags, netted rubble, moon ground with boulders, landing pads, tunnels, and banks.
 
 ## Where a guide was wrong, silent, or couldn't be built as written
 
 "What it says" is what the guide said when the station was built. The style guide's mirror and dark plate, and the camera sections of all four pages, now give the built versions.
 
-| Guide | What it says | What happened | What I did |
-|---|---|---|---|
-| Style guide | Sun 4 degrees up | Under ordinary shading, flat ground at 4 degrees is almost black | Rock and dust use the Lommel-Seeliger law, which is how real moons reflect light |
-| Style guide | Dark plate and mirror roughness and metalness | The mirror came out black, because there is nothing for it to reflect, and dark plate blew out to white | Mirror: metalness 0.35, roughness 0.42. Dark plate: roughness 0.8. Highlights are capped |
-| Style guide | Limits on drawn triangles | It doesn't say whether shadows, sky, and glow count. They add 5,000 to 12,000 | I counted everything. The table shows both numbers |
-| Style guide | A sideways turn brings the sun into view on the phone, with the camera 10 degrees up and the sun 4 | The phone's crop cuts the sun off | The phone's camera is 2 degrees up, and the station tips by the other 8, so the opening picture stays the same |
-| Station 0 | Sun in view after "a little under half a turn" | 114 degrees, close to a third of a turn | Kept the lighting, which suits the wheel |
-| Station 7 | Near ends point at Sirius | The whole hull is then in shadow, because light only grazes it | The axle is about 28 degrees off the star, and 36 on the phone |
-| Station 7 | "A little over a third of a turn" | 142 degrees, which agrees | Nothing |
-| Station 7 | No distance between the cylinders, and no mirror angle | Mirrors that turn with their cylinders would hit the other cylinder's mirrors if set wide | 16 km between axles, and mirrors 15 degrees out |
-| Station 7 | Hang 80 degrees, on a diagonal | At 80 the near end tips up, which hides the land | Hang 100: the same angle from level, with the near end dipped |
-| Station 32 | The villa is "tiny with distance", yet is the thing to remember | At true size it is a few pixels on a phone | Enlarged 1.4 times, to 90 m, which the guide now gives |
-| Station 32 | The window stays still while the drum turns | The drum's rim would slide past it at 47 m/s, and no airtight seal 1.4 km round holds at that speed | The window turns with the drum, and only the dock's short seal slides. The guide now says so |
-| Station 32 | Sun after "a little under half a turn" | 120 degrees, a third of a turn | Kept |
-| Station 32 | No character lives there | The contact sheet needs a portrait | Used Tanaka |
-| Station 5 | Camera "looking up at the tower", and at least 5 degrees above the ground | A camera above the ground looks down | It sits at 5 degrees, and the picture is shifted so that the tower rises above the horizon |
-| Station 5 | Signs "glow against its dark side" when the sun is behind the tower | The signs face the opening camera, so from the far side we see their backs | Kept them facing the opening view. Their color still spills on the walls |
-| Station 5 | On the phone, "come closer and lose the outer landers" | The tower and its mast already fill the frame's height, so coming closer cuts them off | The phone view keeps everything |
-| Station 32 | A slow device drops the reflection in the glass | It is a few shader steps, so dropping it saves nothing worth having | Kept |
-| Station 5 | Sun after "about half a turn" | 116 degrees, a third of a turn | Kept |
+| Guide       | What it says                                                                                       | What happened                                                                                           | What I did                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Style guide | Sun 4 degrees up                                                                                   | Under ordinary shading, flat ground at 4 degrees is almost black                                        | Rock and dust use the Lommel-Seeliger law, which is how real moons reflect light                               |
+| Style guide | Dark plate and mirror roughness and metalness                                                      | The mirror came out black, because there is nothing for it to reflect, and dark plate blew out to white | Mirror: metalness 0.35, roughness 0.42. Dark plate: roughness 0.8. Highlights are capped                       |
+| Style guide | Limits on drawn triangles                                                                          | It doesn't say whether shadows, sky, and glow count. They add 5,000 to 12,000                           | I counted everything. The table shows both numbers                                                             |
+| Style guide | A sideways turn brings the sun into view on the phone, with the camera 10 degrees up and the sun 4 | The phone's crop cuts the sun off                                                                       | The phone's camera is 2 degrees up, and the station tips by the other 8, so the opening picture stays the same |
+| Station 0   | Sun in view after "a little under half a turn"                                                     | 114 degrees, close to a third of a turn                                                                 | Kept the lighting, which suits the wheel                                                                       |
+| Station 7   | Near ends point at Sirius                                                                          | The whole hull is then in shadow, because light only grazes it                                          | The axle is about 28 degrees off the star, and 36 on the phone                                                 |
+| Station 7   | "A little over a third of a turn"                                                                  | 142 degrees, which agrees                                                                               | Nothing                                                                                                        |
+| Station 7   | No distance between the cylinders, and no mirror angle                                             | Mirrors that turn with their cylinders would hit the other cylinder's mirrors if set wide               | 16 km between axles, and mirrors 15 degrees out                                                                |
+| Station 7   | Hang 80 degrees, on a diagonal                                                                     | At 80 the near end tips up, which hides the land                                                        | Hang 100: the same angle from level, with the near end dipped                                                  |
+| Station 32  | The villa is "tiny with distance", yet is the thing to remember                                    | At true size it is a few pixels on a phone                                                              | Enlarged 1.4 times, to 90 m, which the guide now gives                                                         |
+| Station 32  | The window stays still while the drum turns                                                        | The drum's rim would slide past it at 47 m/s, and no airtight seal 1.4 km round holds at that speed     | The window turns with the drum, and only the dock's short seal slides. The guide now says so                   |
+| Station 32  | Sun after "a little under half a turn"                                                             | 120 degrees, a third of a turn                                                                          | Kept                                                                                                           |
+| Station 32  | No character lives there                                                                           | The contact sheet needs a portrait                                                                      | Used Tanaka                                                                                                    |
+| Station 5   | Camera "looking up at the tower", and at least 5 degrees above the ground                          | A camera above the ground looks down                                                                    | It sits at 5 degrees, and the picture is shifted so that the tower rises above the horizon                     |
+| Station 5   | Signs "glow against its dark side" when the sun is behind the tower                                | The signs face the opening camera, so from the far side we see their backs                              | Kept them facing the opening view. Their color still spills on the walls                                       |
+| Station 5   | On the phone, "come closer and lose the outer landers"                                             | The tower and its mast already fill the frame's height, so coming closer cuts them off                  | The phone view keeps everything                                                                                |
+| Station 32  | A slow device drops the reflection in the glass                                                    | It is a few shader steps, so dropping it saves nothing worth having                                     | Kept                                                                                                           |
+| Station 5   | Sun after "about half a turn"                                                                      | 116 degrees, a third of a turn                                                                          | Kept                                                                                                           |
 
 ## What I would change in the guides before the other 43
 
@@ -121,3 +141,92 @@ Still missing for the other 43, as far as the guides show: inflated fabric, ice,
 - At 32, the villa is hard to make out on the phone. Its lit windows and pale walls show, but not its shape.
 - Once, station 0's files failed to load during a picture run. They were on disk and unchanged. I couldn't make it happen again in six tries or in the full runs since, and I don't know the cause. The local server now prints the real error instead of hiding it.
 - Frame rates were measured only on one Mac (Apple M1 Max, MacBookPro18,2, macOS 27.3.1, Chrome 159, headless). They say nothing about phones or other laptops.
+
+## The other 43: where I departed from a guide
+
+These hold for many stations:
+
+- **Folder.** The work is in `scripts/stations/`, not `scratch/station-models/`, because the pilots had already moved here, into git. `scratch/` is untouched.
+- **Sun.** The guides give turns in words. Most suns come into view after 106 to 146 degrees, because the opening view needs light from the camera's side.
+- **Phone size.** Several stations are smaller on the phone than their guides ask, or the "Drag to turn" hint and the frame's edges would cover them.
+- **Window strips.** A few strips on some stations are covered by other parts. The build prints how many.
+
+| Station     | What I did instead                                                                         | Why                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| 6           | The stacks' shadows fall sideways, not across the town                                     | The sun's direction follows the opening view                                                          |
+| 12          | The mirrors reach past the 500 m depth                                                     | At that depth they hid behind the drum                                                                |
+| 19          | Moved and enlarged the bell and its door                                                   | At true size they could not be seen                                                                   |
+| 31          | A longer axle                                                                              | The glass ball merged with the drum in the black shape                                                |
+| 34          | The still collar stands on three legs in front of the door                                 | A collar straight on the hub would hide the vault door, which is the thing to remember                |
+| 35          | The lamps don't dim as a pod passes, and the pod moves at a steady speed                   | The viewer has no such motion, and it would be for one station                                        |
+| 39          | The lander stands to one side                                                              | It hid the row of silos                                                                               |
+| 45          | One step is always dimmer, and all the lamps swell together                                | The viewer has one swell for each station, not one for each lamp                                      |
+| 48, 64, 105 | Their axles only roughly point at the star                                                 | Exactly in line, the lit side can't be seen from the opening view                                     |
+| 50          | The road is one continuous spiral, not a wedge placed 12 times                             | A repeated wedge makes rings, not a spiral                                                            |
+| 50          | The crane is too big                                                                       | At true size it is a few pixels                                                                       |
+| 51          | The lamp hangs at the lower right, not the left                                            | With the lamp at the left, the black shape matched 31's                                               |
+| 56          | The boom leaves toward the back, and can leave the frame                                   | Toward the front it lay behind the right panel                                                        |
+| 57          | The clouds are drawn by the shader, not from a picture                                     | It saves the download, and they can drift                                                             |
+| 57          | The whole station sways by turning about the vertical                                      | The viewer's groups turn or slide. They don't rock                                                    |
+| 57          | A darker sky than the painting's                                                           | Bright sky behind the panels makes them hard to read                                                  |
+| 65          | Hang 94 degrees, not 65                                                                    | The wheel then stands clear in front of the shield                                                    |
+| 65          | Three masts on the shield's rim, which the guide doesn't mention                           | Without them the black shape was a plain disc, like 32's                                              |
+| 78          | The arch is one shape, not one rock placed several times                                   | Its mouth has to open into a chamber, and one shape has no gaps between rocks                         |
+| 78, 82      | The camera turns 80 and 78 degrees each way, not 120, and never goes inside the cave at 78 | It stands so far back, to fit the arch or the cliff in, that a wider turn would pass through the rock |
+
+## The other 43: what I fixed, and what is still weak
+
+I looked at the opening, sun, phone, and black pictures of each. "Weak" is blank where I found nothing worth naming, which is not the same as perfect.
+
+| Station | Fixed                                                                  | Still weak                                                             |
+| ------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 1       | Wheels moved apart and turned more side-on, triangles cut              | Its download is 2.5 KB under the limit                                 |
+| 4       | Smaller window panes, phone frame                                      | The dock covers one module in the black shape                          |
+| 6       | Closer view, thinner jet, brighter brass                               |                                                                        |
+| 9       | Bigger, brighter pods                                                  |                                                                        |
+| 11      | Phone crop, brighter green skylight                                    |                                                                        |
+| 12      | A gray patch made bluer                                                |                                                                        |
+| 13      | Phone teeth, gap at the hub, dust band                                 |                                                                        |
+| 14      | Bigger and paler ribs, open underneath, docks at the near end          | The hull reads as a cage before it reads as a ship                     |
+| 15      | Mirror is silver, not wood, and fits the phone                         | The mirror is still a warm gray                                        |
+| 16      | The shabby drum looks shabbier, phone frame                            |                                                                        |
+| 19      | Door placed properly, bell turned, less glare                          | The black shape is two plain lumps                                     |
+| 23      | Black outer floors, second star in the frame                           |                                                                        |
+| 27      | The second wafer's grid and bite can be seen                           | The bite is lost in the black shape                                    |
+| 31      | Less glow, ball clear of the drum                                      | On the phone the ball stands in front of the glass, and is hard to see |
+| 33      | Hull shape, warm light in the cabins, phone frame                      |                                                                        |
+| 34      | Vault door turned to us, lighter, triangles cut                        |                                                                        |
+| 35      | Rail runs away over the horizon, hoops the right way up, triangles cut |                                                                        |
+| 36      | Decks stepped, darker plate                                            |                                                                        |
+| 39      | Lander moved off the row, flicker, triangles cut                       |                                                                        |
+| 42      | Softer pink, phone frame                                               |                                                                        |
+| 45      | Less green light, lift shaft out of the rock                           | From the side, the steps are out of sight                              |
+| 46      | Phone frame, spokes joined to their feet                               |                                                                        |
+| 48      | Redder blades, sun on their lit side, darker drum                      | From the front, the drum hides some blades                             |
+| 49      | Cuffs joined, veins dimmed, download size, phone frame                 | 8 triangles under the phone limit                                      |
+| 50      | Triangles cut, less glare on the floor, warmer road                    | The turns nearly read as separate rings                                |
+| 51      | Lamp less burnt out, phone frame, faces the right way out, new outline | The lamp is still a white disc                                         |
+| 52      | Far less glow, net straps clear of the skin                            |                                                                        |
+| 53      | Triangles cut, ships visible between the rails, phone angle            |                                                                        |
+| 55      | Ridges thinner and uneven, blacker rock                                |                                                                        |
+| 56      | Boom at the back, bigger petals, triangles cut, sun height             | The bite is filled in by the tanks behind it in the black shape        |
+| 57      | Darker sky, clean panels, pear shape                                   | Its hanging hoses are cut off on the phone                             |
+| 63      | Phone crop                                                             |                                                                        |
+| 64      | Red gleam, darker, phone frame                                         | The small drum is hard to find                                         |
+| 65      | Darker back, wheel further forward, more contrast, new outline         | The masts are cut off on the phone                                     |
+| 67      | Fits the frame, duller paint                                           |                                                                        |
+| 73      | Lander, a path of stakes, and the fallen window strip                  | The lander is mostly under the hint on the phone                       |
+| 75      | Shadow marks, phone frame, triangles cut                               |                                                                        |
+| 76      | Rougher rocks, net, brighter cabins                                    |                                                                        |
+| 78      | Walls the right way out, back of the cave closed                       | The arch is very dark in the opening view                              |
+| 82      | Tunnel lining, tunnel now pale blue with depth instead of a white disc | The cliff's ends stop abruptly on the plain                            |
+| 91      | Torn ends, the lit stretch, phone frame                                |                                                                        |
+| 92      | Bluer lamps, sun and brown dwarfs in the frame, wider mouth            |                                                                        |
+| 105     | Lower sun, bluer cells, phone frame                                    | The drum is hard to see, and the phone cuts the tips of two sails      |
+
+## The other 43: choices I made for you
+
+- Limits count every pass, as for the first four, and the phone's limit is the one that decides.
+- Stations with no named character show "Nobody you know" in the viewer.
+- Stations 31 and 51, and 32 and 65, aren't among the guide's closest pairs, but their black shapes were too close. I changed 51 and 65.
+- Frame rates are still from one Mac only. Nothing has been tried on a real phone.
