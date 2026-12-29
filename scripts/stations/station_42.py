@@ -116,7 +116,7 @@ hb.lathe(
 )
 for z in ZS:
     st.put("hub ring", T(0, 0, z), W)
-truss(st, (0, 0, ZS[0] - 0.6), (0, 0, ZS[-1] + 0.6), 0.95, 8, (1.05, 0.98, 0.84), W, t=0.13)
+truss(st, (0, 0, ZS[0] - 0.6), (0, 0, ZS[-1] + 0.35), 0.95, 8, (1.05, 0.98, 0.84), W, t=0.13)
 # Still, at the near end: a small round collar with one boxy grain tug
 d = st.part("dock", texel=1.1)
 d.lathe(

@@ -140,7 +140,7 @@ for i in range(3):  # three long struts, from the bowl to the drum's bearings
     foot, top = a @ Vector((11.4, 0, bowl(11.4) + 0.1)), a @ Vector((0.42, 0, Z - 0.75))
     truss(st, foot, top, 0.42, 14, (0.95, 0.85, 0.80), t=0.13)
     block(st, facing(foot, top - foot), (0.9, 0.9, 0.4), STEEL)
-    rod(st, a @ Vector((0.42, 0, Z - 0.8)), a @ Vector((0.20, 0, Z - 0.30)), 0.06, STEEL)
+    rod(st, a @ Vector((0.42, 0, Z - 0.8)), a @ Vector((0.20, 0, Z - 0.42)), 0.06, STEEL)
 be = st.part("bearing", texel=0.7)
 be.lathe(
     [

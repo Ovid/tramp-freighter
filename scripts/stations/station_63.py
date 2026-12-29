@@ -143,8 +143,8 @@ rb = st.part("ribbon", "fabric", texel=0.8)
 path = [
     Vector(
         (
-            (2.6 + 1.5 * math.sin(2.3 * t + 0.5)) * math.cos(1.25 * t),
-            (2.6 + 1.5 * math.sin(2.3 * t + 0.5)) * math.sin(1.25 * t),
+            (3.0 + 1.5 * math.sin(2.3 * t + 0.5)) * math.cos(1.25 * t),
+            (3.0 + 1.5 * math.sin(2.3 * t + 0.5)) * math.sin(1.25 * t),
             2.6 * math.sin(1.7 * t) - 0.3,
         )
     )
