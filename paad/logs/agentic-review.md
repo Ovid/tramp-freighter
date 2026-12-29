@@ -1912,3 +1912,100 @@ Rejected in part:
 | Lens | Location | Part rejected | Why |
 |---|---|---|---|
 | Logic A, finding 1 | `save-structure.js:482` | Moving the package between the hold and the hidden compartment was how players lost the tag | Since 67658fbc (2026-02-20), before Cole's courier favor existed, the trade panel offered no such move for job cargo. The route was storing it with an NPC and taking it back. |
+
+## ovid/blender-1 @ 4188e7ef — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-1-2026-12-29-10-32-04-4188e7ef.md`
+
+Rejected outright: none.
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Spec A, finding 5 | `scripts/stations/measure.mjs:61-71` | A tile could go over 48 KB unnoticed, and the pixel limit is ignored | `tiles()` (`kit.py:832`) lowers the quality until each tile fits in 48,000 bytes, and `app.js:708-713` caps the canvas at 8 million pixels. The unchecked texture limits survive as S11. |
+| Spec A, finding 6 | `scripts/stations/viewer/app.js:802-845` | Showing no painting while loading, and having no lost-context handler, are defects | Those rules describe the game's docking screen, and this is a development viewer. The rest is in I1 and S12. |
+| Error Handling B, finding 3 | `scripts/stations/kit.py:1181` | A part with more than 65,536 corners could fail the save | The limit of 2,500 stored triangles allows at most 7,500 corners per station. The unplaced part survives as S6. |
+| Contract A, finding 6 | `scripts/stations/viewer/index.html:489` | An import that can't be resolved in the viewer would fail the game's dependency scan | Vite logs the error, and the dev server carries on without that pre-bundling pass. The needless scan survives as S10. |
+
+## ovid/blender-1 @ f29072e3 — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-1-2026-12-29-11-35-44-f29072e3.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec A, finding 4 | `scripts/stations/viewer/app.js:799-800, 817, 820-824` | The viewer should show the painting while a model loads, and when the WebGL context is lost | Those rules describe the game's docking screen, and this is a development viewer that the game doesn't use. Part of the same claim was rejected at 4188e7ef. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic B, finding 5 | `scripts/stations/viewer/app.js:387` | Moving the bay gap with `+ .05 / bay` | The gap would still cut the last centered pane. I1 gives values that were checked numerically. |
+| Error Handling B, finding 1 | `scripts/stations/build.sh:20-29` | `trap 'kill "${pids[@]}"'` | It reaches only the `run` subshells, not Blender. S9 has a version tested on a stand-in. |
+| Concurrency B, finding 1 | `scripts/stations/build.sh:21-30` | `kill -TERM 0` in the trap | Under `all.sh` it would hit the shared process group. S9 avoids that. |
+| Error Handling A, finding 2 | `scripts/stations/viewer/app.js:721` | Testing `st?.fit` alone is enough | A station loaded before already has `fit`, so a bad frame then throws at `:741`. S6 also tests `painted()`. |
+| Contract B, finding 3 | `scripts/stations/station_32.py:65-66` | Switching to `lander()` avoids the cream look | `lander()` is cream with rust by default (`kit.py:274`). |
+| Spec A, finding 1 | `scripts/stations/NOTES.md:73` | Someone would build a 126 m villa | The row records what was done, and the script already holds the 1.4. Only the stale wording survives, as S16. |
+
+## ovid/blender-1 @ 71e62f4c — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-1-2026-12-29-12-30-44-71e62f4c.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec A, finding 3 | `scripts/stations/NOTES.md:45` | Station 5 has two covered window strips, so the note's "one" is wrong | The current code gives 1 of 75, by running the kit's own `covered()` on a copy. `build/station_5.log` says 2 because it is older than the last edit to `station_5.py`. |
+| Error Handling B, finding 2 | `scripts/stations/kit.py`, `put()` and `save()` | `decompose()` silently drops shear from a placement | True of the mechanism, but nothing triggers it. The largest error over every placement of all four stations is 0.0000004, and no step in NOTES.md leads to such a matrix. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic B, finding 1 | `scripts/stations/station_7.py` | A `mats` option is enough to make the materials double-sided | `surface()` hard-codes `side` (`viewer/app.js:295`), and `steel` and `brass` need it too. See I1. |
+| Logic B, finding 2 | `scripts/stations/station_7.py:84-86`, `station_0.py:70-98` | Dropping `bottom=False` costs 216 triangles on Sirius, and 88 and 216 on Sol | These parts cast shadows, so the cost is double. S1 gives a fix that costs nothing. |
+| Logic B, finding 4 | `scripts/stations/station_0.py:103-104` | The foot can't take a second corner cut, so cap the shaft | Matching the two corner cuts closes the slit at no cost. |
+| Spec A, finding 1 | `scripts/stations/station_5.py:71` | `cy` of about 0.515 fixes the phone crop | The beacon only grazes the edge, and the "Drag to turn" note lands on the pad. S5 gives values that were tried. |
+| Spec A, finding 2 | `scripts/stations/viewer/app.js:273` | The default mirror comes out black | With those values Sirius's mirrors came out darker and grayer, not black. |
+
+## ovid/blender-1 @ 480f705a — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-1-2026-12-29-13-10-15-480f705a.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Logic A, finding 3 | `scripts/stations/station_7.py:138-139` | Sirius's two shutter panels overlap by 0.02 units, which would flicker | The overlap is real, but closing it in the viewer changed at most 2 pixels of 1.5 million over seven turns, and the flicker test in `check.mjs` passed. Placing the second copy at z = 1 is harmless if the file is being edited anyway. |
+| Spec A, finding 5 | `docs/stations/STYLE-GUIDE.md:244` against stations 12, 31, 45, 51, 56, and 73 | Pages that ask for 45 to 65 percent break the 70 to 85 percent rule, so a builder can't tell which wins | Each page opens by saying that it holds "what is particular to this station", so its own figure wins over the general one. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Spec B, finding 1 | `scripts/stations/viewer/app.js:638` | A larger `cy` would also bring the sun into the phone view | It would put the station's center about 80 percent of the way down the frame. Only a lower camera works. See I1. |
+| Contract A, finding 1 | `scripts/stations/viewer/app.js:394` | Pass the converted threshold as a second uniform | `check.mjs` lights every room by setting only `dark` to 0, so a second uniform would leave some dark. S1 converts inside the shader. |
+| Error Handling A, finding 1 | `scripts/stations/build.sh:8` | Test Blender with `[ -x "$BLENDER" ]` | It refuses a command name found on the PATH. S5 uses `command -v`. |
+| Spec A, finding 8 | `scripts/stations/check.mjs` | `SPIN` must change to match | Only if the spin rate changes. Correcting the page's figures touches no code. |
+
+## ovid/blender-1 @ d1c19fa0 — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-1-2026-12-29-14-32-30-d1c19fa0.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Contract B, finding 2 | `scripts/stations/viewer/app.js:686-687` | `v.cx` and `v.cyShift` are read, but no station sets them, and someone could set `cx` expecting it to work like `cy` | Nothing sets or documents them, but nothing goes wrong either. This is unused code, not a bug. Removing both is harmless if the file is being edited anyway. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Contract A, finding 2; Spec A, finding 1 | `docs/stations/station-6.md:43`, `station-82.md:43` | Pages 6 and 82 also contradict the phone rule | Both start from a low camera and give no angle, so "a little higher" can still fit under the limit. |
+| Contract A, finding 2; Spec A, finding 1 | `docs/stations/station-45.md`, `station-50.md` | Rewording the phone lines is enough | Page 50's desktop view has the same fault. See S2. |
+| Spec A, finding 2 | `docs/stations/STYLE-GUIDE.md:239` | Change "well under 10" to a figure that 9 meets | Sol and Sirius lose the sun on the phone at a total of 8. |
+| Error Handling B, finding 1 | `scripts/stations/check.mjs:328-337` | Adding `t=abc&turn=abc` to the address tests the fix | The check passes with the bug present. It needs its own assertion. See S5. |
+| Concurrency A, finding 1 | `scripts/stations/build.sh:11` | The old build is deleted, and every Blender is killed | Not reproduced. From zsh, the script died before the `rm` in all 10 runs. From bash 3.2, the build carried on. The lost shell is real. See S4. |

@@ -341,6 +341,7 @@ export default [
       '*.js',
       '*.mjs',
       'scripts/*.js',
+      'scripts/**/*.mjs',
       'vite.config.js',
       'vitest.config.js',
       'shared-config.js',
@@ -363,6 +364,11 @@ export default [
         },
       ],
     },
+  },
+
+  {
+    files: ['scripts/stations/viewer/*.js'],
+    languageOptions: { globals: { ...globals.browser } },
   },
 
   {

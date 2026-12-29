@@ -1,0 +1,491 @@
+<!doctype html>
+<!-- @fileoverview A page for looking at the station models outside the game. The panels around the picture are stand-ins. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Station viewer</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/three/build/three.module.js",
+          "three/addons/": "/three/examples/jsm/"
+        }
+      }
+    </script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --text: #ece5d3;
+        --muted: #a39c88;
+        --accent: #e9a23b;
+        --line: rgba(236, 229, 211, 0.16);
+        --page: #0a0e0b;
+        --surface: #141912;
+        --button: #1c2219;
+        --warn: #ffaa00;
+        --bad: #ff6b6b;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--text);
+        font:
+          16px/1.5 ui-monospace,
+          'SF Mono',
+          Menlo,
+          Consolas,
+          monospace;
+        overflow-x: clip;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      dl,
+      dd {
+        margin: 0;
+      }
+      button {
+        font: inherit;
+        color: var(--text);
+        background: var(--button);
+        border: 2px solid var(--line);
+        border-radius: 5px;
+        min-height: 44px;
+        padding: 6px 16px;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+        border-color: var(--line);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .screen {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr) 300px;
+        gap: clamp(16px, 2.4vw, 40px);
+        padding: 20px;
+      }
+      .hud {
+        align-self: start;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 16px;
+        background: #050705;
+      }
+      .hud div.row {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .hud .row b {
+        color: var(--text);
+      }
+      .hud hr {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 11px 0;
+      }
+      .hud h3 {
+        font-size: 17px;
+        text-align: center;
+        margin-bottom: 4px;
+      }
+      .bar {
+        height: 4px;
+        border-radius: 2px;
+        margin: 3px 0 7px;
+        background: #2a2f27;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        border-radius: 2px;
+        background: var(--text);
+      }
+      .place {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .place h1 {
+        font-size: clamp(28px, 3.2vw, 44px);
+        font-weight: 400;
+        line-height: 1.15;
+        text-align: center;
+      }
+      .info {
+        color: var(--muted);
+        font-size: 15px;
+        margin: 4px 0 12px;
+        text-align: center;
+      }
+      .info b {
+        color: var(--text);
+        font-weight: 400;
+      }
+      .stage {
+        position: relative;
+        width: min(100%, calc(100vh - 340px));
+        min-width: min(100%, 440px);
+        aspect-ratio: 1;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #010503;
+      }
+      #view,
+      .stage img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+      }
+      .stage img[hidden] {
+        display: none;
+      }
+      #view {
+        touch-action: pan-y;
+        cursor: grab;
+      }
+      /* wide: the sky fills the window behind the panels. Otherwise (phones, paintings) the art stays in its frame */
+      .hero {
+        position: relative;
+        min-height: 100vh;
+      }
+      .wide .screen {
+        position: relative;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .wide :is(.hud, .card, .controls, button) {
+        pointer-events: auto;
+      }
+      .wide .stage {
+        background: none;
+        overflow: visible;
+      }
+      .wide .stage::after {
+        display: none;
+      }
+      .wide .controls {
+        background: var(--page);
+      }
+      .wide :is(h1, .info, .menu h2, #note) {
+        text-shadow:
+          0 0 4px #000,
+          0 0 12px #000;
+      }
+      .wide :is(.menu h2, #note) {
+        color: var(--text);
+      }
+      .wide::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        box-shadow: inset 0 0 140px 10px #000;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.07) 0 1px,
+          transparent 1px 3px
+        );
+      }
+      .stage::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        box-shadow: inset 0 0 70px 18px #000;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.07) 0 1px,
+          transparent 1px 3px
+        );
+      }
+      #note {
+        position: absolute;
+        inset: auto 0 14px;
+        text-align: center;
+        z-index: 1;
+        font-size: 14px;
+        color: var(--muted);
+        pointer-events: none;
+      }
+      .controls {
+        width: 100%;
+        margin-top: 14px;
+        padding: 12px 14px;
+        border: 1px dashed rgba(233, 162, 59, 0.55);
+        border-radius: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 22px;
+        justify-content: center;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+      legend,
+      .lab {
+        color: var(--muted);
+        font-size: 14px;
+        padding: 0;
+        margin-bottom: 4px;
+        display: block;
+      }
+      .seg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .seg button {
+        padding: 4px 11px;
+        font-size: 14px;
+        border-width: 1px;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--text);
+        color: #0a0e0b;
+        border-color: var(--text);
+      }
+      input[type='range'] {
+        width: 190px;
+        height: 44px;
+        accent-color: var(--accent);
+        margin: 0;
+        display: block;
+      }
+      .menu .nav {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-bottom: 14px;
+      }
+      .menu h2 {
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--muted);
+        margin: 0 0 6px;
+      }
+      .card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: var(--surface);
+        padding: 7px;
+        margin-bottom: 7px;
+        font-size: 15px;
+      }
+      .card img {
+        width: 54px;
+        height: 54px;
+        border-radius: 5px;
+        object-fit: cover;
+      }
+      .card small {
+        display: block;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      @media (max-width: 1120px) {
+        .screen {
+          grid-template-columns: minmax(0, 1fr) 260px;
+        }
+        .hud {
+          display: none;
+        }
+      }
+      .phone .screen {
+        display: block;
+        width: 390px;
+        margin: auto;
+        padding: 14px;
+      }
+      .phone .hud {
+        display: none;
+      }
+      .phone .stage {
+        width: 100%;
+        min-width: 0;
+        aspect-ratio: 16/10;
+      }
+      .phone .stage::after {
+        box-shadow:
+          inset 0 -26px 30px -10px #000,
+          inset 0 0 26px 4px #000;
+      }
+      .wide::after,
+      .stage::after {
+        background: none;
+      }
+      .wide::after {
+        box-shadow: inset 0 0 90px 0 rgba(0, 0, 0, 0.7);
+      }
+      .wide .place h1,
+      .wide .info {
+        position: relative;
+        z-index: 1;
+      }
+      .controls {
+        gap: 8px 18px;
+        padding: 8px 14px;
+      }
+      .controls label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .controls select,
+      .controls input {
+        font: inherit;
+        color: var(--text);
+        background: var(--button);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        min-height: 30px;
+      }
+      .wide .menu h2 {
+        background: rgba(5, 7, 5, 0.72);
+        border-radius: 4px;
+        padding: 2px 8px;
+        margin-left: -8px;
+        width: max-content;
+      }
+      .phone #note {
+        bottom: 3px;
+        font-size: 12px;
+      }
+      .bare :is(.hud, .menu, .controls, h1, .info, #note) {
+        visibility: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hero" id="hero">
+      <main class="screen">
+        <aside class="hud" aria-label="Ship readout">
+          <div class="row">Credits: <b>₡5,000</b></div>
+          <div class="row">Debt: <b>₡100,000</b></div>
+          <hr />
+          <div class="row">Date: <b>2167-06-20</b></div>
+          <hr />
+          <h3>Serendipity</h3>
+          <div class="row">Fuel: <b>100 / 100</b></div>
+          <div class="bar"><i></i></div>
+          <div class="row">Hull: <b>100%</b></div>
+          <div class="bar"><i></i></div>
+          <div class="row">Engine: <b>100%</b></div>
+          <div class="bar"><i></i></div>
+          <div class="row">Life Sup: <b>100%</b></div>
+          <div class="bar"><i></i></div>
+          <div class="row">Cargo: <b>20/50</b></div>
+          <hr />
+          <div class="row">System: <b id="hudSystem"></b></div>
+        </aside>
+        <section class="place">
+          <h1 id="title"></h1>
+          <p class="info">Distance from Sol: <b id="dist"></b></p>
+          <div class="stage" id="stage">
+            <img id="painting" alt="" hidden /><canvas
+              id="view"
+              role="img"
+              aria-label="3D station. Drag to turn it."
+            ></canvas
+            ><span id="note" role="status">Loading the model…</span>
+          </div>
+          <form class="controls" id="controls" aria-label="Viewer controls">
+            <label
+              >Station
+              <select name="id">
+                <option value="0">0 Sol</option>
+                <option value="7">7 Sirius</option>
+                <option value="32">32 L 372-58</option>
+                <option value="5">5 Wolf 359</option>
+              </select></label
+            >
+            <label
+              >Frame
+              <select name="frame">
+                <option value="desktop">Full window</option>
+                <option value="phone">Phone, 16:10</option>
+              </select></label
+            >
+            <label><input type="checkbox" name="calm" /> Reduced motion</label>
+            <label
+              >1 Resolution
+              <select name="res">
+                <option value="2">Full</option>
+                <option value="1">1</option>
+                <option value="0.75">0.75</option>
+              </select></label
+            >
+            <label><input type="checkbox" name="glow" checked /> 2 Glow</label>
+            <label
+              >3 Edge samples
+              <select name="msaa">
+                <option>4</option>
+                <option>2</option>
+              </select></label
+            >
+            <label
+              >4 Shadows
+              <select name="shadow">
+                <option value="live">Every frame</option>
+                <option value="slow">Once a second</option>
+                <option value="once">Once only</option>
+              </select></label
+            >
+            <label
+              ><input type="checkbox" name="small" checked /> 5 Small
+              things</label
+            >
+            <label
+              >6 Frames
+              <select name="fps">
+                <option value="60">No limit</option>
+                <option>30</option>
+                <option>20</option>
+              </select></label
+            >
+            <label><input type="checkbox" name="painting" /> 7 Painting</label>
+          </form>
+        </section>
+        <aside class="menu">
+          <h2>People</h2>
+          <div class="card">
+            <img id="npcArt" alt="" /><span
+              ><span id="npcName"></span><small id="npcRole"></small
+            ></span>
+          </div>
+          <h2>Services</h2>
+          <div id="services"></div>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

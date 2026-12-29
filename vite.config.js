@@ -40,6 +40,9 @@ export default defineConfig({
     alias: aliases,
   },
   optimizeDeps: {
+    // Without this, Vite also scans the station viewer's page and bundles its
+    // three.js add-ons for the game.
+    entries: ['index.html'],
     // Its export named "module.exports" is one esbuild refuses for Vite's
     // default browsers, which stops the dev server. It is already an ES
     // module, so it can be served as it is.

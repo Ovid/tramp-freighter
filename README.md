@@ -39,7 +39,7 @@ Tramp Freighter Blues is a space trading survival game set among the real stars 
 You [can play for free online](https://curtispoe.org/paad/tramp-freighter/). It runs in your browser. No server, no account; saves live in your browser. The game starts in your browser's language; switch any time with the globe on the title screen.
 
 If you'd rather play locally, you can clone the repo and run it yourself.
-You'll need Node.js 20 or later.
+You'll need Node.js 22 or later.
 
 ```bash
 git clone https://github.com/Ovid/tramp-freighter/
