@@ -1480,7 +1480,7 @@ def tiles():
 # Every option that the kit or the viewer reads
 OPTIONS = set(
     "name unit_m ground lamp dark pitch bay tile glow fillLight shadowR nofit nocast noshadow mats star companion sun"
-    " view pools breathe polar swing sway belt air axis back".split()
+    " view pools breathe polar near swing sway belt air axis back".split()
 )
 
 

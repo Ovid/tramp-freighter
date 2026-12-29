@@ -694,13 +694,15 @@ async function load(id) {
       gs[k & 127].add(m);
     }
   }
-  const lights = (s.pools ?? []).map(({ at, color, power, reach, keep }) => {
-    const l = new THREE.PointLight(color, power, reach, 1.6);
-    l.position.fromArray(at);
-    l.userData = { power, keep };
-    r.add(l);
-    return l;
-  });
+  const lights = (s.pools ?? []).map(
+    ({ at, color, power, reach, keep, swell }) => {
+      const l = new THREE.PointLight(color, power, reach, 1.6);
+      l.position.fromArray(at);
+      l.userData = { power, keep, swell };
+      r.add(l);
+      return l;
+    }
+  );
   s.reach = reach;
   return { s, r, gs, small, points, beacons, lights };
 }
@@ -773,7 +775,8 @@ function frame() {
   };
   camera.near = Math.max(
     0.5,
-    st.ground ? 3 : hi - Math.max(R, st.reach + target.length()) - 1.5
+    st.near ??
+      (st.ground ? 3 : hi - Math.max(R, st.reach + target.length()) - 1.5)
   );
   camera.far = st.ground ? 700 : hi + FAR;
   orbit.target.copy(target);
@@ -892,6 +895,10 @@ function pose() {
   breath.value = opt.calm
     ? 1
     : 1 - depth * (0.5 - 0.5 * Math.cos((time * 2 * Math.PI) / period));
+  for (const l of pools) {
+    const { power, keep, swell } = l.userData;
+    l.intensity = opt.small || keep ? power * (swell ? breath.value : 1) : 0;
+  }
   signTime.value = opt.calm ? 0 : time / 5;
   sunMat.uniforms.time.value = opt.calm ? 0 : time;
   air.material.uniforms.time.value = opt.calm ? 0 : time;
@@ -946,8 +953,6 @@ function apply(changed) {
   if (changed === 'msaa' || !composer) buildComposer();
   bloom.enabled = opt.glow;
   for (const m of smallMeshes) m.visible = opt.small;
-  for (const l of pools)
-    l.intensity = opt.small || l.userData.keep ? l.userData.power : 0;
   if (changed === 'frame') {
     sun.shadow.mapSize.setScalar(opt.frame === 'phone' ? 2048 : 4096);
     sun.shadow.map?.dispose();

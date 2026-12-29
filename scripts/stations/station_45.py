@@ -21,6 +21,7 @@ st = Station(
     shadowR=34,
     fillLight=1.2,
     polar=[50, 78],
+    near=1,  # at the lowest tilt, a tall window shows ground nearer than the usual 3
     swing=110,
     breathe=[60, 0.25],
     nofit=[
@@ -47,7 +48,7 @@ st = Station(
     star=STARS["M"],
     sun=[-62, 4],
     pools=[
-        dict(at=[x, z, -y], color="#b6d84a", power=3.4, reach=12)
+        dict(at=[x, z, -y], color="#b6d84a", power=3.4, reach=12, swell=True)
         for x, y, z in ((-5, 19.5, -2.0), (4, 16.5, -6.2), (-4, 13.0, -10.6), (3, 9.0, -14.5))
     ],
     view=dict(

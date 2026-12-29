@@ -47,6 +47,8 @@ The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` 
 | `companion`               | A second star, or a list of them: `[azimuth, height, color, size]`          | the double stars                   |
 | `air`                     | A sky instead of stars, with haze and two layers of cloud                   | 57                                 |
 | `nocast`                  | Parts that cast no shadow, which saves triangles                            | several                            |
+| `near=distance`           | Nothing closer to the camera is drawn. On a moon it is 3 unless this is set. A smaller value blurs depth, so thin parts may flicker | 45 |
+| `swell=True` on a pool    | The pool of light swells and fades with `breathe` | 45 |
 | `keep=True` on a pool     | Step 5 leaves this pool of light on                                         | 50, 78                             |
 
 ### Traps
