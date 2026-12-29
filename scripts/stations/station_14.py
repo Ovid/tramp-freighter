@@ -22,7 +22,7 @@ st = Station(
         steel=dict(double=True),
         grow=dict(emit=3.0, tileMix=0),
     ),
-    nocast=["bay", "plate", "cabin", "limb", "knuckle", "hoop"],
+    nocast=["bay", "plate", "cabin", "limb", "knuckle"],
     star=STARS["M"],
     sun=[48, 4],
     view=dict(
@@ -181,17 +181,17 @@ for i, (x, k) in enumerate(
     for s in (-1, 1):
         st.strip(m @ T(0, s * 0.455, 0.42) @ RZ(90 * s), 1.2, 0.17)
 for i in range(18):
-    k, x = i % 6, XS[1 + (i * 2) % 6 if 1 + (i * 2) % 6 < 7 else 3]
+    k, x = i % 6, XS[1 + (i + 2 * (i // 6)) % 5]
     a = C(x, k)
     st.lamp(
         Matrix.Translation(a * 0.90 + Vector((a.x * 0.1, 0, 0))) @ S(0.20), tint=(1.95, 0.85, 0.2)
     )
-# One welding arc, high among the ribs, with a few straight sparks
+# One welding arc, just clear of a rib, where no girder or plate hides it from the opening view, with a few straight sparks
 at = TILT @ Vector(
     (
-        XR[4],
-        0.75 * size(XR[4]) * math.cos(math.radians(62)),
-        1.05 * size(XR[4]) * math.sin(math.radians(62)),
+        XR[8] + 0.30,
+        0.93 * size(XR[8]) * math.cos(math.radians(150)),
+        0.98 * size(XR[8]) * math.sin(math.radians(150)),
     )
 )
 arc = st.part("arc", "grow", texel=0.4)
@@ -214,13 +214,21 @@ for i in range(7):
     )
 machine_arm(
     st,
-    [C(XR[4] + 1.4, 1), at + Vector((1.1, 0.4, 0.9)), at + Vector((0.12, 0.05, 0.12))],
+    [C(XR[8] + 1.6, 2), at + Vector((1.3, 0.3, 0.9)), at + Vector((0.42, 0.1, 0.2))],
     0.30,
     STEEL,
 )
-# One arm carries a plate a short way, and stops
-st.group("drift plate", 0, (6.8, 0, 0), slide=[-2.2, 0, 0], period=90, start=0.2, back=True)
+# One arm rides along a girder. It carries a plate a short way, and stops
+st.group("drift plate", 0, (6.2, 0, 0), slide=[-2.2, 0, 0], period=90, start=0.2, back=True)
 st.put("plate", T(0, -2.4, 2.0) @ RX(40) @ S(1.5, 1.2, 1), "drift plate", to(hexc("#9c4f33")), True)
+machine_arm(
+    st,
+    [C(0, 2, R - 0.35), (0.9, -2.7, 3.1), (0.1, -2.45, 2.15)],
+    0.34,
+    STEEL,
+    "drift plate",
+    True,
+)
 for k in (2, 5):  # loops of loose cable
     cb = st.part(f"cable {k}", "steel", texel=0.4)
     q = [
@@ -241,7 +249,7 @@ d = st.part("dock", texel=1.0)
 round_dock(d, 0.50, 1.6, 16, P[1], P[0])
 barge(st.part("barge", texel=0.9))
 tug(st.part("tug", texel=0.9), OCHRE)
-for k, ship, s in ((1, "tug", 1.7), (3, "barge", 2.3)):
+for k, ship, s in ((1, "tug", 1.7), (3, "barge", 1.7)):
     m = Matrix.Translation(C(X1, k, R + 0.15)) @ RY(90)
     st.put("dock", m)
     shuttle(st, m @ T(0, 0, 1.55), ship, s)
