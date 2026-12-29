@@ -84,7 +84,7 @@ class Part:
         s.c = []
         s.uv = []
         s.n = None
-        s.plain = False  # shared by many places, so it is baked by itself and not in the corner where its first copy happens to stand
+        s.plain = False  # shared by many places, so it is baked by itself and not in the corner where its first copy happens to stand. "scaled" keeps that copy's scale, for a part whose own shape is a unit tall
 
     def face(s, pts, c, m=None, uv=None):
         i = len(s.v)
@@ -1563,6 +1563,7 @@ class Station:
                 for l in poly.loop_indices:
                     at.data[l].color = (*p.c[poly.index], 1)
         objs = []
+        clear = 500  # where the next plain part goes, well away from the station and from the one before it
         for p in s.parts.values():
             for i, (m, g, *_) in enumerate(s.rows[p.name]):
                 if p.mat in ("window", "glass", "lamp", "sign", "haze"):
@@ -1571,7 +1572,10 @@ class Station:
                 o = bpy.data.objects.new(p.name, p.me.copy() if first else p.me)
                 o.matrix_world = Matrix.Translation(s.groups[g]["at"]) @ m
                 if first and p.plain:
-                    o.matrix_world = T(500 + 9 * len(objs), 0, 0)
+                    k = m.to_scale() if p.plain == "scaled" else Vector((1, 1, 1))
+                    xs = [v[0] * k.x for v in p.v]
+                    o.matrix_world = T(clear - min(xs), 0, 0) @ S(*k)
+                    clear += max(xs) - min(xs) + 9
                 sc.collection.objects.link(o)
                 if first:
                     objs.append(o)

@@ -46,12 +46,8 @@ rim(
     ),
     keels=1,
 )
-for n in (
-    "ring",
-    "ring frame",
-    "ring keel",
-):  # the first copy is the one that is shaded, and tanks would leave their marks on it
-    st.rows[n] = st.rows[n][9:] + st.rows[n][:9]
+for n in ("ring", "ring frame", "ring keel"):
+    st.parts[n].plain = True  # or the first one's shadows would show on every copy
 # Twenty-eight tanks: one shell in seven heights, graded from short to tall and back again, in two matching groups
 R0 = 0.50
 body = st.part("tank", "tank", texel=1.8)

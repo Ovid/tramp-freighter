@@ -35,6 +35,7 @@ SIZE = [(10.0, -6.25, -2.0), (8.0, -2.0, 1.1), (6.0, 1.1, 3.8), (4.0, 3.8, 6.25)
 LIGHT = hexc("#6b6a62")
 # One 30-degree section of a drum, a unit in radius and a unit deep. The front ring holds the windows
 p = st.part("section", texel=0.36)
+p.plain = "scaled"  # or the first one's shadows would show on every copy
 p.lathe(
     [
         (0.60, 0.0, LIGHT),

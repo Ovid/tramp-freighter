@@ -31,6 +31,7 @@ GREEN, BROWN = hexc("#65673f"), hexc("#7d4529")
 # One hull section, a unit long. X runs from the bow, at the join, to the engines, which are at the bottom
 sec = lambda x, w, d, k: [(x, y, z) for _, y, z in chamfer_ring(w, d, k)]
 hs = st.part("hull section", texel=2.2)
+hs.plain = "scaled"  # or the first one's shadows would show on every copy
 n = 6
 hs.loft(
     [

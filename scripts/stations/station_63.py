@@ -44,6 +44,7 @@ rim(
     roof=0.5,
     roof_tint=lambda i: (0.42, 0.36, 0.22) if i % 6 == 0 else None,
 )
+st.parts["ring"].plain = True  # or the first one's shadows would show on every copy
 # Four curved arms, two over the ball and two under it
 arm = st.part("arm", texel=1.3)
 pts = [

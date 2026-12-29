@@ -52,6 +52,7 @@ H = [7.6, 10.4, 8.6, 12.4, 9.4, 11.3, 7.0]
 R, STEP = 1.46, 3.02
 N = 14
 sb = st.part("silo", texel=1.9)
+sb.plain = "scaled"  # or the first one's shadows would show on every copy
 ring = lambda r, z: [
     (r * math.cos(math.tau * i / N), r * math.sin(math.tau * i / N), z) for i in range(N)
 ]

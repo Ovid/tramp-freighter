@@ -59,6 +59,8 @@ def cloth(p, col):
 
 cloth(st.part("cloth", "fabric", texel=1.6), CLOTH)
 cloth(st.part("lampshade", "grow", texel=1.2), (0.60, 0.70, 0.24))
+for n in ("cloth", "lampshade"):
+    st.parts[n].plain = True  # or the first one's shadows would show on every copy
 # The net: a hoop between sections, ropes along the ring, and the diagonals that tie them
 net = st.part("net", "fabric", texel=0.6)
 rope = hexc("#6e5c42")

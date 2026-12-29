@@ -94,6 +94,8 @@ c_.lathe(
 c_.box((-0.66, 1.72, 0), (0.12, 0.55, 0.62), D2, T(0, 0, 0))
 c_.box((-0.98, -0.5, 0), (0.12, 1.1, 0.4), D1)
 hulls["hull c"] = 0.948
+for n in hulls:
+    st.parts[n].plain = True  # or the first one's shadows would show on every copy
 MIDR = 7.75
 order = [
     ("hull a", OX),

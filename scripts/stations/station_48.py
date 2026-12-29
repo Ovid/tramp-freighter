@@ -65,6 +65,7 @@ prof += [
     (1.9, 6.2, SOOT),
 ]
 p.lathe(prof, 3, -15, 15)
+p.plain = True  # or the first one's shadows would show on every copy
 for a in (-10, 0, 10):  # ribs that follow the bell
     for (r0, z0), (r1, z1) in (
         ((10.12, -4.4), (10.02, -2.0)),
