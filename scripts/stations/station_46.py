@@ -19,7 +19,7 @@ st = Station(
     mats=dict(hull=dict(relief=0.04, double=True), steel=dict(double=True)),
     nocast=["wire"],
     star=STARS["M"],
-    companion=[50, 6, "#ff9a4a", 13],
+    companion=[52, 2.5, "#ff9a4a", 13],
     sun=[44, 4],
     view=dict(
         desktop=dict(hang=42, lean=0, roll=0, fill=0.82, cy=0.47),
