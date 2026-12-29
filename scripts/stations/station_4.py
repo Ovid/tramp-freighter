@@ -26,7 +26,7 @@ W = "ring"
 st.group(W, 2)
 OLD = hexc("#b8a988")
 PRIMER = hexc("#8a5638")
-# One straight module, along Y at its middle. Down is +X. Its decks bow a little, so the floor is a shallow arc
+# One straight module, along Y at its middle. Down is +X
 A, L, HT, D = 7.05, 7.75, 1.55, 0.95  # radius at the middle, length, height, half depth
 mod = st.part("module", texel=1.7)
 sect = lambda y, k=0.0: [
@@ -237,9 +237,9 @@ port.cyl(0.24, 0.24, 0.35, 0.40, 10, SOOT)
 for x in (-1.7, 0, 1.7):
     st.put("port", T(x, 0, B + 0.25))
 tug(st.part("tug", texel=1.0))
-st.put("tug", T(-1.7, 0, B + 0.65 + 0.95) @ RZ(90) @ S(1.9))
+st.put("tug", T(-1.7, 0, B + 0.65 + 0.95) @ RZ(90) @ S(1.9), small=True)
 for x in (-2.55, 2.55):
-    st.lamp(T(x, 0.98, F + 0.02) @ S(0.10), tint=RED_LAMP)
+    st.lamp(T(x, 0.98, F + 0.02) @ S(0.10), tint=RED_LAMP, beacon=True)
 for i in range(6):
-    st.lamp(RZ(60 * i + 30) @ T(R6 - 0.3, 0, D + 0.16) @ S(0.10), W, RED_LAMP)
+    st.lamp(RZ(60 * i + 30) @ T(R6 - 0.3, 0, D + 0.16) @ S(0.10), W, RED_LAMP, beacon=True)
 st.bake(ao=0.45, wear=0.45, grime=0.4).save()

@@ -167,10 +167,9 @@ flame.face(
     ],
     (1, 1, 1),
 )
-for z in (1, -1):
-    m = RZ(-75) @ T(2.66, 0, z * 0.50) @ (Matrix() if z > 0 else RX(180))
-    st.put("chapel", m, W)
-    st.put("chapel window", m, W, (1.9, 0.95, 0.22))
+m = RZ(-75) @ T(2.66, 0, 0.50)
+st.put("chapel", m, W)
+st.put("chapel window", m, W, (1.9, 0.95, 0.22))
 r_ = random.Random(4)
 patches(st, W, 8.2, 8.95, 0.80, 9, (PALE, GRAY, OCHRE), r=r_, size=(0.2, 0.5))
 patches(st, W, 5.4, 5.95, 0.68, 6, (PALE, GRAY, OCHRE), r=r_, size=(0.2, 0.4))
@@ -213,5 +212,5 @@ shuttle(st, T(0, 0, 1.9), "launch", 1.35)
 for i in range(6):
     st.lamp(RZ(60 * i) @ T(0.93, 0, 1.76) @ S(0.07), tint=(1.8, 1.5, 0.9))
 for i in range(4):
-    st.lamp(RZ(90 * i + 65) @ T(8.05, 0, 0.62) @ S(0.09), W, RED_LAMP)
+    st.lamp(RZ(90 * i + 65) @ T(8.05, 0, 0.62) @ S(0.09), W, RED_LAMP, beacon=True)
 st.bake(ao=0.5, wear=0.3, grime=0.25, quality=68).save()

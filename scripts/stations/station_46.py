@@ -158,6 +158,12 @@ for i in range(10):
                 W,
                 to(r_.choice((GRAY, OL, CR)), GRAY),
             )
+# One framed window, larger than the rest, on the side of the olive carrier
+m = RZ(36 * 7) @ T(MIDR + 0.24, 1.53, hulls["hull b"])
+st.lamp(m @ S(0.30, 0.36, 0.05), W, (1.45, 0.85, 0.28))
+for s in (-1, 1):
+    block(st, m @ T(0.18 * s, 0, 0), (0.06, 0.48, 0.14), STEEL, W)
+    block(st, m @ T(0, 0.21 * s, 0), (0.30, 0.06, 0.13), STEEL, W)
 # Six thin cables, and the market's strings of lamps, tied to them at both ends. Spin bows a slack string outward
 wire = st.part("wire", "steel", texel=0.2)
 string = lambda t: (lambda a, r: Vector((r * math.cos(a), r * math.sin(a), 0.0)))(
