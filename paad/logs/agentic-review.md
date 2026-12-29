@@ -1927,3 +1927,24 @@ Rejected in part:
 | Spec A, finding 6 | `scripts/stations/viewer/app.js:802-845` | Showing no painting while loading, and having no lost-context handler, are defects | Those rules describe the game's docking screen, and this is a development viewer. The rest is in I1 and S12. |
 | Error Handling B, finding 3 | `scripts/stations/kit.py:1181` | A part with more than 65,536 corners could fail the save | The limit of 2,500 stored triangles allows at most 7,500 corners per station. The unplaced part survives as S6. |
 | Contract A, finding 6 | `scripts/stations/viewer/index.html:489` | An import that can't be resolved in the viewer would fail the game's dependency scan | Vite logs the error, and the dev server carries on without that pre-bundling pass. The needless scan survives as S10. |
+
+## ovid/blender-1 @ f29072e3 — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-1-2026-12-29-11-35-44-f29072e3.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec A, finding 4 | `scripts/stations/viewer/app.js:799-800, 817, 820-824` | The viewer should show the painting while a model loads, and when the WebGL context is lost | Those rules describe the game's docking screen, and this is a development viewer that the game doesn't use. Part of the same claim was rejected at 4188e7ef. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic B, finding 5 | `scripts/stations/viewer/app.js:387` | Moving the bay gap with `+ .05 / bay` | The gap would still cut the last centered pane. I1 gives values that were checked numerically. |
+| Error Handling B, finding 1 | `scripts/stations/build.sh:20-29` | `trap 'kill "${pids[@]}"'` | It reaches only the `run` subshells, not Blender. S9 has a version tested on a stand-in. |
+| Concurrency B, finding 1 | `scripts/stations/build.sh:21-30` | `kill -TERM 0` in the trap | Under `all.sh` it would hit the shared process group. S9 avoids that. |
+| Error Handling A, finding 2 | `scripts/stations/viewer/app.js:721` | Testing `st?.fit` alone is enough | A station loaded before already has `fit`, so a bad frame then throws at `:741`. S6 also tests `painted()`. |
+| Contract B, finding 3 | `scripts/stations/station_32.py:65-66` | Switching to `lander()` avoids the cream look | `lander()` is cream with rust by default (`kit.py:274`). |
+| Spec A, finding 1 | `scripts/stations/NOTES.md:73` | Someone would build a 126 m villa | The row records what was done, and the script already holds the 1.4. Only the stale wording survives, as S16. |
