@@ -163,7 +163,8 @@ for i in range(12):
 d = st.part("dock", texel=1.3)
 d.lathe(
     [
-        (1.5, 6.2, ASH),
+        (2.45, -5.05, ASH),  # a flange that closes the still axle's mouth, and holds the dock
+        (1.5, -5.05, ASH),
         (1.5, 7.9, CHAR),
         (1.9, 8.1, BARE),
         (1.9, 8.35, HAZARD),

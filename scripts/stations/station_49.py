@@ -117,7 +117,7 @@ for k in range(4):
                 n,
                 m
                 @ T(
-                    X0 + 0.5 + 1.1 * j, -2.5 + 1.25 * i + r_.uniform(-0.1, 0.1), H + 0.30 + s * 0.42
+                    X0 + 0.5 + 1.1 * j, -2.5 + 1.25 * i + r_.uniform(-0.1, 0.1), H + 0.30 + s * 0.28
                 )
                 @ RX(r_.uniform(0, 360))
                 @ RZ(r_.uniform(0, 360))
@@ -161,9 +161,9 @@ for n, a in enumerate((96, 216, 336)):
         c_.loft([chamfer(1, 1, 0, 0.25), chamfer(0.16, 0.16, 1, 0.25)], STEEL)
     st.put("point 0", aim(p[3] - d * 0.2, p[3] + d * 1.5) @ S(0.72, 0.72, 1))
     for i in (1, 2):
-        st.lamp(facing(p[i] + u * 0.95, u) @ S(0.26), tint=(1.95, 0.85, 0.2))
+        st.lamp(facing(p[i] + u * (0.95, 0.83)[i - 1], u) @ S(0.26), tint=(1.95, 0.85, 0.2))
     if n == 0:  # one lamp moves slowly along a finger
-        s0, s1 = p[1] + u * 0.75, p[2] + u * 0.75
+        s0, s1 = [p[1].lerp(p[2], t) + u * 0.6 for t in (0.36, 0.66)]  # between the hazard cuffs
         st.group("drift lamp", 0, tuple(s0), slide=list(s1 - s0), period=60, start=0.1, back=True)
         st.lamp(S(0.30), "drift lamp", (1.95, 0.85, 0.2))
 for k in range(4):

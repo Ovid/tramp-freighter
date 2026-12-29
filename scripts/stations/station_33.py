@@ -81,7 +81,10 @@ hs.loft([sec(*q) for q in RINGS], lambda i, j: PAL[i][j], caps=(False, True))
 st.put("hull shell", HULL)
 fr = st.part("hull frame", texel=0.8)
 fr.loft(
-    [sec(y, W2 * 1.03, H2 * 1.03, 0.42) for y in (-0.09, 0.09)],
+    [
+        sec(y, W2 * k, H2 * k, 0.42)  # the sides reach into the hull
+        for y, k in ((-0.09, 0.97), (-0.09, 1.03), (0.09, 1.03), (0.09, 0.97))
+    ],
     tuple(v * 0.8 for v in GY),
     caps=(False, False),
 )
@@ -186,7 +189,7 @@ st.group("drift plate", 0, tuple(elbow), drift=16)
 machine_arm(st, [root, elbow, hand], 0.55, STEEL, hand="drift plate")
 block(
     st,
-    Matrix.Translation(hand - elbow + Vector((-0.6, -0.1, -0.5))) @ RY(-40) @ RZ(12),
+    Matrix.Translation(hand - elbow + Vector((-0.30, -0.05, -0.25))) @ RY(-40) @ RZ(12),
     (0.10, 1.9, 1.7),
     OL,
     "drift plate",
