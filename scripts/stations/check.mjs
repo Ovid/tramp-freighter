@@ -62,6 +62,27 @@ for (const id of ['0', '7', '32', '5']) {
       'ships fade in and out, and never jump while in sight'
     );
   }
+  // The guide's rule: a sideways turn alone brings the sun into view, on the phone too
+  for (const frame of ['desktop', 'phone']) {
+    const seen = await p.ev(`(async () => {
+      const T = await import('three'), ray = new T.Raycaster(), seen = [];
+      for (let turn = 0; turn < 360; turn += 5) {
+        await viewer.set({ id: '${id}', frame: '${frame}', turn, t: 0 });
+        const [az, up] = viewer.st.sun.map((d) => d * Math.PI / 180), to = new T.Vector3(Math.sin(az) * Math.cos(up), Math.sin(up), Math.cos(az) * Math.cos(up));
+        viewer.scene.updateMatrixWorld(); viewer.camera.updateMatrixWorld();
+        const at = viewer.camera.position.clone().addScaledVector(to, 400).project(viewer.camera);
+        if (to.dot(viewer.camera.getWorldDirection(new T.Vector3())) < 0 || Math.abs(at.x) > .92 || Math.abs(at.y) > .92) continue;
+        ray.set(viewer.camera.position, to);
+        const solid = []; viewer.scene.traverse((m) => { if (m.isInstancedMesh && !m.material.transparent) solid.push(m); });
+        if (!ray.intersectObjects(solid, false).length) seen.push(turn);
+      }
+      return seen;
+    })()`);
+    say(
+      seen.length > 0,
+      `${frame}: the sun is in view and unhidden at ${seen.length} of 72 sideways turns: ${seen.join(', ') || 'none'}`
+    );
+  }
   // One strip, four rooms long and one storey tall, drawn straight on with every lamp lit
   const [middle, edge] = await p.ev(`(async () => {
     const T = await import('three'), r = viewer.renderer;

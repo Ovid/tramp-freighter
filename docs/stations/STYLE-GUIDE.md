@@ -228,7 +228,10 @@ station chooses its orbit, and an eye adapts.
 - **A sideways turn alone must bring the sun into view.** Phones can only drag sideways.
   The camera circles a level axis from 10 degrees up, and the sun stands 4 degrees above
   level (**measured** from the mockup). Every station keeps to that, whatever angle its
-  axle hangs at.
+  axle hangs at. On the phone the camera circles from 2 degrees up, because the crop would
+  cut off the sun from 10. The viewer tips the station by the other 8, so its page's angles
+  give the same opening picture on both. If a page sets its own phone camera, its height
+  and the sun's must add up to well under 10 degrees.
 - **Stars crowd toward a faint Milky Way,** as in the mockup: 4,200 points and one
   painted cube map (**measured**), shared by all stations. No nebulas, no colored
   clouds, and no asteroids drifting by. Real belts look empty.
