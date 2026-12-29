@@ -5,14 +5,15 @@ import { open } from './cdp.mjs';
 import { LIST, picked } from './ids.mjs';
 const D = import.meta.dirname,
   b = `${D}/build/`,
+  ids = picked(),
   p = await open({
     width: 1500,
     height: 1010,
     scale: 1.5,
-    query: '?id=0&t=3&bare=1',
+    query: `?id=${ids[0]}&t=3&bare=1`,
   }),
   args = [];
-for (const id of picked()) {
+for (const id of ids) {
   const npc = LIST.find((s) => s.id === id).who?.[0] ?? 'tanaka_barnards';
   await p.ev(
     `viewer.set({ id: '${id}', frame: 'desktop', t: 3 }).then(() => 1)`

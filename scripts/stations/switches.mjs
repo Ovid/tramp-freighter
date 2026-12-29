@@ -2,7 +2,8 @@
 import { open } from './cdp.mjs';
 import { picked } from './ids.mjs';
 // apply() rebuilds the picture buffer only when it is told that the samples changed, as the page's menu does
-const p = await open({ query: '?id=0&t=3&bare=1' });
+const ids = picked().map(String),
+  p = await open({ query: `?id=${ids[0]}&t=3&bare=1` });
 let bad = 0;
 // Sirius has nothing bright enough to glow in its opening view, so every station is tried with its sun in the picture
 const all = { frame: 'desktop', t: 3, glow: true, msaa: 4, shadow: 'live' };
@@ -15,7 +16,7 @@ const grab = async (o) => {
     `(() => { const r = viewer.renderer, g = r.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, a = new Uint8Array(w * h * 4); viewer.render(); viewer.render(); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, a); const old = window.last; window.last = a; let n = 0; if (old) for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - old[i]) + Math.abs(a[i + 1] - old[i + 1]) + Math.abs(a[i + 2] - old[i + 2]) > 0) n++; return { n, total: viewer.count().total }; })()`
   );
 };
-for (const id of picked().map(String)) {
+for (const id of ids) {
   await grab({ id });
   const same = await grab({ id }),
     glow = await grab({ id, glow: false });

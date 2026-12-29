@@ -3,13 +3,13 @@ import { mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { open } from './cdp.mjs';
 import { picked } from './ids.mjs';
-const round = process.argv[2],
-  ids = picked(1),
-  dir = `${import.meta.dirname}/shots/${round}`;
+const round = process.argv[2];
 if (!round) {
   console.error('usage: node shots.mjs ROUND [id ...]');
   process.exit(2);
 }
+const ids = picked(1),
+  dir = `${import.meta.dirname}/shots/${round}`;
 mkdirSync(dir, { recursive: true });
 const p = await open({ query: `?id=${ids[0]}&t=0`, scale: 1.5 });
 for (const id of ids) {
@@ -33,7 +33,9 @@ for (const id of ids) {
     `(() => { const [az] = viewer.st.sun; const side = 12; return az > 0 ? az - 180 + side : az + 180 - side; })()`
   );
   await shot('sun', { turn });
-  console.log(id, 'turned', turn, 'degrees toward the sun');
+  // Less than was asked for where rock is in the way
+  const got = await p.ev('viewer.orbit.getAzimuthalAngle() * 180 / Math.PI');
+  console.log(id, 'turned', Math.round(got), 'degrees toward the sun');
   await shot('black', { black: true });
   await p.ev('viewer.black(false)');
   await shot('phone', { frame: 'phone' });

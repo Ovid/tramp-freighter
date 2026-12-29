@@ -9,7 +9,7 @@ const p = await open({
     width: 1500,
     height: 1010,
     scale: 1,
-    query: '?id=0&t=0&bare=1',
+    query: `?id=${IDS[0]}&t=0&bare=1`,
   }),
   tmp = `${import.meta.dirname}/build/`;
 let fail = 0;
@@ -19,7 +19,7 @@ const say = (ok, t) => {
 };
 const set = (o) =>
   p.ev(
-    `viewer.set(${JSON.stringify({ frame: 'desktop', t: 0, ...o })}).then(() => 1)`
+    `viewer.set(${JSON.stringify({ frame: 'desktop', t: 0, calm: false, shadow: 'live', ...o })}).then(() => 1)`
   );
 // Groups that turn at another rate than the style guide's table gives. Every other one turns at the table's rate or stands still, and STILL ones must
 const SPIN = { 1: { near: -1.7, far: -1.7 }, 7: { right: -0.473 } },
@@ -30,6 +30,9 @@ const sunTurns = (id, frame) =>
   const T = await import('three'), ray = new T.Raycaster(), seen = [];
   for (let turn = 0; turn < 360; turn += 5) {
     await viewer.set({ id: '${id}', frame: '${frame}', turn, t: 0 });
+    // Where rock is in the way, the camera stops short of the turn that was asked for
+    const got = viewer.orbit.getAzimuthalAngle() * 180 / Math.PI;
+    if (Math.abs(((got - turn) % 360 + 540) % 360 - 180) > .5) continue;
     const [az, up] = viewer.st.sun.map((d) => d * Math.PI / 180), to = new T.Vector3(Math.sin(az) * Math.cos(up), Math.sin(up), Math.cos(az) * Math.cos(up));
     viewer.scene.updateMatrixWorld(); viewer.camera.updateMatrixWorld();
     const at = viewer.camera.position.clone().addScaledVector(to, 400).project(viewer.camera);
@@ -60,8 +63,8 @@ for (const id of IDS.map(String)) {
     .filter(([n]) => !STILL.test(n))
     .flatMap(([, [, kids]]) => kids);
   say(
-    GUIDE[id] > 0 === turning.length > 0,
-    `it ${turning.length ? 'turns' : 'stands still'}, as the guide says`
+    id in GUIDE && GUIDE[id] > 0 === turning.length > 0,
+    `it ${turning.length ? 'turns' : 'stands still'}, and the guide's table says ${GUIDE[id] ?? 'nothing'}`
   );
   const wrong = await p.ev(
     `(() => { const o = []; viewer.scene.traverse((m) => { if (m.isInstancedMesh && m.parent.rpm && (/^(dock|port|berth|tug|barge|boat|launch|lander|freighter|radiator|turret)/.test(m.name) || ['rock', 'dust'].includes(viewer.st.parts.find((q) => q.name === m.name).mat))) o.push(m.name); }); return o; })()`

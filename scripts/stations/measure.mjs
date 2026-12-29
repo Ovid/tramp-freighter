@@ -25,7 +25,7 @@ const p = await open({
     width: 1500,
     height: 1010,
     scale: 2,
-    query: '?id=0&t=3',
+    query: `?id=${IDS[0]}&t=3`,
   }),
   rows = [];
 for (const id of IDS) {
@@ -99,7 +99,12 @@ if (process.argv.includes('--fps')) {
     ],
     ['1500 x 1010 window at 2x', 1500, 1010, 2],
   ]) {
-    const f = await open({ width: w, height: h, scale, query: '?id=0' }),
+    const f = await open({
+        width: w,
+        height: h,
+        scale,
+        query: `?id=${IDS[0]}`,
+      }),
       out = [];
     const gpu = await f.ev(
       `(() => { const g = viewer.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER); })()`
