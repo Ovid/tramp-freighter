@@ -139,14 +139,15 @@ ch.loft(
 for z in (0.05, 0.5, 0.95):
     ch.loft([chamfer(1.0, 1.14, z + d, 0.2) for d in (-0.03, 0.03)], STEEL, caps=(True, True))
 G = -R - 0.52
-z0 = 6.1
-A, B = Vector((X[0] - 0.8, G, z0 + 0.3)), Vector((X[4] + 0.6, G, z0 - 0.5))
+z0 = 6.4
+A, B = Vector((X[0] - 0.8, G, z0 + 0.3)), Vector((X[6] + 0.6, G, z0 - 0.5))
 for i in range(6):
     st.put("chute", aim(A.lerp(B, i / 6), A.lerp(B, (i + 1) / 6)))
-for x in X[:5]:
-    st.put("chute", aim((x, -R + 0.25, z0 + 1.1), (x, G, z0 + 0.1)) @ S(0.62, 0.62, 1))
-L = Vector((11.0, -8.6, 0))
-top = L + Vector((0, 0, 3.75))
+for x in X:
+    z = A.lerp(B, (x - A.x) / (B.x - A.x)).z
+    st.put("chute", aim((x, -R + 0.25, z + 0.6), (x, G, z)) @ S(0.62, 0.62, 1))
+L = Vector((13.0, -7.6, 0))
+top = L + Vector((0, 0, 2.2))
 for i in range(5):
     st.put("chute", aim(B.lerp(top, i / 5), B.lerp(top, (i + 1) / 5)), tint=(1.05, 1.05, 1.0))
 block(st, Matrix.Translation(B), (1.3, 1.3, 1.4), OC)
@@ -158,15 +159,15 @@ for t in (0.28, 0.58):
     p = B.lerp(top, t)
     for s in (-1, 1):
         truss(st, (p.x + 0.9 * s, p.y + 0.5 * s, 0), (p.x + 0.25 * s, p.y, p.z - 0.45), 0.34, 4)
-for x in (X[1] - STEP / 2, X[3] - STEP / 2):
+for x in (X[1] - STEP / 2, X[3] - STEP / 2, X[5] - STEP / 2):
     truss(st, (x, G - 0.1, 0), (x, G - 0.05, z0 - 0.5), 0.4, 5)
-landing_pad(st, L.x, L.y, 0.02, 3.6, n=8)
+landing_pad(st, L.x, L.y, 0.02, 2.3, n=8)
 lander(st.part("lander", texel=1.8), hexc("#b39a68"), GR)
-st.put("lander", Matrix.Translation(L + Vector((0, 0, 0.05))) @ RZ(30) @ S(1.95))
+st.put("lander", Matrix.Translation(L + Vector((0, 0, 0.05))) @ RZ(30))
 for i in range(4):
     a = math.radians(45 + 90 * i + 30)
     st.lamp(
-        Matrix.Translation(L + Vector((2.1 * math.cos(a), 2.1 * math.sin(a), 1.2))) @ S(0.16),
+        Matrix.Translation(L + Vector((1.08 * math.cos(a), 1.08 * math.sin(a), 0.62))) @ S(0.16),
         tint=(1.8, 1.2, 0.45),
     )
 # Low, rounded huts at the silos' feet
