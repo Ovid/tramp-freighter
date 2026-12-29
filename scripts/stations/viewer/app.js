@@ -745,8 +745,11 @@ function frame() {
     opt.frame === 'phone'
       ? [level, level]
       : st.ground
-        ? [60 * DEG, 85 * DEG]
+        ? (st.polar ?? [60, 85]).map((d) => d * DEG)
         : [25 * DEG, 155 * DEG];
+  // A crater wall or a cave lets the camera swing only so far each way
+  const swing = (st.swing ?? Infinity) * DEG;
+  [orbit.minAzimuthAngle, orbit.maxAzimuthAngle] = [-swing, swing];
   orbit.update();
   const [az, e2] = st.sun;
   sunDir.set(
