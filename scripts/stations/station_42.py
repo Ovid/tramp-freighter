@@ -18,7 +18,7 @@ st = Station(
     fillLight=1.0,
     mats=dict(grow=dict(emit=0.40, tileMix=0.35), hull=dict(relief=0.03, double=True)),
     nocast=["tube", "clamp", "rod", "metal tube"],
-    star=dict(**STARS["late"]) | dict(size=0.6, power=0.7),
+    star=dict(**STARS["late"]) | dict(size=0.6),
     sun=[40, 4],
     view=dict(
         desktop=dict(hang=66, lean=-46, roll=0, fill=0.74, cy=0.48),
@@ -100,7 +100,7 @@ for k, z in enumerate(ZS):
                 0.045,
                 hexc("#b5b0a2"),
                 W,
-                small=0 < k < N - 1 and s > 0,
+                small=0 < k < N - 1,
             )
 hb = st.part("hub ring", texel=0.9)
 hb.lathe(
@@ -139,7 +139,7 @@ c = st.part("dock back", texel=0.7)
 round_dock(c, 0.8, 0.7, 14, OC)
 st.put("dock back", RX(180) @ T(0, 0, 7.5))
 boat(st.part("boat", texel=1.0), hexc("#c0a878"), OC)
-shuttle(st, T(0, 0, 9.85), "boat", 2.2)
+shuttle(st, T(0, 0, 9.85), "boat", 2.2, small=True)
 for i in range(4):
     st.lamp(RZ(90 * i + 45) @ T(1.07, 0, 9.92) @ S(0.15), tint=(1.6, 1.75, 1.0))
 st.bake(ao=0.3, wear=0.4, grime=0.3).save()

@@ -10,7 +10,7 @@ st = Station(
     57,
     name="Ross 780",
     unit_m=20,
-    **{**OUTER, "dark": 0.45},
+    **OUTER,
     pitch=[0.12, 0.17],
     bay=30,
     tile=5,
@@ -22,7 +22,7 @@ st = Station(
     mats=dict(
         fabric=dict(relief=0.03, tileMix=0.45, double=True), hull=dict(relief=0.04, double=True)
     ),
-    star=STARS["M"] | dict(power=0.62, size=1.25),
+    star=STARS["M"] | dict(size=1.25),
     sun=[52, 5],
     view=dict(
         desktop=dict(hang=0, lean=0, roll=18, el=-3, target=[0, -2.0, 0], fill=0.52, cy=0.50),
@@ -211,7 +211,7 @@ for s in (-1, 1):
 st.put("cradle", T(6.4, 0, HZ - 0.2) @ RZ(90), B)
 st.put("cradle", T(3.4, 0, HZ - 0.2) @ RZ(90) @ S(0.8, 0.8, 0.7), B, (0.7, 0.55, 0.45))
 tug(st.part("tug", texel=0.9), OLIVE)
-st.put("tug", T(6.4, 0, HZ - 1.85) @ RY(-90) @ S(3.0), B)
+st.put("tug", T(6.4, 0, HZ - 1.85) @ RY(-90) @ S(3.0), B, small=True)
 turret(st.part("turret", texel=0.8))
 st.put("turret", T(8.4, 0, HZ + 1.55) @ S(1.1), B)
 st.lamp(T(-9.05, 0, HZ + 1.0) @ S(0.34), B, BLUE_LAMP)
