@@ -2,11 +2,12 @@
 import { mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { open } from './cdp.mjs';
-const [round, ...ids] = process.argv.slice(2),
+const [round, ...some] = process.argv.slice(2),
+  ids = some.length ? some : [0, 7, 32, 5],
   dir = `${import.meta.dirname}/shots/${round}`;
 mkdirSync(dir, { recursive: true });
-const p = await open({ query: '?id=0&t=0', scale: 1.5 });
-for (const id of ids.length ? ids : [0, 7, 32, 5]) {
+const p = await open({ query: `?id=${ids[0]}&t=0`, scale: 1.5 });
+for (const id of ids) {
   const shot = async (name, o) => {
     await p.ev(
       `viewer.set(${JSON.stringify({ id: String(id), frame: 'desktop', t: 3, ...o })}).then(() => 1)`
