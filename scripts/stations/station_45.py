@@ -86,6 +86,7 @@ ground(
 )
 g.c = [vary(SHADE if min(g.v[i][2] for i in f) < -3 else OCR, 0.10, r_) for f in g.f]
 st.put("ground")
+drawn = as_drawn(st)
 # One bay of greenhouse, a unit long on X: frosted panes, thick ochre ribs, and a low wall
 RAD = 1.25
 A_ = [math.radians(a) for a in (0, 36, 72, 108, 144, 180)]
@@ -147,7 +148,11 @@ for k in range(7):
     if d.x > 0.3:
         turn = RZ(math.degrees(math.atan2(d.y, d.x)))
         block(st, Matrix.Translation(a + d / 2) @ turn, (d.length, 0.75, 0.85), hexc("#8f7a50"))
-    st.lamp(T(x0 + L + 0.35, y - 0.3, z + 0.92) @ S(0.16), tint=(1.8, 1.3, 0.5))
+    lx, ly = x0 + L + 0.35, y - 0.3
+    lz = max(
+        z + 0.92, drawn(lx, ly)[0].z + 0.08
+    )  # at some steps the crater wall stands higher than the lamp
+    st.lamp(T(lx, ly, lz) @ S(0.16), tint=(1.8, 1.3, 0.5))
 # The enclosed lift shaft climbs beside them, to the rim
 sh = st.part("shaft", texel=1.2)
 sh.loft([chamfer(1.05, 1.05, z, 0.2) for z in (0, 1)], lambda i, j: (hexc("#a08552"), STEEL)[j % 2])
@@ -172,7 +177,7 @@ st.group(
 st.lamp(S(0.42, 0.42, 0.30), "drift lift", (1.95, 1.45, 0.6))
 # On the rim: the top of the lift, a round pad, a boxy lander, and a few huts
 flat = lambda x, y: height(x, y) + 0.05
-block(st, T(12.1, 25.6, 1.9), (2.0, 2.2, 1.9), hexc("#a08552"))
+block(st, T(12.1, 25.6, 1.2), (2.0, 2.2, 3.3), hexc("#a08552"))
 PX, PY = 16.6, R1 + 3.4
 landing_pad(st, PX, PY, 1.0, 2.6, (1.8, 1.3, 0.5), 8)
 bk = st.part("bank", "dust", texel=0.8)
