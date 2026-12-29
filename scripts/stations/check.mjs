@@ -40,6 +40,23 @@ for (const id of ['0', '7', '32', '5']) {
         ['rock', 'frame', 'port'].every((n) => b.still[1].includes(n)),
       'the window turns with the drum, and the rock and the dock do not'
     );
+  // One strip, four rooms long and one storey tall, drawn straight on with every lamp lit
+  const [middle, edge] = await p.ev(`(async () => {
+    const T = await import('three'), r = viewer.renderer;
+    let strip; viewer.scene.traverse((m) => { if (m.name === 'strip') strip ??= m; });
+    const mat = strip.material.clone(), [x, y] = mat.uniforms.pitch.value; mat.uniforms.dark.value = 0; mat.uniforms.power.value = 1; mat.uniforms.lamp.value = new T.Color(1, 1, 1);
+    const m = new T.InstancedMesh(strip.geometry, mat, 1); m.frustumCulled = false;
+    m.setMatrixAt(0, new T.Matrix4().makeScale(1, y, x * 4)); m.setColorAt(0, new T.Color(1, 1, 1));
+    const cam = new T.OrthographicCamera(-x * 2, x * 2, y / 2, -y / 2, 0.1, 9); cam.position.set(5, 0, 0); cam.lookAt(0, 0, 0);
+    const to = new T.WebGLRenderTarget(400, 100), px = new Uint8Array(400 * 100 * 4), s = new T.Scene(); s.add(m);
+    r.setRenderTarget(to); r.render(s, cam); r.readRenderTargetPixels(to, 0, 0, 400, 100, px); r.setRenderTarget(null); to.dispose(); mat.dispose();
+    const at = (i, j) => px[(j * 400 + i) * 4], rooms = [50, 150, 250, 350];
+    return [Math.min(...rooms.map((i) => at(i, 50))), Math.max(...rooms.flatMap((i) => [at(i, 8), at(i, 92), at(i - 45, 50), at(i + 45, 50)]))];
+  })()`);
+  say(
+    middle > 2 * edge,
+    `window panes sit in the middle of their rooms: brightness ${middle} there, and ${edge} at the edges`
+  );
   // Two faces at the same height swap when the depth range moves a little. Nothing else in the picture should change
   let worst = 0;
   for (const turn of [0, 47, 95, 140, 180, 233, 290]) {
