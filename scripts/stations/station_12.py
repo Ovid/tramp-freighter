@@ -17,7 +17,7 @@ st = Station(
     glow=2.6,
     mats=dict(hull=dict(relief=0.03, double=True), mirror=dict(double=True), grow=dict(emit=0.75)),
     nocast=["gore", "seam", "mirror frame"],
-    star=dict(**STARS["late"]) | dict(light="#ff9048", power=0.8),
+    star=STARS["M"],
     sun=[42, 4],
     view=dict(
         desktop=dict(hang=66, lean=-40, roll=10, fill=0.66, cy=0.48),
@@ -53,7 +53,7 @@ for i in range(12):
 # Clear seams, which show the turning
 sm = st.part("seam", texel=0.8)
 for s in (1, -1):
-    for l0, l1 in zip(LAT[1::2], LAT[2::2] + [67.5]):
+    for l0, l1 in zip(LAT[1:], LAT[2:]):
         a, b = P(s * l0, 0, R + 0.02), P(s * l1, 0, R + 0.02)
         t = Vector((0, 0.09, 0))
         o = Vector((0, 0, 0)) + (a + b).normalized() * 0.07
@@ -227,9 +227,9 @@ cap = st.part("dock back", texel=0.7)
 round_dock(cap, 0.95, 0.9, 14)
 st.put("dock back", RX(180) @ T(0, 0, z1 + 0.4))
 barge(st.part("barge", texel=1.0))
-shuttle(st, T(0, 0, 12.4), "barge", 2.1)
+shuttle(st, T(0, 0, 12.4), "barge", 2.1, small=True)
 for i in range(4):
     st.lamp(RZ(90 * i + 45) @ T(0.98, 0, 12.48) @ S(0.12), tint=(1.9, 1.5, 0.9))
 for i in range(6):
-    st.lamp(RZ(60 * i) @ T(R + 0.92, 0, 0) @ S(0.12, 0.2, 0.2), W, RED_LAMP)
+    st.lamp(RZ(60 * i) @ T(R + 0.92, 0, 0) @ S(0.12, 0.2, 0.2), W, RED_LAMP, beacon=True)
 st.bake(ao=0.45, wear=0.4, grime=0.4).save()
