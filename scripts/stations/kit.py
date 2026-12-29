@@ -466,7 +466,8 @@ def villa(p, r, c=hexc("#c8bfa8"), roof=hexc("#6d5a48")):
     """A country house 1.3 wide on Y and facing +X: a main block, two wings, hipped roofs, and a portico. Each block has its own level platform on a floor that curves round an axle r above."""
     for y, l, w, h in ((0, 0.52, 0.36, 0.22), (0.44, 0.40, 0.24, 0.15), (-0.44, 0.40, 0.24, 0.15)):
         m = round_floor(y, r)
-        p.box((0, 0, 0.02), (0.86, l + 0.12, 0.10), STONE, m)
+        # the wings' platforms are shallower, because shared planes would bake dark blocks into the joints
+        p.box((0, 0, 0.02), (0.82 if y else 0.86, l + 0.12, 0.10), STONE, m)
         p.box((0, 0, 0.07 + h / 2), (w, l, h), c, m)
         z = 0.07 + h
         a, b = w / 2 + 0.02, l / 2 + 0.02

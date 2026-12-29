@@ -31,7 +31,7 @@ st = Station(
         phone=dict(hang=80, lean=-17, roll=0, fill=0.665, cy=0.485),
     ),
 )
-FLOOR, DEPTH, CUT = 4.5, 6.0, 5.65
+FLOOR, DEPTH, CUT = 4.5, 5.6, 5.65  # any deeper, and the spinning part passes two thirds of its width
 st.group("drum", 2)
 D = "drum"
 rad, back, Z = egg(18, 13, CUT, 13, random.Random(11), 7.0)
@@ -50,7 +50,8 @@ frame.lathe(
         (4.96, 0.15, STEEL),
         (4.70, 0.15, DARK),
         (4.62, 0.05, STEEL),
-        (4.62, -0.45, SOOT),
+        (4.62, -0.62, SOOT),
+        (4.52, -0.62, SOOT),  # a still ledge under the lip, or the gap shows the sky behind the rock
     ],
     5,
     0,
@@ -61,7 +62,7 @@ port = st.part("port", "brass", texel=1.2)
 round_dock(port, 0.62, 0.55, 24, BRASS, STEEL)
 port.lathe([(0.62, -0.5, DARK), (0.62, 0, DARK)], 24)
 st.put("port", T(0, 0, Z))
-tug(st.part("launch", texel=0.7), CREAM)
+tug(st.part("launch", texel=0.7), DARK)
 st.put("launch", T(0, 0, Z + 0.86) @ RZ(20) @ S(0.72), tint=(1.05, 1, 0.92))
 for i in range(6):
     st.lamp(T(0, 0, Z + 0.50) @ RZ(60 * i) @ T(0.56, 0, 0.05) @ S(0.045), tint=(1.9, 1.15, 0.36))
