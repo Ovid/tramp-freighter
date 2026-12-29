@@ -189,9 +189,10 @@ def girder_bay(p, w=1.0, t=0.09, c=STEEL, chord=None):
         p.cyl(t * 0.33, t * 0.33, 0, 1, 4, c, m @ aim((h, -h, 0), (h, h, 1)), caps=(False, False))
 
 
-def band(p, r, w, h, n, c, a0=0.0, a1=360.0):
-    """A flat hoop round a hull, standing h proud."""
-    p.lathe([(r, -w / 2, c), (r + h, -w / 2, c), (r + h, w / 2, c), (r, w / 2, c)], n, a0, a1)
+def band(p, r, w, h, n, c, a0=0.0, a1=360.0, free=False):
+    """A flat hoop round a hull, standing h proud. Its inner side is left open unless free, which is for a hoop with no hull inside it."""
+    prof = [(r, -w / 2, c), (r + h, -w / 2, c), (r + h, w / 2, c), (r, w / 2, c)]
+    p.lathe(prof + prof[:1] * free, n, a0, a1)
 
 
 def round_dock(p, r, h, n=20, ring=BRASS, col=STEEL):
@@ -362,7 +363,9 @@ def cabin(p, l, w, h, c, r=random, hatch=True):
         )
     if hatch:
         p.box((l / 2 + 0.05, 0, h * 0.46), (0.06, w * 0.34, h * 0.62), STEEL)
-        p.box((-l * 0.33, w / 2, h * 0.5), (l * 0.16, 0.07, h * 0.4), vary(STONE, 0.1, r))
+        p.box(
+            (-l * 0.33, w / 2, h * 0.33), (l * 0.16, 0.07, h * 0.32), vary(STONE, 0.1, r)
+        )  # below the window strips
 
 
 def egg(length, width, cut_r, craters, rng, seed=1.0):
@@ -548,7 +551,7 @@ def ground(p, height, r0, r1, sectors=48, rings=11, c=ROCK):
         p.face([(0, 0, height(0, 0)), P(0, j), P(0, j + 1)], c)
         for i in range(rings):
             a, b, d, e = P(i, j), P(i, j + 1), P(i + 1, j), P(i + 1, j + 1)
-            for f in ([a, d, b], [b, d, e]) if i % 2 else ([a, d, e], [a, e, b]):
+            for f in ([a, d, e], [a, e, b]) if i % 2 else ([a, d, b], [b, d, e]):
                 p.face(f, c)
 
 
@@ -858,6 +861,7 @@ class Station:
 
     def put(s, part, m=None, group="still", tint=(1, 1, 1), small=False):
         """small marks clutter that step 5 of the guide's list drops."""
+        assert max(tint) * 128 < 255.5, f"{part}: a tint of {max(tint)} is over 1.99, the most a byte can hold"
         s.rows[part].append((m or Matrix(), group, tint, small))
 
     def strip(s, m, l, h, group="still", small=False, tint=(1, 1, 1)):
@@ -865,6 +869,9 @@ class Station:
         if "strip" not in s.parts:
             p = s.part("strip", "window")
             p.face([(0, -0.5, -0.5), (0, 0.5, -0.5), (0, 0.5, 0.5), (0, -0.5, 0.5)], (1, 1, 1))
+        if s.groups[group]["rpm"]:
+            up, at = m.to_3x3().col[2], m.translation
+            assert up.x * at.x + up.y * at.y < 1e-6, "a window strip's ceiling points away from the axle"
         s.put("strip", m @ S(1, l, h), group, tint, small)
 
     def lamp(s, m, group="still", tint=(1, 1, 1), small=False):
@@ -917,6 +924,7 @@ class Station:
         if floor is not None:
             bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, floor))
         bpy.context.view_layer.update()
+        s.covered()
         bpy.ops.object.select_all(action="DESELECT")
         own = []
         for o in objs:
@@ -1102,6 +1110,24 @@ class Station:
         s.uv = rows
         s.ph = ph / size
         return s
+
+    def covered(s):
+        """Prints how many window strips are mostly hidden by something close in front, such as the wall they sit on."""
+        dg = bpy.context.evaluated_depsgraph_get()
+        rows = s.rows.get("strip", [])
+        bad = 0
+        for m, g, *_ in rows:
+            w = Matrix.Translation(s.groups[g]["at"]) @ m
+            out, tall = w.to_3x3().col[0].normalized(), w.to_3x3().col[2].length
+            hits = [
+                bpy.context.scene.ray_cast(
+                    dg, w @ Vector((0, i / 10, j / 3)) + out * 1e-4, out, distance=tall * 0.6
+                )[0]
+                for i in range(-4, 5)
+                for j in (-1, 0, 1)
+            ]
+            bad += sum(hits) > len(hits) / 2
+        print(f"STATION {s.id}: {bad} of {len(rows)} window strips are mostly covered")
 
     def save(s):
         blob = bytearray()

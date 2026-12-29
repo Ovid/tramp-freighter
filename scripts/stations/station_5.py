@@ -56,7 +56,7 @@ st = Station(
     fillLight=0.7,
     nocast=["ground", "bay", "crate"],
     mats=dict(dust=dict(scale=1.5, relief=0.06, tileMix=0.55), dark=dict(relief=0.03)),
-    star=dict(disc="#ffa050", light="#ff9650", power=1.0, spots=1),
+    star=dict(disc="#ffa050", light="#ff9650", power=0.8, spots=1),
     sun=[-52, 4],
     pools=[
         dict(
@@ -177,7 +177,7 @@ for x in (-3.4, 0, 3.4):
 # Modules: two lengths, stacked with less and less care, leaning out over the mouth
 A = st.part("long", "dark", texel=1.7)
 cabin(A, 4.4, 2.3, 1.7, DARK)
-A.box((0.9, 1.17, 0.95), (1.1, 0.08, 0.8), RUST)
+A.box((0, 1.17, 0.95), (1.1, 0.08, 0.8), RUST)  # between the two window strips
 A.box((-1.2, -0.1, 1.76), (1.2, 1.1, 0.16), STEEL)
 A.cyl(0.09, 0.09, -1.9, 1.9, 6, BRASS, T(0, -1.2, 1.35) @ RY(90))
 A.box((1.1, -0.3, 1.78), (0.5, 0.7, 0.2), NEAR_BLACK, bottom=False)
@@ -202,8 +202,8 @@ def module(kind, x, y, z, a=0, tint=(1, 1, 1), lit="fb", small=False, k=1.0):
 O, D1, R1, C1, B1 = (
     (1.5, 1.42, 1.25),
     (1.15, 1.15, 1.15),
-    (2.3, 1.35, 0.85),
-    (3.0, 2.7, 2.15),
+    (1.99, 1.17, 0.74),
+    (1.99, 1.79, 1.43),
     (1.9, 1.85, 1.7),
 )
 for kind, x, y, z, a, t, lit, k in (
@@ -299,8 +299,8 @@ st.strip(T(-11.0, -3.6, 0.62) @ RZ(-100) @ T(2.02, 0, 0) @ RY(-14), 0.9, 0.26)
 lander(st.part("lander", texel=1.6))
 for x, y, a, s, t, sm in (
     (-2.4, -9.2, 24, 0.95, (1, 1, 1), False),
-    (3.6, -11.3, -38, 0.95, (0.78, 0.84, 0.62), False),
-    (6.9, -7.3, 70, 0.85, (1.1, 0.82, 0.62), True),
+    (2.6, -12.0, -38, 0.95, (0.78, 0.84, 0.62), False),
+    (5.4, -8.6, 70, 0.85, (1.1, 0.82, 0.62), True),
     (0.6, -0.4, 95, 0.62, (0.9, 0.75, 0.5), False),
 ):
     st.put("lander", T(x, y, 0.05) @ RZ(a) @ S(s), tint=t, small=sm)

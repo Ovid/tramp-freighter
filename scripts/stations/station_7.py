@@ -40,7 +40,7 @@ arc_strip(shell, R, -L, L, 60, 6, DARK)
 for s in (-1, 1):  # the cut edges of the hull, beside the glass
     m = RZ(30 * s)
     f = [(R, 0, -L), (R, 0, L), (R - 0.09, 0, L), (R - 0.09, 0, -L)]
-    shell.face(f[::s], STEEL, m)
+    shell.face(f[::-s], STEEL, m)
     shell.box((R + 0.015, -s * 0.06, 0), (0.05, 0.09, 2 * L), STEEL, m)
 for a in (-10, 10):
     shell.box((R + 0.01, 0, 0), (0.05, 0.07, 2 * L - 0.6), NEAR_BLACK, RZ(a))
@@ -116,7 +116,7 @@ for g in PAIR:
         st.put("cap", T(0, 0, L) @ RZ(30 * i), g)
         st.put("cap", RX(180) @ T(0, 0, L) @ RZ(30 * i), g)
     for i in range(24):
-        st.strip(RZ(15 * i + 7.5) @ T(0.98, 0, L + 0.275) @ RY(-81) @ RX(180), 0.17, 0.06, g)
+        st.strip(RZ(15 * i + 7.5) @ T(0.98, 0, L + 0.295) @ RY(-81), 0.17, 0.06, g)
 shut = st.part("shutter", "dark")
 arc_strip(shut, R - 0.06, -1, 1, 60, 6, SOOT)
 st.put("shutter", RZ(300) @ T(0, 0, 3), "right")

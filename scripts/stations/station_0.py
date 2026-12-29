@@ -80,7 +80,7 @@ for i in range(36):
         st.put("skylight", RZ(10 * i), W, (0.62, 0.60, 0.50))
 for i in range(108):  # window bands: three decks, all lit
     for s in (1, -1):
-        st.strip(RZ(10 / 3 * i) @ T(8.995, 0, s * 0.652) @ RY(-90 * s) @ RX(180), 0.535, 0.30, W)
+        st.strip(RZ(10 / 3 * i) @ T(8.995, 0, s * 0.652) @ RY(-90 * s) @ RX(90 - 90 * s), 0.535, 0.30, W)
 box = st.part("clutter", texel=0.6)
 box.box((0, 0, 0), (1, 1, 1), STEEL, bottom=False)  # plant on the roof, standing toward the hub
 for i in range(54):
@@ -114,7 +114,7 @@ for i in range(6):
         for s in (1, -1):
             if k:
                 st.strip(
-                    RZ(60 * i + 30) @ T(2.95 + 0.85 * k + 0.20, s * 0.333, 0) @ RZ(90 * s) @ RX(90),
+                    RZ(60 * i + 30) @ T(2.95 + 0.85 * k + 0.20, s * 0.333, 0) @ RZ(90 * s) @ RX(-90 * s),
                     0.30,
                     0.10,
                     W,
@@ -153,7 +153,7 @@ for i in range(6):
     st.put("hub", RZ(60 * i), W)
     for a in (-20, 0, 20):
         for s in (1, -1):
-            st.strip(RZ(60 * i + a) @ T(1.47, 0, s * 0.885) @ RY(-90 * s) @ RX(180), 0.36, 0.10, W)
+            st.strip(RZ(60 * i + a) @ T(1.47, 0, s * 0.885) @ RY(-90 * s) @ RX(90 - 90 * s), 0.36, 0.10, W)
 
 # The dock never turns: a collar at each end of the axle, with ships at the near one
 d = st.part("dock", texel=1.4)
@@ -188,7 +188,7 @@ for k in range(4):
     st.put(
         "radiator",
         T(0, 0, -1.95 - 0.5 * (k // 2))
-        @ RZ(180 * (k % 2) + 118.5)
+        @ RZ(180 * (k % 2) + 135)
         @ T(0.1, 0, 0)
         @ RX(90)
         @ S(1 if k < 2 else 0.8, 0.5, 1),

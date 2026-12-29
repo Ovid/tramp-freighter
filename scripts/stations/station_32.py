@@ -63,7 +63,7 @@ rib.box((2.62, 0, 0), (4.1, 0.062, 0.10), BRASS)
 for i in range(12):
     st.put("rib", T(0, 0, Z + 0.02) @ RZ(30 * i + 15))
 for n, r in (("ring", 2.0), ("ring2", 3.35)):
-    band(st.part(n, "brass", texel=0.5), r, 0.09, 0.055, 4, BRASS, 0, 30)
+    band(st.part(n, "brass", texel=0.5), r, 0.09, 0.055, 4, BRASS, 0, 30, free=True)
     [st.put(n, T(0, 0, Z + 0.02) @ RZ(30 * i)) for i in range(12)]
 gl = st.part("glass", "glass")
 gl.lathe([(4.62, 0, BRASS), (0.6, 0, BRASS)], 4, 0, 30, down=False)
@@ -150,8 +150,8 @@ spoke.box((1.85, 0, B + 0.13), (1.1, 0.10, 0.16), W1)
 for i in range(12):
     st.put("arch", RZ(30 * i), D)
 for i in range(36):  # rooms behind the terraces, their floors outward
-    st.strip(RZ(10 * i) @ T(4.29, 0, B + 1.055) @ RY(-90) @ RX(180), 0.42, 0.11, D)
-    st.strip(RZ(10 * i + 5) @ T(3.84, 0, B + 0.725) @ RY(-90) @ RX(180), 0.34, 0.10, D)
+    st.strip(RZ(10 * i) @ T(4.29, 0, B + 1.055) @ RY(-90), 0.42, 0.11, D)
+    st.strip(RZ(10 * i + 5) @ T(3.84, 0, B + 0.725) @ RY(-90), 0.34, 0.10, D)
 tube = st.part("tube", "lamp")
 tube.cyl(0.075, 0.075, B + 0.8, Z - 0.5, 10, (1, 1, 1), caps=(False, False))
 st.put("tube", None, D, (1.99, 1.62, 0.98))
@@ -200,6 +200,6 @@ for i in range(17):  # a dark wood behind the house, so that its pale walls stan
     )
 for i in range(6):
     st.put("tree", V @ T(0.62, (i - 2.5) * 0.26, 0.0) @ S(0.09, 0.09, 0.2), D, (0.8, 0.9, 0.8))
-st.strip(V @ T(0.187, 0, 0.18), 0.44 * 1.4, 0.15, D)
-st.strip(V @ T(0.127, 0.44, 0.145), 0.32 * 1.4, 0.075, D)  # the other wing stays dark
+st.strip(V @ T(0.187, 0, 0.18), 0.44, 0.15, D)
+st.strip(V @ T(0.127, 0.44, 0.145), 0.32, 0.075, D)  # the other wing stays dark
 st.bake(ao=0.6, wear=0.3, wear_col=(0.46, 0.42, 0.34), grime=0.25).save()
