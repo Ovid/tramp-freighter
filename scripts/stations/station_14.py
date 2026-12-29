@@ -158,7 +158,10 @@ for i in range(22):
         continue
     a, b = C(XS[n] + r_.uniform(0.9, 2.4), k), C(0, k + 1)
     b.x = a.x
-    m = a.lerp(b, r_.choice((0.18, 0.82)))
+    t = r_.choice((0.18, 0.82))
+    if i in (13, 21):  # or they would run through plates 1 and 9
+        t = 1 - t
+    m = a.lerp(b, t)
     out = Vector((0, a.y + b.y, a.z + b.z)).normalized()
     c = r_.choice((hexc("#9c4f33"), hexc("#9c4f33"), GRAY, STONE, PALE))
     st.put(

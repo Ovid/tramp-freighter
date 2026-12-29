@@ -129,7 +129,7 @@ for b in range(2):
     rod(st, m @ Vector((5.45, -1.0, -0.8)), m @ Vector((6.05, 1.0, -0.8)), 0.05, RUST, W)
     for q in range(7):
         a = r_.choice((0, 180))
-        x, dx = r_.choice(((5.58, 1), (6.0, -1)))
+        x, dx = r_.choice(((5.48, 1), (6.10, -1)))
         y = r_.uniform(-0.8, 0.8)
         st.put(
             "tear",

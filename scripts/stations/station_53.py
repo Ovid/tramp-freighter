@@ -86,10 +86,10 @@ for i in range(4):
         )
     for z in (-0.32, 0.32):
         for y in (-0.33, 0.33):
-            st.put("roller", RZ(a) @ T(3.29, y, z))
+            st.put("roller", RZ(a) @ T(3.25, y, z))
         block(st, RZ(a) @ T(3.42, 0, z), (0.14, 0.9, 0.12), OLD)
     for z in (-Z, Z):
-        block(st, RZ(a) @ T(3.32, 0, z), (0.36, 0.7, 0.9), OLD)
+        block(st, RZ(a) @ T(3.25, 0, z), (0.50, 0.7, 0.9), OLD)
     for z in (-6.4, -3.2, 3.2, 6.4):  # equipment boxes and gray patches along the rails
         block(
             st,

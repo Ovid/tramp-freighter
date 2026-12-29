@@ -132,7 +132,7 @@ for i in range(8):
     rib.face([pts[1][i], pts[1][k], inn[1][k], inn[1][i]], hexc("#8c6a50"))
     rib.face([pts[0][k], pts[0][i], inn[0][i], inn[0][k]], hexc("#8c6a50"))
 for i in range(9):
-    k = (0.88, 0.86, 1, 1, 1, 1, 1, 0.95, 0.8)[8 - i]
+    k = (0.88, 0.86, 1, 1, 1, 1, 1, 0.95, 0.88)[8 - i]
     st.put("rib", T(0, 0, 2.6 + 0.78 * i) @ S(k, k, 1))
 for x, y in ((1.32, 0.3), (-1.32, -0.3), (0.3, 1.12), (-0.3, -1.12)):
     rod(st, (x, y, 2.4), (x, y, 8.9), 0.08, STEEL)
@@ -145,7 +145,7 @@ for z, a, w_, c in (
 ):
     d_ = 1.47 if a % 180 == 0 else 1.27
     block(st, T(0, 0, z) @ RZ(a) @ T(d_, 0, 0), (0.07, w_, 1.45), c)
-block(st, T(0, 0, 3.2), (1.5, 1.3, 1.6), hexc("#5d5a50"))
+block(st, T(0, 0, 3.2), (1.6, 1.4, 1.6), hexc("#5d5a50"))
 for a in (28, 118, 208, 298):  # the clamps reach in from every side
     q = lambda r, z, da=0: RZ(a + da) @ Vector((r, 0, z))
     machine_arm(st, [q(bell(0.5) - 0.1, L * 0.5), q(4.4, 6.6), q(1.95, 5.6)], 0.62, OCHRE)
