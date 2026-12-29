@@ -534,6 +534,7 @@ async function load(id) {
         period: d.period,
         start: d.start ?? 0,
         steps: d.steps,
+        back: d.back,
       };
     if (d.drift) g.userData.drift = d.drift;
     r.add(g);
@@ -807,6 +808,7 @@ function fit() {
 }
 let shadowsDirty = true,
   lastShadow = 0;
+const slideFrom = new V3();
 function pose() {
   for (const g of groups) {
     g.rotation.y = (g.phase ?? 0) * DEG + (g.rpm * time * Math.PI) / 30;
@@ -814,7 +816,7 @@ function pose() {
     if (g.userData.drift)
       g.rotation.y = g.userData.drift * DEG * Math.sin(time / 17);
     if (g.userData.slide) {
-      const { at, slide, period, start, steps } = g.userData;
+      const { at, slide, period, start, steps, back } = g.userData;
       let way = THREE.MathUtils.euclideanModulo(time / period + start, 1);
       if (steps) {
         // a queue: move up one place, then wait
@@ -822,7 +824,14 @@ function pose() {
         way =
           (Math.floor(w) + THREE.MathUtils.smoothstep(w % 1, 0, 0.15)) / steps;
       }
-      g.position.fromArray(at).addScaledVector(slide, way);
+      if (back) way = 1 - Math.abs(2 * way - 1); // a lift: out, and home again
+      // on a turning arm, the way out turns with the arm
+      g.position
+        .copy(slide)
+        .multiplyScalar(way)
+        .applyQuaternion(g.quaternion)
+        .add(slideFrom.fromArray(at));
+      if (back) continue;
       // it grows from nothing and shrinks away again, so that starting over never shows
       g.scale.setScalar(Math.max(0.001, Math.min(1, 12 * way, 12 * (1 - way))));
     }

@@ -1029,6 +1029,72 @@ def disc_wedge(
             )
 
 
+def deck_row(st, m, x, w, d, tall, group, share=0.84, lit=lambda k: True, tint=(1, 1, 1)):
+    """One deck's windows round a block on the end of an arm that runs along X: w is the block's size on Y, and d on Z."""
+    for k, s in enumerate((1, -1)):
+        if lit(k):
+            at = m @ T(x, 0, s * (d / 2 + 0.006)) @ RY(-90 * s) @ RX(90 - 90 * s)
+            st.strip(at, w * share, tall, group, tint=tint)
+        if lit(k + 2):
+            at = m @ T(x, s * (w / 2 + 0.006), 0) @ RZ(90 * s) @ RX(-90 * s)
+            st.strip(at, d * share, tall, group, tint=tint)
+
+
+def net(p, rad, back, front, lines=8, hoops=5, w=0.09, lift=0.07, c=STEEL, steps=14):
+    """Flat steel straps drawn over a rock made by egg(). Its material must be double."""
+    P = lambda z, a: Vector(((rad(z, a) + lift) * math.cos(a), (rad(z, a) + lift) * math.sin(a), z))
+    z = lambda t: (back if t < 0 else front) * math.sin(t * math.pi / 2)
+
+    def strap(pts, side):
+        for i in range(len(pts) - 1):
+            a, b = pts[i], pts[i + 1]
+            u, v = [side(q) * w / 2 for q in (a, b)]
+            p.face([tuple(a - u), tuple(a + u), tuple(b + v), tuple(b - v)], c)
+
+    for i in range(lines):
+        a = math.tau * (i + 0.5) / lines
+        pts = [P(z(-0.93 + 1.9 * j / steps), a) for j in range(steps + 1)]
+        strap(pts, lambda q: Vector((-q.y, q.x, 0)).normalized())
+    for i in range(hoops):
+        h = z(-0.75 + 1.5 * i / (hoops - 1))
+        pts = [P(h, math.tau * j / 24) for j in range(25)]
+        strap(pts, lambda q: Vector((0, 0, 1)))
+
+
+def machine_arm(st, pts, w, c=OCHRE, group="still", small=False):
+    """A jointed arm through a list of points: tapered limbs with a heavy knuckle at every joint. The last point is its hand."""
+    if "limb" not in st.parts:
+        p = st.part("limb", texel=0.9)
+        p.loft([chamfer(1.0, 1.0, 0, 0.25), chamfer(0.72, 0.72, 1, 0.25)], MID)
+        for s in (-1, 1):
+            p.box((s * 0.44, 0, 0.45), (0.10, 0.34, 0.66), tuple(v * 0.45 for v in MID))
+        k = st.part("knuckle", texel=0.8)
+        k.cyl(0.85, 0.85, -0.75, 0.75, 10, tuple(v * 0.8 for v in MID), RX(90))
+        k.cyl(0.45, 0.45, -0.92, 0.92, 8, tuple(v * 0.4 for v in MID), RX(90))
+    pts = [Vector(p) for p in pts]
+    n = len(pts) - 1
+    for i in range(n):
+        k = w * (1 - 0.35 * i / n)
+        st.put("limb", aim(pts[i], pts[i + 1]) @ S(k, k, 1), group, to(c), small)
+        d = pts[min(i + 1, n)] - pts[i]
+        st.put("knuckle", facing(pts[i], d) @ S(k), group, to(STEEL), small)
+    m = facing(pts[-1], pts[-1] - pts[-2])
+    for a in (0, 120, 240):  # three fingers
+        block(
+            st,
+            m @ RZ(a) @ T(w * 0.30, 0, w * 0.30) @ RY(-14),
+            (w * 0.16, w * 0.24, w * 0.75),
+            STEEL,
+            group,
+            small,
+        )
+
+
+def drum_gore(p, prof, deg, chords):
+    """One gore of a drum or a bell: prof is a list of (radius, z, colour), walked so that the outside faces out."""
+    p.lathe(prof, chords, -deg / 2, deg / 2)
+
+
 # ---------------------------------------------------------------- painted land, seen from above
 def landscape(w, h, seed, fields=0.0, town=0.0, path=(0.62, 0.54, 0.38), zoom=1.0):
     """Lawns, woods, a winding river or paths, and patchwork fields. It repeats at every edge. Returns the picture and where the woods are."""
