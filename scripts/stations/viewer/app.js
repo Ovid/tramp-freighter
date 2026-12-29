@@ -205,6 +205,46 @@ belt.scale.setScalar(FAR);
 belt.frustumCulled = false;
 belt.renderOrder = -1;
 scene.add(belt);
+// The one sky with real air: haze round the horizon, a painted ring of cloud, and two nearer layers that slide past at their own speeds
+const air = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 32, 24),
+  new THREE.ShaderMaterial({
+    depthWrite: false,
+    depthTest: false,
+    side: THREE.BackSide,
+    uniforms: {
+      top: { value: new THREE.Color() },
+      haze: { value: new THREE.Color() },
+      deep: { value: new THREE.Color() },
+      lit: { value: new THREE.Color() },
+      shade: { value: new THREE.Color() },
+      sunDir: { value: sunDir },
+      sunLight: { value: new THREE.Color() },
+      time: { value: 0 },
+    },
+    vertexShader:
+      'varying vec3 v; void main(){ v = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform vec3 top, haze, deep, lit, shade, sunDir, sunLight; uniform float time; varying vec3 v; ${NOISE}
+      vec3 cloud(vec3 c, vec3 n, float turn, float at, float tall, float scale, float far){
+        vec3 q = vec3(n.x * cos(turn) - n.z * sin(turn), n.y * 2.2, n.x * sin(turn) + n.z * cos(turn));
+        float puff = fbm(q * scale * 2.6 + 5.), edge = at + tall * (fbm(vec3(q.x, at * 9., q.z) * scale) - .5) + tall * .35 * (puff - .5);
+        float in_ = smoothstep(edge + .012, edge - .012, n.y), under = clamp((edge - n.y) / tall, 0., 1.);
+        float day = .55 + .45 * dot(normalize(n + vec3(0., .3, 0.)), sunDir);
+        vec3 body = mix(lit * (.55 + .75 * day), shade, smoothstep(.0, .75, under + .9 * (puff - .5)));
+        return mix(c, mix(body, haze, far), in_); }
+      void main(){ vec3 n = normalize(v); float s = max(dot(n, sunDir), 0.);
+        vec3 c = mix(haze, top, smoothstep(-.02, .62, n.y));
+        c = cloud(c, n, 0., .045, .20, 2.4, .62);
+        c = cloud(c, n, time * .0016, -.050, .20, 3.1, .34);
+        c = cloud(c, n, time * .0042, -.170, .24, 3.7, .10);
+        c = mix(c, deep, smoothstep(-.25, -.85, n.y));
+        gl_FragColor = vec4(c + sunLight * (.10 * pow(s, 5.) + .22 * pow(s, 60.)), 1.); }`,
+  })
+);
+air.scale.setScalar(FAR);
+air.frustumCulled = false;
+air.renderOrder = -2;
+scene.add(air);
 scene.add(companion);
 {
   const GALAXY = new V3(0.75, 0.48, -0.46).normalize(),
@@ -276,6 +316,7 @@ scene.add(companion);
     })
   );
   stars.frustumCulled = false;
+  stars.name = 'stars';
   scene.add(stars);
 }
 const sun = new THREE.DirectionalLight(0xffffff, 1);
@@ -851,6 +892,7 @@ function pose() {
     : 1 - depth * (0.5 - 0.5 * Math.cos((time * 2 * Math.PI) / period));
   signTime.value = opt.calm ? 0 : time / 5;
   sunMat.uniforms.time.value = opt.calm ? 0 : time;
+  air.material.uniforms.time.value = opt.calm ? 0 : time;
   if (st?.star.flare) {
     // once a minute: brighter over three seconds, and gone eight seconds later
     const at = ((time % 60) + 60) % 60,
@@ -889,6 +931,7 @@ function render() {
   disc.quaternion.copy(camera.quaternion);
   companion.position.copy(camera.position);
   belt.position.copy(camera.position);
+  air.position.copy(camera.position);
   renderer.info.reset();
   composer.render();
 }
@@ -973,6 +1016,15 @@ async function show() {
       for (const a of [position, tint, size]) a.needsUpdate = true;
     }
     belt.visible = !!st.belt;
+    air.visible = !!st.air;
+    scene.getObjectByName('stars').visible = !st.air;
+    sky.color.set(st.air?.lit ?? 0x9db8a4);
+    sky.groundColor.set(st.air?.shade ?? 0x2a3326);
+    if (st.air) {
+      for (const [k, hex] of Object.entries(st.air))
+        air.material.uniforms[k].value.set(hex);
+      air.material.uniforms.sunLight.value.set(st.star.light);
+    }
     if (st.belt) {
       belt.material.uniforms.pole.value.fromArray(st.belt.pole).normalize();
       belt.material.uniforms.color.value
@@ -1057,10 +1109,11 @@ const viewer = (window.viewer = {
     scene.background = bg ?? viewer.sky;
     disc.visible = !on;
     belt.visible = !on && !!st.belt;
+    air.visible = !on && !!st.air;
     scene.children
       .filter((c) => c.isPoints)
       .forEach((c) => {
-        c.visible = !on && (c !== companion || !!st.companion);
+        c.visible = !on && (c === companion ? !!st.companion : !st.air);
       });
     bloom.enabled = opt.glow && !on;
     root.traverse((m) => {
