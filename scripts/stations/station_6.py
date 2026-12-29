@@ -127,9 +127,12 @@ for n, (x, y, h, a) in enumerate(STACKS):
             c + Vector((0, 0, h * r_.uniform(0.55, 0.85))),
             0.11,
             r_.choice((RUST, STEEL, OLIVE)),
+            small=True,
         )
         st.put(
-            "valve", Matrix.Translation(c + u * 0.14 + Vector((0, 0, h * r_.uniform(0.18, 0.5))))
+            "valve",
+            Matrix.Translation(c + u * 0.14 + Vector((0, 0, h * r_.uniform(0.18, 0.5)))),
+            small=True,  # with the pipe that it is on
         )
     for i in range(5):  # cream repairs
         m2 = T(x, y, h * r_.uniform(0.12, 0.82)) @ RZ(r_.uniform(200, 345)) @ T(1.51, 0, 0)
@@ -193,7 +196,7 @@ DOMES = [
     (-6.4, -2.0, 0.9),
 ]
 for n, (x, y, r) in enumerate(DOMES):
-    far = n > 6
+    far = n in (5, 6)
     st.put("dome", T(x, y, 0) @ RZ(17 * n) @ S(r), tint=(1.7, 1.65, 1.6), small=far)
     bank(st, x, y, r, 0.14 * r, small=far)
     for a in (-160, -128, -96, -64, -32, 0) if r > 1.2 else (-140, -95, -50):
@@ -205,7 +208,7 @@ for n, (x, y, r) in enumerate(DOMES):
         )
     st.lamp(T(x, y, 0.985 * r) @ S(0.10), tint=(1.8, 1.25, 0.5), small=far)
 for a, b in ((0, 1), (0, 2), (0, 3), (0, 4), (1, 5), (2, 6), (3, 7), (4, 8), (3, 9)):
-    tunnel(st, DOMES[a][:2], DOMES[b][:2], 0.40, DARK, small=b > 6)
+    tunnel(st, DOMES[a][:2], DOMES[b][:2], 0.40, DARK, small=b in (5, 6))
 # Strings of founding-day pennants, dead still
 pn = st.part("pennant", "fabric", texel=0.6)
 pn.face([(-0.17, 0, 0), (0.17, 0, 0), (0, 0, -0.46)], (1, 1, 1))
@@ -230,8 +233,8 @@ for a, b in (
 # Two pads at the edge of town, one of them empty, and the tunnel to them
 for x, y in ((-11.8, -3.2), (-13.2, 2.6)):
     landing_pad(st, x, y, 0.02, 2.0)
-tunnel(st, (-6.4, -2.0), (-9.8, -2.7), 0.40, DARK, small=True)
-block(st, T(-9.8, -2.7, 0.35) @ RZ(12), (0.5, 0.9, 0.9), BRASS, small=True)
+tunnel(st, (-6.4, -2.0), (-9.8, -2.7), 0.40, DARK)
+block(st, T(-9.8, -2.7, 0.35) @ RZ(12), (0.5, 0.9, 0.9), BRASS)
 lander(st.part("lander", texel=1.4))
 st.put("lander", T(-11.8, -3.2, 0.05) @ RZ(35) @ S(0.95), small=True)
 boulders(st, height, 46, 10, 38, lambda x, y: abs(x) > 15.5 or abs(y) > 10, r_)

@@ -169,7 +169,7 @@ flame.face(
 )
 m = RZ(-75) @ T(2.66, 0, 0.50)
 st.put("chapel", m, W)
-st.put("chapel window", m, W, (1.9, 0.95, 0.22))
+st.put("chapel window", m, W, (1.9, 0.95, 0.22), small=True)
 r_ = random.Random(4)
 patches(st, W, 8.2, 8.95, 0.80, 9, (PALE, GRAY, OCHRE), r=r_, size=(0.2, 0.5))
 patches(st, W, 5.4, 5.95, 0.68, 6, (PALE, GRAY, OCHRE), r=r_, size=(0.2, 0.4))

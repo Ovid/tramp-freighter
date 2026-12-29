@@ -195,8 +195,10 @@ while len(spots) < 92:
         @ RZ(r_.uniform(-24, 24))
         @ S(h * r_.uniform(0.9, 1.35), h * r_.uniform(1.0, 1.6), h),
         tint=(r_.uniform(0.85, 1.12),) * 3,
-        small=y < -9 and len(spots) % 2 == 0,
     )
+# Step 5 drops the half that is farthest off
+for i in sorted(range(len(spots)), key=lambda i: spots[i][1])[len(spots) // 2 :]:
+    st.rows["blade"][i] = (*st.rows["blade"][i][:3], True)
 # Cabins on long legs, so that they don't melt their way in
 cabin(st.part("cabin", texel=1.5), 3.4, 1.9, 1.6, MID, r_)
 for x, y, a, z, c in (

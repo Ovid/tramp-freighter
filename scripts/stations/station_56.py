@@ -217,7 +217,7 @@ dr.lathe([(0.001, -1, WHITE), (0.8, -0.6, WHITE), (0.8, 0.6, WHITE), (0.001, 1, 
 for i in range(16):
     m = T(*[r_.gauss(0, 0.95) for _ in range(3)])
     if i % 3:
-        st.put("drop", m @ S(r_.uniform(0.05, 0.13)), "drift drops", (0.75, 0.9, 1.05), i % 2 == 1)
+        st.put("drop", m @ S(r_.uniform(0.05, 0.13)), "drift drops", (0.75, 0.9, 1.05), True)
     else:
         block(
             st,
@@ -225,6 +225,6 @@ for i in range(16):
             (r_.uniform(0.2, 0.5), r_.uniform(0.15, 0.35), 0.03),
             CH,
             "drift drops",
-            i % 2 == 1,
+            True,
         )
 st.bake(ao=0.5, wear=0.6, grime=0.5).save()

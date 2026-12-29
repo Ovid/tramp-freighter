@@ -183,14 +183,15 @@ HUTS = [
     (-7.4, -7.2, 0.85, -60),
 ]
 for i, (x, y, r, a) in enumerate(HUTS):
-    st.put("hut", T(x, y, 0) @ RZ(a) @ S(r), tint=(r_.uniform(1.0, 1.25),) * 3, small=i > 4)
-    bank(st, x, y, r, 0.16, "#756e60")
+    far = i == 2
+    st.put("hut", T(x, y, 0) @ RZ(a) @ S(r), tint=(r_.uniform(1.0, 1.25),) * 3, small=far)
+    bank(st, x, y, r, 0.16, "#756e60", small=far)
     for e in (-48, 42):
         st.strip(
             T(x, y, 0.36 * r) @ RZ(a + e) @ T(0.955 * r, 0, 0) @ RY(-25),
             0.36 * r,
             0.22 * r,
-            small=i > 4,
+            small=far,
         )
 for i, j in ((0, 1), (1, 3), (3, 4), (1, 5)):
     tunnel(st, HUTS[i][:2], HUTS[j][:2], 0.32, hexc("#8d7750"))
@@ -203,6 +204,7 @@ for k in (-0.2, 0.2):
         Vector((X[3] + k, 0, H[3])) + u * (R + 0.2),
         0.04,
         STEEL,
+        small=True,
     )
 st.group(
     "drift lift",
@@ -213,7 +215,7 @@ st.group(
     start=0.18,
     back=True,
 )
-block(st, Matrix(), (0.55, 0.4, 0.6), OC, "drift lift")
-st.lamp(T(0, -0.24, 0.1) @ S(0.26, 0.1, 0.26), "drift lift", (1.9, 1.4, 0.6))
+block(st, Matrix(), (0.55, 0.4, 0.6), OC, "drift lift", small=True)
+st.lamp(T(0, -0.24, 0.1) @ S(0.26, 0.1, 0.26), "drift lift", (1.9, 1.4, 0.6), small=True)
 boulders(st, height, 44, 12, 40, lambda x, y: abs(x) > 14 or y > 5 or y < -15, r_)
 st.bake(ao=0.9, wear=0.45, wear_col=(0.46, 0.43, 0.36), grime=0.45, quality=74).save()

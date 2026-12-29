@@ -196,6 +196,6 @@ for i in range(9):
         @ RZ(r_.uniform(0, 360))
         @ S(r_.uniform(0.14, 0.36)),
         "drift chips",
-        small=i % 2 == 1,
+        small=True,
     )
 st.bake(ao=0.45, wear=0.45, grime=0.45).save()

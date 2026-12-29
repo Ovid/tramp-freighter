@@ -110,7 +110,7 @@ for k, (R, z0, z1) in enumerate(SIZE):
             (0.07, min(R * 0.15, r_.uniform(0.5, 1.2)), r_.uniform(0.4, 1.0)),
             vary(c, 0.1, r_),
             W,
-            k % 2 == 1,
+            k == 0,
         )
 bk = st.part("back", "dark", texel=2.2)  # the broad, dark back
 bk.lathe(

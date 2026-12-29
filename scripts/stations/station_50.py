@@ -235,5 +235,5 @@ for i, (a, r, s) in enumerate(
         0.24 * s,
         small=i > 1,
     )
-boulders(st, hgt, 50, 21.5, 60, lambda x, y: True, r_, 0.55)
+boulders(st, hgt, 50, 21.5, 60, lambda x, y: True, r_, 0.55, every=1)
 st.bake(ao=1.4, wear=0.35, wear_col=(0.46, 0.40, 0.32), grime=0.35, quality=74).save()

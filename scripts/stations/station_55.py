@@ -140,7 +140,7 @@ for i in range(17):
         @ RZ(r_.uniform(-25, 25))
         @ S(r_.uniform(0.8, 1.5), r_.uniform(0.7, 1.3), 1)
     )
-    st.put("scrap", m, tint=to(vary(r_.choice(SALVAGE), 0.15, r_)), small=i % 3 == 2)
+    st.put("scrap", m, tint=to(vary(r_.choice(SALVAGE), 0.15, r_)), small=True)
 tug(st.part("tug", texel=0.8), OLIVE)
 shuttle(st, T(0, 0, 10.55), "tug", 1.15)
 turret(st.part("turret", texel=0.7))

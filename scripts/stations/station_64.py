@@ -76,11 +76,11 @@ for a, b in zip(rs, rs[1:]):
         bottom=False,
     )
 for i in range(12):
-    st.put("back rib", RZ(30 * i + 7.5))
-for k, r in enumerate((6.2, 11.4, 16.55)):
+    st.put("back rib", RZ(30 * i + 7.5), small=True)
+for r in (6.2, 11.4, 16.55):
     for i in range(24):
         a, b = [RZ(15 * (i + e) + 7.5) @ Vector((r, 0, bowl(r) - 0.30)) for e in (0, 1)]
-        rod(st, a, b, 0.10, hexc("#55534c"), small=k == 0)
+        rod(st, a, b, 0.10, hexc("#55534c"), small=True)
 bo = st.part("boss", texel=1.2)
 bo.lathe(
     [

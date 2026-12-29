@@ -1164,8 +1164,8 @@ def plain(seed=3.0, flat=12, hills=5.6):
     return height
 
 
-def boulders(st, height, n, near, far, keep=lambda x, y: True, r=random, big=0.6):
-    """Loose rocks on the ground, wherever keep says there is room for one."""
+def boulders(st, height, n, near, far, keep=lambda x, y: True, r=random, big=0.6, every=2):
+    """Loose rocks on the ground, wherever keep says there is room for one. Step 5 drops one in every so many, and 1 drops them all."""
     if "rock" not in st.parts:
         boulder(st.part("rock", "rock", texel=0.4), r)
     while n:
@@ -1176,7 +1176,7 @@ def boulders(st, height, n, near, far, keep=lambda x, y: True, r=random, big=0.6
         if keep(x, y):
             m = T(x, y, height(x, y)) @ RZ(r.uniform(0, 360)) @ RX(r.uniform(-14, 14))
             st.put(
-                "rock", m @ S(s, s * r.uniform(0.6, 1.2), s * r.uniform(0.6, 1.1)), small=n % 2 == 0
+                "rock", m @ S(s, s * r.uniform(0.6, 1.2), s * r.uniform(0.6, 1.1)), small=n % every == 0
             )
 
 
@@ -1200,7 +1200,7 @@ def landing_pad(st, x, y, z=0.0, r=2.0, lamp=(1.8, 1.0, 0.35), n=6):
     for i in range(n):
         a = math.tau * (i + 0.5) / n
         q = Vector((x + r * 1.05 * math.cos(a), y + r * 1.05 * math.sin(a), z))
-        rod(st, q, q + Vector((0, 0, 0.3)), 0.03, STEEL, small=True)
+        rod(st, q, q + Vector((0, 0, 0.3)), 0.03, STEEL)
         st.lamp(Matrix.Translation(q + Vector((0, 0, 0.34))) @ S(0.10), tint=lamp)
 
 

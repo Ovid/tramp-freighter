@@ -46,7 +46,7 @@ The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` 
 | `companion`               | A second star, or a list of them: `[azimuth, height, color, size]`          | the double stars                   |
 | `air`                     | A sky instead of stars, with haze and two layers of cloud                   | 57                                 |
 | `nocast`                  | Parts that cast no shadow, which saves triangles                            | several                            |
-| `keep=True` on a pool     | Step 5 leaves this pool of light on                                         | 50                                 |
+| `keep=True` on a pool     | Step 5 leaves this pool of light on                                         | 50, 78                             |
 
 ### Traps
 
@@ -180,6 +180,14 @@ These hold for many stations:
 | 76                 | The spinning part is about 60 m deep, not 20                                                                        | Cabins 20 m across could hardly be seen, and they are the thing to remember                           |
 | 78                 | The arch is one shape, not one rock placed several times                                                            | Its mouth has to open into a chamber, and one shape has no gaps between rocks                         |
 | 78, 82             | The camera turns 80 and 78 degrees each way, not 120, and never goes inside the cave at 78                          | It stands so far back, to fit the arch or the cliff in, that a wider turn would pass through the rock |
+
+### What step 5 leaves out
+
+Step 5 hides things that are marked `small`, and turns off pools of light. It does nothing else, so these requests on the pages are not met:
+
+- **Motion, changing light, and sky.** Nothing stops moving, fading, or flaring, and the dust band and the clouds stay. That covers 13, 45, 48, 49, 50, 53, 57, 63, 65, and 92.
+- **Parts that would need a plainer version.** Hiding them would leave a hole or loose ends: the small wheels' roof glass at 1, the tints in the roof glass at 15, the netting at 76, the back of the cave at 78, and the bare frames at 91.
+- **"The far half" of something that turns.** At 12 and 16 no half stays far away, so the seams at 12 and both window bands at 16 stay.
 
 ## The other 43: what I fixed, and what is still weak
 

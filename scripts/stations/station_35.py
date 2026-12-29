@@ -223,5 +223,5 @@ for x, y, s in ((-6.8, -6.8, 0.8), (-5.8, -6.9, 0.55), (-14.6, -3.4, 0.9), (0.6,
         small=True,
     )
 off = lambda x, y: abs(Vector((x - P0.x, y - P0.y, 0)).dot(SIDE)) > 2.4 or x < P0.x
-boulders(st, height, 60, 12, 46, lambda x, y: off(x, y) and not (-16 < x < 8 and -10 < y < 6), r_)
+boulders(st, height, 60, 12, 46, lambda x, y: off(x, y) and not (-16 < x < 8 and -10 < y < 6), r_, every=1)
 st.bake(ao=0.9, wear=0.45, wear_col=(0.5, 0.5, 0.46), grime=0.45, quality=74).save()

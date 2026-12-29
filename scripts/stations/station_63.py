@@ -110,7 +110,7 @@ for t in tris:
         q = q[::-1]
     if r_.random() < 0.8:
         gl.face([tuple(v) for v in q], FROST)
-st.put("pane")
+st.put("pane", small=True)
 # Hundreds of lanterns on the struts, pointing inward from every side. Half are out
 edges = sorted(sorted(e) for e in edges)
 for i in range(300):

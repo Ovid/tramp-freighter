@@ -231,7 +231,7 @@ for i, (x, y, an, s, c) in enumerate(CABINS):
 st.lamp(T(4.75, -0.95, height(4.9, 0.2) + 1.0) @ S(0.16), tint=(1.8, 1.0, 0.4))
 W0 = T(*CABINS[0][:2], height(4.9, 0.2) + 0.45) @ RZ(8)  # the one warm window
 st.lamp(W0 @ T(0.85, -0.97, 0.12) @ S(0.44, 0.05, 0.34), tint=(1.95, 1.25, 0.45))
-rod(st, (3.3, 0.4, TOP + 0.1), (4.0, 0.3, height(4.6, 0.3) + 0.6), 0.34, STONE)
+rod(st, (3.3, 0.4, TOP + 0.1), (4.0, 0.3, height(4.6, 0.3) + 0.6), 0.34, STONE, small=True)
 turret(st.part("turret", texel=0.8))
 st.put("turret", T(-6.2, 0.6, height(-6.2, 0.6) - 0.05) @ RZ(190) @ S(1.15))
 beacon_mast(st.part("aerial", "steel", texel=0.3), 1.6)

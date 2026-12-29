@@ -128,7 +128,7 @@ g = RZ(90) @ Vector((1.9 + U * 1.02 * 7.0, 2.65, 0))
 st.group("drift foil", 0, g, drift=10)
 fo = st.part("foil", "mirror", texel=0.6)
 ragged(fo, Matrix(), 0.9, 1.5, hexc("#cfc39a"), r_, teeth=5)
-st.put("foil", RZ(80) @ RX(20), "drift foil")
+st.put("foil", RZ(80) @ RX(20), "drift foil", small=True)
 # The tiny drum in the middle turns, with one short row of windows lit
 W = "drum"
 st.group(W, 2, (0, 0, 1.0))

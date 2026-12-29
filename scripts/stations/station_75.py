@@ -106,7 +106,7 @@ for g in (0, 180):
             )
         if k % 2 == 0:
             for s in (-1, 1):
-                st.lamp(stand(a + 3.8, 8.98, s * 0.78) @ S(0.12), W, (1.75, 0.92, 0.26), s > 0)
+                st.lamp(stand(a + 3.8, 8.98, s * 0.78) @ S(0.12), W, (1.75, 0.92, 0.26), True)
 sp = st.part("spoke", texel=1.5)
 spoke(sp, 0.95, 9.05, 0.42, 0.46, c=PL, trim=STEEL, rings=6, foot=2.0, flare=0.08)
 for i in range(2):

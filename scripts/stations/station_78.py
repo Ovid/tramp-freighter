@@ -47,7 +47,7 @@ st = Station(
     companion=[-72, 9, "#ff8a3a", 16],
     sun=[-92, 5],
     pools=[
-        dict(at=[-2.5, 2.4, -1.0], color="#ffa550", power=9, reach=11),
+        dict(at=[-2.5, 2.4, -1.0], color="#ffa550", power=9, reach=11, keep=True),
         dict(at=[7.5, 2.2, -5.0], color="#ffa550", power=6, reach=9),
     ],
     view=dict(
@@ -203,13 +203,13 @@ for x, y, a in ((-9.6, -2.4, -100), (11.8, -1.6, -75)):
     st.put("turret", T(x, y, 0.62) @ RZ(a) @ S(1.5))
 v = st.part("fading lamp", "grow", texel=0.4)
 v.box((0, 0, 0), (0.42, 0.42, 0.42), (1.0, 0.62, 0.22))
-rod(st, (-6.2, -1.2, 0), (-6.2, -1.2, 2.6), 0.06, STEEL)
-st.put("fading lamp", T(-6.2, -1.2, 2.75))
+rod(st, (-6.2, -1.2, 0), (-6.2, -1.2, 2.6), 0.06, STEEL, small=True)
+st.put("fading lamp", T(-6.2, -1.2, 2.75), small=True)
 beacon_mast(st.part("aerial", "steel", texel=0.3), 1.6)
 st.put("aerial", T(DX + 0.4, DY, 2.0) @ S(1.4, 1.4, 1.7), small=True)
 st.put("aerial", T(8.4, 4.6, 1.3) @ S(1.2, 1.2, 1.4), small=True)
 free = lambda x, y: (
     not (-9.5 < x < 11.5 and -8.5 < y < 8) and not (y > 3 and abs(x) > 17) and y < 18
 )
-boulders(st, height, 70, 8, 40, free, r_, 1.0)
+boulders(st, height, 70, 8, 40, free, r_, 1.0, every=1)
 st.bake(ao=1.2, wear=0.35, wear_col=(0.42, 0.38, 0.32), grime=0.5, quality=74).save()

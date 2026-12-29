@@ -196,5 +196,6 @@ boulders(
     lambda x, y: not (abs(x) < 13.5 and y > 5) and not (abs(x - PX) < 5 and abs(y - PY) < 5),
     r_,
     0.9,
+    every=1,
 )
 st.bake(ao=1.2, wear=0.4, wear_col=(0.46, 0.40, 0.30), grime=0.4, quality=74).save()
