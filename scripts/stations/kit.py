@@ -823,25 +823,27 @@ def dust_tile(n=1024, seed=9):
     return np.clip((0.80 + 0.07 * h)[..., None] * np.array([1.01, 1, 0.985]), 0.2, 1)
 
 
-def save_webp(px, name, q, folder=DATA):
-    """px is rows from the top, already in display values from 0 to 1."""
+def save_webp(px, name, q):
+    """px is rows from the top, already in display values from 0 to 1. Writes to TMP, and returns the path and the size."""
     ppm = os.path.join(TMP, name + ".ppm")
     a = np.clip(px * 255 + 0.5, 0, 255).astype(np.uint8)
     with open(ppm, "wb") as f:
         f.write(b"P6\n%d %d\n255\n" % (a.shape[1], a.shape[0]) + a.tobytes())
-    out = os.path.join(folder, name + ".webp")
+    out = os.path.join(TMP, name + ".webp")
     subprocess.run(
         [CWEBP, "-quiet", "-q", str(q), "-m", "6", "-sharp_yuv", ppm, "-o", out], check=True
     )
-    return os.path.getsize(out)
+    return out, os.path.getsize(out)
 
 
 def tiles():
     for name, fn in (("hull", hull_tile), ("rock", rock_tile), ("dust", dust_tile)):
         px = fn()
         q = 80
-        while (size := save_webp(px, "tile_" + name, q)) > 48000:
+        while (made := save_webp(px, "tile_" + name, q))[1] > 48000:
             q -= 4  # at most 48 KB each, as the guide asks
+        out, size = made
+        os.replace(out, os.path.join(DATA, os.path.basename(out)))
         print(f"TILE {name}: {size} bytes at quality {q}")
 
 
@@ -867,6 +869,7 @@ class Station:
 
     def put(s, part, m=None, group="still", tint=(1, 1, 1), small=False):
         """small marks clutter that step 5 of the guide's list drops."""
+        assert group in s.groups, f"{part}: there is no group called {group}"
         assert max(tint) * 128 < 255.5, (
             f"{part}: a tint of {max(tint)} is over 1.99, the most a byte can hold"
         )
@@ -1101,7 +1104,8 @@ class Station:
         bpy.ops.object.select_all(action="DESELECT")
         body.select_set(True)
         bpy.context.view_layer.objects.active = body
-        bpy.ops.object.bake(type="EMIT", margin=12)
+        done = bpy.ops.object.bake(type="EMIT", margin=12)
+        assert "FINISHED" in done, "the bake was stopped, so its texture is not finished"
         px = np.empty(big * big * 4, np.float32)
         img.pixels.foreach_get(px)
         px = px.reshape(big, big, 4)[::-1, :, :3]
@@ -1110,7 +1114,7 @@ class Station:
         px = np.where(px < 0.0031308, px * 12.92, 1.055 * np.maximum(px, 1e-6) ** (1 / 2.4) - 0.055)
         if ph:
             px[-ph:] = s.paint
-        s.tex = save_webp(px, f"station_{s.id}", quality)
+        s.tex = save_webp(px, f"station_{s.id}", quality)  # save() moves it into place
         # hand each part its own texture coordinates, in the part's own corner order
         rows = {}
         [
@@ -1122,20 +1126,20 @@ class Station:
         return s
 
     def covered(s):
-        """Prints how many window strips are mostly hidden by something close in front, such as the wall they sit on."""
+        """Prints how many window strips are mostly hidden: by something close in front, such as the wall they sit on, or by being inside something."""
         dg = bpy.context.evaluated_depsgraph_get()
         rows = s.rows.get("strip", [])
         bad = 0
         for m, g, *_ in rows:
             w = Matrix.Translation(s.groups[g]["at"]) @ m
             out, tall = w.to_3x3().col[0].normalized(), w.to_3x3().col[2].length
-            hits = [
-                bpy.context.scene.ray_cast(
-                    dg, w @ Vector((0, i / 10, j / 3)) + out * 1e-4, out, distance=tall * 0.6
-                )[0]
-                for i in range(-4, 5)
-                for j in (-1, 0, 1)
-            ]
+            hits = []
+            for i in range(-4, 5):
+                for j in (-1, 0, 1):
+                    p = w @ Vector((0, i / 10, j / 3)) + out * 1e-4
+                    hit, at, normal, *_ = bpy.context.scene.ray_cast(dg, p, out)
+                    # meeting the back of a face means that the ray began inside something
+                    hits.append(hit and ((at - p).length < tall * 0.6 or normal.dot(out) > 0))
             bad += sum(hits) > len(hits) / 2
         print(f"STATION {s.id}: {bad} of {len(rows)} window strips are mostly covered")
 
@@ -1227,10 +1231,15 @@ class Station:
             drawn += len(idx) // 3 * len(rows)
         j = json.dumps(head, separators=(",", ":")).encode()
         j += b" " * (-len(j) % 4)
-        f = os.path.join(DATA, f"station_{s.id}.bin")
-        open(f, "wb").write(struct.pack("<I", len(j)) + j + blob)
+        f = os.path.join(TMP, f"station_{s.id}.bin")
+        with open(f, "wb") as o:
+            o.write(struct.pack("<I", len(j)) + j + blob)
+        picture, size = s.tex
+        # both at the end, so that a failed build never leaves a new texture beside an old model
+        for made in (picture, f):
+            os.replace(made, os.path.join(DATA, os.path.basename(made)))
         print(
-            f"STATION {s.id}: model {os.path.getsize(f)} bytes, texture {s.tex} bytes, {stored} triangles stored, {drawn} placed, {sum(map(len, s.rows.values()))} copies of {len(s.parts)} parts"
+            f"STATION {s.id}: model {4 + len(j) + len(blob)} bytes, texture {size} bytes, {stored} triangles stored, {drawn} placed, {sum(map(len, s.rows.values()))} copies of {len(s.parts)} parts"
         )
         print(
             "  parts:",
