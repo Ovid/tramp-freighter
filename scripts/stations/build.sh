@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 BLENDER=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}
-JOBS=${JOBS:-5} # Blenders at once. Each bake wants a few cores and part of the GPU
+JOBS=${JOBS:-5} # Blenders at once. Each starts a thread for every core, so run() gives them the lowest priority, and other work goes first
 [[ $JOBS =~ ^[1-9][0-9]*$ ]] || { echo "JOBS must be a whole number above 0" >&2; exit 1; }
 # Before the old build is deleted. kit.py looks for cwebp in the same two places
 command -v "$BLENDER" >/dev/null || { echo "Blender is missing: set BLENDER to its path" >&2; exit 1; }
@@ -14,7 +14,7 @@ mkdir -p viewer/data build
 run() {
   local log="build/$1.log"
   shift
-  if ! "$BLENDER" -b --python-exit-code 1 -P "$@" > "$log" 2>&1; then
+  if ! nice -n 19 "$BLENDER" -b --python-exit-code 1 -P "$@" > "$log" 2>&1; then
     cat "$log"
     return 1
   fi
