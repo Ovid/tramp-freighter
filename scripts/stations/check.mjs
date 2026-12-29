@@ -2,7 +2,9 @@
 import { execFileSync } from 'node:child_process';
 import { get } from 'node:http';
 import { open, serve } from './cdp.mjs';
-import { SPIN as GUIDE, picked } from './ids.mjs';
+import { BUILT, SPIN as GUIDE, picked } from './ids.mjs';
+const IDS = picked(),
+  only = IDS !== BUILT; // some ids: skip what the viewer does alike for all of them
 const p = await open({
     width: 1500,
     height: 1010,
@@ -38,8 +40,7 @@ const sunTurns = (id, frame) =>
   }
   return seen;
 })()`);
-const only = process.argv.length > 2; // some ids: skip what the viewer does alike for all of them
-for (const id of picked().map(String)) {
+for (const id of IDS.map(String)) {
   console.log(`Station ${id}`);
   await set({ id });
   const angles = `(() => { const o = {}; viewer.scene.traverse((g) => { if (g.isGroup && g.name) o[g.name] = [g.rotation.y, g.children.map((c) => c.name)]; }); return o; })()`;

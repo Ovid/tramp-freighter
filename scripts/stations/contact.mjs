@@ -1,10 +1,10 @@
 /** @fileoverview One labelled sheet of the same picture for many stations, in id order. usage: node contact.mjs ROUND opening|black|phone|sun [id ...] */
 import { execFileSync } from 'node:child_process';
-import { LIST, picked } from './ids.mjs';
+import { BUILT, LIST, picked } from './ids.mjs';
 const [round, name] = process.argv.slice(2),
   dir = `${import.meta.dirname}/shots/${round}`,
   ids = picked(2),
-  out = `${dir}/all-${name}${process.argv.length > 4 ? `-${ids.join('-').slice(0, 60)}` : ''}.png`;
+  out = `${dir}/all-${name}${ids !== BUILT ? `-${ids.join('-').slice(0, 60)}` : ''}.png`;
 execFileSync('magick', [
   'montage',
   '-font',

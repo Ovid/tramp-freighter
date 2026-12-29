@@ -14,9 +14,14 @@ export const LIST = JSON.parse(
 export const BUILT = LIST.map((s) => s.id).filter((id) =>
   readdirSync(`${D}/viewer/data`).includes(`station_${id}.bin`)
 );
-/** The ids named on the command line after the first `skip` words, or every built one. */
+/** The ids named on the command line after the first `skip` words, or BUILT itself if there are none. */
 export const picked = (skip = 0) => {
-  const some = process.argv.slice(2 + skip).filter((a) => /^\d+$/.test(a));
+  const some = process.argv.slice(2 + skip).filter((a) => !a.startsWith('--'));
+  for (const a of some)
+    if (!LIST.some((s) => String(s.id) === a))
+      throw new Error(
+        `"${a}" is not a station id. Put a space between ids: 12 14`
+      );
   return some.length ? some.map(Number) : BUILT;
 };
 /** Turns a minute, by id. */
