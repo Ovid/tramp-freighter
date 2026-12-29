@@ -45,7 +45,7 @@ st = Station(
     companion=[86, 5.5, "#ff9a4a", 17],
     sun=[54, 4],
     view=dict(
-        desktop=dict(hang=0, lean=0, roll=0, el=4, target=[0.5, 5.2, 0], fill=0.47, cy=0.51),
+        desktop=dict(hang=0, lean=0, roll=0, el=5, target=[0.5, 5.2, 0], fill=0.47, cy=0.51),
         phone=dict(hang=0, lean=0, roll=0, el=3, target=[0.5, 5.2, 0], fill=0.36, cy=0.50),
     ),
 )

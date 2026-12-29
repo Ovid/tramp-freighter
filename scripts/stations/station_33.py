@@ -163,6 +163,12 @@ for i in range(8):
         (0.8, 0.16, 0.03),
     )
 st.put("cut", HULL, tint=(1.9, 1.6, 1.4))
+sp = random.Random(33)  # its own, so that nothing after it moves
+for i in range(9):  # sparks fly straight in a vacuum
+    p = HULL @ (Vector(a_[i % 8]).lerp(Vector(a_[(i + 1) % 8]), sp.random()))
+    d = HULL.to_3x3() @ Vector((sp.gauss(0, 0.6), -1, sp.gauss(0, 0.6))).normalized()
+    spark = aim(p + d * sp.uniform(0.15, 0.6), p + d * sp.uniform(0.9, 1.6))
+    st.lamp(spark @ T(0, 0, 0.5) @ S(0.045, 0.045, 1), tint=(1.95, 1.1, 0.35), small=True)
 # Clamps on the inside of the horseshoe
 for a, y in ((75, 0.4), (128, -0.4), (180, 0.6), (232, -0.4), (285, 0.4)):
     root = at(a, R - 0.4, y * 0.8)

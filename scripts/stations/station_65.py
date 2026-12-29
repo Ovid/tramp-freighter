@@ -175,7 +175,7 @@ d.lathe(
 )
 st.put("dock")
 tug(st.part("tug", texel=0.8), RUST)
-shuttle(st, T(-0.1, 0, F + 1.75), "tug", 1.3, small=True)
+shuttle(st, T(-0.1, 0, F + 1.75), "tug", 1.5, small=True)
 turret(st.part("turret", texel=0.7))
 st.put("turret", RZ(150) @ T(0.95, 0, F + 1.5) @ RY(90) @ RZ(90) @ S(0.75))
 st.lamp(RZ(40) @ T(0.78, 0, F + 1.92) @ S(0.17), tint=BLUE_LAMP)

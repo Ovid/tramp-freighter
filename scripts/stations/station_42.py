@@ -139,7 +139,7 @@ c = st.part("dock back", texel=0.7)
 round_dock(c, 0.8, 0.7, 14, OC)
 st.put("dock back", RX(180) @ T(0, 0, 7.5))
 boat(st.part("boat", texel=1.0), hexc("#c0a878"), OC)
-shuttle(st, T(0, 0, 9.85), "boat", 2.2, small=True)
+shuttle(st, T(0, 0, 9.85), "boat", 3.0, small=True)
 for i in range(4):
     st.lamp(RZ(90 * i + 45) @ T(1.07, 0, 9.92) @ S(0.15), tint=(1.6, 1.75, 1.0))
 st.bake(ao=0.3, wear=0.4, grime=0.3).save()
