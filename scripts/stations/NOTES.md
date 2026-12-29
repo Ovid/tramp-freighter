@@ -30,7 +30,7 @@ The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` 
 5. Lit windows are `st.strip`, never modeled panes. Lamps are `st.lamp`.
 6. Mark small clutter `small=True`, so that step 5 of the dropped effects removes it.
 7. Finish with `st.bake(...).save()`.
-8. Add the id to `build.sh`, `measure.mjs`, `check.mjs`, `shots.mjs`, `switches.mjs`, and `sheet.mjs`, to the menu in `viewer/index.html`, and to `PEOPLE` in `viewer/app.js`. Give `check.mjs` its spin rate, and `switches.mjs` its sun angle. Its painting and portrait come from `public/portraits/`.
+8. Add the id to `build.sh`, `measure.mjs`, `check.mjs`, `shots.mjs`, `switches.mjs`, and `sheet.mjs`, to the menu in `viewer/index.html`, and to `PEOPLE` in `viewer/app.js`. Give `check.mjs` its spin rate in `SPIN`, and `switches.mjs` its sun angle. Its painting and portrait come from `public/portraits/`.
 9. Run `one.sh`, look at all five pictures at full size, fix, and repeat.
 
 For the other 43, step 8 should become one list that every script reads. With four stations it wasn't worth it.

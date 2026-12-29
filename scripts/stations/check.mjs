@@ -18,6 +18,12 @@ const set = (o) =>
   p.ev(
     `viewer.set(${JSON.stringify({ frame: 'desktop', t: 0, ...o })}).then(() => 1)`
   );
+// Turns a minute, by station and then by group. A group that isn't listed must stand still
+const SPIN = {
+  0: { wheel: 1 },
+  7: { left: 0.473, right: -0.473 },
+  32: { drum: 2 },
+};
 for (const id of ['0', '7', '32', '5']) {
   console.log(`Station ${id}`);
   await set({ id });
@@ -27,7 +33,7 @@ for (const id of ['0', '7', '32', '5']) {
   const b = await p.ev(angles);
   for (const [n, [r, kids]] of Object.entries(b)) {
     const turn = ((r - a[n][0]) / (2 * Math.PI)) * 2;
-    const want = { wheel: 1, left: 0.473, right: -0.473, drum: 2 }[n] ?? 0;
+    const want = SPIN[id]?.[n] ?? 0;
     if (n !== 'dish')
       say(
         Math.abs(turn - want) < 1e-6,

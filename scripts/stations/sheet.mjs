@@ -36,7 +36,7 @@ execFileSync('magick', [
   'montage',
   ...args,
   '-tile',
-  '6x2',
+  '6x',
   '-resize',
   '640x640',
   '-geometry',
