@@ -11,7 +11,7 @@ st = Station(
     65,
     name="BD+20 2465",
     unit_m=20,
-    **{**OUTER, "dark": 0.6},
+    **OUTER,
     pitch=[0.14, 0.17],
     bay=5,
     tile=6,
@@ -130,11 +130,8 @@ tints = [(1, 1, 1), (0.86, 0.90, 0.92), (1.10, 1.0, 0.9), (0.92, 0.92, 0.86), (1
 for i in range(12):
     st.put("shield", FACE @ RZ(30 * i), tint=tints[(i * 7) % 5])
     st.put("lip", FACE @ RZ(30 * i))
-s = sun_dir(st)
-# On the side where the star stands, the rim is brightest
-camera_side = Vector((math.sin(math.radians(15)), 0.1, 0))
 for i in range(12):
-    st.put("bright rim", FACE @ RZ(30 * i), tint=(1.0,) * 3)
+    st.put("bright rim", FACE @ RZ(30 * i))
 for i in range(6):
     truss(
         st,
@@ -178,7 +175,7 @@ d.lathe(
 )
 st.put("dock")
 tug(st.part("tug", texel=0.8), RUST)
-shuttle(st, T(-0.1, 0, F + 1.75), "tug", 1.3)
+shuttle(st, T(-0.1, 0, F + 1.75), "tug", 1.3, small=True)
 turret(st.part("turret", texel=0.7))
 st.put("turret", RZ(150) @ T(0.95, 0, F + 1.5) @ RY(90) @ RZ(90) @ S(0.75))
 st.lamp(RZ(40) @ T(0.78, 0, F + 1.92) @ S(0.17), tint=BLUE_LAMP)

@@ -112,6 +112,7 @@ for a in range(4):
             small=True,
         )
     st.lamp(m @ T(2.0 + U * 1.02 * ARM, 0, 0) @ S(0.20), tint=RED_LAMP)
+rod(st, (0, 0, -0.7), (0, 0, -2.2), 0.20, STEEL)  # the mast behind, for the rear wires
 for a in range(4):  # guy wires hold the arms flat
     for s in (-1, 1):
         rod(
@@ -188,8 +189,8 @@ for a in range(4):
     ax.box((0.9, 0, -0.15), (0.9, 0.5, 0.45), GRAY, RZ(90 * a))
 st.put("axle")
 tug(st.part("tug", texel=0.6), OLIVE)
-shuttle(st, T(0, 0, 2.28), "tug", 0.8)
+shuttle(st, T(0, 0, 2.28), "tug", 0.8, small=True)
 turret(st.part("turret", texel=0.6))
-st.put("turret", RZ(215) @ T(0.48, 0, 2.1) @ RY(90) @ S(0.42))
+st.put("turret", RZ(215) @ T(0.48, 0, 2.1) @ RY(90) @ RZ(180) @ S(0.42))
 st.lamp(RZ(35) @ T(0.45, 0, 2.35) @ S(0.13), tint=BLUE_LAMP)
 st.bake(ao=0.35, wear=0.45, grime=0.5).save()

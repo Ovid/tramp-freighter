@@ -110,7 +110,7 @@ for i in range(18):
 for _ in range(26):  # scale, scorch, and plates
     k = r_.random()
     a = 10 * r_.randrange(36)
-    r, z = 10.1 - 0.32 * k * 2, -1.6 + 1.5 * k
+    r, z = 10.1 - 0.2 * k, -1.6 + 1.5 * k
     block(
         st,
         RZ(a) @ T(r * math.cos(math.radians(5)) - 0.02, 0, z) @ RY(-8),
@@ -177,7 +177,7 @@ d.lathe(
 )
 st.put("dock")
 barge(st.part("barge", texel=1.0))
-shuttle(st, T(0, 0, 9.0), "barge", 3.4)
+shuttle(st, T(0, 0, 9.0), "barge", 3.4, small=True)
 for i in range(4):
     st.lamp(RZ(90 * i + 45) @ T(1.8, 0, 9.13) @ S(0.22), tint=(1.95, 0.85, 0.22))
     st.strip(RZ(90 * i + 45) @ T(1.505, 0, 7.2), 0.9, 0.22)

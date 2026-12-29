@@ -34,12 +34,10 @@ st = Station(
         "lander",
         "strip",
         "bench",
-        "bay",
         "shaft",
         "block",
-        "wall block",
     ],
-    nocast=["ground", "pad", "bench", "rib", "pane", "bay", "rod", "rock"],
+    nocast=["ground", "pad", "bench", "rib", "pane", "rod", "rock"],
     mats=dict(
         rock=dict(scale=3.2, relief=0.05, tileMix=0.7),
         grow=dict(emit=0.40, tileMix=0.45),
@@ -121,6 +119,7 @@ bn.loft(
     (SHADE, OCR, SHADE, SHADE)[1],
 )
 BAY = 2.45
+lo, hi = Vector((7.4, 8.2, -15.6)), Vector((12.0, 24.4, 2.4))  # the two ends of the lift shaft
 for k in range(7):
     z = -1.9 - 2.18 * k
     y = R0 + (R1 - R0) * (1 + z / DEEP) - 0.6
@@ -139,14 +138,13 @@ for k in range(7):
     st.put("end wall", T(x0 + L + 0.04, y, z))
     st.put("end wall", T(x0 - 0.04, y, z) @ RZ(180))
     # A covered way from each step to the lift
-    xs = 7.4 + 4.6 * (z + 15.6) / 18.0
-    if xs > x0 + L + 0.3:
-        block(
-            st, T((x0 + L + xs) / 2, y - 0.3, z + 0.42), (xs - x0 - L, 0.75, 0.85), hexc("#8f7a50")
-        )
+    a = Vector((x0 + L, y - 0.3, z + 0.42))
+    d = lo.lerp(hi, (a.z - lo.z) / (hi.z - lo.z)) - a
+    if d.x > 0.3:
+        turn = RZ(math.degrees(math.atan2(d.y, d.x)))
+        block(st, Matrix.Translation(a + d / 2) @ turn, (d.length, 0.75, 0.85), hexc("#8f7a50"))
     st.lamp(T(x0 + L + 0.35, y - 0.3, z + 1.05) @ S(0.16), tint=(1.8, 1.3, 0.5))
 # The enclosed lift shaft climbs beside them, to the rim
-lo, hi = Vector((7.4, 8.2, -15.6)), Vector((12.0, 24.4, 2.4))
 sh = st.part("shaft", texel=1.2)
 sh.loft([chamfer(1.05, 1.05, z, 0.2) for z in (0, 1)], lambda i, j: (hexc("#a08552"), STEEL)[j % 2])
 sh.loft([chamfer(1.25, 1.25, z, 0.2) for z in (0.0, 0.08)], OX, caps=(True, True))

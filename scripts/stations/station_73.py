@@ -32,7 +32,6 @@ st = Station(
         "strip",
         "pod",
         "turret",
-        "block",
         "stake",
         "aerial",
     ],
@@ -203,7 +202,7 @@ for s in (-1, 1):  # props and a tape-and-wire repair where the tubes meet
         STEEL,
         D,
     )
-    rod(st, q - a * 0.9 + Vector((0, 0, 0.9)), q + b2 * 2.2 + Vector((0, 0, 0.72)), 0.035, STEEL, D)
+rod(st, q - a * 0.9 + Vector((0, 0, 0.9)), q + b2 * 2.2 + Vector((0, 0, 0.72)), 0.035, STEEL, D)
 fs = st.part("finder", texel=0.8)
 fs.cyl(0.16, 0.16, -0.9, 0.9, 7, OLIVE)
 st.put("finder", facing(piv + a * 0.8 + Vector((0, 0, 1.25)), a), D)
