@@ -23,6 +23,15 @@ const set = (o) =>
   p.ev(
     `viewer.set(${JSON.stringify({ frame: 'desktop', t: 0, calm: false, shadow: 'live', ...o })}).then(() => 1)`
   );
+const size = async (width, height) => {
+  await p.send('Emulation.setDeviceMetricsOverride', {
+    width,
+    height,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await p.wait(200); // the viewer fits itself to the window when it hears of the change
+};
 // Groups that turn at another rate than the style guide's table gives. Every other one turns at the table's rate or stands still, and STILL ones must
 const SPIN = { 1: { near: -1.7, far: -1.7 }, 7: { right: -0.473 } },
   STILL = /^(still|ship|dish|drift)/;
@@ -114,37 +123,57 @@ for (const id of IDS.map(String)) {
       `${frame}: the sun is in view and unhidden at ${seen.length} of 72 sideways turns: ${seen.join(', ') || 'none'}`
     );
   }
-  // On a moon, dragging as far as it goes must not take the camera under the ground, or so close to something that the near plane slices it
+  // On a moon, dragging as far as it goes must not take the camera under the ground, or so close to something that the near plane slices it.
+  // A tall window shows the most ground, and one any narrower than this gets the phone frame
   if (await p.ev('!!viewer.st.ground'))
-    for (const frame of ['desktop', 'phone']) {
+    for (const [frame, width, height] of [
+      ['desktop', 1500, 1010],
+      ['desktop', 770, 1600],
+      ['phone', 1500, 1010],
+    ]) {
+      await size(width, height);
       await set({ id, frame });
-      const [under, sliced] = await p.ev(`(async () => {
-        const T = await import('three'), { orbit, camera, scene } = viewer, at = orbit.target, far = camera.position.distanceTo(at), start = orbit.getPolarAngle(), ray = new T.Raycaster(), up = new T.Vector3(0, 1, 0), corners = [], under = [], sliced = {};
+      const [under, cut, sliced] = await p.ev(`(async () => {
+        const T = await import('three'), { orbit, camera, scene } = viewer, at = orbit.target, far = camera.position.distanceTo(at), start = orbit.getPolarAngle(), was = camera.position.clone(), ray = new T.Raycaster(), up = new T.Vector3(0, 1, 0), faces = [], under = [], cut = [], sliced = {};
         scene.updateMatrixWorld();
         const ground = scene.getObjectByName('ground'), M = new T.Matrix4(), v = new T.Vector3();
         scene.traverse((m) => {
           if (!m.isInstancedMesh || m.name === 'ground' || m.material.transparent) return;
-          const q = m.geometry.attributes.position;
-          for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); M.premultiply(m.matrixWorld); for (let k = 0; k < q.count; k++) corners.push([v.fromBufferAttribute(q, k).applyMatrix4(M).clone(), m.name]); }
+          const q = m.geometry.attributes.position; // three corners to a face
+          for (let i = 0; i < m.count; i++) {
+            m.getMatrixAt(i, M); M.premultiply(m.matrixWorld);
+            const at = Array.from({ length: q.count }, (_, k) => new T.Vector3().fromBufferAttribute(q, k).applyMatrix4(M));
+            for (let k = 0; k < at.length; k += 3) faces.push([new T.Triangle(at[k], at[k + 1], at[k + 2]), m.name]);
+          }
         });
         const side = ground.material.side; ground.material.side = T.DoubleSide;
-        for (let turn = -180; turn < 180; turn += 5) {
+        const ends = [orbit.minAzimuthAngle, orbit.maxAzimuthAngle].filter(Number.isFinite).map((a) => a * 180 / Math.PI);
+        for (const turn of new Set([...ends, ...Array.from({ length: 72 }, (_, i) => i * 5 - 180)])) {
           const a = turn * Math.PI / 180;
-          if (a < orbit.minAzimuthAngle || a > orbit.maxAzimuthAngle) continue;
+          if (a < orbit.minAzimuthAngle - 1e-9 || a > orbit.maxAzimuthAngle + 1e-9) continue;
           for (const tip of new Set([orbit.minPolarAngle, start, orbit.maxPolarAngle])) {
-            const eye = new T.Vector3().setFromSphericalCoords(far, tip, a).add(at), where = turn + '/' + Math.round(tip * 180 / Math.PI);
-            ray.set(eye, up);
+            const eye = new T.Vector3().setFromSphericalCoords(far, tip, a).add(at), where = Math.round(turn) + '/' + Math.round(tip * 180 / Math.PI);
+            ray.set(eye, up); ray.far = Infinity;
             if (ray.intersectObject(ground).length) under.push(where);
-            for (const [q, n] of corners) if (q.distanceToSquared(eye) < camera.near ** 2) { (sliced[n] ??= new Set()).add(where); }
+            for (const [f, n] of faces) if (f.closestPointToPoint(eye, v).distanceToSquared(eye) < camera.near ** 2) (sliced[n] ??= new Set()).add(where);
+            // Ground between the camera and the bottom edge of its near plane isn't drawn, and leaves stars there
+            camera.position.copy(eye); camera.lookAt(at); camera.updateMatrixWorld();
+            for (let x = -1; x <= 1; x += .1) {
+              v.set(x, -1, -1).unproject(camera).sub(eye);
+              ray.far = v.length(); ray.set(eye, v.normalize());
+              if (ray.intersectObject(ground).length) { cut.push(where); break; }
+            }
           }
         }
         ground.material.side = side;
-        return [under, Object.entries(sliced).map(([n, w]) => n + ' at ' + [...w].slice(0, 4).join(' '))];
+        camera.position.copy(was); orbit.update();
+        return [under, cut, Object.entries(sliced).map(([n, w]) => n + ' at ' + [...w].slice(0, 4).join(' '))];
       })()`);
       say(
-        !under.length && !sliced.length,
-        `${frame}: at every turn/tilt that dragging reaches, the camera is above the ground (${under.slice(0, 4).join(' ') || 'yes'}) and clear of everything (${sliced.join(', ') || 'yes'})`
+        !under.length && !cut.length && !sliced.length,
+        `${frame}, ${width}x${height}: at every fifth turn and at the ends, at the lowest, first, and highest tilt, the camera is above the ground (${under.slice(0, 4).join(' ') || 'yes'}), sees no hole in it (${cut.slice(0, 4).join(' ') || 'yes'}), and is clear of everything (${sliced.join(', ') || 'yes'})`
       );
+      await size(1500, 1010);
     }
   // One strip, four rooms long and one storey tall, drawn straight on with every lamp lit
   const panes = await p.ev(`(async () => {
