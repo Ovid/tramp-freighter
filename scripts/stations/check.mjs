@@ -46,6 +46,22 @@ for (const id of ['0', '7', '32', '5']) {
         ['rock', 'frame', 'port'].every((n) => b.still[1].includes(n)),
       'the window turns with the drum, and the rock and the dock do not'
     );
+  if (id === '7') {
+    const [ships, speeds, pops, pulses] = await p.ev(`(async () => {
+      const at = async (t) => { await viewer.set({ id: '7', t }); const o = []; viewer.scene.traverse((g) => { if (/^ship \\d+$/.test(g.name)) o.push([g.position.clone(), g.scale.x, !!viewer.scene.getObjectByName(g.name + ' beacon')?.position.equals(g.position)]); }); return o; };
+      let was = await at(0), pops = 0; const first = was, far = await at(1);
+      for (let t = 1; t < 300; t += 1) { const now = await at(t); now.forEach(([q, k], i) => { if (q.distanceTo(was[i][0]) > 1 && Math.max(k, was[i][1]) > .2) pops++; }); was = now; }
+      return [first.length, new Set(first.map(([q], i) => q.distanceTo(far[i][0]).toFixed(4))).size, pops, first.every((s) => s[2])];
+    })()`);
+    say(
+      ships > 0 && ships <= 5 && speeds === ships && pulses,
+      `${ships} ships in sight, at ${speeds} speeds, each with a beacon`
+    );
+    say(
+      ships > 0 && pops === 0,
+      'ships fade in and out, and never jump while in sight'
+    );
+  }
   // One strip, four rooms long and one storey tall, drawn straight on with every lamp lit
   const [middle, edge] = await p.ev(`(async () => {
     const T = await import('three'), r = viewer.renderer;

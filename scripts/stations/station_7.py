@@ -173,8 +173,21 @@ for end in (1, -1):
 for x in (-GAP, GAP):
     for i in range(8):
         st.lamp(T(x, 0, L + 1.32) @ RZ(45 * i) @ T(0.50, 0, 0) @ S(0.045), tint=(1.9, 1.15, 0.36))
-st.group("traffic", 0, slide=[0, -1.1, 0], period=40)
-for x in (-GAP, GAP):
-    for i in range(5):
-        st.lamp(T(x, 0, L + 2.4 + 1.1 * i) @ S(0.045), "traffic", (1.0, 0.96, 0.86), True)
+# Visiting ships, each on its own path and at its own speed. Evenly spaced points in a straight line looked like lamps on a mast.
+# axle, how far off it the ship starts (x, y, z), seconds to reach the port, share of the way there at the start, size, brightness
+for i, (x, off, period, start, size, glow) in enumerate(
+    (
+        (-GAP, (-0.9, 0.5, 6.6), 97, 0.68, 0.045, 1.0),
+        (-GAP, (0.7, -0.4, 5.2), 131, 0.27, 0.034, 0.7),
+        (-GAP, (-0.3, -1.1, 6.0), 113, 0.12, 0.040, 0.85),
+        (GAP, (0.8, 0.9, 6.4), 109, 0.45, 0.043, 0.95),
+        (GAP, (-0.5, -0.7, 5.6), 149, 0.80, 0.032, 0.65),
+    )
+):
+    away = dict(at=(x + off[0], off[1], L + 1.5 + off[2]), period=period, start=start)
+    away["slide"] = [-off[0], -off[2], off[1]]  # in the viewer's axes, where Y is up
+    st.group(f"ship {i}", 0, **away)
+    st.group(f"ship {i} beacon", 0, **away)
+    st.lamp(S(size), f"ship {i}", tuple(glow * c for c in (1.0, 0.96, 0.86)), True)
+    st.lamp(T(0.05, 0, 0.03) @ S(0.022), f"ship {i} beacon", (1.9, 0.16, 0.1), True)
 st.bake(ao=0.5, wear=0.35, wear_col=(0.32, 0.31, 0.28), grime=0.3).save()

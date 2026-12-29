@@ -492,6 +492,7 @@ async function load(id) {
         at: d.at,
         slide: new V3().fromArray(d.slide),
         period: d.period,
+        start: d.start ?? 0,
       };
     r.add(g);
   });
@@ -600,7 +601,10 @@ async function load(id) {
       if (k > 127) small.push(m);
       if (pulse) {
         m.material = mat.clone();
-        beacons.push(m.material);
+        beacons.push([
+          m.material,
+          (s.groups[k & 127].start ?? 0) * 2 * Math.PI,
+        ]);
       }
       gs[k & 127].add(m);
     }
@@ -757,13 +761,18 @@ let shadowsDirty = true,
 function pose() {
   for (const g of groups) {
     g.rotation.y = (g.phase ?? 0) * DEG + (g.rpm * time * Math.PI) / 30;
-    if (g.userData.slide)
-      g.position
-        .fromArray(g.userData.at)
-        .addScaledVector(g.userData.slide, (time / g.userData.period) % 1);
+    if (g.userData.slide) {
+      const { at, slide, period, start } = g.userData,
+        way = (time / period + start) % 1;
+      g.position.fromArray(at).addScaledVector(slide, way);
+      // it grows from nothing and shrinks away again, so that starting over never shows
+      g.scale.setScalar(Math.max(0.001, Math.min(1, 12 * way, 12 * (1 - way))));
+    }
   }
-  const on = opt.calm ? 1 : 0.55 + 0.45 * Math.cos((time * Math.PI) / 1.6);
-  for (const m of beaconMats) m.color.setScalar(on);
+  for (const [m, late] of beaconMats)
+    m.color.setScalar(
+      opt.calm ? 1 : 0.55 + 0.45 * Math.cos((time * Math.PI) / 1.6 + late)
+    );
   signTime.value = opt.calm ? 0 : time / 5;
   sunMat.uniforms.time.value = opt.calm ? 0 : time;
   if (st?.sway && root)
