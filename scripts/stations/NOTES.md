@@ -190,6 +190,9 @@ Step 5 hides things that are marked `small`, and turns off pools of light. It do
 
 - **Motion, changing light, and sky.** Nothing stops moving, fading, or flaring, and the dust band and the clouds stay. That covers 13, 45, 48, 49, 50, 53, 57, 63, 65, and 92.
 - **Parts that would need a plainer version.** Hiding them would leave a hole or loose ends: the small wheels' roof glass at 1, the tints in the roof glass at 15, the netting at 76, the back of the cave at 78, and the bare frames at 91.
+- **Detail that is part of a larger shape, or painted on it.** Only a second version of the shape could lose it: the seams on the mirror's back at 15, the lane lines at 16, the glints at 27, the plates over the cockpits at 46, the raised edges of the patches at 52, the facets on the rock's far end at 55, and the plates on the shield's back at 65.
+- **Bracing inside a girder or a derrick.** A girder is copies of one bay, with its bracing in it, so the bracing stays at 4, 23, and 53.
+- **The court's reflection at 31.** As with the glass at 32, it is a few shader steps, so dropping it saves nothing worth having.
 - **"The far half" of something that turns.** At 12 and 16 no half stays far away, so the seams at 12 and both window bands at 16 stay.
 
 ## The other 43: what I fixed, and what is still weak
@@ -198,7 +201,7 @@ I looked at the opening, sun, phone, and black pictures of each. "Weak" is blank
 
 | Station | Fixed                                                                  | Still weak                                                             |
 | ------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 1       | Wheels moved apart and turned more side-on, triangles cut              | Its download is 0.7 KB under the limit                                 |
+| 1       | Wheels moved apart and turned more side-on, triangles cut              | Its download is less than 1 KB under the limit                         |
 | 4       | Smaller window panes, phone frame                                      | The dock covers one module in the black shape                          |
 | 6       | Closer view, thinner jet, brighter brass                               |                                                                        |
 | 9       | Bigger, brighter pods                                                  |                                                                        |
@@ -214,7 +217,7 @@ I looked at the opening, sun, phone, and black pictures of each. "Weak" is blank
 | 31      | Less glow, ball clear of the drum                                      | On the phone the ball stands in front of the glass, and is hard to see |
 | 33      | Hull shape, warm light in the cabins, phone frame                      |                                                                        |
 | 34      | Vault door turned to us, lighter, triangles cut                        |                                                                        |
-| 35      | Rail climbs past the horizon, hoops the right way up, triangles cut |                                                                        |
+| 35      | Rail climbs past the horizon, hoops the right way up, triangles cut    |                                                                        |
 | 36      | Decks stepped, darker plate                                            |                                                                        |
 | 39      | Lander moved off the row, flicker, triangles cut                       |                                                                        |
 | 42      | Softer pink, phone frame                                               |                                                                        |
