@@ -70,7 +70,7 @@ def hills(x, y):
 
 def height(x, y):
     """The hill, leveled round the landing pad, or the slope would bury its edge."""
-    t = min(1, max(0, (math.hypot(x - LX, y - LY) - 4) / 3))
+    t = min(1, max(0, (math.hypot(x - LX, y - LY) - 4) / 1.5))
     return hills(LX, LY) * (1 - t) + hills(x, y) * t
 
 
@@ -232,8 +232,8 @@ for i, (x, y, an, s, c) in enumerate(CABINS):
     bk = st.part("bank", "dust", texel=1.0) if i == 0 else None
     if bk:
         bk.plain = "scaled"  # or the first one's shadows would show on every copy
-        bk.lathe([(1.30, -0.75, MID), (1.10, 0.0, MID), (0.72, 0.34, MID)], 12)
-    st.put("bank", T(x, y, z - 0.25) @ RZ(an) @ S(2.0 * s, 1.15 * s, 1), tint=to(GC))
+        bk.lathe([(1.33, -2.1, MID), (1.10, 0.0, MID), (0.72, 0.34, MID)], 12)
+    st.put("bank", T(x, y, z - 0.25) @ RZ(an) @ S(2.0 * s, 1.15 * s, 1), tint=to(RC))
     if i in (0, 1):
         for d in (-0.95,) if i == 0 else (0.7,):
             st.strip(m @ T(d, -0.962, 0.10) @ RZ(-90), 0.40, 0.26)
@@ -242,6 +242,10 @@ W0 = T(*CABINS[0][:2], height(4.9, 0.2) + 0.45) @ RZ(8)  # the one warm window
 st.lamp(W0 @ T(0.85, -0.97, 0.12) @ S(0.44, 0.05, 0.34), tint=(1.95, 1.25, 0.45))
 rod(st, (3.3, 0.4, TOP + 0.1), (4.0, 0.3, height(4.6, 0.3) + 0.6), 0.34, STONE, small=True)
 turret(st.part("turret", texel=0.8))
+q = Vector(
+    (-6.2, 0.6, height(-6.2, 0.6))
+)  # a footing, because the hill falls away under its far edge
+rod(st, q - Vector((0, 0, 0.05)), q - Vector((0, 0, 0.75)), 0.45, NEAR_BLACK)
 st.put("turret", T(-6.2, 0.6, height(-6.2, 0.6) - 0.05) @ RZ(190) @ S(1.15))
 beacon_mast(st.part("aerial", "steel", texel=0.3), 1.6)
 st.put("aerial", T(5.6, 2.9, height(6.6, 2.7) + 1.0) @ S(1, 1, 1.6), small=True)
