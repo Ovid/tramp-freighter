@@ -16,7 +16,6 @@ const condition = fc.oneof(percent(100), percent(25));
 
 describe('the jump forecast', () => {
   it('shows the condition the jump then leaves', async () => {
-    let compared = 0;
     await fc.assert(
       fc.asyncProperty(
         fc.record({
@@ -36,11 +35,10 @@ describe('the jump forecast', () => {
           const target = neighbours[pick % neighbours.length];
 
           const { forecast } = game.previewJump(target);
-          if (forecast.fatal) return;
+          fc.pre(!forecast.fatal); // draws another ship, so all 100 runs compare
           const result = await game.executeJump(target);
 
           expect(result.success).toBe(true);
-          compared++;
           for (const system of REPAIR_CONFIG.SYSTEMS) {
             expect(forecast.systems[system].after).toBe(
               Math.round(game.state.ship[system])
@@ -50,6 +48,5 @@ describe('the jump forecast', () => {
       ),
       { numRuns: 100 }
     );
-    expect(compared).toBeGreaterThan(20);
   });
 });
