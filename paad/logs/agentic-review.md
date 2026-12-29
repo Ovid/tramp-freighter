@@ -1948,3 +1948,24 @@ Rejected in part:
 | Error Handling A, finding 2 | `scripts/stations/viewer/app.js:721` | Testing `st?.fit` alone is enough | A station loaded before already has `fit`, so a bad frame then throws at `:741`. S6 also tests `painted()`. |
 | Contract B, finding 3 | `scripts/stations/station_32.py:65-66` | Switching to `lander()` avoids the cream look | `lander()` is cream with rust by default (`kit.py:274`). |
 | Spec A, finding 1 | `scripts/stations/NOTES.md:73` | Someone would build a 126 m villa | The row records what was done, and the script already holds the 1.4. Only the stale wording survives, as S16. |
+
+## ovid/blender-1 @ 71e62f4c — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-1-2026-12-29-12-30-44-71e62f4c.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec A, finding 3 | `scripts/stations/NOTES.md:45` | Station 5 has two covered window strips, so the note's "one" is wrong | The current code gives 1 of 75, by running the kit's own `covered()` on a copy. `build/station_5.log` says 2 because it is older than the last edit to `station_5.py`. |
+| Error Handling B, finding 2 | `scripts/stations/kit.py`, `put()` and `save()` | `decompose()` silently drops shear from a placement | True of the mechanism, but nothing triggers it. The largest error over every placement of all four stations is 0.0000004, and no step in NOTES.md leads to such a matrix. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic B, finding 1 | `scripts/stations/station_7.py` | A `mats` option is enough to make the materials double-sided | `surface()` hard-codes `side` (`viewer/app.js:295`), and `steel` and `brass` need it too. See I1. |
+| Logic B, finding 2 | `scripts/stations/station_7.py:84-86`, `station_0.py:70-98` | Dropping `bottom=False` costs 216 triangles on Sirius, and 88 and 216 on Sol | These parts cast shadows, so the cost is double. S1 gives a fix that costs nothing. |
+| Logic B, finding 4 | `scripts/stations/station_0.py:103-104` | The foot can't take a second corner cut, so cap the shaft | Matching the two corner cuts closes the slit at no cost. |
+| Spec A, finding 1 | `scripts/stations/station_5.py:71` | `cy` of about 0.515 fixes the phone crop | The beacon only grazes the edge, and the "Drag to turn" note lands on the pad. S5 gives values that were tried. |
+| Spec A, finding 2 | `scripts/stations/viewer/app.js:273` | The default mirror comes out black | With those values Sirius's mirrors came out darker and grayer, not black. |
