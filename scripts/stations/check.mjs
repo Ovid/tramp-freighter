@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { get } from 'node:http';
 import { open, serve } from './cdp.mjs';
+import { SPIN as GUIDE, picked } from './ids.mjs';
 const p = await open({
     width: 1500,
     height: 1010,
@@ -18,12 +19,9 @@ const set = (o) =>
   p.ev(
     `viewer.set(${JSON.stringify({ frame: 'desktop', t: 0, ...o })}).then(() => 1)`
   );
-// Turns a minute, by station and then by group. A group that isn't listed must stand still
-const SPIN = {
-  0: { wheel: 1 },
-  7: { left: 0.473, right: -0.473 },
-  32: { drum: 2 },
-};
+// Groups that turn at another rate than the style guide's table gives. Every other one turns at the table's rate or stands still, and STILL ones must
+const SPIN = { 1: { near: -1.7, far: -1.7 }, 7: { right: -0.473 } },
+  STILL = /^(still|ship|dish|drift)/;
 /** The sideways turns, out of every fifth degree, at which the sun is in the picture and nothing solid hides it. */
 const sunTurns = (id, frame) =>
   p.ev(`(async () => {
@@ -40,7 +38,8 @@ const sunTurns = (id, frame) =>
   }
   return seen;
 })()`);
-for (const id of ['0', '7', '32', '5']) {
+const only = process.argv.length > 2; // some ids: skip what the viewer does alike for all of them
+for (const id of picked().map(String)) {
   console.log(`Station ${id}`);
   await set({ id });
   const angles = `(() => { const o = {}; viewer.scene.traverse((g) => { if (g.isGroup && g.name) o[g.name] = [g.rotation.y, g.children.map((c) => c.name)]; }); return o; })()`;
@@ -49,13 +48,27 @@ for (const id of ['0', '7', '32', '5']) {
   const b = await p.ev(angles);
   for (const [n, [r, kids]] of Object.entries(b)) {
     const turn = ((r - a[n][0]) / (2 * Math.PI)) * 2;
-    const want = SPIN[id]?.[n] ?? 0;
-    if (n !== 'dish')
+    const want = STILL.test(n) ? 0 : (SPIN[id]?.[n] ?? GUIDE[id]);
+    if (!/^(dish|drift)/.test(n))
       say(
         Math.abs(turn - want) < 1e-6,
         `${n} turns ${turn.toFixed(3)} times a minute: ${kids.join(', ')}`
       );
   }
+  const turning = Object.entries(b)
+    .filter(([n]) => !STILL.test(n))
+    .flatMap(([, [, kids]]) => kids);
+  say(
+    GUIDE[id] > 0 === turning.length > 0,
+    `it ${turning.length ? 'turns' : 'stands still'}, as the guide says`
+  );
+  const wrong = await p.ev(
+    `(() => { const o = []; viewer.scene.traverse((m) => { if (m.isInstancedMesh && m.parent.rpm && (/^(dock|port|berth|tug|barge|boat|launch|lander|freighter|radiator|turret)/.test(m.name) || ['rock', 'dust'].includes(viewer.st.parts.find((q) => q.name === m.name).mat))) o.push(m.name); }); return o; })()`
+  );
+  say(
+    !wrong.length,
+    `docks, ships, radiators, turrets, and rock stand still: ${wrong.join(', ') || 'none of them turns'}`
+  );
   if (id === '32')
     say(
       ['glass', 'rib', 'hoop'].every((n) => b.drum[1].includes(n)) &&
@@ -91,14 +104,14 @@ for (const id of ['0', '7', '32', '5']) {
   for (const frame of ['desktop', 'phone']) {
     const seen = await sunTurns(id, frame);
     say(
-      seen.length > 0,
+      seen.length > 0 || ['45', '50'].includes(id), // these look down into a hole
       `${frame}: the sun is in view and unhidden at ${seen.length} of 72 sideways turns: ${seen.join(', ') || 'none'}`
     );
   }
   // One strip, four rooms long and one storey tall, drawn straight on with every lamp lit
-  const [middle, edge] = await p.ev(`(async () => {
+  const panes = await p.ev(`(async () => {
     const T = await import('three'), r = viewer.renderer;
-    let strip; viewer.scene.traverse((m) => { if (m.name === 'strip') strip ??= m; });
+    let strip; viewer.scene.traverse((m) => { if (m.name === 'strip') strip ??= m; }); if (!strip) return null;
     const mat = strip.material.clone(), [x, y] = mat.uniforms.pitch.value; mat.uniforms.dark.value = 0; mat.uniforms.power.value = 1; mat.uniforms.lamp.value = new T.Color(1, 1, 1);
     const m = new T.InstancedMesh(strip.geometry, mat, 1); m.frustumCulled = false;
     m.setMatrixAt(0, new T.Matrix4().makeScale(1, y, x * 4)); m.setColorAt(0, new T.Color(1, 1, 1));
@@ -108,14 +121,15 @@ for (const id of ['0', '7', '32', '5']) {
     const at = (i, j) => px[(j * 400 + i) * 4], rooms = [50, 150, 250, 350];
     return [Math.min(...rooms.map((i) => at(i, 50))), Math.max(...rooms.flatMap((i) => [at(i, 8), at(i, 92), at(i - 45, 50), at(i + 45, 50)]))];
   })()`);
-  say(
-    middle > 2 * edge,
-    `window panes sit in the middle of their rooms: brightness ${middle} there, and ${edge} at the edges`
-  );
+  if (panes)
+    say(
+      panes[0] > 2 * panes[1],
+      `window panes sit in the middle of their rooms: brightness ${panes[0]} there, and ${panes[1]} at the edges`
+    );
   // The same strip, 100 rooms by 80, with one window in eight meant to be dark, and then three in four
   const dark = await p.ev(`(async () => {
     const T = await import('three'), r = viewer.renderer, W = 800, H = 640;
-    let strip; viewer.scene.traverse((m) => { if (m.name === 'strip') strip ??= m; });
+    let strip; viewer.scene.traverse((m) => { if (m.name === 'strip') strip ??= m; }); if (!strip) return null;
     const mat = strip.material.clone(), [x, y] = mat.uniforms.pitch.value; mat.uniforms.power.value = 1; mat.uniforms.lamp.value = new T.Color(1, 1, 1);
     const m = new T.InstancedMesh(strip.geometry, mat, 1); m.frustumCulled = false;
     m.setMatrixAt(0, new T.Matrix4().makeScale(1, y * 80, x * 100)); m.setColorAt(0, new T.Color(1, 1, 1));
@@ -130,10 +144,11 @@ for (const id of ['0', '7', '32', '5']) {
     to.dispose(); mat.dispose();
     return out;
   })()`);
-  say(
-    Math.abs(dark[0] - 12.5) < 4 && Math.abs(dark[1] - 75) < 6,
-    `dark windows: ${dark[0].toFixed(1)} percent when an eighth is asked for, and ${dark[1].toFixed(1)} for three quarters`
-  );
+  if (dark)
+    say(
+      Math.abs(dark[0] - 12.5) < 4 && Math.abs(dark[1] - 75) < 6,
+      `dark windows: ${dark[0].toFixed(1)} percent when an eighth is asked for, and ${dark[1].toFixed(1)} for three quarters`
+    );
   // Two faces at the same height swap when the depth range moves a little. Nothing else in the picture should change
   let worst = 0;
   for (const turn of [0, 47, 95, 140, 180, 233, 290]) {
@@ -268,6 +283,15 @@ for (const id of ['0', '7', '32', '5']) {
       ),
       'reduced motion moves the dish before its last shadow is drawn'
     );
+}
+if (only) {
+  await p.close();
+  say(
+    !p.errors.length,
+    `console errors: ${p.errors.slice(0, 4).join(' | ') || 'none'}`
+  );
+  console.log(fail ? `${fail} checks failed` : 'All checks passed');
+  process.exit(fail ? 1 : 0);
 }
 // A moon whose page gives no camera height. Tipping the ground would slope the horizon, and put the camera underneath it
 await set({ id: '5' });

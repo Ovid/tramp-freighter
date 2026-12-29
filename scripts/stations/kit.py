@@ -84,6 +84,7 @@ class Part:
         s.c = []
         s.uv = []
         s.n = None
+        s.plain = False  # shared by many places, so it is baked by itself and not in the corner where its first copy happens to stand
 
     def face(s, pts, c, m=None, uv=None):
         i = len(s.v)
@@ -624,6 +625,410 @@ def panel(p):
     )
 
 
+# ---------------------------------------------------------------- wheels and struts, for the stations after the pilots
+MID = (0.27, 0.27, 0.27)
+OCHRE, GLOW_GREEN, GRAY = hexc("#b08a4a"), hexc("#7f9355"), hexc("#77756c")
+HAZARD, HAZARD_DARK = hexc("#c79a32"), hexc("#1f1f1b")
+
+
+def to(c, base=MID, k=1.0):
+    """The tint that turns a part painted in base into the colour c."""
+    return tuple(min(1.99, k * v / b) for v, b in zip(c, base))
+
+
+def rod(st, a, b, r, c=STEEL, group="still", small=False):
+    """A round strut or cable from a to b. All of a station's rods are copies of one, so they cost almost no download."""
+    if "rod" not in st.parts:
+        p = st.part("rod", "steel", texel=0.3)
+        p.cyl(1, 1, 0, 1, 5, MID, caps=(False, False))
+        p.plain = True
+    st.put("rod", aim(a, b) @ S(r, r, 1), group, to(c), small)
+
+
+def block(st, m, size, c=STEEL, group="still", small=False, mat="hull"):
+    """A plain box, size along each axis of m. All of a station's blocks are copies of one."""
+    n = "block" if mat == "hull" else "block " + mat
+    if n not in st.parts:
+        p = st.part(n, mat, texel=0.5)
+        p.box((0, 0, 0), (1, 1, 1), MID)
+        p.plain = True
+    st.put(n, m @ S(*size), group, to(c), small)
+
+
+def truss(st, a, b, w, n, c=(1, 1, 1), group="still", small=False, t=0.09):
+    """A square girder of n bays from a to b."""
+    if "bay" not in st.parts:
+        girder_bay(st.part("bay", "steel", texel=0.8), 1.0, t, STEEL)
+    m = aim(a, b)
+    for i in range(n):
+        st.put("bay", m @ S(w, w, 1 / n) @ T(0, 0, i), group, c, small)
+
+
+def rim(
+    st,
+    name,
+    group,
+    floor,
+    height,
+    depth,
+    n=36,
+    chords=2,
+    paint=(CREAM, PALE, STEEL, NEAR_BLACK),
+    window=(0.30, 0.64),
+    tint=lambda i: (1, 1, 1),
+    have=lambda i: True,
+    lit=lambda i: True,
+    flange=True,
+    keels=2,
+    keel_depth=None,
+    roof=None,
+    roof_mat="frost",
+    roof_tint=lambda i: (0.62, 0.60, 0.50),
+    decks=0.62,
+    mat="hull",
+    texel=1.5,
+):
+    """A wheel's rim in n sections: a solid, ribbed floor on the outside, a sunken window band in each flat side, and a roof that faces the hub.
+    window gives the band's lower and upper edge as shares of the height, or None. have and lit say which sections exist, and which show light."""
+    deg = 360 / n
+    d = depth / 2
+    ro, ri = floor + 0.05 * height, floor - height
+    k = 0.28 * min(height, d)
+    h = [(ro - k, d)]
+    body, trim, steel, dark = paint
+    cols = [body]
+    if window:
+        b0, b1 = floor - window[0] * height, floor - window[1] * height
+        rec, e = 0.13 * d, 0.03 * height
+        h += [(b0 + e, d), (b0, d - rec), (b1, d - rec), (b1 - e, d)]
+        cols += [trim, steel, dark, steel]
+    h += [(ri + k, d), (ri, d - k)]
+    cols += [trim, body]
+    prof = [(ro, -(d - k)), (ro, d - k)] + h + [(r, -z) for r, z in h[::-1]]
+    col = [body] + cols + [body] + cols[1:][::-1] + [body]
+    rim_section(st.part(name, mat, texel=texel), prof, deg, chords, col)
+    if flange:
+        g = [(ro + 0.03 * height, z) for z in (-(d - k), d - k)]
+        side = [(ro - k, d * 1.03), (ri + k, d * 1.03), (ri - 0.03 * height, d - k)]
+        rim_section(
+            st.part(name + " frame", mat, texel=0.6),
+            g + side + [(r, -z) for r, z in side[::-1]],
+            deg * 0.07,
+            1,
+            [trim],
+        )
+    if keels:
+        p = st.part(name + " keel", mat, texel=0.4)
+        p.box(
+            (ro + 0.02 * height, 0, 0),
+            (0.09 * height, 0.09 * height, 2 * (d - k)),
+            steel,
+            bottom=False,
+        )
+    if roof:
+        w = 2 * math.pi * ri / n * 0.86
+        p = st.part(name + " roof", roof_mat, texel=0.6)
+        p.box((ri - 0.01 * height, 0, 0), (0.07 * height, w, roof * 2 * (d - k)), (0.8, 0.8, 0.8))
+    for i in range(n):
+        if not have(i):
+            continue
+        m = RZ(deg * i)
+        st.put(name, m, group, tint(i))
+        if flange:
+            st.put(name + " frame", m @ RZ(deg / 2), group, tint(i))
+        for j in range(keels):
+            st.put(name + " keel", m @ RZ(deg * ((j + 0.5) / keels - 0.5)), group, small=True)
+        if roof and roof_tint(i):
+            st.put(name + " roof", m, group, roof_tint(i))
+        if window and lit(i):
+            r = (b0 + b1) / 2
+            for j in range(chords):
+                a = m @ RZ(deg * ((j + 0.5) / chords - 0.5))
+                for s in (1, -1):
+                    st.strip(
+                        a
+                        @ T(r * math.cos(math.radians(deg / chords / 2)), 0, s * (d - rec * 0.82))
+                        @ RY(-90 * s)
+                        @ RX(90 - 90 * s),
+                        2 * r * math.sin(math.radians(deg / chords / 2)) * 0.98,
+                        (b0 - b1) * decks,
+                        group,
+                    )
+    return dict(ro=ro, ri=ri, d=d)
+
+
+def spoke(
+    p, r0, r1, w, h, foot=1.7, c=CREAM, trim=STEEL, rings=4, lane=None, dark=NEAR_BLACK, flare=0.12
+):
+    """A lift shaft along X with cut corners, wide feet at both ends, and ring frames. lane paints two of its corners."""
+    l = r1 - r0
+    a, b = r0 + l * flare, r1 - l * flare
+    k = 0.2 * min(w, h)
+    beam(p, r0, a, w * foot, h * foot, k, trim, w1=w, h1=h, caps=False)
+    beam(p, a, b, w, h, k, (lambda i, j: lane if lane and j in (1, 5) else c), caps=False)
+    beam(p, b, r1, w, h, k, trim, w1=w * foot, h1=h * foot, caps=False)
+    for i in range(rings):
+        x = a + (b - a) * (i + 0.5) / rings
+        beam(p, x - 0.05 * w, x + 0.05 * w, w * 1.1, h * 1.1, k, trim)
+    for s in (-1, 1):
+        p.box(((a + b) / 2, 0, s * h * 0.51), (b - a, w * 0.16, h * 0.06), dark)
+
+
+def spoke_windows(st, m, r0, r1, w, h, n, group, share=0.55, tall=0.10):
+    """Short rows of windows across a spoke, one row to a deck, on its two broad sides."""
+    for i in range(n):
+        x = r0 + (r1 - r0) * (i + 0.5) / n
+        for s in (1, -1):
+            st.strip(
+                m @ T(x, s * (w / 2 + 0.004), 0) @ RZ(90 * s) @ RX(-90 * s), h * share, tall, group
+            )
+
+
+def hub(
+    st,
+    name,
+    group,
+    r,
+    d,
+    n=6,
+    paint=(CREAM, PALE, STEEL, NEAR_BLACK),
+    window=True,
+    mat="hull",
+    sides=6,
+    bore=0.45,
+):
+    """A round, stepped hub, stored as one of n wedges. r is its radius, and d half its depth."""
+    body, trim, steel, dark = paint
+    p = st.part(name, mat, texel=1.3)
+    half = [
+        (r * bore, d, steel),
+        (r * (bore + 0.12), d, steel),
+        (r * (bore + 0.14), d * 0.92, steel),
+        (r * (bore + 0.30), d * 0.88, body),
+        (r * (bore + 0.32), d * 0.74, steel),
+        (r * 0.92, d * 0.70, trim),
+        (r, d * 0.50, body),
+        (r * 1.02, d * 0.24, body),
+        (r * 0.975, d * 0.22, dark),
+    ]
+    back = [
+        (q, -z, c)
+        for (q, z, _), c in zip(
+            half[::-1], [dark, dark, body, trim, body, steel, body, steel, steel]
+        )
+    ]
+    p.lathe(half + back, sides, -180 / n, 180 / n, down=True)
+    for s in (-1, 1):
+        p.box((r * (bore + 0.42), 0, s * d * 0.74), (r * 0.12, r * 0.18, d * 0.12), steel)
+    for i in range(n):
+        st.put(name, RZ(360 / n * i), group)
+        if window:
+            for j in range(3):
+                for s in (1, -1):
+                    st.strip(
+                        RZ(360 / n * (i + (j - 1) / 3))
+                        @ T(r * (bore + 0.22) * math.cos(math.pi / n / sides), 0, s * d * 0.905)
+                        @ RY(-90 * s)
+                        @ RX(90 - 90 * s),
+                        r * (bore + 0.22) * math.tau / n / 3 * 0.75,
+                        r * 0.055,
+                        group,
+                    )
+
+
+def turret(p, c=OLIVE):
+    """A small gun mount a unit across, standing on z = 0 and pointing along X."""
+    p.cyl(0.42, 0.36, 0, 0.22, 8, NEAR_BLACK, caps=(False, True))
+    p.loft([chamfer(0.62, 0.56, 0.22), chamfer(0.5, 0.42, 0.62)], lambda i, j: vary(c, 0.12))
+    for y in (-0.11, 0.11):
+        p.cyl(0.05, 0.04, 0, 0.72, 6, SOOT, T(0.2, y, 0.42) @ RY(80))
+    p.box((-0.3, 0, 0.4), (0.2, 0.3, 0.26), STEEL)
+
+
+def boat(p, c=OCHRE, c2=STEEL):
+    """A small, boxy boat a unit long, nose at -Z: a cabin, a hold, and a square engine."""
+    p.loft(
+        [chamfer(0.20, 0.18, -0.5), chamfer(0.40, 0.34, -0.36), chamfer(0.40, 0.34, -0.12)],
+        lambda i, j: vary(c, 0.12),
+    )
+    p.box((0, 0, 0.10), (0.46, 0.38, 0.38), vary(c2, 0.1))
+    p.box((0, 0.21, 0.10), (0.30, 0.06, 0.28), RUST)
+    p.box((0, 0, 0.33), (0.30, 0.26, 0.08), NEAR_BLACK)
+    p.cyl(0.08, 0.13, 0.37, 0.5, 7, SOOT)
+
+
+def shuttle(st, at, ship, size, collar=0.02):
+    """Puts a ship nose in at a port: at has the port's face at its origin, and Z pointing out."""
+    st.put(ship, at @ T(0, 0, size / 2 + collar) @ S(size))
+
+
+def arc_tube(p, pts, r, n, c, m=None, caps=(False, False)):
+    """A round pipe through a list of points, for curved arms, hoses, and ribbons of cable."""
+    pts = [Vector(q) for q in pts]
+    rings, side = [], None
+    for i, q in enumerate(pts):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        if side is None:
+            side = d.orthogonal().normalized()
+        side = (side - d * side.dot(d)).normalized()
+        up = d.cross(side)
+        k = r(i / (len(pts) - 1)) if callable(r) else r
+        rings.append(
+            [
+                tuple(q + (side * math.cos(math.tau * j / n) + up * math.sin(math.tau * j / n)) * k)
+                for j in range(n)
+            ]
+        )
+    p.loft(rings, c, m, caps)
+
+
+def ragged(p, m, w, l, c, r, teeth=7, thick=0.0):
+    """A torn plate in the XY plane of m: w wide on X, running along Y to a ragged edge about l away. Its material must be double."""
+    x = [w * (i / teeth - 0.5) for i in range(teeth + 1)]
+    y = [l * r.uniform(0.35, 1.25) for _ in x]
+    bend = [r.uniform(-0.10, 0.10) * l for _ in x]
+    for i in range(teeth):
+        p.face(
+            [
+                (x[i], 0, 0),
+                (x[i + 1], 0, 0),
+                (x[i + 1], y[i + 1], bend[i + 1]),
+                (x[i], y[i], bend[i]),
+            ],
+            vary(c, 0.15, r),
+            m,
+        )
+        if thick:
+            p.face(
+                [
+                    (x[i], 0, thick),
+                    (x[i + 1], 0, thick),
+                    (x[i + 1], y[i + 1] * 0.9, bend[i + 1] + thick),
+                    (x[i], y[i] * 0.9, bend[i] + thick),
+                ],
+                c,
+                m,
+            )
+
+
+STARS = dict(
+    G=dict(disc="#fff1d8", light="#ffe9c4", power=1.0),
+    F=dict(disc="#f8f7ff", light="#f2f3ff", power=1.15),
+    A=dict(disc="#cad7ff", light="#a9c4ff", power=1.2, size=0.9),
+    K=dict(disc="#ffd9a0", light="#ffbe72", power=0.9),
+    M=dict(disc="#ffa050", light="#ff9650", power=0.8, spots=1),
+    late=dict(disc="#ff8438", light="#ff7e3a", power=0.55, spots=1),  # M6.5 and later
+    white=dict(disc="#f4f7ff", light="#e4ebff", power=1.0, size=0.12),
+    cool=dict(disc="#fff6e6", light="#fff0d9", power=1.0, size=0.12),
+    brown=dict(disc="#7a3040", light="#8a3a4c", power=0.2, size=2.2, bands=1),
+)
+# Lamp colour, the share of windows that are dark, and four paints: body, trim, structure, recess
+SOL = dict(lamp="#ffe2b0", dark=0.12)
+CENTAURI = dict(lamp="#c9d68a", dark=0.12)
+SIRIUS = dict(lamp="#f2b34a", dark=0.12)
+ERIDANI = dict(lamp="#f08a35", dark=0.12)
+OUTER = dict(lamp="#c98a3c", dark=0.75)
+CENTAURI_PAINT = (hexc("#b89a66"), hexc("#cdbb92"), STEEL, NEAR_BLACK)
+ERIDANI_PAINT = (hexc("#85877f"), hexc("#9a9b93"), hexc("#6a6c68"), hexc("#3b3c3a"))
+SIRIUS_PAINT = (DARK, hexc("#4a4a46"), STEEL, SOOT)
+SALVAGE = [
+    hexc(c)
+    for c in (
+        "#7b7a58",
+        "#a2653f",
+        "#8a8270",
+        "#b08a4a",
+        "#77756c",
+        "#bfb39b",
+        "#5f6b66",
+        "#8d5a44",
+    )
+]
+BLUE_LAMP = (1.1, 1.55, 1.75)  # the pale-blue fuel lamp of the Outer Reach
+RED_LAMP = (1.9, 0.16, 0.1)
+
+
+def patches(
+    st, group, r0, r1, d, n, colors, size=(0.35, 0.8), thick=0.03, small=True, r=random, flat=1
+):
+    """Repair plates on the flat sides of a rim, standing a little proud: n of them, between the radii r0 and r1, at the height d."""
+    for _ in range(n):
+        s = r.choice((-1, 1))
+        w = min(r1 - r0, r.uniform(*size))
+        block(
+            st,
+            RZ(r.uniform(0, 360)) @ T(r.uniform(r0 + w / 2, r1 - w / 2), 0, s * d),
+            (w, r.uniform(*size), thick),
+            vary(r.choice(colors), 0.1, r),
+            group,
+            small,
+        )
+
+
+def hazard_beam(p, r0, r1, w, h, n, m=None):
+    """A stretch of beam along X, painted in n hazard stripes."""
+    k = 0.2 * min(w, h)
+    x = [r0 + (r1 - r0) * i / n for i in range(n + 1)]
+    p.loft(
+        [chamfer_ring(w, h, k, v) for v in x],
+        lambda i, j: (HAZARD, HAZARD_DARK)[min(i, n - 1) % 2],
+        m,
+        (False, False),
+    )
+
+
+def sun_dir(st, frame="desktop"):
+    """Where the star is, in the station's own axes, for mirrors, shields, and radiators."""
+    v = st.meta["view"][frame]
+    h, l = math.radians(v["hang"]), math.radians(v["lean"])
+    q = Vector((0, 1, 0)).rotation_difference(
+        Vector((math.sin(h) * math.sin(l), math.cos(h), math.sin(h) * math.cos(l)))
+    )
+    q = q @ Vector((0, 1, 0)).rotation_difference(Vector((0, 1, 0)))
+    from mathutils import Quaternion
+
+    q = q @ Quaternion((0, 1, 0), math.radians(v["roll"]))
+    az, up = (math.radians(a) for a in st.meta["sun"])
+    x, y, z = q.inverted() @ Vector(
+        (math.sin(az) * math.cos(up), math.sin(up), math.cos(az) * math.cos(up))
+    )
+    return Vector((x, -z, y))
+
+
+def facing(at, n, spin=0):
+    """A matrix at a point whose Z looks along n."""
+    return (
+        Matrix.Translation(Vector(at))
+        @ Vector(n).to_track_quat("Z", "Y").to_matrix().to_4x4()
+        @ RZ(spin)
+    )
+
+
+def disc_wedge(
+    p, rings, deg, cols, thick, gap=0.04, dish=lambda r: 0.0, tip=0.6, back=None, r=random
+):
+    """One wedge of a great round plate made of flat panels, facing +Z. rings gives (inner radius, outer radius, panels across)."""
+    for r0, r1, n in rings:
+        for i in range(n):
+            a = math.radians(deg * ((i + 0.5) / n - 0.5))
+            half = math.radians(deg / n) / 2
+            q = []
+            for rr, s in ((r0 + gap, -1), (r1 - gap, -1), (r1 - gap, 1), (r0 + gap, 1)):
+                t = a + s * (half - gap / max(rr, 0.5))
+                q.append(Vector((rr * math.cos(t), rr * math.sin(t), dish(rr))))
+            mid = sum(q, Vector()) / 4
+            e = Matrix.Rotation(math.radians(r.uniform(-tip, tip)), 4, "X") @ Matrix.Rotation(
+                math.radians(r.uniform(-tip, tip)), 4, "Y"
+            )
+            q = [mid + e @ (v - mid) for v in q]
+            c = vary(r.choice(cols), 0.08, r)
+            b = vary(r.choice(back), 0.10, r) if back else c
+            p.loft(
+                [[tuple(v - Vector((0, 0, thick))) for v in q], [tuple(v) for v in q]],
+                lambda i, j, c=c, b=b: c if i else b,
+            )
+
+
 # ---------------------------------------------------------------- painted land, seen from above
 def landscape(w, h, seed, fields=0.0, town=0.0, path=(0.62, 0.54, 0.38), zoom=1.0):
     """Lawns, woods, a winding river or paths, and patchwork fields. It repeats at every edge. Returns the picture and where the woods are."""
@@ -887,6 +1292,10 @@ class Station:
             assert up.x * at.x + up.y * at.y < 1e-6, (
                 "a window strip's ceiling points away from the axle"
             )
+            out = m.to_3x3().col[0]
+            assert out.x * at.x + out.y * at.y < 0.5 * at.to_2d().length, (
+                "a window strip faces outward, in the floor"
+            )
         s.put("strip", m @ S(1, l, h), group, tint, small)
 
     def lamp(s, m, group="still", tint=(1, 1, 1), small=False):
@@ -933,6 +1342,8 @@ class Station:
                 first = p in baked and i == 0
                 o = bpy.data.objects.new(p.name, p.me.copy() if first else p.me)
                 o.matrix_world = Matrix.Translation(s.groups[g]["at"]) @ m
+                if first and p.plain:
+                    o.matrix_world = T(500 + 9 * len(objs), 0, 0)
                 sc.collection.objects.link(o)
                 if first:
                     objs.append(o)

@@ -2,6 +2,7 @@
 import { mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { open } from './cdp.mjs';
+import { LIST, picked } from './ids.mjs';
 const D = import.meta.dirname,
   b = `${D}/build/`,
   p = await open({
@@ -11,12 +12,8 @@ const D = import.meta.dirname,
     query: '?id=0&t=3&bare=1',
   }),
   args = [];
-for (const [id, npc] of [
-  [0, 'cole_sol'],
-  [7, 'whisper_sirius'],
-  [32, 'tanaka_barnards'],
-  [5, 'liu_wolf359'],
-]) {
+for (const id of picked()) {
+  const npc = LIST.find((s) => s.id === id).who?.[0] ?? 'tanaka_barnards';
   await p.ev(
     `viewer.set({ id: '${id}', frame: 'desktop', t: 3 }).then(() => 1)`
   );

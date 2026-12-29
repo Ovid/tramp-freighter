@@ -2,8 +2,9 @@
 import { mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { open } from './cdp.mjs';
-const [round, ...some] = process.argv.slice(2),
-  ids = some.length ? some : [0, 7, 32, 5],
+import { picked } from './ids.mjs';
+const round = process.argv[2],
+  ids = picked(1),
   dir = `${import.meta.dirname}/shots/${round}`;
 if (!round) {
   console.error('usage: node shots.mjs ROUND [id ...]');
@@ -17,7 +18,13 @@ for (const id of ids) {
       `viewer.set(${JSON.stringify({ id: String(id), frame: 'desktop', t: 3, ...o })}).then(() => 1)`
     );
     await p.wait(250);
-    await p.snap(`${dir}/${id}-${name}.png`);
+    // of the phone, only the frame itself
+    const box =
+      name === 'phone' &&
+      (await p.ev(
+        '(() => { const r = document.getElementById("stage").getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })()'
+      ));
+    await p.snap(`${dir}/${id}-${name}.webp`, box || undefined);
   };
   await shot('opening', {});
   await shot('half', { turn: 180 });
@@ -31,21 +38,18 @@ for (const id of ids) {
   await p.ev('viewer.black(false)');
   await shot('phone', { frame: 'phone' });
   execFileSync('magick', [
-    `${dir}/${id}-phone.png`,
-    '-gravity',
-    'north',
-    '-crop',
-    '630x560+0+0',
-    '+repage',
-    `${dir}/${id}-phone.png`,
-  ]);
-  execFileSync('magick', [
     'montage',
-    ...['opening', 'half', 'sun', 'black'].map((n) => `${dir}/${id}-${n}.png`),
+    ...['opening', 'half', 'sun', 'black', 'phone'].flatMap((n) => [
+      '(',
+      `${dir}/${id}-${n}.webp`,
+      // the picture without the panels, at 1.5 pixels to a CSS pixel
+      ...(n === 'phone' ? [] : ['-crop', '1260x1050+480+110', '+repage']),
+      ')',
+    ]),
     '-tile',
-    '2x2',
+    '3x2',
     '-geometry',
-    '1000x+4+4',
+    '680x567+4+4',
     '-background',
     '#444',
     `${dir}/${id}-sheet.png`,

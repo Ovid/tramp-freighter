@@ -10,12 +10,10 @@ const $ = (id) => document.getElementById(id),
   DEG = Math.PI / 180,
   V3 = THREE.Vector3;
 // Who is there, and the system's name and distance, which show before the model loads, and beside the painting if it can't
-const PEOPLE = {
-  0: ['cole_sol', 'Marcus Cole', 'Loan Shark', 'Sol', '0.0'],
-  7: ['whisper_sirius', 'Whisper', 'Information Broker', 'Sirius', '8.6'],
-  32: ['tanaka_barnards', 'Tanaka', 'Engineer', 'L 372-58', '12.1'],
-  5: ['liu_wolf359', '"Lucky" Liu', 'Gambler', 'Wolf 359', '7.8'],
-};
+const LIST = await (await fetch('stations.json')).json();
+document.querySelector('select[name=id]').innerHTML = LIST.map(
+  (s) => `<option value="${s.id}">${s.id} ${s.name}</option>`
+).join('');
 $('services').innerHTML = [
   ['jobs', 'Job Board'],
   ['trade', 'Trade'],
@@ -138,18 +136,22 @@ const sunMat = new THREE.ShaderMaterial({
     color: { value: new THREE.Color() },
     radius: { value: 0.5 },
     spots: { value: 0 },
+    squash: { value: 1 }, // height over width: a star that spins fast is squashed
+    bands: { value: 0 }, // cloud belts, for a brown dwarf
+    flare: { value: 0 },
     time: { value: 0 },
   },
   vertexShader:
     'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-  fragmentShader: `uniform vec3 color; uniform float radius, spots, time; varying vec2 p; ${NOISE}
-    void main(){ float d = length(p), r = d / radius, aa = fwidth(r); vec3 c = vec3(0.);
+  fragmentShader: `uniform vec3 color; uniform float radius, spots, squash, bands, flare, time; varying vec2 p; ${NOISE}
+    void main(){ float d = length(vec2(p.x, p.y / squash)), r = d / radius, aa = fwidth(r); vec3 c = vec3(0.);
       if (r < 1. + aa) { float mu = sqrt(max(0., 1. - r * r)); vec3 n = vec3(p / radius, mu);
         float cells = fbm(n * 9. + vec3(time * .02, 0., time * .03)), dark = smoothstep(.56, .68, fbm(n * 2.6 + 3.)) * spots;
         vec3 face = mix(color * color * color, color * color, mu) * (.7 + .5 * mu) * (.85 + .3 * cells) * (1. - .5 * dark);
+        if (bands > 0.) face = color * (.35 + .65 * mu) * (.55 + .9 * bands * smoothstep(.3, .7, fbm(vec3(n.x * .8 + time * .01, n.y * 7. + .5 * fbm(n * 4.), 2.)))) * .32;
         c += face * 3.4 * (1. - smoothstep(1. - aa, 1. + aa, r)); }
       float q = max(r, 1.), glow = .42 * pow(q, -2.5) + .035 * pow(q, -1.25);
-      c += color * glow * smoothstep(.9, 1.1, r) * smoothstep(1., .3, d / ${(QUAD / 2).toFixed(1)}); gl_FragColor = vec4(c, 1.); }`,
+      c += color * glow * smoothstep(.9, 1.1, r) * smoothstep(1., .3, d / ${(QUAD / 2).toFixed(1)}); float e = length(p - radius * vec2(-.80, .55)) / radius; c += flare * vec3(.52, .66, 1.) * (2.2 * exp(-e * e * 9.) + .30 * exp(-e * 1.6)); gl_FragColor = vec4(c, 1.); }`,
 });
 const disc = new THREE.Mesh(new THREE.PlaneGeometry(QUAD, QUAD), sunMat);
 disc.scale.setScalar(FAR / 46);
@@ -158,7 +160,7 @@ scene.add(disc);
 const companion = new THREE.Points(
   new THREE.BufferGeometry().setAttribute(
     'position',
-    new THREE.Float32BufferAttribute([0, 0, 0], 3)
+    new THREE.Float32BufferAttribute(new Float32Array(9), 3)
   ),
   new THREE.ShaderMaterial({
     transparent: true,
@@ -166,12 +168,43 @@ const companion = new THREE.Points(
     depthWrite: false,
     uniforms: { dpr },
     vertexShader:
-      'uniform float dpr; void main(){ gl_PointSize = 9. * dpr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      'attribute vec3 tint; attribute float size; uniform float dpr; varying vec3 c; void main(){ c = tint; gl_PointSize = size * dpr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader:
-      'void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(vec3(.96, .97, 1.) * (3. * exp(-d * d * 40.) + .3 * exp(-d * 5.)) * smoothstep(1., .6, d), 1.); }',
+      'varying vec3 c; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(c * (3. * exp(-d * d * 40.) + .3 * exp(-d * 5.)) * smoothstep(1., .6, d), 1.); }',
   })
 );
 companion.frustumCulled = false;
+for (const [n, k] of [
+  ['tint', 3],
+  ['size', 1],
+])
+  companion.geometry.setAttribute(
+    n,
+    new THREE.Float32BufferAttribute(new Float32Array(3 * k), k)
+  );
+// A thin belt of dust across the whole sky, for the few systems whose pages ask for one
+const belt = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 32, 24),
+  new THREE.ShaderMaterial({
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.BackSide,
+    uniforms: {
+      pole: { value: new V3() },
+      color: { value: new THREE.Color() },
+      width: { value: 0.05 },
+    },
+    vertexShader:
+      'varying vec3 v; void main(){ v = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform vec3 pole, color; uniform float width; varying vec3 v; ${NOISE}
+      void main(){ vec3 n = normalize(v); float h = (dot(n, pole) + (fbm(n * 3.) - .5) * width * .7) / width; gl_FragColor = vec4(color * exp(-h * h) * (.35 + 1.1 * fbm(n * 9.)), 1.); }`,
+  })
+);
+belt.scale.setScalar(FAR);
+belt.frustumCulled = false;
+belt.renderOrder = -1;
+scene.add(belt);
 scene.add(companion);
 {
   const GALAXY = new V3(0.75, 0.48, -0.46).normalize(),
@@ -279,6 +312,10 @@ const KINDS = {
   frost: { rough: 0.9, metal: 0, bump: 0 },
   rock: { rough: 1, metal: 0, tile: 'rock', dusty: 1, tileMix: 0.6 },
   dust: { rough: 1, metal: 0, tile: 'dust', dusty: 1 },
+  fabric: { rough: 0.95, metal: 0, tileMix: 0.35 },
+  tank: { rough: 0.9, metal: 0, tileMix: 0.45 },
+  ice: { rough: 0.8, metal: 0, tile: 'rock', dusty: 1, tileMix: 0.45 },
+  grow: { rough: 0.9, metal: 0, bump: 0, tileMix: 0.3, emit: 1 }, // frosted glass with lamps and crops behind it
   garden: { rough: 1, metal: 0, axis: 1, bump: 0 },
   land: { rough: 1, metal: 0, axis: 1, bump: 0 },
 };
@@ -357,7 +394,8 @@ async function surface(kind, st, map) {
         .replace(
           '#include <emissivemap_fragment>',
           `#include <emissivemap_fragment>
-        ${k.axis ? `{ vec3 n = normalize(vN3g), a = -normalize(vec3(vG.x, 0., vG.z)); totalEmissiveRadiance += diffuseColor.rgb * axisLight * (.30 + .70 * max(0., dot(n, a) * .5 + .5)); }` : ''}`
+        ${k.axis ? `{ vec3 n = normalize(vN3g), a = -normalize(vec3(vG.x, 0., vG.z)); totalEmissiveRadiance += diffuseColor.rgb * axisLight * (.30 + .70 * max(0., dot(n, a) * .5 + .5)); }` : ''}
+        ${k.emit ? `totalEmissiveRadiance += diffuseColor.rgb * ${k.emit.toFixed(3)};` : ''}`
         );
     if (k.axis) {
       // land inside a drum: lit from the axle, whichever way it has turned
@@ -495,7 +533,9 @@ async function load(id) {
         slide: new V3().fromArray(d.slide),
         period: d.period,
         start: d.start ?? 0,
+        steps: d.steps,
       };
+    if (d.drift) g.userData.drift = d.drift;
     r.add(g);
   });
   const mats = {},
@@ -770,9 +810,18 @@ let shadowsDirty = true,
 function pose() {
   for (const g of groups) {
     g.rotation.y = (g.phase ?? 0) * DEG + (g.rpm * time * Math.PI) / 30;
+    // Loose things in weightless places: a few degrees one way, and slowly back
+    if (g.userData.drift)
+      g.rotation.y = g.userData.drift * DEG * Math.sin(time / 17);
     if (g.userData.slide) {
-      const { at, slide, period, start } = g.userData,
-        way = THREE.MathUtils.euclideanModulo(time / period + start, 1);
+      const { at, slide, period, start, steps } = g.userData;
+      let way = THREE.MathUtils.euclideanModulo(time / period + start, 1);
+      if (steps) {
+        // a queue: move up one place, then wait
+        const w = way * steps;
+        way =
+          (Math.floor(w) + THREE.MathUtils.smoothstep(w % 1, 0, 0.15)) / steps;
+      }
       g.position.fromArray(at).addScaledVector(slide, way);
       // it grows from nothing and shrinks away again, so that starting over never shows
       g.scale.setScalar(Math.max(0.001, Math.min(1, 12 * way, 12 * (1 - way))));
@@ -784,6 +833,15 @@ function pose() {
     );
   signTime.value = opt.calm ? 0 : time / 5;
   sunMat.uniforms.time.value = opt.calm ? 0 : time;
+  if (st?.star.flare) {
+    // once a minute: brighter over three seconds, and gone eight seconds later
+    const at = ((time % 60) + 60) % 60,
+      s = THREE.MathUtils.smoothstep,
+      f = opt.calm ? 0 : s(at, 20, 23) * (1 - s(at, 23, 31));
+    sunMat.uniforms.flare.value = f;
+    sun.color.set(st.star.light).lerp(new THREE.Color('#bfd4ff'), 0.4 * f);
+    sun.intensity = 1.85 * st.star.power * (1 + 0.5 * f);
+  } else sunMat.uniforms.flare.value = 0;
   if (st?.sway && root)
     for (const g of groups)
       if (g.name === 'dish')
@@ -811,13 +869,8 @@ function render() {
   renderer.shadowMap.autoUpdate = false;
   disc.position.copy(camera.position).addScaledVector(sunDir, FAR);
   disc.quaternion.copy(camera.quaternion);
-  if (st.companion) {
-    const [a, e] = st.companion.map((x) => x * DEG);
-    companion.position
-      .set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e))
-      .multiplyScalar(FAR)
-      .add(camera.position);
-  }
+  companion.position.copy(camera.position);
+  belt.position.copy(camera.position);
   renderer.info.reset();
   composer.render();
 }
@@ -845,18 +898,19 @@ const painted = () => opt.painting || failed;
 /** Shows station opt.id. Rejects if it could not load, and then shows its painting, unless another station has been picked since. */
 async function show() {
   const id = opt.id,
-    p = PEOPLE[id];
+    p = LIST.find((s) => String(s.id) === id);
   failed = false;
   $('note').textContent = 'Loading the model…';
   $('painting').src = `/portraits/scene/station_${id}.webp`;
   try {
     if (!p) throw new Error(`there is no station ${id}`);
-    $('npcArt').src = `/portraits/npc/${p[0]}.webp`;
-    $('npcName').textContent = p[1];
-    $('npcRole').textContent = p[2];
-    $('title').textContent = `${p[3]} Station`;
-    $('hudSystem').textContent = p[3];
-    $('dist').textContent = `${p[4]} LY`;
+    $('npcArt').hidden = !p.who;
+    if (p.who) $('npcArt').src = `/portraits/npc/${p.who[0]}.webp`;
+    $('npcName').textContent = p.who?.[1] ?? 'Nobody you know';
+    $('npcRole').textContent = p.who?.[2] ?? '';
+    $('title').textContent = `${p.name} Station`;
+    $('hudSystem').textContent = p.name;
+    $('dist').textContent = `${p.ly} LY`;
     const l = await (cache[id] ??= load(id));
     if (opt.id !== id) return;
     if (root) scene.remove(root);
@@ -873,7 +927,41 @@ async function show() {
     sunMat.uniforms.color.value.set(st.star.disc);
     sunMat.uniforms.radius.value = 0.5 * (st.star.size ?? 1);
     sunMat.uniforms.spots.value = st.star.spots ?? 0;
+    sunMat.uniforms.squash.value = st.star.flat ?? 1;
+    sunMat.uniforms.bands.value = st.star.bands ?? 0;
     companion.visible = !!st.companion;
+    if (st.companion) {
+      // one [turn, height, color, size], or a list of them
+      const { position, tint, size } = companion.geometry.attributes;
+      const all = Array.isArray(st.companion[0])
+        ? st.companion
+        : [st.companion];
+      for (let i = 0; i < 3; i++) {
+        const [a = 0, e = 0, color = '#f6f8ff', big = 9] = all[i] ?? [
+          0,
+          0,
+          '#000',
+          0,
+        ];
+        position.setXYZ(
+          i,
+          Math.sin(a * DEG) * Math.cos(e * DEG) * FAR,
+          Math.sin(e * DEG) * FAR,
+          Math.cos(a * DEG) * Math.cos(e * DEG) * FAR
+        );
+        tint.setXYZ(i, ...new THREE.Color(color).toArray());
+        size.setX(i, big);
+      }
+      for (const a of [position, tint, size]) a.needsUpdate = true;
+    }
+    belt.visible = !!st.belt;
+    if (st.belt) {
+      belt.material.uniforms.pole.value.fromArray(st.belt.pole).normalize();
+      belt.material.uniforms.color.value
+        .set(st.belt.color)
+        .multiplyScalar(st.belt.power);
+      belt.material.uniforms.width.value = st.belt.width;
+    }
     sky.intensity = fill.intensity = 0.35 * (st.fillLight ?? 1);
     lampColor.value.set(st.lamp);
     axisLight.value
@@ -950,6 +1038,7 @@ const viewer = (window.viewer = {
     viewer.sky ??= scene.background;
     scene.background = bg ?? viewer.sky;
     disc.visible = !on;
+    belt.visible = !on && !!st.belt;
     scene.children
       .filter((c) => c.isPoints)
       .forEach((c) => {
