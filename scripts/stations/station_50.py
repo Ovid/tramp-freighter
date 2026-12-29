@@ -169,7 +169,7 @@ for i in range(9):
     st.lamp(T(x, y, FL + 0.95) @ S(0.24), tint=(1.95, 0.85, 0.2))
 for n in range(3, END, 5):  # small lamps mark the road all the way down
     st.lamp(
-        Matrix.Translation(pt(n, edge(n) - 0.12, zed(n) + 0.24)) @ S(0.11 + 0.03 * n / END),
+        Matrix.Translation(pt(n, edge(n) - 0.12, zed(n) + 0.07)) @ S(0.11 + 0.03 * n / END),
         tint=(1.95, 0.85, 0.2),
         small=n % 2 == 0,
     )

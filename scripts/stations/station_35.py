@@ -96,13 +96,15 @@ hz.loft(
     lambda i, j: (HAZARD, HAZARD_DARK)[i % 2],
 )
 for t in (0.5, 2.6, 5.2):
-    st.put("hazard frame", Matrix.Translation(P0 + D * t) @ AX)
+    m = Matrix.Translation(P0 + D * t) @ AX
+    st.put("hazard frame", m)
+    block(st, m, (2.5, 0.16, 0.2), STEEL)  # the crossbar it stands on
 # Lattice legs, straight up and down, and taller toward the far end
 lg = st.part("leg", "steel", texel=0.8)
 lg.box((0, 0, 0.5), (0.16, 0.16, 1), STEEL, bottom=False)
+drawn = as_drawn(st)
 for i in range(1, 17):
     q = P0 + D * (8.0 * i - 3)
-drawn = as_drawn(st)
     g = drawn(q.x, q.y)[0].z - 0.1
     top = q.z - 0.5
     w0 = 0.55 + 0.09 * (top - g)

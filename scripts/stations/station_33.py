@@ -199,7 +199,7 @@ for i in range(16):
     s = r_.uniform(1.3, 1.9)
     st.put(
         "bundle " + "ab"[(i // 3) % 2],
-        facing(at(a, R + 0.45 + s * 0.42, r_.uniform(-0.5, 0.5)), at(a, 1), r_.uniform(0, 360))
+        facing(at(a, R + 0.02 + s * 0.35, r_.uniform(-0.5, 0.5)), at(a, 1), r_.uniform(0, 360))
         @ S(s, s * 1.15, s),
         tint=(r_.uniform(0.8, 1.2),) * 3,
         small=i % 2 == 1,
@@ -220,9 +220,10 @@ barge(st.part("barge", texel=1.0))
 for i, a in enumerate((A0, A1)):
     tip = at(a)
     end = tip + Vector((2.0, 0, 0.5 if i == 0 else -0.5))
-    truss(st, tip, end, 0.5, 2, (1, 1, 0.98))
+    truss(st, tip, end + (end - tip).normalized() * 0.5, 0.5, 2, (1, 1, 0.98))
     m = facing(end, (1, 0, 0.0))
     st.put("dock", m)
+    block(st, m @ T(0, 0, 0.06), (0.92, 0.92, 0.1), STEEL)  # joins the girder to the collar
     st.lamp(m @ T(0.52, 0.5, 0.95) @ S(0.18), tint=(1.95, 0.85, 0.2))
     if i:
         shuttle(st, m @ T(0, 0, 0.95), "barge", 2.6)

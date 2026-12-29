@@ -207,10 +207,15 @@ tp.loft(
     lambda i, j: vary(hexc("#6a6a4c"), 0.12, r_),
     caps=(False, True),
 )
-tm = RM @ RZ(110) @ T(RR + 0.08, 0, 0) @ RY(90)
+tm = RM @ RZ(110) @ T(RR - 0.05, 0, 0) @ RY(90)
 st.put("tarpaulin", tm, small=True)
 for s in (-0.3, 0.3):
-    rod(st, tm @ Vector((s, -0.52, 0.32)), tm @ Vector((s, 0.52, 0.32)), 0.04, HAZARD, small=True)
+    q = [
+        tm @ Vector((s, y, z))
+        for y, z in ((-0.62, -0.05), (-0.52, 0.32), (0.52, 0.32), (0.62, -0.05))
+    ]
+    for a, b in zip(q, q[1:]):
+        rod(st, a, b, 0.04, HAZARD, small=True)
 # Hoses float in loose loops on every side, and drift a little
 st.group("drift hoses", 0, (0, 0, 0), slide=[0.0, 0.10, 0.12], period=40, start=0.1, back=True)
 

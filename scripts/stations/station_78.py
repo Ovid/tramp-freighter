@@ -128,7 +128,7 @@ st.put("cliff")
 PANELS = [hexc(c) for c in ("#8b8c84", "#94563a", "#74766f", "#a0988a", "#7f5a44")]
 dm = st.part("dome", texel=2.0)
 R = 2.05
-dent = {(3, 1): 0.16, (8, 2): 0.15, (11, 1): 0.14, (12, 2): 0.10}
+dent = {(3, 1): 0.16, (8, 2): 0.15, (6, 1): 0.14, (12, 2): 0.10}
 EL = (4, 26, 48, 70)
 Pd = lambda i, j: tuple(
     R * (1 - dent.get((i % 14, j), 0)) * v
@@ -148,9 +148,14 @@ dm.lathe([(R * 1.08, -0.1, STEEL), (R * 1.08, 0.22, STEEL), (R * 0.98, 0.26, STE
 dm.lathe([(R * 0.36, 1.90, STEEL), (R * 0.30, 2.12, STEEL), (0, 2.16, STEEL)], 8)
 DX, DY = -3.0, 3.2
 st.put("dome", T(DX, DY, 0))
-for a in (-118, -82, -46):
-    st.strip(T(DX, DY, 0.80) @ RZ(a) @ T(0.955 * R, 0, 0) @ RY(-20), 0.95, 0.34)
-st.lamp(T(DX, DY - 1.2, 1.95) @ S(0.24), tint=(1.9, 1.1, 0.4))
+for i in (9, 11, 12):  # flat on the panels that face us, high in the lowest row
+    a, b, c, d = [Vector(Pd(*q)) for q in ((i, 0), (i + 1, 0), (i + 1, 1), (i, 1))]
+    u = (b - a).normalized()
+    n = u.cross(d - a).normalized()
+    m = Matrix((n, u, n.cross(u))).transposed().to_4x4()
+    m.translation = Vector((DX, DY, 0)) + (a + b).lerp(c + d, 0.70) / 2 + n * 0.012
+    st.strip(m, 0.72, 0.34)
+st.lamp(T(DX, DY - 1.12, 1.68) @ S(0.24), tint=(1.9, 1.1, 0.4))
 # A narrow hangar mouth beside it, with a little light inside
 h = st.part("hangar", texel=1.5)
 sec = [(-2.3, 0), (-2.3, 1.9), (-1.6, 2.6), (1.6, 2.6), (2.3, 1.9), (2.3, 0)]
@@ -187,7 +192,7 @@ machine_arm(st, [rootp, Vector((3.0, -2.6, 3.7)), elbow, hold], 0.62, OCHRE, han
 lander(st.part("lander", texel=1.5), hexc("#a0988a"), hexc("#94563a"))
 LZ = height(7.4, -6.0)
 st.put("lander", T(7.4, -5.9, LZ + 1.25) @ RZ(24) @ S(1.35))
-block(st, T(7.4, -5.9, LZ + 0.6), (4.2, 4.0, 1.25), hexc("#5a544b"))
+block(st, T(7.4, -5.9, LZ - 0.125), (4.2, 4.0, 2.7), hexc("#5a544b"))
 for x, y in ((5.6, -4.3), (9.2, -4.3), (9.3, -7.6), (5.5, -7.6)):
     rod(
         st,

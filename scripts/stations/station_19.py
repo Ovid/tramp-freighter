@@ -132,7 +132,7 @@ for i in range(8):
     rib.face([pts[1][i], pts[1][k], inn[1][k], inn[1][i]], hexc("#8c6a50"))
     rib.face([pts[0][k], pts[0][i], inn[0][i], inn[0][k]], hexc("#8c6a50"))
 for i in range(9):
-    k = (0.62, 0.86, 1, 1, 1, 1, 1, 0.95, 0.8)[8 - i]
+    k = (0.88, 0.86, 1, 1, 1, 1, 1, 0.95, 0.8)[8 - i]
     st.put("rib", T(0, 0, 2.6 + 0.78 * i) @ S(k, k, 1))
 for x, y in ((1.32, 0.3), (-1.32, -0.3), (0.3, 1.12), (-0.3, -1.12)):
     rod(st, (x, y, 2.4), (x, y, 8.9), 0.08, STEEL)

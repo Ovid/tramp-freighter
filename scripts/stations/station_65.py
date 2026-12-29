@@ -177,7 +177,7 @@ st.put("dock")
 tug(st.part("tug", texel=0.8), RUST)
 shuttle(st, T(-0.1, 0, F + 1.75), "tug", 1.5, small=True)
 turret(st.part("turret", texel=0.7))
-st.put("turret", RZ(150) @ T(0.95, 0, F + 1.5) @ RY(90) @ RZ(90) @ S(0.75))
+st.put("turret", RZ(150) @ T(0.80, 0, F + 1.6) @ RY(90) @ RZ(90) @ S(0.75))
 st.lamp(RZ(40) @ T(0.78, 0, F + 1.92) @ S(0.17), tint=BLUE_LAMP)
 st.lamp(RZ(250) @ T(0.78, 0, F + 1.92) @ S(0.10), tint=(1.6, 0.85, 0.3))
 # Three masts watch for flares past the shield's rim. They also keep its black shape from being a plain disc

@@ -146,7 +146,7 @@ for k in range(7):
     if d.x > 0.3:
         turn = RZ(math.degrees(math.atan2(d.y, d.x)))
         block(st, Matrix.Translation(a + d / 2) @ turn, (d.length, 0.75, 0.85), hexc("#8f7a50"))
-    st.lamp(T(x0 + L + 0.35, y - 0.3, z + 1.05) @ S(0.16), tint=(1.8, 1.3, 0.5))
+    st.lamp(T(x0 + L + 0.35, y - 0.3, z + 0.92) @ S(0.16), tint=(1.8, 1.3, 0.5))
 # The enclosed lift shaft climbs beside them, to the rim
 sh = st.part("shaft", texel=1.2)
 sh.loft([chamfer(1.05, 1.05, z, 0.2) for z in (0, 1)], lambda i, j: (hexc("#a08552"), STEEL)[j % 2])
