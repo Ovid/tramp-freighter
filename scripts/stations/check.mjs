@@ -114,6 +114,38 @@ for (const id of IDS.map(String)) {
       `${frame}: the sun is in view and unhidden at ${seen.length} of 72 sideways turns: ${seen.join(', ') || 'none'}`
     );
   }
+  // On a moon, dragging as far as it goes must not take the camera under the ground, or so close to something that the near plane slices it
+  if (await p.ev('!!viewer.st.ground'))
+    for (const frame of ['desktop', 'phone']) {
+      await set({ id, frame });
+      const [under, sliced] = await p.ev(`(async () => {
+        const T = await import('three'), { orbit, camera, scene } = viewer, at = orbit.target, far = camera.position.distanceTo(at), start = orbit.getPolarAngle(), ray = new T.Raycaster(), up = new T.Vector3(0, 1, 0), corners = [], under = [], sliced = {};
+        scene.updateMatrixWorld();
+        const ground = scene.getObjectByName('ground'), M = new T.Matrix4(), v = new T.Vector3();
+        scene.traverse((m) => {
+          if (!m.isInstancedMesh || m.name === 'ground' || m.material.transparent) return;
+          const q = m.geometry.attributes.position;
+          for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); M.premultiply(m.matrixWorld); for (let k = 0; k < q.count; k++) corners.push([v.fromBufferAttribute(q, k).applyMatrix4(M).clone(), m.name]); }
+        });
+        const side = ground.material.side; ground.material.side = T.DoubleSide;
+        for (let turn = -180; turn < 180; turn += 5) {
+          const a = turn * Math.PI / 180;
+          if (a < orbit.minAzimuthAngle || a > orbit.maxAzimuthAngle) continue;
+          for (const tip of new Set([orbit.minPolarAngle, start, orbit.maxPolarAngle])) {
+            const eye = new T.Vector3().setFromSphericalCoords(far, tip, a).add(at), where = turn + '/' + Math.round(tip * 180 / Math.PI);
+            ray.set(eye, up);
+            if (ray.intersectObject(ground).length) under.push(where);
+            for (const [q, n] of corners) if (q.distanceToSquared(eye) < camera.near ** 2) { (sliced[n] ??= new Set()).add(where); }
+          }
+        }
+        ground.material.side = side;
+        return [under, Object.entries(sliced).map(([n, w]) => n + ' at ' + [...w].slice(0, 4).join(' '))];
+      })()`);
+      say(
+        !under.length && !sliced.length,
+        `${frame}: at every turn/tilt that dragging reaches, the camera is above the ground (${under.slice(0, 4).join(' ') || 'yes'}) and clear of everything (${sliced.join(', ') || 'yes'})`
+      );
+    }
   // One strip, four rooms long and one storey tall, drawn straight on with every lamp lit
   const panes = await p.ev(`(async () => {
     const T = await import('three'), r = viewer.renderer;
