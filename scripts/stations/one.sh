@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # @fileoverview Rebuilds one station and takes its pictures: bash one.sh ID ROUND
 set -euo pipefail
+[ $# -eq 2 ] || { echo "usage: bash one.sh ID ROUND" >&2; exit 2; }
 cd "$(dirname "$0")"
 BLENDER=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}
 for tile in hull rock dust; do

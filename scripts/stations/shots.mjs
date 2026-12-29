@@ -5,6 +5,10 @@ import { open } from './cdp.mjs';
 const [round, ...some] = process.argv.slice(2),
   ids = some.length ? some : [0, 7, 32, 5],
   dir = `${import.meta.dirname}/shots/${round}`;
+if (!round) {
+  console.error('usage: node shots.mjs ROUND [id ...]');
+  process.exit(2);
+}
 mkdirSync(dir, { recursive: true });
 const p = await open({ query: `?id=${ids[0]}&t=0`, scale: 1.5 });
 for (const id of ids) {

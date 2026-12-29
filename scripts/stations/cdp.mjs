@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile, mkdtemp, rm } from 'node:fs/promises';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, rmSync } from 'node:fs';
 import { join, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 const HERE = import.meta.dirname,
@@ -42,6 +42,9 @@ export const serve = (port = 0) =>
       }
     }).listen(port, '127.0.0.1', () => done(s));
   });
+// A signal ends Node without running its exit hooks, which would leave Chrome behind
+for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP'])
+  process.once(s, () => process.exit(1));
 export async function open({
   width = 1500,
   height = 1010,
@@ -68,7 +71,11 @@ export async function open({
     { stdio: 'ignore' }
   );
   const gone = new Promise((r) => c.once('exit', r));
-  process.once('exit', () => c.kill()); // a script that throws never reaches close()
+  // A script that throws never reaches close()
+  process.once('exit', () => {
+    c.kill('SIGKILL'); // stopped politely, it would go on writing the profile while that is deleted
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+  });
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   let t;
   for (let i = 0; i < 80 && !t; i++) {
