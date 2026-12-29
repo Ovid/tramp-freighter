@@ -52,8 +52,10 @@ st = Station(
 HX, HY, TOP = 0.0, 1.0, 4.4
 base = plain(47.0, 18, 4.5)
 
+LX, LY = -7.6, -8.2  # the landing pad
 
-def height(x, y):
+
+def hills(x, y):
     """A low, craggy hill, longer on its right side, so that it leads up to the telescope."""
     dx, dy = x - HX, y - HY
     k = 0.42 if dx > 0 else 0.62
@@ -64,6 +66,12 @@ def height(x, y):
     t = max(0, 1 - max(0, d - 1.9) / 5.2)
     hill = TOP * t * t * (3 - 2 * t)
     return base(x, y) + hill + rough * min(1, max(0, (d - 2.0) / 1.2)) * min(1, 2.2 * t + 0.1)
+
+
+def height(x, y):
+    """The hill, leveled round the landing pad, or the slope would bury its edge."""
+    t = min(1, max(0, (math.hypot(x - LX, y - LY) - 4) / 3))
+    return hills(LX, LY) * (1 - t) + hills(x, y) * t
 
 
 GC, RC = hexc("#6e6353"), hexc("#574c40")
@@ -238,7 +246,6 @@ st.put("turret", T(-6.2, 0.6, height(-6.2, 0.6) - 0.05) @ RZ(190) @ S(1.15))
 beacon_mast(st.part("aerial", "steel", texel=0.3), 1.6)
 st.put("aerial", T(5.6, 2.9, height(6.6, 2.7) + 1.0) @ S(1, 1, 1.6), small=True)
 # A cleared patch below the hill, one little lander, and a path of stakes up to the dome
-LX, LY = -8.8, -9.6
 landing_pad(st, LX, LY, max(0.02, height(LX, LY)) + 0.05, 2.0, (1.8, 1.0, 0.35), 5)
 lander(st.part("lander", texel=1.4), hexc("#b7a98a"), hexc("#94563a"))
 st.put("lander", T(LX, LY, max(0.02, height(LX, LY)) + 0.09) @ RZ(28) @ S(1.0))
@@ -247,7 +254,7 @@ sk = st.part("stake", texel=0.4)
 sk.box((0, 0, 0.35), (0.06, 0.06, 0.7), HAZARD)
 for i in range(11):
     t = i / 10
-    x, y = -6.6 + 6.4 * t + 0.9 * math.sin(3 * t), -8.8 + 6.0 * t - 0.8 * math.sin(3 * t)
+    x, y = -5.4 + 5.2 * t + 0.9 * math.sin(3 * t), -7.4 + 4.6 * t - 0.8 * math.sin(3 * t)
     st.put("stake", T(x, y, drawn(x, y)[0].z - 0.05), small=True)
 boulders(
     st,
