@@ -205,6 +205,7 @@ for i in range(24):
         st.strip(RZ(15 * i) @ T(2.10, 0, s * 1.062) @ RY(-90 * s) @ RX(90 - 90 * s), 0.36, 0.12, W)
 # Still: the cold store, its vault door half open on a great hinge, and frost over all of it
 v = st.part("vault", "dark", texel=1.4)
+v.plain = True  # or the brackets that turn round it would leave their shade on it
 v.lathe(
     [
         (1.88, 0.2, DARK),
