@@ -14,7 +14,7 @@ Toward each cylinder's own axle. Land covers the inside of the hull in three str
 
 ## Spin and size
 
-**0.473 turns a minute**, or one turn every 127 seconds. The lowest floor is 4,000 m from the axle, which gives **1.00 g**. The spinning part is 8,000 m wide and 32,000 m deep along the axle. Anything this long tumbles if it spins alone. These two turn in opposite directions, linked by the frames, and that cancels it. It is by far the largest spinning station in the game.
+**0.473 turns a minute**, or one turn every 127 seconds. The lowest floor is 3,820 m from the axle, inside a hull 180 m thick, which gives **0.96 g**. The spinning part is 8,000 m wide and 32,000 m deep along the axle. Anything this long tumbles if it spins alone. These two turn in opposite directions, linked by the frames, and that cancels it. It is by far the largest spinning station in the game.
 
 ## Docking
 

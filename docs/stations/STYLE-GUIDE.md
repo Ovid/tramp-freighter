@@ -9,6 +9,11 @@ or **target** (a choice, not yet tested). The sizes, spin rates, and proportions
 station pages are all targets. The mockup has never run on a real phone or an ordinary
 laptop, so no speed on those devices is measured.
 
+Four stations are built: 0, 5, 7, and 32. Start from their scripts and the shared kit, not
+from the mockup, which was a local file and isn't in the repo.
+[`scripts/stations/NOTES.md`](../../scripts/stations/NOTES.md) says how to add a station,
+and where these guides turned out to be wrong.
+
 ## The look
 
 **A real place, photographed by someone who works there.** Build each station as if an
@@ -29,7 +34,7 @@ portrait: if the model looks cleaner, bluer, or shinier than the person, it's wr
 
 ### Where this departs from the old style block
 
-The old block is in `scratch/station-images/station-images.md`.
+The old block was a local file, `scratch/station-images/station-images.md`, which isn't in the repo.
 
 | The old block says | We now do | Why |
 |---|---|---|
@@ -438,7 +443,7 @@ estimate, and its radius is a guess.
 | 4 | A crisp six-sided ring on three spokes, with an open drill derrick through its middle | 2 | 80 | 0.36 | 0.65 |
 | 5 | A jumbled tower of stacked boxes with three hanging signs, over a wide, low hangar mouth | 0 | – | 0.14 | – |
 | 6 | A cluster of low domes in front of three huge recycler stacks | 0 | – | 0.27 | – |
-| 7 | Two long parallel cylinders joined by frames, with long mirrors splayed out from one end | 0.473 | 4,000 | 1.00 | 4.00 |
+| 7 | Two long parallel cylinders joined by frames, with long mirrors splayed out from one end | 0.473 | 3,820 | 0.96 | 4.00 |
 | 9 | Five equal straight arms, each ending in a square block set crosswise | 1.8 | 200 | 0.72 | 0.15 |
 | 11 | Three flat rings, one inside another, on four shared spokes, like a target | 2 | 225 | 1.01 | 0.09 |
 | 12 | One huge smooth ball with a thick belt, and a mirrored collar at each pole | 1.9 | 250 | 1.01 | 0.96 |

@@ -44,7 +44,7 @@ The line of orange lamps running up the rail and off over the edge of the world.
 
 ## Motion
 
-Every 20 seconds or so, a pod slides away and is gone in two seconds, and the lamps dim very slightly as it passes. Nothing flashes.
+Every 20 seconds or so, a pod slides away and is gone in about six seconds, and the lamps dim very slightly as it passes. Nothing flashes.
 
 ## Shared parts
 

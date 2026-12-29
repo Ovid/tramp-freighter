@@ -48,7 +48,7 @@ The whole wheel turns once a minute. The dock, its ships, and the radiators stay
 
 ## Shared parts
 
-Rim section, solid spoke, hub, round dock, window strip, radiator, beacon, and tug. The mockup's `station_0.js` is the starting point.
+Rim section, solid spoke, hub, round dock, window strip, radiator, beacon, and tug. It is built, by `scripts/stations/station_0.py`.
 
 ## What a slow device drops
 

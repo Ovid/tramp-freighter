@@ -69,6 +69,7 @@ Still missing for the other 43, as far as the guides show: inflated fabric, ice,
 | Style guide | Sun 4 degrees up | Under ordinary shading, flat ground at 4 degrees is almost black | Rock and dust use the Lommel-Seeliger law, which is how real moons reflect light |
 | Style guide | Dark plate and mirror roughness and metalness | The mirror came out black, because there is nothing for it to reflect, and dark plate blew out to white | Mirror: metalness 0.35, roughness 0.42. Dark plate: roughness 0.8. Highlights are capped |
 | Style guide | Limits on drawn triangles | It doesn't say whether shadows, sky, and glow count. They add 5,000 to 12,000 | I counted everything. The table shows both numbers |
+| Style guide | A sideways turn brings the sun into view on the phone, with the camera 10 degrees up and the sun 4 | The phone's crop cuts the sun off | The phone's camera is 2 degrees up, and the station tips by the other 8, so the opening picture stays the same |
 | Station 0 | Sun in view after "a little under half a turn" | 114 degrees, close to a third of a turn | Kept the lighting, which suits the wheel |
 | Station 7 | Near ends point at Sirius | The whole hull is then in shadow, because light only grazes it | The axle is about 28 degrees off the star, and 34 on the phone |
 | Station 7 | "A little over a third of a turn" | 142 degrees, which agrees | Nothing |
@@ -95,7 +96,7 @@ Still missing for the other 43, as far as the guides show: inflated fabric, ice,
 7. **Give a smallest size on the phone** for each thing to remember. A share of the frame's width would do.
 8. **For moon settlements, choose:** signs that face the opening view, or signs that show against the sunset. One panel can't do both.
 9. **Ask for a check against the guide's first paragraph, with the black shape beside it.** Station 5 went through several rounds without the lean its guide asks for. I caught it only by rereading the guide.
-10. **Lower the hull tile's limit to about 32 KB,** since it needs only 27, and give the space to dust, which is at 47.6 of its 48.
+10. **Raise the dust tile's limit,** since it is at 47.6 of its 48, and the hull tile needs only 27. That also means raising the cap in `tiles()` in `kit.py`.
 
 ## Choices I made for you
 
