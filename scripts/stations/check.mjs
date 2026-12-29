@@ -100,6 +100,28 @@ for (const id of ['0', '7', '32', '5']) {
     middle > 2 * edge,
     `window panes sit in the middle of their rooms: brightness ${middle} there, and ${edge} at the edges`
   );
+  // The same strip, 100 rooms by 80, with one window in eight meant to be dark, and then three in four
+  const dark = await p.ev(`(async () => {
+    const T = await import('three'), r = viewer.renderer, W = 800, H = 640;
+    let strip; viewer.scene.traverse((m) => { if (m.name === 'strip') strip ??= m; });
+    const mat = strip.material.clone(), [x, y] = mat.uniforms.pitch.value; mat.uniforms.power.value = 1; mat.uniforms.lamp.value = new T.Color(1, 1, 1);
+    const m = new T.InstancedMesh(strip.geometry, mat, 1); m.frustumCulled = false;
+    m.setMatrixAt(0, new T.Matrix4().makeScale(1, y * 80, x * 100)); m.setColorAt(0, new T.Color(1, 1, 1));
+    const cam = new T.OrthographicCamera(-x * 50, x * 50, y * 40, -y * 40, 0.1, 9); cam.position.set(5, 0, 0); cam.lookAt(0, 0, 0);
+    const to = new T.WebGLRenderTarget(W, H), px = new Uint8Array(W * H * 4), s = new T.Scene(), out = [], lit = []; s.add(m);
+    for (const share of [0, .125, .75]) {
+      mat.uniforms.dark.value = share;
+      r.setRenderTarget(to); r.render(s, cam); r.readRenderTargetPixels(to, 0, 0, W, H, px); r.setRenderTarget(null);
+      let n = 0; for (let j = 0; j < 80; j++) for (let i = 0; i < 100; i++) { const k = j * 100 + i, v = px[((j * 8 + 4) * W + i * 8 + 4) * 4]; if (!share) lit[k] = v; else if (v < lit[k] / 2) n++; }
+      if (share) out.push(n / 80);
+    }
+    to.dispose(); mat.dispose();
+    return out;
+  })()`);
+  say(
+    Math.abs(dark[0] - 12.5) < 4 && Math.abs(dark[1] - 75) < 6,
+    `dark windows: ${dark[0].toFixed(1)} percent when an eighth is asked for, and ${dark[1].toFixed(1)} for three quarters`
+  );
   // Two faces at the same height swap when the depth range moves a little. Nothing else in the picture should change
   let worst = 0;
   for (const turn of [0, 47, 95, 140, 180, 233, 290]) {

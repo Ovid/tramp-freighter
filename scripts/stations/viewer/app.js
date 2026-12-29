@@ -391,7 +391,8 @@ const windowMat = (st) =>
     float I(float x, float d){ return floor(x) * d + min(fract(x), d); } float pulse(float x, float d, float w){ w = max(w, 1e-4); return (I(x + w * .5, d) - I(x - w * .5, d)) / w; }
     void main(){ vec2 c = vW / pitch, w = fwidth(c); vec2 id = floor(c) + floor(vS * 997.); float near = 1. - smoothstep(.35, 1.1, max(w.x, w.y));
       float r = h2(id), room = h2(id + 7.7), group = h2(vec2(floor(c.x / bay), floor(c.y)) + floor(vS * 313.));
-      float lit = step(dark, mix(group, r, .45)), one = lit * (.55 + .75 * room), mean = (1. - dark) * .92;
+      float cut = dark < .409 ? sqrt(.495 * dark) : dark < .591 ? .55 * dark + .225 : 1. - sqrt(.495 * (1. - dark)); // a mix of two random numbers isn't evenly spread, so this turns the share into the value that cuts off that share
+      float lit = step(cut, mix(group, r, .45)), one = lit * (.55 + .75 * room), mean = (1. - dark) * .92;
       float m = pulse(c.x - .22, .56, w.x) * pulse(c.y - .30, .40, w.y) * mix(1., pulse(c.x / bay + .22 / bay, 1. - .56 / bay, w.x / bay), .85);
       vec3 warm = pow(lamp, vec3(1.9)), col = mix(warm, warm * vec3(1.06, .84, .6), step(.72, room) * near); gl_FragColor = vec4(vT * (back + col * power * m * mix(mean, one, near)), 1.); }`,
   });
