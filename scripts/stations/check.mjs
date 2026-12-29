@@ -1,5 +1,6 @@
 /** @fileoverview Checks what a picture can't prove: what turns, what flickers, where it is bright, and that every switch works. */
 import { execFileSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
 import { get } from 'node:http';
 import { open, serve } from './cdp.mjs';
 import { BUILT, SPIN as GUIDE, picked } from './ids.mjs';
@@ -11,7 +12,8 @@ const p = await open({
     scale: 1,
     query: `?id=${IDS[0]}&t=0&bare=1`,
   }),
-  tmp = `${import.meta.dirname}/build/`;
+  // named for this process, because two checks may run at once
+  bare = `${import.meta.dirname}/build/bare-${process.pid}.png`;
 let fail = 0;
 const say = (ok, t) => {
   if (!ok) fail++;
@@ -194,14 +196,14 @@ for (const id of IDS.map(String)) {
   );
   await set({ id, t: 3 });
   await p.wait(200);
-  await p.snap(tmp + 'bare.png');
+  await p.snap(bare);
   for (const [n, box] of [
     ['left panel', '280x390+20+20'],
     ['title', '330x75+580+15'],
     ['right panel', '300x815+1180+20'],
   ]) {
     const [mean, max] = execFileSync('magick', [
-      tmp + 'bare.png',
+      bare,
       '-crop',
       box,
       '+repage',
@@ -221,6 +223,7 @@ for (const id of IDS.map(String)) {
       `behind the ${n}: brightness ${(mean * 100).toFixed(0)}% on average, ${(max * 100).toFixed(0)}% at most`
     );
   }
+  rmSync(bare);
   const tris = {};
   for (const [n, o] of Object.entries({
     'all on': {},
