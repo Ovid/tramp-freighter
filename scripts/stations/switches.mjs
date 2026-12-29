@@ -32,4 +32,4 @@ for (const id of ['0', '7', '32', '5']) {
 }
 console.log('console errors:', p.errors.length ? p.errors : 'none');
 await p.close();
-process.exit(bad ? 1 : 0);
+process.exit(bad || p.errors.length ? 1 : 0);

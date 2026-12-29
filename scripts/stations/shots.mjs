@@ -49,4 +49,4 @@ for (const id of ids.length ? ids : [0, 7, 32, 5]) {
 }
 console.log('console errors:', p.errors.length ? p.errors.slice(0, 6) : 'none');
 await p.close();
-process.exit(0);
+process.exit(p.errors.length ? 1 : 0);

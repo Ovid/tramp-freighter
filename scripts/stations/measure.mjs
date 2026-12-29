@@ -38,7 +38,9 @@ for (const id of IDS) {
   const m = size(`station_${id}.bin`),
     t = size(`station_${id}.webp`),
     s = stored(id);
+  const texture = dim(`station_${id}.webp`);
   limit(`${id} download`, m + t, 150000);
+  limit(`${id} texture`, Math.max(...texture.split('x')), 1024);
   limit(`${id} stored`, s, 2500);
   limit(`${id} desktop`, n.desktop.total, 60000);
   limit(`${id} phone`, n.phone.total, 25000);
@@ -54,7 +56,7 @@ for (const id of IDS) {
     'phone: model': n.phone.tris,
     'phone: all passes': n.phone.total,
     'draw calls': n.desktop.calls,
-    texture: dim(`station_${id}.webp`),
+    texture,
   });
 }
 console.table(rows);
@@ -123,4 +125,4 @@ if (process.argv.includes('--fps')) {
     await f.close();
   }
 }
-process.exit(bad.length ? 1 : 0);
+process.exit(bad.length || p.errors.length ? 1 : 0);

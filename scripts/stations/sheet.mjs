@@ -1,4 +1,5 @@
 /** @fileoverview One sheet: each model beside its painting and a portrait. usage: node sheet.mjs */
+import { mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { open } from './cdp.mjs';
 const D = import.meta.dirname,
@@ -30,6 +31,7 @@ for (const [id, npc] of [
     `${D}/../../public/portraits/npc/${npc}.webp`
   );
 }
+mkdirSync(`${D}/shots`, { recursive: true });
 execFileSync('magick', [
   'montage',
   ...args,
@@ -44,4 +46,5 @@ execFileSync('magick', [
   `${D}/shots/contact-sheet.png`,
 ]);
 await p.close();
-process.exit(0);
+if (p.errors.length) console.log('console errors:', p.errors);
+process.exit(p.errors.length ? 1 : 0);
