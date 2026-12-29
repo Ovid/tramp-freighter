@@ -962,7 +962,7 @@ const viewer = (window.viewer = {
         (!m.userData.small || opt.small) && !(on && m.name === 'ground');
     });
   },
-  ink: new THREE.MeshBasicMaterial({ color: 0 }),
+  ink: new THREE.MeshBasicMaterial({ color: 0, side: THREE.DoubleSide }),
   renderer,
   scene,
   camera,

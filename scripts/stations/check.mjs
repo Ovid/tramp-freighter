@@ -238,6 +238,17 @@ for (const id of ['0', '7', '32', '5']) {
     tris['resolution 0.75'] !== tris['all on'],
     `step 1 goes to ${tris['resolution 0.75'].split(', ')[1]}`
   );
+  if (id === '7') {
+    const gaps = await p.ev(`(async () => {
+      const T = await import('three'), r = viewer.renderer, g = r.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, grab = () => { viewer.render(); const a = new Uint8Array(w * h * 4); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, a); return a; };
+      await viewer.set({ id: '7', turn: 225, t: 3, calm: false, black: true });
+      const ink = viewer.ink, was = ink.side, a = grab(); ink.side = T.DoubleSide; ink.needsUpdate = true; const b = grab(); ink.side = was; ink.needsUpdate = true;
+      let n = 0; for (let i = 0; i < a.length; i += 4) if (a[i] - b[i] > 60) n++;
+      viewer.black(false);
+      return n;
+    })()`);
+    say(gaps === 0, `the black shape has no holes: ${gaps} pixels`);
+  }
   if (id === '5')
     say(
       await p.ev(
