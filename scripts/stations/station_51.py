@@ -10,7 +10,7 @@ st = Station(
     51,
     name="L 143-23",
     unit_m=20,
-    **{**OUTER, "dark": 0.55},
+    **OUTER,
     pitch=[0.15, 0.17],
     bay=4,
     tile=5,
@@ -18,9 +18,10 @@ st = Station(
     fillLight=1.6,
     breathe=[8, 0.35],
     mats=dict(hull=dict(double=True), grow=dict(emit=2.0, tileMix=0), steel=dict(double=True)),
-    nocast=["cage", "bay", "plate"],
+    nocast=["cage", "bay"],
     star=STARS["M"],
     sun=[44, 4],
+    pools=[dict(at=[0, 6.5, 0], color="#ffbe66", power=8, reach=16)],
     view=dict(
         desktop=dict(hang=98, lean=50, roll=0, fill=0.78, cy=0.48),
         phone=dict(hang=96, lean=32, roll=0, fill=0.50, cy=0.48),
@@ -185,9 +186,9 @@ d.lathe(
 d.lathe([(0.55, 7.0, STEEL), (0, 7.0, STEEL)], 16, down=True)
 st.put("dock", RX(180))
 tug(st.part("tug", texel=0.8), OLIVE)
-shuttle(st, RX(180) @ T(0, 0, 8.0), "tug", 1.7)
+shuttle(st, RX(180) @ T(0, 0, 8.0), "tug", 1.7, small=True)
 turret(st.part("turret", texel=0.7))
-st.put("turret", RX(180) @ RZ(30) @ T(1.0, 0, 7.6) @ RY(90) @ S(1.1))
+st.put("turret", RX(180) @ RZ(30) @ T(1.0, 0, 7.6) @ RY(90) @ RZ(180) @ S(1.1))
 st.lamp(RX(180) @ RZ(120) @ T(0.98, 0, 8.07) @ S(0.15), tint=BLUE_LAMP)
 st.lamp(RX(180) @ RZ(240) @ T(0.98, 0, 8.07) @ S(0.11), tint=(1.7, 0.8, 0.25))
 st.bake(ao=0.5, wear=0.6, grime=0.6).save()

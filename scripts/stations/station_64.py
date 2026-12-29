@@ -10,7 +10,7 @@ st = Station(
     64,
     name="DENIS 0255-47",
     unit_m=100,
-    **{**OUTER, "dark": 0.4},
+    **OUTER,
     pitch=[0.06, 0.07],
     bay=4,
     tile=6,
@@ -19,7 +19,6 @@ st = Station(
     mats=dict(
         hull=dict(relief=0.03, double=True),
         mirror=dict(double=True),
-        grow=dict(emit=0.55, tileMix=0.3),
     ),
     nocast=["bay", "mirrors a", "mirrors b", "mirrors c", "back rib"],
     star=dict(**STARS["brown"]) | dict(power=0.42, light="#c4444c"),
@@ -161,9 +160,9 @@ be.lathe(
 )
 st.put("bearing", T(0, 0, Z))
 tug(st.part("tug", texel=0.6), OLIVE)
-shuttle(st, T(0, 0, Z + 0.76), "tug", 0.55)
+shuttle(st, T(0, 0, Z + 0.76), "tug", 0.55, small=True)
 turret(st.part("turret", texel=0.6))
-st.put("turret", T(0, 0, Z) @ RZ(200) @ T(0.29, 0, 0.62) @ RY(90) @ S(0.34))
+st.put("turret", T(0, 0, Z) @ RZ(200) @ T(0.29, 0, 0.62) @ RY(90) @ RZ(180) @ S(0.34))
 st.lamp(T(0, 0, Z) @ RZ(35) @ T(0.27, 0, 0.80) @ S(0.16), tint=BLUE_LAMP)
 st.lamp(T(0, 0, Z) @ RZ(150) @ T(0.27, 0, 0.80) @ S(0.13), tint=(1.99, 1.6, 1.0))
 for i in range(6):
