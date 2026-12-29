@@ -17,7 +17,7 @@ st = Station(
     glow=2.6,
     fillLight=1.6,
     mats=dict(hull=dict(relief=0.03, double=True), brass=dict(double=True)),
-    nocast=["rib", "limb", "knuckle", "drum frame"],
+    nocast=["rib", "limb", "knuckle"],
     star=dict(**STARS["F"]) | dict(size=0.8, power=0.95),
     companion=[50, 2.5, "#ffffff", 11],
     sun=[42, 4],
@@ -200,7 +200,7 @@ for k in range(1, 6):
     )
 st.put("gilded frame", m)
 lf = st.part("door leaves", texel=1.0)
-lf.face([(*p, 0.12) for p in i_], hexc("#e6dcc2"))
+lf.face([(*p, 0.12) for p in i_[::-1]], hexc("#e6dcc2"))
 lf.box((-0.95, 0, 0.13), (3.1, 0.07, 0.04), SOOT)
 st.put("door leaves", m)
 seal = st.part("seal", texel=0.6)
@@ -305,7 +305,7 @@ ax.lathe(
 ax.lathe([(3.6, -1.1, STEEL), (3.6, 0.3, NEAR_BLACK)], 18)
 st.put("axle")
 tug(st.part("tug", texel=1.0), OCHRE)
-st.put("tug", T(0.4, 0.2, 14.0) @ S(2.0), small=True)
+st.put("tug", T(0.4, 0.2, 14.0) @ S(2.5), small=True)
 for i in range(6):
     st.lamp(RZ(60 * i + 15) @ T(12.75, 0, L + 0.36) @ S(0.22), tint=RED_LAMP)
 st.bake(ao=0.55, wear=0.45, grime=0.6).save()
