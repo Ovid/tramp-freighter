@@ -48,7 +48,7 @@ The blocks of color on one panel change every few seconds, with a slow fade. The
 
 ## Shared parts
 
-Cabin module, small dome, lander, dish, beacon, dust tile, and girder bay. The signs are one panel in three colors.
+Cabin module, small dome, lander, dish, beacon, dust and rock tiles, and girder bay. The signs are one panel in three colors.
 
 ## What a slow device drops
 

@@ -271,8 +271,8 @@ A single hull tile is then laid across the whole station, so that copies don't l
 | Tile | Size | Used by |
 |---|---|---|
 | Hull plating | 27 KB (**measured**) | Everything built |
-| Rock | 48 KB (**target**) | 32, 49, 55, 76, and rocky moons |
-| Dust and gravel | 48 KB (**target**) | All nine moon settlements |
+| Rock | 48 KB (**target**) | 32, 49, 55, 76, 82 (recolored as ice), and rocky moons |
+| Dust and gravel | 48 KB (**target**) | All the moon settlements except 82 |
 
 Fabric, foil, and ice reuse these tiles with a different color and scale. The hull tile
 is large, irregular plates, in place of the mockup's brick pattern.
