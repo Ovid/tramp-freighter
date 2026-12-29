@@ -430,7 +430,7 @@ estimate, and its radius is a guess.
 
 | Id | Outline, filled in with black | Turns a minute | Radius to the lowest floor (m) | Gravity (g) | Depth ÷ width |
 |---|---|---|---|---|---|
-| 0 | One plain wheel with six thick spokes and a round hub | 1 | 900 | 1.01 | 0.07 |
+| 0 | One plain wheel with six thick spokes and a round hub | 1 | 900 | 1.01 | 0.10 |
 | 1 | Three spoked wheels side by side on one short axle, the middle one much larger | 1.4 | 450 | 0.99 | 0.08 |
 | 4 | A crisp six-sided ring on three spokes, with an open drill derrick through its middle | 2 | 80 | 0.36 | 0.65 |
 | 5 | A jumbled tower of stacked boxes with three hanging signs, over a wide, low hangar mouth | 0 | – | 0.14 | – |
@@ -474,7 +474,7 @@ estimate, and its radius is a guess.
 | 76 | Two netted rocks on one long skewer, with a thin crossbar of cabins turning between them | 1.8 | 150 | 0.54 | 0.06 |
 | 78 | One dented dome and a dock arm tucked under a huge arch of rock | 0 | – | 0.02 | – |
 | 82 | A cliff of ice with a round tunnel in it, behind a forest of tall leaning blades | 0 | – | 0.06 | – |
-| 91 | A great wheel with two opposite gaps in its rim, and two spokes ending in torn metal | 0.6 | 900 | 0.36 | 0.07 |
+| 91 | A great wheel with two opposite gaps in its rim, and two spokes ending in torn metal | 0.6 | 900 | 0.36 | 0.10 |
 | 92 | Five mismatched round-ended fuel pods in one straight line, leading to a round dock ring | 0 | – | 0.00 | – |
 | 105 | Four vast tattered sails in a cross around one tiny drum | 2 | 75 | 0.34 | 0.39 |
 

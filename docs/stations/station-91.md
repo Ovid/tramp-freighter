@@ -14,7 +14,7 @@ Toward the hub, in what is left of the rim. The torn ends show it best: you see 
 
 ## Spin and size
 
-**0.6 turns a minute**, or one turn every 100 seconds. The lowest floor is 900 m from the axle, which gives **0.36 g**. The spinning part is 1,940 m wide and 145 m deep along the axle. It is the same size as Sol, but it was slowed long ago, to ease the strain on what remains. The missing pieces are opposite each other, so it still balances.
+**0.6 turns a minute**, or one turn every 100 seconds. The lowest floor is 900 m from the axle, which gives **0.36 g**. The spinning part is 1,940 m wide. Along the axle, the rim is 145 m deep, and the hub 196 m. It is the same size as Sol, but it was slowed long ago, to ease the strain on what remains. The missing pieces are opposite each other, so it still balances.
 
 ## Docking
 

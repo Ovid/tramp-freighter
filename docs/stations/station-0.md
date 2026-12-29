@@ -14,7 +14,7 @@ Toward the hub. The outer face of the rim is a solid, ribbed floor with no windo
 
 ## Spin and size
 
-**1 turn a minute**, or one turn every 60 seconds. The lowest floor is 900 m from the axle, which gives **1.01 g**. The spinning part is 1,940 m wide and 145 m deep along the axle. The game calls it "Massive. Gleaming. Expensive.", so it is nearly 2 km wide.
+**1 turn a minute**, or one turn every 60 seconds. The lowest floor is 900 m from the axle, which gives **1.01 g**. The spinning part is 1,940 m wide. Along the axle, the rim is 145 m deep, and the hub 196 m. The game calls it "Massive. Gleaming. Expensive.", so it is nearly 2 km wide.
 
 ## Docking
 
