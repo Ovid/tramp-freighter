@@ -197,10 +197,12 @@ for n, c in (("a", RUST), ("b", GRAY)):
 for i in range(16):
     a = A0 + 12 + (A1 - A0 - 24) * i / 15
     s = r_.uniform(1.3, 1.9)
+    net = at(a, R + 0.25 + s * 0.35, r_.uniform(-0.5, 0.5))
+    for y in (-D, D):  # tied to both girders
+        rod(st, at(a, R, y), net, 0.05, STEEL, small=i % 2 == 1)
     st.put(
         "bundle " + "ab"[(i // 3) % 2],
-        facing(at(a, R + 0.02 + s * 0.35, r_.uniform(-0.5, 0.5)), at(a, 1), r_.uniform(0, 360))
-        @ S(s, s * 1.15, s),
+        facing(net, at(a, 1), r_.uniform(0, 360)) @ S(s, s * 1.15, s),
         tint=(r_.uniform(0.8, 1.2),) * 3,
         small=i % 2 == 1,
     )
