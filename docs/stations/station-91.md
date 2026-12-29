@@ -22,7 +22,7 @@ On the axle at the hub, on a small, still collar. One tug is nose in, with one g
 
 ## Materials
 
-Cream plate gone gray, with bare frames showing. One short stretch has fresh patches in rust and olive.
+Cream plate gone gray, with bare frames showing. One short stretch has fresh patches in rust and olive. A few flat radiators are left on the still collar, edge-on to the star.
 
 ## Star and light
 
@@ -48,7 +48,7 @@ It turns once in 100 seconds, noticeably slower than any other wheel. A loose ca
 
 ## Shared parts
 
-Sol's rim section, spoke, and hub, unchanged, plus one torn end, one torn spoke, round dock, turret, and tug. This should be the cheapest station to download.
+Sol's rim section, spoke, and hub, unchanged, plus one torn end, one torn spoke, round dock, radiator, turret, and tug. This should be the cheapest station to download.
 
 ## What a slow device drops
 

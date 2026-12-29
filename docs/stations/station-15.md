@@ -22,7 +22,7 @@ On the axle, on the side away from the mirror, in a still, round collar. Two gra
 
 ## Materials
 
-Ochre plate, and a long band of patched greenhouse glass. The mirror is made of flat panels, and a few have been replaced with duller ones.
+Ochre plate, and a long band of patched greenhouse glass. The mirror is made of flat panels, and a few have been replaced with duller ones. Flat radiators stand on the still collar, edge-on to the star.
 
 ## Star and light
 
@@ -48,7 +48,7 @@ The ring turns once in 50 seconds. The mirror, on its own bearing, stays still a
 
 ## Shared parts
 
-Rim section, cable spoke, mirror panel, girder bay, hub, round dock, window strip, and barge.
+Rim section, cable spoke, mirror panel, girder bay, hub, round dock, radiator, window strip, and barge.
 
 ## What a slow device drops
 
