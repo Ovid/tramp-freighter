@@ -74,8 +74,10 @@ for i in range(12):
 pa = st.part("patch", "fabric", texel=0.7)
 pa.loft(
     [
-        [(-0.5, y, 0.10 * (1 - 4 * y * y)) for y in (-0.5, 0, 0.5)],
-        [(0.5, y, 0.10 * (1 - 4 * y * y)) for y in (-0.5, 0, 0.5)],
+        [
+            (x, y, 0.10 * (1 - 4 * x * x - 4 * y * y)) for y in (-0.5, 0, 0.5)
+        ]  # round both ways, like the skin
+        for x in (-0.5, 0, 0.5)
     ],
     MID,
     closed=False,
@@ -84,8 +86,10 @@ pa.loft(
 for i in range(22):  # big patches, sewn on over the years
     t, a = math.radians(r_.uniform(40, 128)), r_.uniform(0, 360)
     rad, z = P(t)
-    d = Vector((math.sin(t), 0, math.cos(t)))
-    m = RZ(a) @ facing((rad * 1.022, 0, z * 1.01), d, r_.uniform(-12, 12))
+    (r0, z0), (r1, z1) = P(t - 0.01), P(t + 0.01)
+    d = Vector((z0 - z1, 0, r1 - r0)).normalized()  # straight out of the skin, which isn't a sphere
+    puff = 1 + 0.028 * math.sin(math.pi * ((a + 15) % 30) / 30) * math.sin(t)  # as in pt()
+    m = RZ(a) @ facing((rad * puff, 0, z), d, r_.uniform(-12, 12))
     st.put(
         "patch",
         m @ S(r_.uniform(1.4, 2.8), r_.uniform(1.2, 2.2), 1),

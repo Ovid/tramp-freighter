@@ -166,7 +166,7 @@ st.lamp(m @ S(0.30, 0.36, 0.05), W, (1.45, 0.85, 0.28))
 for s in (-1, 1):
     block(st, m @ T(0.18 * s, 0, 0), (0.06, 0.48, 0.14), STEEL, W)
     block(st, m @ T(0, 0.21 * s, 0), (0.30, 0.06, 0.13), STEEL, W)
-# Six thin cables, and the market's strings of lamps, tied to them at both ends. Spin bows a slack string outward
+# Six pairs of thin cables, and the market's strings of lamps, tied at both ends to a bar across each pair. Spin bows a slack string outward
 wire = st.part("wire", "steel", texel=0.2)
 string = lambda t: (lambda a, r: Vector((r * math.cos(a), r * math.sin(a), 0.0)))(
     math.radians(60 * t), 4.35 + 1.75 * (1 - (2 * t - 1) ** 2)
@@ -176,6 +176,7 @@ for i in range(6):
     m = RZ(60 * i)
     for s in (-1, 1):
         rod(st, m @ Vector((0.75, 0, 0.42 * s)), m @ Vector((7.15, 0, 0.12 * s)), 0.035, PALE, W)
+    rod(st, m @ Vector((4.35, 0, -0.26)), m @ Vector((4.35, 0, 0.26)), 0.035, PALE, W)
     block(st, m @ T(6.98, 0, 0), (0.30, 0.5, 0.6), STEEL, W)
     st.put("wire", m, W)
     for k in range(1, 14):
@@ -183,7 +184,9 @@ for i in range(6):
             m @ Matrix.Translation(string(k / 14)) @ S(0.085), W, (1.95, 1.18, 0.30), k % 2 == 0
         )
     for k in range(5):
-        st.lamp(m @ T(1.7 + 1.05 * k, 0.05, 0) @ S(0.075), W, (1.95, 1.10, 0.26), k % 2 == 1)
+        x = 1.7 + 1.05 * k
+        up = 0.42 - 0.30 * (x - 0.75) / 6.4  # on the upper cable of the pair
+        st.lamp(m @ T(x, 0.05, up) @ S(0.075), W, (1.95, 1.10, 0.26), k % 2 == 1)
 hub(st, "hub", W, 0.95, 0.72, n=6, paint=(CR, PALE, STEEL, NEAR_BLACK), sides=3, window=False)
 # Still: a small collar with three different market boats
 d = st.part("dock", texel=1.2)

@@ -202,7 +202,7 @@ for i in range(-7, 7):
 PARK = T(-9.0, 6.0, -4.6) @ RX(-10) @ RY(8) @ RZ(48)
 st.put("cracked wafer", PARK, small=True)
 for a, r in ((235, 3.4), (305, 3.4), (270, 1.2)):
-    rod(st, (0, 0, -3.2), PARK @ RZ(a) @ Vector((r, 0, -0.1)), 0.10, STEEL, small=True)
+    rod(st, (0, 0, -3.2), PARK @ RZ(a) @ Vector((r, 0, 0.15)), 0.10, STEEL, small=True)
 # At the back, away from the clean side: a still collar with one sealed courier
 d = st.part("dock", "dark", texel=1.1)
 d.lathe(

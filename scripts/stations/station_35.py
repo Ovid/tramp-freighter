@@ -48,7 +48,7 @@ P = ERIDANI_PAINT
 height = plain(33.0, 16, 1.6)
 ground(st.part("ground", "dust", texel=0.2), height, 6, 190, 30, 7, hexc("#77756d"))
 st.put("ground")
-# The rail: one straight line, eight degrees up, that runs off over the horizon
+# The rail: one straight line, eight degrees up, that climbs past the horizon
 P0 = Vector((-10.5, -5.5, 1.9))
 AZ, UP = 40, 8
 D = Vector(
@@ -83,7 +83,7 @@ for i in range(N):
 hz = st.part("hazard frame", texel=1.0)
 f = lambda a, r, z: (
     r * math.cos(a),
-    -r * math.sin(a) * 1.05,
+    -r * math.sin(a) * 1.75,  # a pod on its sled stands 1.62 high
     z,
 )  # striped hoops at the loading end
 hz.loft(
@@ -223,5 +223,14 @@ for x, y, s in ((-6.8, -6.8, 0.8), (-5.8, -6.9, 0.55), (-14.6, -3.4, 0.9), (0.6,
         small=True,
     )
 off = lambda x, y: abs(Vector((x - P0.x, y - P0.y, 0)).dot(SIDE)) > 2.4 or x < P0.x
-boulders(st, height, 60, 12, 46, lambda x, y: off(x, y) and not (-16 < x < 8 and -10 < y < 6), r_, every=1)
+boulders(
+    st,
+    height,
+    60,
+    12,
+    46,
+    lambda x, y: off(x, y) and not (-16 < x < 8 and -10 < y < 6),
+    r_,
+    every=1,
+)
 st.bake(ao=0.9, wear=0.45, wear_col=(0.5, 0.5, 0.46), grime=0.45, quality=74).save()

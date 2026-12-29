@@ -200,6 +200,7 @@ while len(spots) < 92:
 for i in sorted(range(len(spots)), key=lambda i: spots[i][1])[len(spots) // 2 :]:
     st.rows["blade"][i] = (*st.rows["blade"][i][:3], True)
 # Cabins on long legs, so that they don't melt their way in
+DOWN = Vector((0, 0, -0.4))  # the ground dips to -0.24 here, so posts go deeper
 cabin(st.part("cabin", texel=1.5), 3.4, 1.9, 1.6, MID, r_)
 for x, y, a, z, c in (
     (-8.4, 6.2, 14, 2.2, "#b3a486"),
@@ -216,7 +217,7 @@ for x, y, a, z, c in (
             rod(
                 st,
                 m @ Vector((sx, sy, 0.05)),
-                (m @ Vector((sx * 1.15, sy * 1.5, 0))).to_2d().to_3d(),
+                (m @ Vector((sx * 1.15, sy * 1.5, 0))).to_2d().to_3d() + DOWN,
                 0.09,
                 STEEL,
             )
@@ -261,19 +262,19 @@ for a in range(3):
     rod(
         st,
         (-4.6, 3.4, 2.2),
-        (-4.6 + 1.0 * math.cos(2.1 * a), 3.4 + 1.0 * math.sin(2.1 * a), 0),
+        (-4.6 + 1.0 * math.cos(2.1 * a), 3.4 + 1.0 * math.sin(2.1 * a), DOWN.z),
         0.09,
         STEEL,
     )
 st.put("turret", T(-4.6, 3.4, 2.15) @ RZ(-100) @ S(1.5))
 PX, PY = 6.6, 1.2
-block(st, T(PX, PY, 0.45), (3.6, 3.6, 0.7), STEEL)
+block(st, T(PX, PY, 0.15), (3.6, 3.6, 1.3), STEEL)
 landing_pad(st, PX, PY, 0.82, 1.9, (1.7, 1.0, 0.35), 5)
 lander(st.part("lander", texel=1.4), hexc("#b3a486"), hexc("#8f5638"))
 st.put("lander", T(PX, PY, 0.86) @ RZ(30) @ S(1.05))
 for i in range(6):
     y = -12 + 3.2 * i
     x = TX + 0.9 * math.sin(y * 0.22) - 2.0
-    rod(st, (x, y, 0), (x, y, 0.8), 0.04, STEEL, small=True)
+    rod(st, (x, y, DOWN.z), (x, y, 0.8), 0.04, STEEL, small=True)
     st.lamp(T(x, y, 0.85) @ S(0.14), tint=(1.7, 0.95, 0.35), small=True)
 st.bake(ao=0.9, wear=0.35, wear_col=(0.6, 0.66, 0.68), grime=0.4, quality=74).save()

@@ -113,6 +113,7 @@ for a in range(4):
         )
     st.lamp(m @ T(2.0 + U * 1.02 * ARM, 0, 0) @ S(0.20), tint=RED_LAMP)
 rod(st, (0, 0, -0.7), (0, 0, -2.2), 0.20, STEEL)  # the mast behind, for the rear wires
+block(st, T(0, 0, -2.2), (0.44, 0.44, 0.12))
 for a in range(4):  # guy wires hold the arms flat
     for s in (-1, 1):
         rod(
