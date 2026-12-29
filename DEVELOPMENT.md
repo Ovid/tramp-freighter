@@ -600,7 +600,7 @@ project-root/
 │           ├── captain-name.js / ship-name.js / string-utils.js / wormhole-graph.js
 │           └── clock.js / dev-logger.js / dev-mode.js / star-systems.js / regions.js
 │
-├── scripts/                      # The code map, the CSS lints, the portrait build, and the deploy check
+├── scripts/                      # The code map, the CSS lints, the portrait build, the deploy check, and the 3D station models (`stations/NOTES.md`)
 ├── images/                       # Source art, which build-portraits.sh turns into public/portraits/
 ├── public/                       # Files served as they are
 │

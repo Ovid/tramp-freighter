@@ -1,0 +1,169 @@
+/** @fileoverview Serves the viewer and drives one Chrome through its debugging port. Used by shots.mjs and measure.mjs. */
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { readFile, mkdtemp, rm } from 'node:fs/promises';
+import { writeFileSync } from 'node:fs';
+import { join, extname, normalize } from 'node:path';
+import { tmpdir } from 'node:os';
+const HERE = import.meta.dirname,
+  TYPES = {
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.webp': 'image/webp',
+    '.png': 'image/png',
+  };
+// The game's own art and its installed three.js, so that the viewer keeps no copies of either
+const ROOT = join(HERE, '../..'),
+  ELSEWHERE = { three: 'node_modules/three', portraits: 'public/portraits' };
+const fileFor = (p) => {
+  const [, first, ...rest] = p.split('/');
+  return Object.hasOwn(ELSEWHERE, first)
+    ? join(ROOT, ELSEWHERE[first], ...rest)
+    : join(HERE, 'viewer', p);
+};
+export const serve = (port = 0) =>
+  new Promise((done) => {
+    const s = createServer(async (req, res) => {
+      try {
+        const p = normalize(decodeURIComponent(req.url.split('?')[0]));
+        const f = fileFor(p.endsWith('/') ? p + 'index.html' : p);
+        const b = await readFile(f);
+        res.writeHead(200, {
+          'content-type': TYPES[extname(f)] ?? 'application/octet-stream',
+          'cache-control': 'no-store',
+        });
+        res.end(b);
+      } catch (e) {
+        console.error('SERVER', req.url, e.code ?? e);
+        res.writeHead(404).end();
+      }
+    }).listen(port, '127.0.0.1', () => done(s));
+  });
+export async function open({
+  width = 1500,
+  height = 1010,
+  scale = 1,
+  query = '',
+  flags = [],
+  headless = true,
+} = {}) {
+  const server = await serve(),
+    dir = await mkdtemp(join(tmpdir(), 'viewer-')),
+    port = 9400 + Math.floor(Math.random() * 500);
+  const c = spawn(
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    [
+      ...(headless ? ['--headless=new'] : []),
+      '--use-angle=metal',
+      '--no-first-run',
+      '--no-default-browser-check',
+      `--user-data-dir=${dir}`,
+      `--remote-debugging-port=${port}`,
+      `--window-size=${width},${height}`,
+      ...flags,
+      'about:blank',
+    ],
+    { stdio: 'ignore' }
+  );
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let t;
+  for (let i = 0; i < 80 && !t; i++) {
+    await wait(150);
+    t = await fetch(`http://127.0.0.1:${port}/json`)
+      .then((r) => r.json())
+      .then((l) => l.find((x) => x.type === 'page'))
+      .catch(() => 0);
+  }
+  const ws = new WebSocket(t.webSocketDebuggerUrl);
+  await new Promise((r) => (ws.onopen = r));
+  let n = 0;
+  const wants = new Map(),
+    errors = [];
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.id) wants.get(m.id)(m.result ?? m.error);
+    else if (m.method === 'Runtime.exceptionThrown')
+      errors.push(
+        m.params.exceptionDetails.exception?.description ??
+          m.params.exceptionDetails.text
+      );
+    else if (
+      m.method === 'Runtime.consoleAPICalled' &&
+      /error|warn/.test(m.params.type)
+    )
+      errors.push(
+        m.params.args
+          .map((a) => a.value ?? a.description)
+          .join(' ')
+          .slice(0, 900)
+      );
+    else if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error')
+      errors.push(m.params.entry.text + ' ' + (m.params.entry.url ?? ''));
+  };
+  const send = (method, params = {}) =>
+    new Promise((r) => {
+      wants.set(++n, r);
+      ws.send(JSON.stringify({ id: n, method, params }));
+    });
+  const ev = async (x) => {
+    const r = await send('Runtime.evaluate', {
+      expression: x,
+      returnByValue: true,
+      awaitPromise: true,
+    });
+    if (r.exceptionDetails)
+      throw new Error(
+        r.exceptionDetails.exception?.description ?? r.exceptionDetails.text
+      );
+    return r.result.value;
+  };
+  await send('Runtime.enable');
+  await send('Log.enable');
+  await send('Page.enable');
+  if (headless)
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height,
+      deviceScaleFactor: scale,
+      mobile: false,
+    });
+  await send('Page.navigate', {
+    url: `http://127.0.0.1:${server.address().port}/${query}`,
+  });
+  for (let i = 0; i < 150; i++) {
+    await wait(100);
+    if (await ev('document.body?.dataset.ready ?? ""').catch(() => '')) break;
+  }
+  return {
+    send,
+    ev,
+    wait,
+    errors,
+    snap: async (f, clip) =>
+      writeFileSync(
+        f,
+        Buffer.from(
+          (
+            await send(
+              'Page.captureScreenshot',
+              clip ? { clip: { ...clip, scale: 1 } } : {}
+            )
+          ).data,
+          'base64'
+        )
+      ),
+    close: async () => {
+      ws.close();
+      const gone = new Promise((r) => c.once('exit', r));
+      c.kill();
+      await gone;
+      server.close();
+      await wait(300);
+      await rm(dir, { recursive: true, force: true }).catch(() => {});
+    },
+  };
+}
+if (process.argv[1] === import.meta.filename) {
+  const s = await serve(+(process.argv[2] ?? 8790));
+  console.log(`Viewer: http://127.0.0.1:${s.address().port}/?id=0`);
+}

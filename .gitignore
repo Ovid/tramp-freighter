@@ -8,3 +8,8 @@ coverage/
 .worktrees/
 /scratch/
 handoff.md
+# Made by scripts/stations
+/scripts/stations/build/
+/scripts/stations/shots/
+/scripts/stations/viewer/data/
+__pycache__/

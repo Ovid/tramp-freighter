@@ -1,0 +1,174 @@
+/** @fileoverview Checks what a picture can't prove: what turns, what flickers, where it is bright, and that every switch works. */
+import { execFileSync } from 'node:child_process';
+import { open } from './cdp.mjs';
+const p = await open({
+    width: 1500,
+    height: 1010,
+    scale: 1,
+    query: '?id=0&t=0&bare=1',
+  }),
+  tmp = `${import.meta.dirname}/build/`;
+let fail = 0;
+const say = (ok, t) => {
+  if (!ok) fail++;
+  console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${t}`);
+};
+const set = (o) =>
+  p.ev(
+    `viewer.set(${JSON.stringify({ frame: 'desktop', t: 0, ...o })}).then(() => 1)`
+  );
+for (const id of ['0', '7', '32', '5']) {
+  console.log(`Station ${id}`);
+  await set({ id });
+  const angles = `(() => { const o = {}; viewer.scene.traverse((g) => { if (g.isGroup && g.name) o[g.name] = [g.rotation.y, g.children.map((c) => c.name)]; }); return o; })()`;
+  const a = await p.ev(angles);
+  await set({ id, t: 30 });
+  const b = await p.ev(angles);
+  for (const [n, [r, kids]] of Object.entries(b)) {
+    const turn = ((r - a[n][0]) / (2 * Math.PI)) * 2;
+    const want = { wheel: 1, left: 0.473, right: -0.473, drum: 2 }[n] ?? 0;
+    if (n !== 'dish')
+      say(
+        Math.abs(turn - want) < 1e-6,
+        `${n} turns ${turn.toFixed(3)} times a minute: ${kids.join(', ')}`
+      );
+  }
+  // Two faces at the same height swap when the depth range moves a little. Nothing else in the picture should change
+  let worst = 0;
+  for (const turn of [0, 47, 95, 140, 180, 233, 290]) {
+    await set({ id, turn, t: 3, small: true });
+    const n =
+      await p.ev(`(() => { const r = viewer.renderer, g = r.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, grab = () => { viewer.render(); const a = new Uint8Array(w * h * 4); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, a); return a; };
+      const near = viewer.camera.near, a = grab(); viewer.camera.near = near * .83; viewer.camera.updateProjectionMatrix(); const b = grab(); viewer.camera.near = near; viewer.camera.updateProjectionMatrix(); let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 36) n++; return n; })()`);
+    worst = Math.max(worst, n);
+  }
+  say(
+    worst < 40,
+    `flicker: at most ${worst} of 1,515,000 pixels change when the depth range moves, over seven angles`
+  );
+  await set({ id, t: 3 });
+  await p.wait(200);
+  await p.snap(tmp + 'bare.png');
+  for (const [n, box] of [
+    ['left panel', '280x390+20+20'],
+    ['title', '330x75+580+15'],
+    ['right panel', '300x815+1180+20'],
+  ]) {
+    const [mean, max] = execFileSync('magick', [
+      tmp + 'bare.png',
+      '-crop',
+      box,
+      '+repage',
+      '-colorspace',
+      'gray',
+      '-blur',
+      '0x4',
+      '-format',
+      '%[fx:mean] %[fx:maxima]',
+      'info:',
+    ])
+      .toString()
+      .split(' ')
+      .map(Number);
+    say(
+      max < 0.45,
+      `behind the ${n}: brightness ${(mean * 100).toFixed(0)}% on average, ${(max * 100).toFixed(0)}% at most`
+    );
+  }
+  const tris = {};
+  for (const [n, o] of Object.entries({
+    'all on': {},
+    'resolution 0.75': { res: 0.75 },
+    'no glow': { glow: false },
+    '2 samples': { msaa: 2 },
+    'shadows once': { shadow: 'once' },
+    'no small things': { small: false },
+    '20 frames': { fps: 20 },
+    'reduced motion': { calm: true },
+    painting: { painting: true },
+  })) {
+    await set({
+      id,
+      res: 2,
+      glow: true,
+      msaa: 4,
+      shadow: 'live',
+      small: true,
+      fps: 60,
+      calm: false,
+      painting: false,
+      ...o,
+    });
+    await p.ev('viewer.apply()');
+    if (n === 'painting') {
+      say(
+        await p.ev(
+          '!document.getElementById("painting").hidden && document.getElementById("view").style.visibility === "hidden"'
+        ),
+        'step 7 shows the painting'
+      );
+      await set({ id, painting: false });
+      await p.ev('viewer.apply()');
+    } else {
+      const c = await p.ev('viewer.count()');
+      tris[n] =
+        `${c.tris} triangles, ${(c.pixels / 1e6).toFixed(2)} million pixels`;
+    }
+  }
+  say(
+    parseInt(tris['no small things']) < parseInt(tris['all on']),
+    `step 5 cuts ${tris['all on'].split(' tri')[0]} triangles to ${tris['no small things'].split(' tri')[0]}`
+  );
+  say(
+    tris['resolution 0.75'] !== tris['all on'],
+    `step 1 goes to ${tris['resolution 0.75'].split(', ')[1]}`
+  );
+}
+// Reduced motion and the frame limit need a running clock
+await p.close();
+const q = await open({ width: 1200, height: 900, query: '?id=32&calm=1' });
+const t0 = await q.ev('viewer.time');
+await q.wait(900);
+say(
+  (await q.ev('viewer.time')) === t0,
+  'reduced motion: the clock stands still'
+);
+await q.ev('viewer.opt.calm = false; 1');
+await q.wait(900);
+say((await q.ev('viewer.time')) > t0, 'and it runs again when switched off');
+await q.ev('viewer.opt.fps = 20; viewer.frames = 0; 1');
+await q.wait(3000);
+const fps = (await q.ev('viewer.frames')) / 3;
+say(
+  fps > 17 && fps < 22,
+  `step 6: ${fps.toFixed(1)} frames a second when limited to 20`
+);
+const az = () => q.ev('viewer.orbit.getAzimuthalAngle()'),
+  a0 = await az();
+for (const [type, x] of [
+  ['mousePressed', 500],
+  ['mouseMoved', 560],
+  ['mouseMoved', 640],
+  ['mouseReleased', 640],
+])
+  await q.send('Input.dispatchMouseEvent', {
+    type,
+    x,
+    y: 400,
+    button: 'left',
+    buttons: 1,
+    clickCount: 1,
+  });
+await q.wait(500);
+say(
+  Math.abs((await az()) - a0) > 0.1,
+  `dragging 140 pixels turns the view ${(((await az()) - a0) * 57.3).toFixed(0)} degrees`
+);
+const errs = [...p.errors, ...q.errors];
+say(
+  !errs.length,
+  `console errors: ${errs.length ? errs.slice(0, 4).join(' | ') : 'none'}`
+);
+await q.close();
+console.log(fail ? `${fail} checks failed` : 'All checks passed');
+process.exit(fail ? 1 : 0);
