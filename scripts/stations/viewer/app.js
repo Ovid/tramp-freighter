@@ -321,7 +321,6 @@ scene.add(companion);
 }
 const sun = new THREE.DirectionalLight(0xffffff, 1);
 sun.castShadow = true;
-sun.shadow.radius = 1.6;
 scene.add(sun, sun.target);
 const sky = new THREE.HemisphereLight(0x9db8a4, 0x2a3326, 0.35),
   fill = new THREE.DirectionalLight(0x7fa892, 0.35);
@@ -586,7 +585,7 @@ async function load(id) {
     small = [],
     points = [],
     beacons = [];
-  let reach = 0; // the furthest copy of anything, framed or not, so that the near plane never cuts it
+  let reach = 0; // the furthest corner of anything, framed or not, so that the near plane never cuts it
   const slice = (Type, o, n) =>
     new Type(buf.slice(base + o, base + o + n * Type.BYTES_PER_ELEMENT));
   for (const p of s.parts) {
@@ -594,8 +593,9 @@ async function load(id) {
       idx = slice(Uint16Array, p.idx, p.ni),
       at = slice(Float32Array, p.at, p.n * 10),
       tint = slice(Uint8Array, p.tint, p.n * 4),
+      corners = Float32Array.from(raw, (v) => (v / 32767) * p.k),
       [P, N] = creased(
-        Float32Array.from(raw, (v) => (v / 32767) * p.k),
+        corners,
         idx,
         Math.cos((['rock', 'dust'].includes(p.mat) ? 75 : 33) * DEG)
       );
@@ -638,6 +638,7 @@ async function load(id) {
       const m = new THREE.InstancedMesh(geo, mat, rows.length),
         M = new THREE.Matrix4(),
         c = new THREE.Color(),
+        corner = new V3(),
         seeds = new Float32Array(rows.length),
         pulse = p.name === 'beacon';
       rows.forEach((i, j) => {
@@ -656,13 +657,15 @@ async function load(id) {
           )
         );
         seeds[j] = ((i * 7919 + 13) % 1009) / 1009;
-        reach = Math.max(
-          reach,
-          new V3()
-            .setFromMatrixPosition(M)
-            .add(gs[k & 127].position)
-            .length()
-        );
+        for (let v = 0; v < corners.length; v += 3)
+          reach = Math.max(
+            reach,
+            corner
+              .fromArray(corners, v)
+              .applyMatrix4(M)
+              .add(gs[k & 127].position)
+              .length()
+          );
         if (!s.nofit?.includes(p.name))
           for (let v = 0; v < P.length; v += 9)
             points.push(
@@ -768,7 +771,10 @@ function frame() {
     cy: v.cyShift ?? (box[2] + box[3]) / 2,
     R,
   };
-  camera.near = Math.max(0.5, st.ground ? 3 : hi - Math.max(R, st.reach) - 1.5);
+  camera.near = Math.max(
+    0.5,
+    st.ground ? 3 : hi - Math.max(R, st.reach + target.length()) - 1.5
+  );
   camera.far = st.ground ? 700 : hi + FAR;
   orbit.target.copy(target);
   camera.up.set(0, 1, 0);
@@ -889,7 +895,9 @@ function pose() {
   signTime.value = opt.calm ? 0 : time / 5;
   sunMat.uniforms.time.value = opt.calm ? 0 : time;
   air.material.uniforms.time.value = opt.calm ? 0 : time;
-  if (st?.star.flare) {
+  if (st?.star.flare === 'steady')
+    sunMat.uniforms.flare.value = 0.5; // a spot that is always there, and lights nothing
+  else if (st?.star.flare) {
     // once a minute: brighter over three seconds, and gone eight seconds later
     const at = ((time % 60) + 60) % 60,
       s = THREE.MathUtils.smoothstep,
@@ -1014,6 +1022,7 @@ async function show() {
     }
     belt.visible = !!st.belt;
     air.visible = !!st.air;
+    sun.shadow.radius = st.air ? 4 : 1.6; // real air softens shadows
     scene.getObjectByName('stars').visible = !st.air;
     sky.color.set(st.air?.lit ?? 0x9db8a4);
     sky.groundColor.set(st.air?.shade ?? 0x2a3326);

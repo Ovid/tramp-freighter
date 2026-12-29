@@ -17,7 +17,7 @@ st = Station(
     glow=2.7,
     mats=dict(hull=dict(relief=0.035, double=True)),
     nocast=["pod", "clamp"],
-    star=dict(**STARS["M"], flare=True),
+    star=dict(**STARS["M"], flare="steady"),
     companion=[64, 1.5, "#ffb070", 17],
     sun=[44, 4],
     view=dict(
