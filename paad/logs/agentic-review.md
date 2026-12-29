@@ -2052,3 +2052,23 @@ Rejected in part:
 | Concurrency B, root fix | `scripts/stations/kit.py:1564` | Keep the first copy's scale for every `plain` part | It would re-bake every rod and block. Make it opt-in. See S9. |
 | Logic A, finding 3 | `scripts/stations/station_14.py:222` | Start the arm at (5.3, 0, 0) with a slide of -1.7 | It reaches past the range that was checked for clearance. See S11. |
 | Concurrency A, finding 1 | `scripts/stations/build/check-65.txt` | Station 82's 7% against 43% shows the shared picture | 82 was rebuilt between the two runs. The other stations' figures do show it. See I3. |
+
+## ovid/blender-2 @ 03c9071a — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-2-2026-12-29-21-12-06-03c9071a.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec B, finding 4 | `scripts/stations/station_92.py:101-109` | The train is about 700 m long, not 620 m | That counts the dock ring. The page gives the ring its own size and speaks of docking "in line with the train". The pods alone measure 600 m, within 4%. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Concurrency A, finding 3 | `scripts/stations/station_0.py:60-81` | Station 0's bare rim sections show a skylight's print | The print is real, but those six sections are under the spokes' feet, which cover it. See S1 for station 11. |
+| Error Handling A, finding 2 | `scripts/stations/station_35.py:9-46` | The sun is at turns 205 to 260, so `swing=150` keeps it on the negative side | Those are another station's figures. Station 35's are 95 to 155 on desktop and 110 to 135 on the phone. The value 150 still works. See I7. |
+| Logic B, finding 1 | `scripts/stations/station_36.py:116-130` | Move the back's ring, hoop, and beams, or cut the sections' bottom faces | `bk.plain = True` cures it without moving anything. See I5. |
+| Logic B, finding 2 | `scripts/stations/station_42.py:119` | End the truss at `ZS[-1] + 0.4` | Its rods stick out 0.06 past its end and would still reach the dock. See S8. |
+| Spec B, finding 1 | `scripts/stations/station_46.py:22-23` | The second star's place is Important | One small missing point of light spoils nothing in view. See S26. |
