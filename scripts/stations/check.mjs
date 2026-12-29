@@ -241,7 +241,7 @@ for (const id of ['0', '7', '32', '5']) {
   if (id === '5')
     say(
       await p.ev(
-        `viewer.set({ id: '5', shadow: 'once' }).then(() => { const dish = viewer.scene.getObjectByName('dish'), was = dish.rotation.y; viewer.opt.calm = true; viewer.apply('calm'); return was > 0.1 && dish.rotation.y === 0; })`
+        `viewer.set({ id: '5', shadow: 'once' }).then(() => { const s = viewer.scene, dish = s.getObjectByName('dish'), was = dish.rotation.y; let drawn; s.onBeforeRender = () => { drawn ??= dish.rotation.y; }; viewer.opt.calm = true; viewer.apply('calm'); s.onBeforeRender = () => {}; return was > 0.1 && drawn === 0; })`
       ),
       'reduced motion moves the dish before its last shadow is drawn'
     );
