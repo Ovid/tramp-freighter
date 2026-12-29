@@ -320,7 +320,8 @@ const KINDS = {
   land: { rough: 1, metal: 0, axis: 1, bump: 0 },
 };
 const lampColor = { value: new THREE.Color() },
-  axisLight = { value: new THREE.Color(0, 0, 0) };
+  axisLight = { value: new THREE.Color(0, 0, 0) },
+  breath = { value: 1 }; // a slow swell and fade in whatever glows, for a furnace or a beacon
 const PARS = THREE.ShaderChunk.lights_physical_pars_fragment;
 async function surface(kind, st, map) {
   const k = {
@@ -344,6 +345,7 @@ async function surface(kind, st, map) {
       tileSize: { value: (k.scale ?? 1) * (st.tile ?? 4) },
       relief: { value: (k.relief ?? 0.035) * k.bump },
       axisLight,
+      breath,
     });
     sh.vertexShader =
       'attribute float seed; varying vec3 vP, vG, vAx; varying vec3 vN3;\n' +
@@ -355,7 +357,7 @@ async function surface(kind, st, map) {
       );
     // The tile is laid on from the side each surface faces, in the part's own axes, and shifted from copy to copy so that copies don't match
     sh.fragmentShader =
-      'uniform sampler2D tile; uniform float tileSize, relief; uniform vec3 axisLight; varying vec3 vP, vG, vAx, vN3; float gHeight;\n' +
+      'uniform sampler2D tile; uniform float tileSize, relief; uniform float breath; uniform vec3 axisLight; varying vec3 vP, vG, vAx, vN3; float gHeight;\n' +
       sh.fragmentShader
         .replace(
           '#include <map_fragment>',
@@ -395,7 +397,7 @@ async function surface(kind, st, map) {
           '#include <emissivemap_fragment>',
           `#include <emissivemap_fragment>
         ${k.axis ? `{ vec3 n = normalize(vN3g), a = -normalize(vec3(vG.x, 0., vG.z)); totalEmissiveRadiance += diffuseColor.rgb * axisLight * (.30 + .70 * max(0., dot(n, a) * .5 + .5)); }` : ''}
-        ${k.emit ? `totalEmissiveRadiance += diffuseColor.rgb * ${k.emit.toFixed(3)};` : ''}`
+        ${k.emit ? `totalEmissiveRadiance += diffuseColor.rgb * breath * ${k.emit.toFixed(3)};` : ''}`
         );
     if (k.axis) {
       // land inside a drum: lit from the axle, whichever way it has turned
@@ -840,6 +842,10 @@ function pose() {
     m.color.setScalar(
       opt.calm ? 1 : 0.55 + 0.45 * Math.cos((time * Math.PI) / 1.6 + late)
     );
+  const [period, depth] = st?.breathe ?? [1, 0];
+  breath.value = opt.calm
+    ? 1
+    : 1 - depth * (0.5 - 0.5 * Math.cos((time * 2 * Math.PI) / period));
   signTime.value = opt.calm ? 0 : time / 5;
   sunMat.uniforms.time.value = opt.calm ? 0 : time;
   if (st?.star.flare) {

@@ -1005,11 +1005,13 @@ def facing(at, n, spin=0):
 
 
 def disc_wedge(
-    p, rings, deg, cols, thick, gap=0.04, dish=lambda r: 0.0, tip=0.6, back=None, r=random
+    p, rings, deg, cols, thick, gap=0.04, dish=lambda r: 0.0, tip=0.6, back=None, r=random, skip=()
 ):
-    """One wedge of a great round plate made of flat panels, facing +Z. rings gives (inner radius, outer radius, panels across)."""
-    for r0, r1, n in rings:
+    """One wedge of a great round plate made of flat panels, facing +Z. rings gives (inner radius, outer radius, panels across), and skip the (ring, panel) pairs that are missing."""
+    for k, (r0, r1, n) in enumerate(rings):
         for i in range(n):
+            if (k, i) in skip:
+                continue
             a = math.radians(deg * ((i + 0.5) / n - 0.5))
             half = math.radians(deg / n) / 2
             q = []
