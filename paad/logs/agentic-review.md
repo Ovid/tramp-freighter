@@ -1912,3 +1912,18 @@ Rejected in part:
 | Lens | Location | Part rejected | Why |
 |---|---|---|---|
 | Logic A, finding 1 | `save-structure.js:482` | Moving the package between the hold and the hidden compartment was how players lost the tag | Since 67658fbc (2026-02-20), before Cole's courier favor existed, the trade panel offered no such move for job cargo. The route was storing it with an NPC and taking it back. |
+
+## ovid/blender-1 @ 4188e7ef — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-1-2026-12-29-10-32-04-4188e7ef.md`
+
+Rejected outright: none.
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Spec A, finding 5 | `scripts/stations/measure.mjs:61-71` | A tile could go over 48 KB unnoticed, and the pixel limit is ignored | `tiles()` (`kit.py:832`) lowers the quality until each tile fits in 48,000 bytes, and `app.js:708-713` caps the canvas at 8 million pixels. The unchecked texture limits survive as S11. |
+| Spec A, finding 6 | `scripts/stations/viewer/app.js:802-845` | Showing no painting while loading, and having no lost-context handler, are defects | Those rules describe the game's docking screen, and this is a development viewer. The rest is in I1 and S12. |
+| Error Handling B, finding 3 | `scripts/stations/kit.py:1181` | A part with more than 65,536 corners could fail the save | The limit of 2,500 stored triangles allows at most 7,500 corners per station. The unplaced part survives as S6. |
+| Contract A, finding 6 | `scripts/stations/viewer/index.html:489` | An import that can't be resolved in the viewer would fail the game's dependency scan | Vite logs the error, and the dev server carries on without that pre-bundling pass. The needless scan survives as S10. |
