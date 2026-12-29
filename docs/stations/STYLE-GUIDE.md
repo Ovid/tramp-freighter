@@ -9,8 +9,8 @@ or **target** (a choice, not yet tested). The sizes, spin rates, and proportions
 station pages are all targets. The mockup has never run on a real phone or an ordinary
 laptop, so no speed on those devices is measured.
 
-Four stations are built: 0, 5, 7, and 32. Start from their scripts and the shared kit, not
-from the mockup, which was a local file and isn't in the repo.
+All 47 stations are built. Start from their scripts and the shared kit, not from the
+mockup, which was a local file and isn't in the repo.
 [`scripts/stations/NOTES.md`](../../scripts/stations/NOTES.md) says how to add a station,
 and where these guides turned out to be wrong.
 

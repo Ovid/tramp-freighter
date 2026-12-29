@@ -29,7 +29,7 @@ The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` 
 2. Copy the nearest of the four scripts: 0 for a wheel, 7 for a cylinder, 32 for a rock or an interior, and 5 for a moon base.
 3. Set `Station(...)`: star color, sun direction, lamp color, and the two views. `hang` tilts the axle from upright, `lean` turns it sideways, and `fill` is the share of the square's width. List in `nofit` anything that should not count toward the framing, such as traffic lamps and ground. A moon (`ground=True`) is seen from 5 degrees up in both frames, unless a view sets its own height with `el`.
 4. Make each part once with `st.part`, and place it with `st.put(part, matrix, group)`. A group is whatever turns together. Docks stay in `still`.
-5. Lit windows are `st.strip`, never modeled panes. Lamps are `st.lamp`.
+5. Lit windows are `st.strip`, never modeled panes. Lamps are `st.lamp`, and `beacon=True` makes one pulse.
 6. Mark small clutter `small=True`, so that step 5 of the dropped effects removes it.
 7. Finish with `st.bake(...).save()`.
 8. Add its id, name, distance, and character to `viewer/stations.json`. Every script reads that list, and the spin rates come from the style guide's table. Stations 45 and 50 look down into a hole, so `check.mjs` skips the sun check for them.
@@ -46,6 +46,7 @@ The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` 
 | `companion`               | A second star, or a list of them: `[azimuth, height, color, size]`          | the double stars                   |
 | `air`                     | A sky instead of stars, with haze and two layers of cloud                   | 57                                 |
 | `nocast`                  | Parts that cast no shadow, which saves triangles                            | several                            |
+| `keep=True` on a pool     | Step 5 leaves this pool of light on                                         | 50                                 |
 
 ### Traps
 
@@ -151,28 +152,34 @@ These hold for many stations:
 - **Phone size.** Several stations are smaller on the phone than their guides ask, or the "Drag to turn" hint and the frame's edges would cover them.
 - **Window strips.** A few strips on some stations are covered by other parts. The build prints how many.
 
-| Station     | What I did instead                                                                         | Why                                                                                                   |
-| ----------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| 6           | The stacks' shadows fall sideways, not across the town                                     | The sun's direction follows the opening view                                                          |
-| 12          | The mirrors reach past the 500 m depth                                                     | At that depth they hid behind the drum                                                                |
-| 19          | Moved and enlarged the bell and its door                                                   | At true size they could not be seen                                                                   |
-| 31          | A longer axle                                                                              | The glass ball merged with the drum in the black shape                                                |
-| 34          | The still collar stands on three legs in front of the door                                 | A collar straight on the hub would hide the vault door, which is the thing to remember                |
-| 35          | The lamps don't dim as a pod passes, and the pod moves at a steady speed                   | The viewer has no such motion, and it would be for one station                                        |
-| 39          | The lander stands to one side                                                              | It hid the row of silos                                                                               |
-| 45          | One step is always dimmer, and all the lamps swell together                                | The viewer has one swell for each station, not one for each lamp                                      |
-| 48, 64, 105 | Their axles only roughly point at the star                                                 | Exactly in line, the lit side can't be seen from the opening view                                     |
-| 50          | The road is one continuous spiral, not a wedge placed 12 times                             | A repeated wedge makes rings, not a spiral                                                            |
-| 50          | The crane is too big                                                                       | At true size it is a few pixels                                                                       |
-| 51          | The lamp hangs at the lower right, not the left                                            | With the lamp at the left, the black shape matched 31's                                               |
-| 56          | The boom leaves toward the back, and can leave the frame                                   | Toward the front it lay behind the right panel                                                        |
-| 57          | The clouds are drawn by the shader, not from a picture                                     | It saves the download, and they can drift                                                             |
-| 57          | The whole station sways by turning about the vertical                                      | The viewer's groups turn or slide. They don't rock                                                    |
-| 57          | A darker sky than the painting's                                                           | Bright sky behind the panels makes them hard to read                                                  |
-| 65          | Hang 94 degrees, not 65                                                                    | The wheel then stands clear in front of the shield                                                    |
-| 65          | Three masts on the shield's rim, which the guide doesn't mention                           | Without them the black shape was a plain disc, like 32's                                              |
-| 78          | The arch is one shape, not one rock placed several times                                   | Its mouth has to open into a chamber, and one shape has no gaps between rocks                         |
-| 78, 82      | The camera turns 80 and 78 degrees each way, not 120, and never goes inside the cave at 78 | It stands so far back, to fit the arch or the cliff in, that a wider turn would pass through the rock |
+| Station            | What I did instead                                                                                                  | Why                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 4                  | The decks are straight, with no bow                                                                                 | The window strips fill a sunken band, and tilted ones would cut through its edges                     |
+| 4                  | The tug is 19 m long, not 30                                                                                        | It has to fit its bay                                                                                 |
+| 6                  | The stacks' shadows fall sideways, not across the town                                                              | The sun's direction follows the opening view                                                          |
+| 12                 | The mirrors reach past the 500 m depth                                                                              | At that depth they hid behind the drum                                                                |
+| 19                 | Moved and enlarged the bell and its door                                                                            | At true size they could not be seen                                                                   |
+| 19, 64             | Procyon's light is weaker than the star table's (0.95, not 1.15), and the brown dwarf's is stronger (0.42, not 0.2) | The pale bell glared, and the dark bowl could not be seen                                             |
+| 31                 | A longer axle                                                                                                       | The glass ball merged with the drum in the black shape                                                |
+| 34                 | The still collar stands on three legs in front of the door                                                          | A collar straight on the hub would hide the vault door, which is the thing to remember                |
+| 35                 | The lamps don't dim as a pod passes, and the pod moves at a steady speed                                            | The viewer has no such motion, and it would be for one station                                        |
+| 39                 | The lander stands to one side                                                                                       | It hid the row of silos                                                                               |
+| 45                 | One step is always dimmer, and all the lamps swell together                                                         | The viewer has one swell for each station, not one for each lamp                                      |
+| 48, 64, 105        | Their axles only roughly point at the star                                                                          | Exactly in line, the lit side can't be seen from the opening view                                     |
+| 50                 | The road is one continuous spiral, not a wedge placed 12 times                                                      | A repeated wedge makes rings, not a spiral                                                            |
+| 50                 | The crane is too big                                                                                                | At true size it is a few pixels                                                                       |
+| 50                 | The lander and the haulers are about 37 m long                                                                      | At true size they are a few pixels                                                                    |
+| 51                 | The lamp hangs at the lower right, not the left                                                                     | With the lamp at the left, the black shape matched 31's                                               |
+| 56                 | The boom leaves toward the back, and can leave the frame                                                            | Toward the front it lay behind the right panel                                                        |
+| 57                 | The clouds are drawn by the shader, not from a picture                                                              | It saves the download, and they can drift                                                             |
+| 57                 | The whole station sways by turning about the vertical                                                               | The viewer's groups turn or slide. They don't rock                                                    |
+| 57                 | A darker sky than the painting's                                                                                    | Bright sky behind the panels makes them hard to read                                                  |
+| 65                 | Hang 94 degrees, not 65                                                                                             | The wheel then stands clear in front of the shield                                                    |
+| 65                 | Three masts on the shield's rim, which the guide doesn't mention                                                    | Without them the black shape was a plain disc, like 32's                                              |
+| 56, 73, 78, 82, 92 | 45 to 60 percent of the windows are dark, not three in four                                                         | They have so few windows that almost none would be lit                                                |
+| 76                 | The spinning part is about 60 m deep, not 20                                                                        | Cabins 20 m across could hardly be seen, and they are the thing to remember                           |
+| 78                 | The arch is one shape, not one rock placed several times                                                            | Its mouth has to open into a chamber, and one shape has no gaps between rocks                         |
+| 78, 82             | The camera turns 80 and 78 degrees each way, not 120, and never goes inside the cave at 78                          | It stands so far back, to fit the arch or the cliff in, that a wider turn would pass through the rock |
 
 ## The other 43: what I fixed, and what is still weak
 
