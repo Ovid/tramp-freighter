@@ -12,8 +12,8 @@ const $ = (id) => document.getElementById(id),
 const PEOPLE = {
   0: ['cole_sol', 'Marcus Cole', 'Loan Shark', '0.0'],
   7: ['whisper_sirius', 'Whisper', 'Information Broker', '8.6'],
-  32: ['tanaka_barnards', 'Tanaka', 'Engineer', '18.9'],
-  5: ['liu_wolf359', '"Lucky" Liu', 'Gambler', '7.9'],
+  32: ['tanaka_barnards', 'Tanaka', 'Engineer', '12.1'],
+  5: ['liu_wolf359', '"Lucky" Liu', 'Gambler', '7.8'],
 };
 $('services').innerHTML = [
   ['jobs', 'Job Board'],
@@ -34,20 +34,23 @@ $('services').innerHTML = [
 
 // Everything the controls can set. The address bar can set the same things, for screenshots.
 const q = new URLSearchParams(location.search),
-  num = (k, d) => (q.has(k) ? +q.get(k) : d);
+  num = (k, d) => (q.has(k) ? +q.get(k) : d),
+  on = (k) => q.has(k) && q.get(k) !== '0';
 const opt = {
   id: q.get('id') ?? '0',
   frame:
     q.get('frame') ??
     (matchMedia('(max-width: 760px)').matches ? 'phone' : 'desktop'),
-  calm: q.has('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches,
+  calm: q.has('calm')
+    ? on('calm')
+    : matchMedia('(prefers-reduced-motion: reduce)').matches,
   res: num('res', 2),
   glow: q.get('glow') !== '0',
   msaa: num('msaa', 4),
   shadow: q.get('shadow') ?? 'live',
   small: q.get('small') !== '0',
   fps: num('fps', 60),
-  painting: q.has('painting'),
+  painting: on('painting'),
 };
 const form = $('controls');
 const syncForm = () => {
@@ -72,6 +75,8 @@ const orbit = Object.assign(new OrbitControls(camera, renderer.domElement), {
   enablePan: false,
   enableZoom: false,
 });
+// OrbitControls sets this to 'none' on the element itself, which beats the stylesheet
+renderer.domElement.style.touchAction = 'pan-y';
 
 // ---------------------------------------------------------------- picture: glow, a soft shoulder for the highlights, and a little grain
 const final = new ShaderPass({
@@ -252,7 +257,11 @@ const tex = async (f, repeat) => {
   return t;
 };
 const tiles = {},
-  tileOf = (n) => (tiles[n] ??= tex(`data/tile_${n}.webp`, true));
+  tileOf = (n) =>
+    (tiles[n] ??= tex(`data/tile_${n}.webp`, true).catch((err) => {
+      delete tiles[n]; // so that the next station asks for it again
+      throw err;
+    }));
 const KINDS = {
   hull: { rough: 0.85, metal: 0.08 },
   steel: { rough: 0.75, metal: 0.25 },
@@ -667,8 +676,13 @@ function frame() {
     .set(Math.sin(a) * dir.z, dir.y, Math.cos(a) * dir.z)
     .multiplyScalar(hi)
     .add(target);
-  orbit.minPolarAngle = st.ground ? 60 * DEG : 25 * DEG;
-  orbit.maxPolarAngle = st.ground ? 85 * DEG : 155 * DEG;
+  const level = Math.PI / 2 - el; // phones drag sideways only
+  [orbit.minPolarAngle, orbit.maxPolarAngle] =
+    opt.frame === 'phone'
+      ? [level, level]
+      : st.ground
+        ? [60 * DEG, 85 * DEG]
+        : [25 * DEG, 155 * DEG];
   orbit.update();
   const [az, e2] = st.sun;
   sunDir.set(
@@ -697,7 +711,7 @@ function frame() {
 }
 function fit() {
   // the shot is framed for the old square; on desktop the rest of the window is drawn around it
-  const wide = opt.frame === 'desktop' && !opt.painting,
+  const wide = opt.frame === 'desktop' && !painted(),
     home = $(wide ? 'hero' : 'stage'),
     canvas = renderer.domElement;
   $('hero').classList.toggle('wide', wide);
@@ -758,7 +772,7 @@ function pose() {
             );
 }
 function render() {
-  if (!st || opt.painting) return;
+  if (!st || painted()) return;
   if (
     opt.shadow === 'live' ||
     shadowsDirty ||
@@ -782,13 +796,13 @@ function render() {
   composer.render();
 }
 function apply(changed) {
+  $('painting').hidden = !painted();
+  $('view').style.visibility = painted() ? 'hidden' : '';
   if (!st) return;
   if (changed === 'msaa' || !composer) buildComposer();
   bloom.enabled = opt.glow;
   for (const m of smallMeshes) m.visible = opt.small;
   for (const l of pools) l.intensity = opt.small ? l.userData.power : 0;
-  $('painting').hidden = !opt.painting;
-  $('view').style.visibility = opt.painting ? 'hidden' : '';
   if (changed === 'frame') {
     sun.shadow.mapSize.setScalar(opt.frame === 'phone' ? 2048 : 4096);
     sun.shadow.map?.dispose();
@@ -799,15 +813,20 @@ function apply(changed) {
   fit();
 }
 const cache = {};
+let failed = false; // apart from opt.painting, which is the user's own choice
+const painted = () => opt.painting || failed;
+/** Shows station opt.id. Rejects if it could not load, and then shows its painting, unless another station has been picked since. */
 async function show() {
   const id = opt.id,
     p = PEOPLE[id];
+  failed = false;
   $('note').textContent = 'Loading the model…';
   $('painting').src = `/portraits/scene/station_${id}.webp`;
-  $('npcArt').src = `/portraits/npc/${p[0]}.webp`;
-  $('npcName').textContent = p[1];
-  $('npcRole').textContent = p[2];
   try {
+    if (!p) throw new Error(`there is no station ${id}`);
+    $('npcArt').src = `/portraits/npc/${p[0]}.webp`;
+    $('npcName').textContent = p[1];
+    $('npcRole').textContent = p[2];
     const l = await (cache[id] ??= load(id));
     if (opt.id !== id) return;
     if (root) scene.remove(root);
@@ -834,14 +853,17 @@ async function show() {
       .set(st.axis?.color ?? '#000')
       .multiplyScalar(st.axis?.power ?? 0);
     $('note').textContent = 'Drag to turn';
+    pose(); // before apply(), which may draw the only shadow map
     apply('frame');
     document.body.dataset.ready = id;
   } catch (err) {
     delete cache[id];
-    console.error(err);
-    $('note').textContent = 'The 3D view could not load.';
-    opt.painting = true;
-    $('painting').hidden = false;
+    if (opt.id === id) {
+      $('note').textContent = 'The 3D view could not load.';
+      failed = true;
+      apply();
+    }
+    throw err;
   }
 }
 form.addEventListener('change', ({ target: el }) => {
@@ -861,18 +883,18 @@ form.addEventListener('submit', (e) => e.preventDefault());
 new ResizeObserver(fit).observe($('hero'));
 new ResizeObserver(fit).observe($('stage'));
 syncForm();
-if (q.has('bare')) document.body.classList.add('bare');
+if (on('bare')) document.body.classList.add('bare');
 show();
 const clock = new THREE.Clock();
 let due = 0;
 const still = q.has('t');
 const loop = (now) => {
-  if (!st || opt.painting || still) return;
+  if (!st || painted()) return;
   if (now < due - 2) return;
   due = Math.max(due + 1000 / opt.fps, now);
   if (opt.fps >= 60) due = 0;
   const dt = Math.min(clock.getDelta(), 0.1);
-  if (!opt.calm) time += dt;
+  if (!opt.calm && !still) time += dt;
   pose();
   orbit.update();
   render();

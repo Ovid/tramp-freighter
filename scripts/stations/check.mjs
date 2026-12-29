@@ -1,6 +1,7 @@
 /** @fileoverview Checks what a picture can't prove: what turns, what flickers, where it is bright, and that every switch works. */
 import { execFileSync } from 'node:child_process';
-import { open } from './cdp.mjs';
+import { get } from 'node:http';
+import { open, serve } from './cdp.mjs';
 const p = await open({
     width: 1500,
     height: 1010,
@@ -164,11 +165,80 @@ say(
   Math.abs((await az()) - a0) > 0.1,
   `dragging 140 pixels turns the view ${(((await az()) - a0) * 57.3).toFixed(0)} degrees`
 );
+await q.close();
+// What the address asks for, on a page that viewer.set() has not touched
+const r = await open({ query: '?id=7&t=30&calm=0&painting=0&res=0.75' });
+say(
+  await r.ev(
+    'Math.abs(viewer.scene.getObjectByName("left").rotation.y - (30 + 0.473 * 6 * 30) * Math.PI / 180) < 1e-6'
+  ),
+  '?t=30 opens on the station as it stands at 30 seconds'
+);
+const drawn = await r.ev('viewer.frames');
+await r.wait(300);
+say(
+  (await r.ev('viewer.frames')) > drawn && (await r.ev('viewer.time')) === 30,
+  'and it still redraws for dragging, with the clock stopped'
+);
+say(
+  await r.ev(
+    '!viewer.opt.calm && !viewer.opt.painting && document.querySelector("[name=res]").value !== ""'
+  ),
+  '=0 switches an option off, and a resolution of 0.75 shows in its menu'
+);
+await r.ev('viewer.set({ id: "0", frame: "phone" })');
+say(
+  await r.ev(
+    'getComputedStyle(viewer.renderer.domElement).touchAction === "pan-y" && viewer.orbit.minPolarAngle === viewer.orbit.maxPolarAngle'
+  ),
+  'phone: dragging turns sideways only, and leaves up and down to the page'
+);
+// Station 5 fails after a second, and 99 does not exist
+await r.ev(
+  '{ const real = fetch; window.fetch = (u) => /station_5/.test(u) ? new Promise((_, no) => setTimeout(no, 1000, new Error("made to fail"))) : real(u); } 1'
+);
+const painting = '!document.getElementById("painting").hidden',
+  load = (id) =>
+    r.ev(
+      `viewer.set({ id: '${id}', frame: 'desktop' }).then(() => 'loaded', () => 'failed')`
+    );
+say(
+  (await load(5)) === 'failed' && (await r.ev(painting)),
+  'a failed load is reported, and shows the painting'
+);
+say(
+  (await load(0)) === 'loaded' && !(await r.ev(painting)),
+  'the next station shows its model again'
+);
+await r.ev('viewer.set({ id: "5" }).catch(() => {}); 1');
+await load(32);
+await r.wait(1300);
+say(
+  !(await r.ev(painting)),
+  'a failure that arrives late leaves the station on screen alone'
+);
+say((await load(99)) === 'failed', 'a station that does not exist is reported');
+await r.close();
+const server = await serve(),
+  status = (path) =>
+    new Promise((done) =>
+      get({ port: server.address().port, host: '127.0.0.1', path }, (res) => {
+        res.resume();
+        done(res.statusCode);
+      })
+    );
+say(
+  (await status('http://a/../../../../../package.json')) === 404 &&
+    (await status('/%2e%2e/check.mjs')) === 404 &&
+    (await status('/three/%2e%2e/vite/package.json')) === 404 &&
+    (await status('/three/package.json')) === 200,
+  'the server hands out only the viewer, three.js, and the portraits'
+);
+server.close();
 const errs = [...p.errors, ...q.errors];
 say(
   !errs.length,
   `console errors: ${errs.length ? errs.slice(0, 4).join(' | ') : 'none'}`
 );
-await q.close();
 console.log(fail ? `${fail} checks failed` : 'All checks passed');
 process.exit(fail ? 1 : 0);
