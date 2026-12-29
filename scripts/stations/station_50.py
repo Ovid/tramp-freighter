@@ -35,7 +35,6 @@ st = Station(
         "block",
         "hut",
         "tank",
-        "wheel",
     ],
     nocast=["pad", "rock", "rod", "bay"],
     mats=dict(
@@ -47,9 +46,9 @@ st = Station(
     star=STARS["late"],
     sun=[-58, 4],
     pools=[
-        dict(at=[0.4, -8.4, 1.0], color="#ff9a3c", power=11, reach=11),
-        dict(at=[-3.0, -8.8, -1.6], color="#ff9a3c", power=6, reach=8),
-        dict(at=[3.2, -8.8, -1.2], color="#ff9a3c", power=6, reach=8),
+        dict(at=[0.4, -8.4, 1.0], color="#ff9a3c", power=11, reach=11, keep=True),
+        dict(at=[-3.0, -8.8, -1.6], color="#ff9a3c", power=6, reach=8, keep=True),
+        dict(at=[3.2, -8.8, -1.2], color="#ff9a3c", power=6, reach=8, keep=True),
     ],
     view=dict(
         desktop=dict(hang=0, lean=0, roll=0, el=35, target=[0, -3.0, 0], fill=0.85, cy=0.47),
@@ -162,7 +161,7 @@ for x, y, a, l, w, h in (
     block(st, m @ T(l * 0.2, 0, h / 2 + 0.06), (l * 0.3, w * 0.5, 0.12), STEEL, small=True)
     st.strip(m @ T(0, -w / 2 - 0.01, 0.04) @ RZ(-90), l * 0.7, 0.13)
 for i in range(3):
-    st.put("tank", T(3.0 + 0.1 * i, -2.6 + 0.75 * i, FL + 0.36) @ RZ(8), tint=(1.0, 0.95, 0.85))
+    st.put("tank", T(-1.6 + 0.1 * i, -3.95 + 0.7 * i, FL + 0.36) @ RZ(8), tint=(1.0, 0.95, 0.85))
 for i in range(9):
     a = math.tau * i / 9 + 0.3
     x, y = 4.6 * math.cos(a), 4.6 * math.sin(a)
