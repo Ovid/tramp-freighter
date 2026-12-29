@@ -17,6 +17,7 @@ st = Station(
     glow=2.6,
     fillLight=1.6,
     mats=dict(hull=dict(relief=0.03, double=True), brass=dict(double=True)),
+    nofit=["tug"],
     nocast=["rib", "limb", "knuckle"],
     star=dict(**STARS["F"]) | dict(size=0.8, power=0.95),
     companion=[50, 2.5, "#ffffff", 11],
@@ -305,7 +306,7 @@ ax.lathe(
 ax.lathe([(3.6, -1.1, STEEL), (3.6, 0.3, NEAR_BLACK)], 18)
 st.put("axle")
 tug(st.part("tug", texel=1.0), OCHRE)
-st.put("tug", T(0.4, 0.2, 14.0) @ S(2.5), small=True)
+st.put("tug", T(0.4, 0.2, 23.0) @ S(2.5), small=True)  # any nearer, and it hides the gilded door
 for i in range(6):
     st.lamp(RZ(60 * i + 15) @ T(12.75, 0, L + 0.36) @ S(0.22), tint=RED_LAMP)
 st.bake(ao=0.55, wear=0.45, grime=0.6).save()
