@@ -2072,3 +2072,33 @@ Rejected in part:
 | Logic B, finding 1 | `scripts/stations/station_36.py:116-130` | Move the back's ring, hoop, and beams, or cut the sections' bottom faces | `bk.plain = True` cures it without moving anything. See I5. |
 | Logic B, finding 2 | `scripts/stations/station_42.py:119` | End the truss at `ZS[-1] + 0.4` | Its rods stick out 0.06 past its end and would still reach the dock. See S8. |
 | Spec B, finding 1 | `scripts/stations/station_46.py:22-23` | The second star's place is Important | One small missing point of light spoils nothing in view. See S26. |
+
+## ovid/blender-2 @ 72b26dbb — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-2-2026-12-29-22-17-34-72b26dbb.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Concurrency A, finding 2 | `scripts/stations/station_6.py:53, 110-123` | The first stack's duct lost its contact shadow, and the other two kept theirs | True, but only on faces that look at the stack. Neither the specialist's six pictures nor the verifier's shows it, and the only cure offered would change every station that uses `plain`. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic B, finding 1 | `scripts/stations/station_73.py:223-236` | The left bank's gap isn't from a recent fix | e2acdf72 took it from 0.62 to 2.10 units. The claim holds for the other three. See I1. |
+| Logic B, finding 1 | `scripts/stations/station_73.py:235` | Start the bank at `(1.45, -3.0)` | It leaves 0.03 units showing. See I1. |
+| Contract B, finding 1; Logic B, finding 1 | `scripts/stations/station_73.py:245` | Put a block under the turret | It would store 2,504 of 2,500 triangles. See S9. |
+| Logic B, Contract A, Contract B, and Spec B, coverage notes | `scripts/stations/station_45.py:23` | The camera is fine at the lowest tilt | They measured its height, or looked in the default window only. See I2. |
+| Contract A, finding 1 | `scripts/stations/kit.py:740` | Moving the pane toward the axle is enough | It leaves a slit under the pane's middle. See I3. |
+| Error Handling B, finding 3 | `scripts/stations/station_56.py:192` | Start the dock at `X[1] + 14.8` | The gap stays the same, because the cage has no frame at that end. See S13. |
+| Logic A, finding 5 | `scripts/stations/station_14.py:161` | Alternate the plates with `(i // 6) % 2` | It gives three crossings instead of two. See S19. |
+| Logic A, finding 7 | `scripts/stations/station_19.py:135` | Change the rib to 0.88 and nothing else | The block inside it comes loose. See S22. |
+| Logic B, finding 5; Error Handling B, finding 2 | `scripts/stations/station_50.py:216` | Lower the crane's lamp to 0.24 or 0.22 | Both leave a gap. See S15. |
+| Logic B, finding 5 | `scripts/stations/station_67.py:135` | 10 of the 14 tears are loose, and a shift of 0.07 closes them | All 14 are, and 0.07 leaves a gap. See S21. |
+| Logic B, finding 5 | `scripts/stations/station_63.py:122` | Place the lanterns at 0.972 | Most stay loose. See S21. |
+| Logic B, finding 4 | `scripts/stations/station_53.py:89` | Rollers at 3.24 | They would graze the turning frames. See S20. |
+| Logic B, finding 3 | `scripts/stations/station_50.py:105-118` | The hole is a triangle | It has four corners. See S8. |
+| Concurrency B, finding 3 | `scripts/stations/station_49.py:166` | Run the lamp from 0.3 to 0.7 | It meets the hazard cuffs. See S12. |
+| Error Handling B, finding 4 | `scripts/stations/station_49.py:120` | Offset the nets by `s * 0.30` | One stays 0.03 units off. See S14. |
