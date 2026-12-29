@@ -270,7 +270,7 @@ const KINDS = {
   steel: { rough: 0.75, metal: 0.25 },
   dark: { rough: 0.8, metal: 0.3 },
   brass: { rough: 0.55, metal: 0.6 },
-  mirror: { rough: 0.35, metal: 0.8, bump: 0 },
+  mirror: { rough: 0.42, metal: 0.35, bump: 0 },
   frost: { rough: 0.9, metal: 0, bump: 0 },
   rock: { rough: 1, metal: 0, tile: 'rock', dusty: 1, tileMix: 0.6 },
   dust: { rough: 1, metal: 0, tile: 'dust', dusty: 1 },

@@ -17,7 +17,7 @@ st = Station(
     glow=3,
     nofit=["lamp"],
     nocast=["hoop", "mullion", "brass", "block", "stay"],
-    mats=dict(mirror=dict(metal=0.35, rough=0.42), dark=dict(relief=0.02)),
+    mats=dict(dark=dict(relief=0.02)),
     star=dict(disc="#cad7ff", light="#a9c4ff", power=1.2, size=0.9),
     companion=[30, 6.2],
     sun=[26, 4],
