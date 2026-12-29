@@ -5,6 +5,9 @@ set -m # each job gets a process group of its own, so that an interrupted build 
 cd "$(dirname "$0")"
 BLENDER=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}
 STATIONS="0 7 32 5"
+# Before the old build is deleted. kit.py looks for cwebp in the same two places
+command -v "$BLENDER" >/dev/null || { echo "Blender is missing: set BLENDER to its path" >&2; exit 1; }
+command -v cwebp >/dev/null || [ -x /opt/homebrew/bin/cwebp ] || { echo "cwebp is missing: brew install webp" >&2; exit 1; }
 rm -rf viewer/data build/*.ppm
 mkdir -p viewer/data build
 
