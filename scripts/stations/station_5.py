@@ -68,7 +68,7 @@ st = Station(
     ],
     view=dict(
         desktop=dict(hang=0, lean=0, roll=0, el=5, target=[0, 1, 0], fill=0.78, cy=0.47),
-        phone=dict(hang=0, lean=0, roll=0, el=5, target=[0, 1, 0], fill=0.72, cy=0.485),
+        phone=dict(hang=0, lean=0, roll=0, el=5, target=[0, 1, 0], fill=0.66, cy=0.50),
     ),
 )
 
