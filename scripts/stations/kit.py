@@ -737,7 +737,13 @@ def rim(
     if roof:
         w = 2 * math.pi * ri / n * 0.86
         p = st.part(name + " roof", roof_mat, texel=0.6)
-        p.box((ri - 0.01 * height, 0, 0), (0.07 * height, w, roof * 2 * (d - k)), (0.8, 0.8, 0.8))
+        # with two chords the rim bends under the middle of the pane, and rises past a flat pane's ends
+        rise = w / 2 * math.tan(math.pi / (2 * n)) if chords == 2 else 0
+        p.box(
+            (ri - 0.01 * height - rise / 2, 0, 0),
+            (0.07 * height + rise, w, roof * 2 * (d - k)),
+            (0.8, 0.8, 0.8),
+        )
     for i in range(n):
         if not have(i):
             continue

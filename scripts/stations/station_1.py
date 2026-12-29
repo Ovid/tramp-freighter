@@ -14,7 +14,7 @@ st = Station(
     bay=8,
     tile=7,
     glow=2.6,
-    mats=dict(hull=dict(relief=0.025, double=True), grow=dict(emit=0.75)),
+    mats=dict(hull=dict(relief=0.025, double=True), grow=dict(emit=0.35)),
     nocast=[
         "big keel",
         "berth",
@@ -104,7 +104,8 @@ hub(
     sides=3,
     bore=0.42,
 )
-st.parts["small hub"].plain = True  # or the first one's shadows would show on every copy
+for k in ("small hub", "big roof", "small roof"):
+    st.parts[k].plain = True  # or the first one's shadows would show on every copy
 for k, first in (("small hub", 0), ("strip", n)):
     st.rows[k] += [(m, "far", t, s) for m, _, t, s in st.rows[k][first:]]
 
