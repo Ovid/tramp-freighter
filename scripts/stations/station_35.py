@@ -95,7 +95,7 @@ hz.loft(
     ],
     lambda i, j: (HAZARD, HAZARD_DARK)[i % 2],
 )
-for t in (0.5, 2.6, 5.2):
+for t in (0.05, 2.6, 5.2):  # each over a cross frame of the girder
     m = Matrix.Translation(P0 + D * t) @ AX
     st.put("hazard frame", m)
     block(st, m, (2.5, 0.16, 0.2), STEEL)  # the crossbar it stands on
