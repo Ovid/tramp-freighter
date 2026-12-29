@@ -2,7 +2,7 @@
 Station scripts import this inside Blender. Run it alone to write the tiles:  blender -b -P kit.py -- tiles
 The axle is Z here, and becomes Y in the viewer. Every part is stored once; put() only records where a copy goes."""
 
-import bpy, bmesh, json, math, os, random, struct, subprocess, sys
+import bpy, bmesh, json, math, os, random, shutil, struct, subprocess, sys
 import numpy as np
 from mathutils import Matrix, Vector
 
@@ -11,7 +11,8 @@ DATA = os.path.join(HERE, "viewer", "data")
 TMP = os.path.join(HERE, "build")
 for d in (DATA, TMP):
     os.makedirs(d, exist_ok=True)
-CWEBP = "/opt/homebrew/bin/cwebp"
+CWEBP = shutil.which("cwebp") or "/opt/homebrew/bin/cwebp"
+assert os.path.exists(CWEBP), "cwebp is missing: brew install webp"  # now, not after the bake
 hexc = lambda h: tuple(
     (lambda v: v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4)(
         int(h[i : i + 2], 16) / 255
