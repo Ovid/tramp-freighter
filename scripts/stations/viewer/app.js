@@ -36,6 +36,7 @@ $('services').innerHTML = [
 // Everything the controls can set. The address bar can set the same things, for screenshots.
 const q = new URLSearchParams(location.search),
   num = (k, d) => (q.has(k) ? +q.get(k) : d),
+  above0 = (k, d) => (num(k, d) > 0 ? num(k, d) : d),
   on = (k) => q.has(k) && q.get(k) !== '0';
 const opt = {
   id: q.get('id') ?? '0',
@@ -45,12 +46,12 @@ const opt = {
   calm: q.has('calm')
     ? on('calm')
     : matchMedia('(prefers-reduced-motion: reduce)').matches,
-  res: num('res', 2),
+  res: above0('res', 2),
   glow: q.get('glow') !== '0',
-  msaa: num('msaa', 4),
+  msaa: above0('msaa', 4),
   shadow: q.get('shadow') ?? 'live',
   small: q.get('small') !== '0',
-  fps: num('fps', 60),
+  fps: above0('fps', 60),
   painting: on('painting'),
 };
 const form = $('controls');
