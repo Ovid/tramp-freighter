@@ -72,7 +72,7 @@ hoop = st.part("tank hoop", "tank", texel=0.7)
 band(hoop, R0, 0.11, 0.045, 12, MID)
 seal = st.part("seal", "steel", texel=0.6)
 seal.lathe([(R0 * 1.5, -0.06, STEEL), (R0 * 1.45, 0.07, NEAR_BLACK), (R0 * 1.0, 0.13, STEEL)], 12)
-H = [1.0, 1.4, 1.85, 2.35, 2.85, 3.35, 3.75]
+H = [0.82, 1.15, 1.52, 1.93, 2.34, 2.75, 3.07]
 FADE = [
     hexc(c) for c in ("#7f7d57", "#a68a50", "#8c5a45", "#83857e", "#a99c7e", "#6c7466", "#94683f")
 ]
@@ -81,7 +81,10 @@ for g in (0, 180):
         h = H[k] if k < 7 else H[13 - k]
         a = g + (k - 6.5) * 7.6
         c = to(vary(FADE[(k * 3 + (2 if g else 0)) % 7], 0.12, r_))
-        m = stand(a, 9.04, 0)
+        w = min(
+            1, 0.125 * (9.04 - h)
+        )  # the tops crowd together toward the hub, so tall tanks are thin
+        m = stand(a, 9.04, 0) @ S(w, w, 1)
         st.put("tank", m @ S(1, 1, h), W, c)
         st.put("tank end", m @ T(0, 0, h), W, tuple(v * 0.93 for v in c))
         for j in range(max(1, round(h / 1.25))):
@@ -153,7 +156,7 @@ st.put("turret base", RX(180))
 turret(st.part("turret", texel=0.7))
 st.put("turret", RX(180) @ T(0, 0, 1.65) @ RZ(70) @ S(1.15))
 tug(st.part("tug", texel=0.8), OLIVE)
-shuttle(st, T(0, 0, 1.85), "tug", 1.6)
+shuttle(st, T(0, 0, 1.85), "tug", 1.6, small=True)
 st.lamp(RZ(35) @ T(0.80, 0, 1.96) @ S(0.13), tint=BLUE_LAMP)
 st.lamp(RZ(215) @ T(0.80, 0, 1.96) @ S(0.10), tint=(1.7, 0.9, 0.3))
 st.bake(ao=0.5, wear=0.55, grime=0.55).save()
