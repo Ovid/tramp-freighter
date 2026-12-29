@@ -25,7 +25,6 @@ st = Station(
     nofit=[
         "ground",
         "rock",
-        "pad",
         "lamp",
         "rod",
         "lander",
@@ -37,7 +36,7 @@ st = Station(
         "turret",
         "aerial",
     ],
-    nocast=["ground", "pad", "rod"],
+    nocast=["ground", "rod"],
     mats=dict(
         dust=dict(scale=1.5, relief=0.06, tileMix=0.6),
         rock=dict(scale=3.0, relief=0.06, tileMix=0.7),
@@ -182,7 +181,9 @@ tunnel(st, (DX, DY), (-6.6, 4.2), 0.6, STONE)
 rootp = Vector((1.6, -1.4, 0.5))
 hold = Vector((7.2, -5.4, 2.6))
 block(st, T(1.6, -1.4, 0.25), (1.7, 1.7, 0.5), STEEL)
-machine_arm(st, [rootp, Vector((3.0, -2.6, 3.7)), Vector((6.2, -4.7, 4.5)), hold], 0.62, OCHRE)
+elbow = Vector((6.2, -4.7, 4.5))
+st.group("drift hand", 0, tuple(elbow), drift=7)
+machine_arm(st, [rootp, Vector((3.0, -2.6, 3.7)), elbow, hold], 0.62, OCHRE, hand="drift hand")
 lander(st.part("lander", texel=1.5), hexc("#a0988a"), hexc("#94563a"))
 LZ = height(7.4, -6.0)
 st.put("lander", T(7.4, -5.9, LZ + 1.25) @ RZ(24) @ S(1.35))
