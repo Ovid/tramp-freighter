@@ -72,12 +72,12 @@ fr = st.part(
     "frame", "dark", texel=1.6
 )  # the wedge's side: a tapering dark frame with cross braces
 for z in (-DEPTH + 0.1, DEPTH - 0.1):
-    fr.box(((RF + 1.7) / 2, 0, z), (RF - 1.7, 0.20, 0.22), hexc("#55564f"))
+    fr.box(((RF + 2.2) / 2, 0, z), (RF - 2.2, 0.20, 0.22), hexc("#55564f"))
 for x in (3.2, 4.7, 6.2, 7.7):
     fr.box((x, 0, 0), (0.14, 0.14, 2 * DEPTH - 0.2), STEEL)
 fb = st.part("frame edge", "brass", texel=0.6)
 for z in (-DEPTH - 0.03, DEPTH + 0.03):
-    fb.box(((RF + 1.7) / 2, 0, z), (RF - 1.9, 0.07, 0.05), BRASS)
+    fb.box(((RF + 2.2) / 2, 0, z), (RF - 2.4, 0.07, 0.05), BRASS)
 box = st.part("container", texel=1.2)  # a unit long on Z, with doors at both ends
 box.plain = "scaled"  # or the first one's shadows would show on every copy
 box.box((0, 0, 0), (1, 1, 1), MID)
@@ -152,7 +152,7 @@ for w_ in (0, 180):
             (0.07, 0.62, 2 * DEPTH - 0.3),
             hexc("#55564f"),
             W,
-            k % 2 == 1,
+            False,
             "dark",
         )
         for zs in (-1, 1):
@@ -177,6 +177,12 @@ for w_ in (0, 180):
             False,
             "dark",
         )
+# Each wedge is held by brackets on the hub, further out than the vault door, which stands still
+for w_ in (0, 180):
+    for z in (-1.2, 1.2):
+        for a in (-HALF, HALF):
+            block(st, RZ(w_ + a) @ T(2.4, 0, z), (0.36, 0.26, 1.0), STEEL, W, False, "dark")
+        block(st, RZ(w_) @ T(2.4, 0, z), (0.36, 0.86, 1.0), STEEL, W, False, "dark")
 # The turning hub is a dark ring round the still cold store
 h = st.part("knot", "dark", texel=1.4)
 h.lathe(
