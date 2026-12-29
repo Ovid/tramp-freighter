@@ -175,7 +175,7 @@ for a, b in zip(path, path[1:]):
     for i in range(n):
         p = a.lerp(b, (i + 0.5) / n)
         L = (b - a).length / n
-        m = facing(p, b - a) @ RY(-90) @ S(L / 2.4 * 0.98, 1, 1) @ T(0, 0, -0.37)
+        m = facing(p, b - a) @ RY(-90) @ RX(-90) @ S(L / 2.4 * 0.98, 1, 1) @ T(0, 0, -0.37)
         st.put("cabin", m, tint=to(vary(r_.choice((OLIVE, RUST, STONE, OLIVE)), 0.1, r_)))
         if b.y > X[1] + 1 and i in (4, 7):
             st.strip(m @ T(0, -0.38, 0.42) @ RZ(-90), 0.9, 0.17)
