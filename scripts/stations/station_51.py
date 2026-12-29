@@ -58,6 +58,7 @@ core.lathe(
 )
 st.put("core", Matrix(), W)
 box = st.part("module", texel=1.4)  # a welded cargo module, with a door frame on its outer face
+box.plain = "scaled"  # or the first one's shadows would show on every copy
 box.box((0, 0, 0), (1, 1, 1), MID)
 q = [(-0.30, -0.34, 0.502), (0.30, -0.34, 0.502), (0.30, 0.34, 0.502), (-0.30, 0.34, 0.502)]
 box.face(q, tuple(v * 0.74 for v in MID))
@@ -109,7 +110,7 @@ for i in range(12):
 for i in range(6):  # welded straps across the quilt
     for f in (1, -1):
         block(
-            st, RZ(60 * i + 15) @ T(6.0, 0, f * 1.55), (7.6, 0.16, 0.10), hexc("#5a5a54"), W, True
+            st, RZ(60 * i + 15) @ T(6.0, 0, f * 1.46), (7.6, 0.16, 0.10), hexc("#5a5a54"), W, True
         )
 hb = st.part("collar", texel=1.2)
 hb.lathe(
@@ -167,7 +168,7 @@ ft.lathe(
 )
 ft.lathe([(0.55, 8.2, STEEL), (0, 8.2, STEEL)], 14, down=True)
 st.put("lamp foot")
-st.put("lamp foot", T(0, 0, 2 * ZL) @ RX(180) @ T(0, 0, -0.35) @ S(0.55) @ T(0, 0, 7.4))
+st.put("lamp foot", T(0, 0, 2 * ZL) @ RX(180) @ T(0, 0, -0.23) @ S(0.55) @ T(0, 0, 7.4))
 # The dock, at the far end, away from the light, with a turret beside it
 d = st.part("dock", texel=1.1)
 d.lathe(
