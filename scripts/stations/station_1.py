@@ -92,6 +92,7 @@ for g in ("near", "far"):
         st.put("short spoke", RZ(72 * i), g)
         spoke_windows(st, RZ(72 * i), 1.8, 4.5, 0.52, 0.56, 3, g)
 hub(st, "hub", "big", 1.75, 1.05, n=8, paint=P, sides=3)
+n = len(st.rows["strip"])
 hub(
     st,
     "small hub",
@@ -103,7 +104,8 @@ hub(
     sides=3,
     bore=0.42,
 )
-st.rows["small hub"] += [(m, "far", t, s) for m, _, t, s in st.rows["small hub"]]
+for k, first in (("small hub", 0), ("strip", n)):
+    st.rows[k] += [(m, "far", t, s) for m, _, t, s in st.rows[k][first:]]
 
 # Still: the axle, seen between the wheels, and the busiest dock in the game
 axle = st.part("axle", texel=1.2)
@@ -173,5 +175,5 @@ st.group("ship 0", 0, (at.x, at.y, at.z + 4.0), slide=[0, 0, -3.2], period=140, 
 st.put("tug", S(0.8), "ship 0", small=True)
 st.lamp(T(0, 0, 6.43) @ S(0.16), tint=(1.8, 1.5, 0.9))
 for i in range(8):
-    st.lamp(RZ(45 * i + 22.5) @ T(1.55, 0, 0.72) @ S(0.07), "big", RED_LAMP)
+    st.lamp(RZ(45 * i + 22.5) @ T(1.55, 0, 0.72) @ S(0.07), "big", RED_LAMP, beacon=True)
 st.bake(ao=0.5, wear=0.3, grime=0.25, quality=40).save()
