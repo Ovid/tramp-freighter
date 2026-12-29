@@ -40,14 +40,14 @@ st = Station(
     nocast=["ground", "pad", "bench", "rib", "pane", "rod", "rock"],
     mats=dict(
         rock=dict(scale=3.2, relief=0.05, tileMix=0.7),
-        grow=dict(emit=0.40, tileMix=0.45),
+        grow=dict(emit=0.11, tileMix=0.45),
         hull=dict(relief=0.03, double=True),
         steel=dict(double=True),
     ),
     star=STARS["M"],
     sun=[-62, 4],
     pools=[
-        dict(at=[x, z, -y], color="#b6d84a", power=4.5, reach=12)
+        dict(at=[x, z, -y], color="#b6d84a", power=3.4, reach=12)
         for x, y, z in ((-5, 19.5, -2.0), (4, 16.5, -6.2), (-4, 13.0, -10.6), (3, 9.0, -14.5))
     ],
     view=dict(
@@ -90,6 +90,7 @@ RAD = 1.25
 A_ = [math.radians(a) for a in (0, 36, 72, 108, 144, 180)]
 arc = lambda r, x: [(x, -r * math.cos(a), r * math.sin(a)) for a in A_]
 pane = st.part("pane", "grow", texel=1.1)
+pane.plain = "scaled"  # or the first one's shadows would show on every copy
 GRN = [hexc(c) for c in ("#a9c83c", "#bcd64e", "#8fb236", "#c6d960")]
 pane.loft(
     [arc(RAD, 0), arc(RAD, 0.5), arc(RAD, 1.0)],
@@ -98,6 +99,7 @@ pane.loft(
     caps=(False, False),
 )
 rib = st.part("rib", texel=1.0)
+rib.plain = "scaled"  # or the first one's shadows would show on every copy
 OX = hexc("#a87d3c")
 q = lambda x, w: [arc(RAD + 0.09, x - w), arc(RAD + 0.09, x + w)]
 rib.loft(q(0.0, 0.055), OX, closed=False, caps=(False, False))
@@ -110,6 +112,7 @@ end = st.part("end wall", texel=1.0)
 end.face([(0, y, z) for _, y, z in arc(RAD + 0.09, 0)], hexc("#8f7a50"))
 end.box((0.06, 0, 0.42), (0.12, 0.6, 0.84), hexc("#5f5240"))
 weld = st.part("welded plate", texel=0.8)
+weld.plain = "scaled"  # or the first one's shadows would show on every copy
 weld.loft(
     [arc(RAD + 0.05, 0.04)[1:4], arc(RAD + 0.05, 0.96)[1:4]], MID, closed=False, caps=(False, False)
 )

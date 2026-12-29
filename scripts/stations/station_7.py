@@ -55,8 +55,10 @@ arc_strip(st.part("glass", "glass"), R - 0.03, -L, L, 60, 6)
 bar = st.part("mullion", "steel", texel=0.4)
 bar.box((R - 0.02, 0, 0), (0.05, 0.035, 2 * L), STEEL)
 hoop = st.part("hoop", "steel", texel=0.6)
+hoop.plain = "scaled"  # or the first one's shadows would show on every copy
 band(hoop, R - 0.03, 0.05, 0.055, 6, STEEL, 0, 90)
 brass = st.part("brass", "brass", texel=0.7)
+brass.plain = "scaled"  # or the first one's shadows would show on every copy
 band(brass, R + 0.01, 0.16, 0.05, 6, BRASS, 0, 90)
 cap = st.part("cap", "dark", texel=1.5)  # an end wall: heavy rim, shallow cone, bearing
 cap.lathe(
@@ -157,6 +159,7 @@ for g in PAIR:
 
 # The frames are still, and hold both axles
 bay = st.part("bay", "steel", texel=0.8)
+bay.plain = "scaled"  # or the first one's shadows would show on every copy
 girder_bay(bay, 0.62, 0.075, STEEL)
 port = st.part("port", "brass", texel=1.2)
 round_dock(port, 0.40, 0.42, 14, BRASS, STEEL)

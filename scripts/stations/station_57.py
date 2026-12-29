@@ -113,6 +113,7 @@ st.put("neck", None, B)
 # The hull: long, low, and level, built from whatever turned up
 HZ = z0 - 3.3
 cb = st.part("cabin", texel=1.5)
+cb.plain = "scaled"  # or the first one's shadows would show on every copy
 cabin(cb, 3.0, 1.9, 1.5, MID, r_)
 long = [(-7.4, 0), (-4.4, 0), (-1.4, 0), (1.6, 0), (4.6, 0), (7.6, 0)]
 for i, (x, y) in enumerate(long):
@@ -127,6 +128,7 @@ for x, y, a, k in ((-3.0, -0.2, 0, 0.86), (3.4, 0.2, 0, 0.8), (0.3, 0, 90, 0.62)
         "cabin", T(x, y, HZ + 1.55) @ RZ(a) @ S(k), B, to(vary(r_.choice((OL, GRAY, CR)), 0.1, r_))
     )
 ta = st.part("tank", texel=0.9)
+ta.plain = "scaled"  # or the first one's shadows would show on every copy
 capsule(ta, 0.55, 2.8, 9, STONE)
 for x, y, z in (
     (-5.2, -1.45, 0.35),
@@ -165,6 +167,7 @@ for i in range(12):  # cables, from the load tapes down to the hull
         )
 # Six long pipes, frosted near their tops. One is snapped off short
 pp = st.part("pipe", texel=0.8)
+pp.plain = "scaled"  # or the first one's shadows would show on every copy
 pp.cyl(0.24, 0.24, -1, 0, 9, MID, caps=(True, False))
 for z in (-0.25, -0.5, -0.75):
     pp.lathe(

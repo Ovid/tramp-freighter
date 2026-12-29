@@ -104,6 +104,7 @@ hub(
     sides=3,
     bore=0.42,
 )
+st.parts["small hub"].plain = True  # or the first one's shadows would show on every copy
 for k, first in (("small hub", 0), ("strip", n)):
     st.rows[k] += [(m, "far", t, s) for m, _, t, s in st.rows[k][first:]]
 

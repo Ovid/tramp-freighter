@@ -113,17 +113,19 @@ for k, (R, z0, z1) in enumerate(SIZE):
             W,
             k == 0,
         )
+SHADE, BLACK = hexc("#45453f"), hexc("#262622")
 bk = st.part("back", "dark", texel=2.2)  # the broad, dark back
+bk.plain = True  # one drum section is moved away for the bake, and would leave a pale wedge
 bk.lathe(
     [
         (0, -6.45, STEEL),
-        (2.2, -6.45, LIGHT),
+        (2.2, -6.45, SHADE),
         (2.4, -6.25, DARK),
-        (5.6, -6.25, STEEL),
-        (5.7, -6.38, STEEL),
-        (6.0, -6.38, STEEL),
+        (5.6, -6.25, SHADE),
+        (5.7, -6.38, LIGHT),
+        (6.0, -6.38, LIGHT),
         (6.1, -6.25, DARK),
-        (9.6, -6.25, LIGHT),
+        (9.6, -6.25, BLACK),
     ],
     24,
 )

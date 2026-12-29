@@ -206,6 +206,7 @@ truss(st, back, back + Vector((0, 0, 3.4)), 0.5, 4)
 rod(st, back + Vector((0, 0, 3.4)), tip, 0.05, STEEL)
 rod(st, back + Vector((0, 0, 3.4)), foot.lerp(tip, 0.5), 0.05, STEEL)
 hz = st.part("crane", texel=1.0)
+hz.plain = "scaled"  # or the first one's shadows would show on every copy
 sq = lambda w, z: [(-w, -w, z), (w, -w, z), (w, w, z), (-w, w, z)]
 hz.loft([sq(0.42, i * 0.22) for i in range(8)], lambda i, j: (HAZARD, HAZARD_DARK)[min(i, 6) % 2])
 st.put("crane", facing(foot.lerp(tip, 0.02), tip - foot))

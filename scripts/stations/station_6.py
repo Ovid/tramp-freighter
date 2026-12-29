@@ -50,6 +50,7 @@ ground(st.part("ground", "dust", texel=0.2), height, 6, 190, 30, 7, hexc("#6d625
 st.put("ground")
 # The three stacks: old, fat, patched, and wrapped in ducts. Each is a different height
 sk = st.part("stack", texel=2.0)
+sk.plain = "scaled"  # or the first one's shadows would show on every copy
 CRM, OLD, PAT = hexc("#b9a988"), hexc("#7d7566"), hexc("#94603f")
 cols = lambda i, j: vary((OLD, OLD, CRM, OLD, PAT, OLD, CRM)[(i * 5 + j * 3) % 7], 0.14, r_)
 N = 12
@@ -80,6 +81,7 @@ for z in (0.28, 0.50, 0.72, 0.90):
         N,
     )
 cp = st.part("stack head", texel=1.4)
+cp.plain = "scaled"  # or the first one's shadows would show on every copy
 cp.lathe(
     [
         (1.5, 0, OLD),
@@ -95,6 +97,7 @@ cp.lathe(
     N,
 )
 valve = st.part("valve", "tank", texel=0.8)
+valve.plain = "scaled"  # or the first one's shadows would show on every copy
 valve.lathe([(0, -0.30, PALE), (0.30, -0.18, PALE), (0.30, 0.18, PALE), (0, 0.30, PALE)], 8)
 valve.box((0, 0, 0.36), (0.12, 0.12, 0.2), STEEL)
 STACKS = [(-4.1, 5.8, 8.2, 20), (0.5, 7.4, 10.4, 80), (4.9, 5.9, 6.9, 150)]
@@ -211,6 +214,7 @@ for a, b in ((0, 1), (0, 2), (0, 3), (0, 4), (1, 5), (2, 6), (3, 7), (4, 8), (3,
     tunnel(st, DOMES[a][:2], DOMES[b][:2], 0.40, DARK, small=b in (5, 6))
 # Strings of founding-day pennants, dead still
 pn = st.part("pennant", "fabric", texel=0.6)
+pn.plain = "scaled"  # or the first one's shadows would show on every copy
 pn.face([(-0.17, 0, 0), (0.17, 0, 0), (0, 0, -0.46)], (1, 1, 1))
 for a, b in (
     ((-3.4, 4.3, 5.2), (0.4, -0.2, 2.35)),

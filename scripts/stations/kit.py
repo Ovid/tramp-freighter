@@ -5,6 +5,7 @@ The axle is Z here, and becomes Y in the viewer. Every part is stored once; put(
 import bpy, bmesh, json, math, os, random, shutil, struct, subprocess, sys
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "viewer", "data")
@@ -662,6 +663,7 @@ def truss(st, a, b, w, n, c=(1, 1, 1), group="still", small=False, t=None):
     if "bay" not in st.parts:
         p = st.part("bay", "steel", texel=0.8)
         p.thick = t or 0.09
+        p.plain = "scaled"
         girder_bay(p, 1.0, p.thick, STEEL)
     assert t in (None, getattr(st.parts["bay"], "thick", None)), (
         f"a girder asks for a thickness of {t}, but the first one has set another"
@@ -1070,10 +1072,12 @@ def machine_arm(st, pts, w, c=OCHRE, group="still", small=False, hand=None):
     hand names a group for the last limb and its fingers, so that they can move while the rest stays."""
     if "limb" not in st.parts:
         p = st.part("limb", texel=0.9)
+        p.plain = "scaled"
         p.loft([chamfer(1.0, 1.0, 0, 0.25), chamfer(0.72, 0.72, 1, 0.25)], MID)
         for s in (-1, 1):
             p.box((s * 0.44, 0, 0.45), (0.10, 0.34, 0.66), tuple(v * 0.45 for v in MID))
         k = st.part("knuckle", texel=0.8)
+        k.plain = "scaled"
         k.cyl(0.85, 0.85, -0.75, 0.75, 10, tuple(v * 0.8 for v in MID), RX(90))
         k.cyl(0.45, 0.45, -0.92, 0.92, 8, tuple(v * 0.4 for v in MID), RX(90))
     pts = [Vector(p) for p in pts]
@@ -1167,7 +1171,9 @@ def plain(seed=3.0, flat=12, hills=5.6):
 def boulders(st, height, n, near, far, keep=lambda x, y: True, r=random, big=0.6, every=2):
     """Loose rocks on the ground, wherever keep says there is room for one. Step 5 drops one in every so many, and 1 drops them all."""
     if "rock" not in st.parts:
-        boulder(st.part("rock", "rock", texel=0.4), r)
+        p = st.part("rock", "rock", texel=0.4)
+        p.plain = "scaled"
+        boulder(p, r)
     while n:
         a, d = r.uniform(0, math.tau), near + (far - near) * r.random() ** 1.3
         x, y = d * math.cos(a), d * math.sin(a)
@@ -1208,6 +1214,7 @@ def tunnel(st, a, b, r=0.42, c=DARK, small=False):
     """A half-buried passage between two buildings."""
     if "tunnel" not in st.parts:
         p = st.part("tunnel", texel=0.8)
+        p.plain = "scaled"
         arc = [(math.cos(t), math.sin(t)) for t in [math.pi * i / 6 for i in range(7)]]
         p.loft(
             [[(x, y, z) for x, y in arc] for z in (0, 1)], MID, closed=False, caps=(False, False)
@@ -1228,9 +1235,9 @@ def tunnel(st, a, b, r=0.42, c=DARK, small=False):
 def bank(st, x, y, r, h=0.3, c="#7a6f5c", small=False):
     """Dust pushed up against the foot of a round building."""
     if "bank" not in st.parts:
-        st.part("bank", "dust", texel=1.0).lathe(
-            [(1.28, -0.05, MID), (1.10, 0.62, MID), (0.98, 1.0, MID)], 14
-        )
+        p = st.part("bank", "dust", texel=1.0)
+        p.plain = "scaled"
+        p.lathe([(1.28, -0.05, MID), (1.10, 0.62, MID), (0.98, 1.0, MID)], 14)
     st.put("bank", T(x, y, 0) @ RZ(37 * x) @ S(r, r, h), tint=to(hexc(c)), small=small)
 
 
@@ -1569,10 +1576,13 @@ class Station:
                 if p.mat in ("window", "glass", "lamp", "sign", "haze"):
                     continue
                 first = p in baked and i == 0
+                slides = "slide" in s.groups[g]
+                if slides and not first:
+                    continue  # it would leave its shade on the ground when it moves off
                 o = bpy.data.objects.new(p.name, p.me.copy() if first else p.me)
                 o.matrix_world = Matrix.Translation(s.groups[g]["at"]) @ m
-                if first and p.plain:
-                    k = m.to_scale() if p.plain == "scaled" else Vector((1, 1, 1))
+                if first and (p.plain or slides):
+                    k = Vector((1, 1, 1)) if p.plain is True else m.to_scale()
                     xs = [v[0] * k.x for v in p.v]
                     o.matrix_world = T(clear - min(xs), 0, 0) @ S(*k)
                     clear += max(xs) - min(xs) + 9
@@ -1583,6 +1593,7 @@ class Station:
             bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, floor))
         bpy.context.view_layer.update()
         s.covered()
+        s.printed(ao)
         bpy.ops.object.select_all(action="DESELECT")
         own = []
         for o in objs:
@@ -1787,6 +1798,59 @@ class Station:
                     hits.append(hit and ((at - p).length < tall * 0.6 or normal.dot(out) > 0))
             bad += sum(hits) > len(hits) / 2
         print(f"STATION {s.id}: {bad} of {len(rows)} window strips are mostly covered")
+
+    def printed(s, ao):
+        """Names each part whose first copy stands in much deeper shade than its other copies do. The bake would print that shade on all of them, and the cure is plain."""
+        vs, fs, places = [], [], {}
+        for p in s.parts.values():
+            if p.mat in ("window", "glass", "lamp", "sign", "haze"):
+                continue
+            # as in bake(): what slides leaves no shade behind
+            places[p.name] = [
+                Matrix.Translation(s.groups[g]["at"]) @ m
+                for m, g, *_ in s.rows[p.name]
+                if "slide" not in s.groups[g]
+            ]
+            for w in places[p.name]:
+                o = len(vs)
+                vs += [w @ Vector(v) for v in p.v]
+                fs += [[o + i for i in f] for f in p.f]
+        tree = BVHTree.FromPolygons(vs, fs)
+        r = random.Random(1)  # its own, so that no station's own rolls change
+
+        def shade(w, at, n):
+            """How open a spot on a part is, from 0 to 1, in the copy placed by w."""
+            at, n = w @ at, (w.to_3x3().inverted().transposed() @ n).normalized()
+            free = 0
+            for _ in range(16):
+                d = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized() + n
+                free += tree.ray_cast(at + n * 1e-3, d.normalized(), ao)[0] is None
+            return free / 16
+
+        for p in s.parts.values():
+            rows = places.get(p.name, [])
+            alone = p.plain or "slide" in s.groups[s.rows[p.name][0][1]]
+            if alone or p.mat == "land" or len(rows) < 2:
+                continue
+            others = rows[1 :: max(1, len(rows) // 6)][:7]
+            spots = []
+            for f in p.f:
+                q = [Vector(p.v[i]) for i in f]
+                for i in range(1, len(q) - 1):
+                    n = (q[i] - q[0]).cross(q[i + 1] - q[0])
+                    if n.length > 1e-9:
+                        spots.append((q[0], q[i], q[i + 1], n))
+            dark = 0
+            for a, b, c, n in r.choices(spots, [q[3].length for q in spots], k=120):
+                u, v = sorted((r.random(), r.random()))
+                at, n = a * u + b * (v - u) + c * (1 - v), n.normalized()
+                rest = sorted(shade(w, at, n) for w in others)
+                dark += rest[-1 - len(rest) // 4] - shade(rows[0], at, n) > 0.35
+            # A quarter of its area. A smaller print can still show, so look at the pictures too
+            if dark >= 30:
+                print(
+                    f"STATION {s.id}: every {p.name} wears the shade of the first one, on {round(dark / 1.2)}% of its area"
+                )
 
     def save(s):
         blob = bytearray()

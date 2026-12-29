@@ -15,7 +15,7 @@ st = Station(
     bay=5,
     tile=5,
     glow=3.0,
-    fillLight=2.2,
+    fillLight=1.7,
     mats=dict(
         hull=dict(relief=0.03, double=True),
         dark=dict(relief=0.02, double=True),
@@ -79,6 +79,7 @@ fb = st.part("frame edge", "brass", texel=0.6)
 for z in (-DEPTH - 0.03, DEPTH + 0.03):
     fb.box(((RF + 1.7) / 2, 0, z), (RF - 1.9, 0.07, 0.05), BRASS)
 box = st.part("container", texel=1.2)  # a unit long on Z, with doors at both ends
+box.plain = "scaled"  # or the first one's shadows would show on every copy
 box.box((0, 0, 0), (1, 1, 1), MID)
 for s in (-1, 1):
     for y in (-0.23, 0.23):

@@ -30,6 +30,7 @@ CR = hexc("#c4b89f")
 R, L0, L1 = 2.7, 5.35, 9.5
 # A sixth of a drum. Its axis is the arm, and Z runs outward to the lowest floor, which has no windows
 p = st.part("drum", texel=2.6)
+p.plain = "scaled"  # or the first one's shadows would show on every copy
 B = [L0 + 1.15, L0 + 2.45]  # the two sunken bands
 prof = [
     (0.75, L0 - 0.25, STEEL),

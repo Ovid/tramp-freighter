@@ -101,6 +101,7 @@ st.strip(HULL @ T(0, 4.24, H2 * 0.94) @ RZ(-90), 1.5, 0.2)
 # The open face: one deck slice, placed five times, like the floors of a doll's house
 DK = 2 * H2 * 0.93 / 5
 ds = st.part("deck", texel=1.8)
+ds.plain = "scaled"  # or the first one's shadows would show on every copy
 w_ = W2 * 0.95
 FLOOR_, WALL_ = hexc("#6d6a5e"), hexc("#8d8772")
 ds.box((0, 1.0, 0.04), (2 * w_, 2.2, 0.10), FLOOR_)

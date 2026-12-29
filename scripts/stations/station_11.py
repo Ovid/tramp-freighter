@@ -62,6 +62,8 @@ rim(
     keels=0,
 )
 rim(st, "inner", W, 3.0, 0.68, 1.10, n=12, chords=2, paint=WARD, tint=clean, keels=0)
+for n in ("outer", "middle", "inner frame"):
+    st.parts[n].plain = True  # or the first one's shadows would show on every copy
 st.rows["strip"] = [
     (m, g, t, (m.translation.to_2d().length < 3)) for m, g, t, _ in st.rows["strip"]
 ]

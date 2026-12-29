@@ -223,6 +223,7 @@ for i, (x, y, an, s, c) in enumerate(CABINS):
     st.put("pod", m, tint=to(hexc(c)))
     bk = st.part("bank", "dust", texel=1.0) if i == 0 else None
     if bk:
+        bk.plain = "scaled"  # or the first one's shadows would show on every copy
         bk.lathe([(1.30, -0.75, MID), (1.10, 0.0, MID), (0.72, 0.34, MID)], 12)
     st.put("bank", T(x, y, z - 0.25) @ RZ(an) @ S(2.0 * s, 1.15 * s, 1), tint=to(GC))
     if i in (0, 1):

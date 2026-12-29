@@ -70,6 +70,7 @@ for i in range(N):
         "bay", Matrix.Translation(P0 + D * BAY * i) @ AX @ S(1.35, 1.0, BAY), tint=(1.15, 1.15, 1.1)
     )
 ra = st.part("rail", texel=0.6)
+ra.plain = "scaled"  # or the first one's shadows would show on every copy
 for s in (-1, 1):
     ra.box((s * 0.46, -0.62, 0.5), (0.16, 0.22, 1), PALE, bottom=False)
 ra.box((0, -0.54, 0.5), (0.5, 0.05, 1), NEAR_BLACK, bottom=False)
@@ -157,6 +158,7 @@ st.put("bunker", BM)
 for x in (-1.45, 0.0, 1.45):
     st.strip(BM @ T(x, -2.32, 0.95) @ RZ(-90), 1.25, 0.36)
 be = st.part("bank", "dust", texel=1.0)
+be.plain = "scaled"  # or the first one's shadows would show on every copy
 q = [(-1.5, 0), (-0.75, 0.55), (0, 1.05), (0.55, 0.85), (0.95, 0.0)]
 be.loft(
     [

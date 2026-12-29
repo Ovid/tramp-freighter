@@ -166,6 +166,7 @@ tube = st.part("tube", "lamp")
 tube.cyl(0.075, 0.075, B + 0.8, Z - 0.5, 10, (1, 1, 1), caps=(False, False))
 st.put("tube", None, D, (1.99, 1.62, 0.98))
 cuff = st.part("cuff", "brass", texel=0.4)
+cuff.plain = "scaled"  # or the first one's shadows would show on every copy
 cuff.cyl(0.15, 0.15, -0.09, 0.09, 10, BRASS)
 [st.put("cuff", T(0, 0, B + 0.8 + 1.15 * i), D) for i in range(5)]
 tree(st.part("tree", "garden", texel=0.5))

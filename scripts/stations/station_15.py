@@ -59,6 +59,7 @@ rim(
     tint=lambda i: (1.12, 1.10, 1.04) if i in (3, 4, 22, 35) else (0.94 + 0.03 * (i % 4),) * 3,
     keels=1,
 )
+st.parts["ring roof"].plain = True  # or the first one's shadows would show on every copy
 bar = st.part("mullion", "steel", texel=0.4)  # the glazing bars, across each pane
 for z in (-0.35, 0.35):
     bar.box((9.02, 0, z), (0.06, 1.16, 0.05), STEEL)

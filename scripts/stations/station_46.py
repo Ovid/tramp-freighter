@@ -134,6 +134,7 @@ for i, (kind, col) in enumerate(order):
 collar = st.part(
     "collar", "steel", texel=1.0
 )  # a join at each corner, with water tanks to even out the weights
+collar.plain = "scaled"  # or the first one's shadows would show on every copy
 collar.lathe(
     [
         (0.60, -0.42, NEAR_BLACK),
@@ -147,6 +148,7 @@ collar.lathe(
     m=ALONG,
 )
 tank = st.part("water tank", "steel", texel=0.6)
+tank.plain = "scaled"  # or the first one's shadows would show on every copy
 capsule(tank, 0.24, 1.0, 8, GRAY)
 RJ = MIDR / math.cos(math.radians(18))
 for i in range(10):

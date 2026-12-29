@@ -180,6 +180,7 @@ A.box((0, 1.17, 0.95), (1.1, 0.08, 0.8), RUST)  # between the two window strips
 A.box((-1.2, -0.1, 1.76), (1.2, 1.1, 0.16), STEEL)
 A.box((1.1, -0.3, 1.78), (0.5, 0.7, 0.2), NEAR_BLACK, bottom=False)
 brass = st.part("brass strip", "dark", texel=1.7)
+brass.plain = "scaled"  # or the first one's shadows would show on every copy
 brass.cyl(0.09, 0.09, -1.9, 1.9, 6, BRASS, T(0, -1.2, 1.35) @ RY(90))
 LOST = (2, 8, 11, 13)  # the long modules, in order, whose brass strip is missing
 C = st.part("short", "dark", texel=1.7)
@@ -258,6 +259,7 @@ for i, ((x, y, z), w, hh, c, a) in enumerate(SIGNS):
     st.put("frame", m @ S((w + 0.24) / 2.82, 1, (hh + 0.24) / 2.32))
     st.put("sign", m @ T(0, -0.135, 0) @ S(w, 1, hh), tint=c)
 cw = st.part("catwalk", "steel", texel=0.6)
+cw.plain = "scaled"  # or the first one's shadows would show on every copy
 catwalk(cw)
 for x, y, z, a in (
     (-3.3, -3.15, z0 + 0.04, 0),
@@ -268,6 +270,7 @@ for x, y, z, a in (
 ):
     st.put("catwalk", T(x, y, z) @ RZ(a), small=z > 7)
 pipe = st.part("pipe", "steel", texel=0.4)
+pipe.plain = "scaled"  # or the first one's shadows would show on every copy
 pipe.cyl(0.085, 0.085, 0, 1, 7, STEEL, caps=(False, False))
 
 
@@ -287,6 +290,7 @@ run([(3.0, -3.45, 4.4), (3.0, -3.5, 6.0), (2.3, -3.5, 6.3)], (1.2, 0.8, 0.5))
 run([(2.0, 3.1, 0), (2.0, 3.2, 6.0), (1.2, 3.3, 6.4)], k=1.5)
 run([(-1.8, 2.9, 0), (-1.8, 2.9, 4.2)], k=1.5)
 tank = st.part("tank", texel=0.8)
+tank.plain = "scaled"  # or the first one's shadows would show on every copy
 capsule(tank, 0.55, 2.3, 8)
 for x, y, z, a, t in (
     (-6.7, -2.2, 0.6, 80, (1, 1, 1)),
@@ -312,6 +316,7 @@ dish(st.part("dish", texel=1.2), 1.45)
 st.put("dish", RZ(28) @ RX(56) @ T(0, 0, 0.35), "dish")
 st.put("pipe", Matrix.Translation(slide(z0 + 6.8)) @ T(0.6, -1.6, z0 + 6.8) @ S(1.6, 1.6, 2.3))
 beacon_mast(st.part("aerial", "steel", texel=0.3), 1.6)
+st.parts["aerial"].plain = "scaled"  # or the first one's shadows would show on every copy
 for x, y, z, s in (
     (-3.0, -2.8, z0 + 11.5, 1.5),
     (-3.7, -3.3, z0 + 11.5, 0.9),

@@ -122,6 +122,7 @@ for _ in range(26):  # grease, patches, and plant round the bay
     )
 # The hull in clamps: bare ribs on a keel, and a few plates still on
 rib = st.part("rib", texel=0.7)
+rib.plain = "scaled"  # or the first one's shadows would show on every copy
 pts = [chamfer(2.9, 2.5, z, 0.28) for z in (-0.09, 0.09)]
 inn = [chamfer(2.45, 2.05, z, 0.28) for z in (-0.09, 0.09)]
 for i in range(8):

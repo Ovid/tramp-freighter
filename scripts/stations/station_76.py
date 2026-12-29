@@ -59,6 +59,7 @@ truss(st, (0, 0, -15.0), (0, 0, -13.6), 0.72, 1, (0.95, 0.88, 0.78))
 cuff = st.part(
     "cuff", texel=0.9
 )  # where the axle goes into a rock, it is shored up with old hatches
+cuff.plain = "scaled"  # or the first one's shadows would show on every copy
 cuff.lathe(
     [
         (0.45, -0.5, STEEL),

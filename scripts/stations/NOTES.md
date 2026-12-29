@@ -63,7 +63,8 @@ The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` 
 
 - **Two sets of axes.** Parts, group positions, and slides use the kit's axes, where the axle is Z. A view's `target`, and `pools`, use the viewer's: kit (x, y, z) is viewer (x, z, -y).
 - **`aim(a, b)` stretches Z by the distance.** A move along Z after it is a fraction of the length, not units.
-- **Only the first copy of a part gets baked shadows, and every copy wears them.** Put the plainest copy first, or set `part.plain = True`. That bakes the part at scale 1, so for a part that is stretched when it is placed, set `"scaled"`. Shadows of sewn patches once showed on every panel of the balloon.
+- **Only the first copy of a part gets baked shadows, and every copy wears them.** The build names a part whose first copy is much darker than the others: "every pane wears the shade of the first one". Set `part.plain = "scaled"`, which bakes the part alone, at the size of its first copy (`True` bakes it at scale 1). It misses prints that cover less than a quarter of the part, so look at the pictures too. The kit already does this for rods, blocks, girders, arms, rocks, banks, and tunnels. Shadows of sewn patches once showed on every panel of the balloon.
+- **What slides leaves no baked shadow,** or its shadow would stay behind when it moves off.
 - **Touching boxes with faces in one plane flicker, or stop the bake.** Make one shape with bands of color instead.
 - **A lamp's color comes from its tint,** not from the part's colors.
 - **A pool light inside a small room burns it white.** Stand it outside, and let the room glow by itself.

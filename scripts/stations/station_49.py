@@ -134,6 +134,7 @@ for k in range(4):  # cabins round the middle, each facing its own way
 block(st, T(X1 - 0.7, 0, 0), (2.4, 1.1, 1.1), P[2])
 # Three jointed fingers that dig into the rock
 hz = st.part("hazard cuff", texel=1.0)
+hz.plain = "scaled"  # or the first one's shadows would show on every copy
 sq = lambda w, z: [(-w, -w, z), (w, -w, z), (w, w, z), (-w, w, z)]
 hz.loft(
     [sq(0.5, (i - 2.5) * 0.2) for i in range(6)], lambda i, j: (HAZARD, HAZARD_DARK)[min(i, 4) % 2]

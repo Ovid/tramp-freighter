@@ -51,6 +51,7 @@ for n in ("ring", "ring frame", "ring keel"):
 # Twenty-eight tanks: one shell in seven heights, graded from short to tall and back again, in two matching groups
 R0 = 0.50
 body = st.part("tank", "tank", texel=1.8)
+body.plain = "scaled"  # or the first one's shadows would show on every copy
 body.cyl(R0, R0, 0, 1, 12, MID, caps=(False, False))
 dome_ = st.part("tank end", "tank", texel=1.2)
 dome_.lathe(
