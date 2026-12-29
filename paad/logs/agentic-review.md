@@ -2009,3 +2009,23 @@ Rejected in part:
 | Spec A, finding 2 | `docs/stations/STYLE-GUIDE.md:239` | Change "well under 10" to a figure that 9 meets | Sol and Sirius lose the sun on the phone at a total of 8. |
 | Error Handling B, finding 1 | `scripts/stations/check.mjs:328-337` | Adding `t=abc&turn=abc` to the address tests the fix | The check passes with the bug present. It needs its own assertion. See S5. |
 | Concurrency A, finding 1 | `scripts/stations/build.sh:11` | The old build is deleted, and every Blender is killed | Not reproduced. From zsh, the script died before the `rm` in all 10 runs. From bash 3.2, the build carried on. The lost shell is real. See S4. |
+
+## ovid/blender-2 @ 93997f83 — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-2-2026-12-29-18-10-52-93997f83.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Concurrency A, finding 1 | `scripts/stations/check.mjs:193` | Two runs of `check.mjs` at once share `build/bare.png`, so one can judge the other's picture | The shared path is real, but nothing runs two at once, and `all.sh` runs the scripts in turn. Speculative. |
+| Spec A, finding 5 | `scripts/stations/station_19.py:21` | Procyon's star has strength 0.95, and the guide says 1.15 | `NOTES.md:193` lists "less glare" among 19's changes, which covers it in part. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic B, finding 4; Contract A, finding 1; Contract B, finding 4 | `scripts/stations/viewer/app.js:642-646` | Steady red beacons are a defect at 6, 14, 19, 23, 33, 36, 46, 49, 50, 52, 53, 57, 64, 65, 91, and 105, and red lamps should be split off automatically | The guide lets a beacon move but doesn't require it, and only page 0 asks for a pulse. Splitting them would make station 5 blink, and its page says "Nothing blinks". See S25. |
+| Spec B, finding 10 | `scripts/stations/station_64.py:25` | The brown dwarf's light is too strong and too red | `NOTES.md:215` records "Red gleam, darker". |
+| Spec B, finding 5 | `scripts/stations/station_76.py:13` | Too few dark windows | `NOTES.md:220` records "brighter cabins". |
+| Error Handling B, finding 1 | `scripts/stations/station_76.py:189` | Crater rims are painted on the drum and the cable | Not confirmed. The missing paint on the rocks is real. See S12. |
