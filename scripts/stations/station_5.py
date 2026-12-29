@@ -178,8 +178,10 @@ A = st.part("long", "dark", texel=1.7)
 cabin(A, 4.4, 2.3, 1.7, DARK)
 A.box((0, 1.17, 0.95), (1.1, 0.08, 0.8), RUST)  # between the two window strips
 A.box((-1.2, -0.1, 1.76), (1.2, 1.1, 0.16), STEEL)
-A.cyl(0.09, 0.09, -1.9, 1.9, 6, BRASS, T(0, -1.2, 1.35) @ RY(90))
 A.box((1.1, -0.3, 1.78), (0.5, 0.7, 0.2), NEAR_BLACK, bottom=False)
+brass = st.part("brass strip", "dark", texel=1.7)
+brass.cyl(0.09, 0.09, -1.9, 1.9, 6, BRASS, T(0, -1.2, 1.35) @ RY(90))
+LOST = (2, 8, 11, 13)  # the long modules, in order, whose brass strip is missing
 C = st.part("short", "dark", texel=1.7)
 cabin(C, 2.7, 2.1, 1.6, DARK)
 C.box((-0.3, -1.07, 0.72), (0.8, 0.08, 0.9), PALE)
@@ -189,6 +191,8 @@ C.box((0.2, 0.2, 1.66), (0.9, 0.8, 0.18), STEEL)
 def module(kind, x, y, z, a=0, tint=(1, 1, 1), lit="fb", small=False, k=1.0):
     m = T(x, y, z) @ RZ(a) @ S(k)
     st.put(kind, m, tint=tint, small=small)
+    if kind == "long" and len(st.rows["long"]) not in LOST:
+        st.put("brass strip", m, tint=tint, small=small)
     l, w, hh = (4.4, 2.3, 1.7) if kind == "long" else (2.7, 2.1, 1.6)
     for s, k in ((-1, "f"), (1, "b")):
         if k in lit:
