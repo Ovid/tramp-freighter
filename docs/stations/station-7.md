@@ -26,7 +26,7 @@ Dark polished plate with thin brass bands, kept rough enough not to blow out. Th
 
 ## Star and light
 
-Harsh blue-white, with sharp black shadows. The cylinders point their near ends at Sirius, because the mirrors need that to throw light in through the windows. The white dwarf is one bright white point beside the disc.
+Harsh blue-white, with sharp black shadows. The near ends point toward Sirius, so that the mirrors can throw light in through the windows, but about 28 degrees to one side, because the whole hull is in shadow when they point straight at it. The white dwarf is one bright white point beside the disc.
 
 ## The one thing to remember
 
@@ -40,7 +40,7 @@ Green and gold land glowing through the long windows, seen from above, as if fro
 ## Camera
 
 - **Full window:** Hang 100 degrees, so the pair lies almost level with its near end dipped, seen three-quarters on from the sunlit end. It fills 85 percent of the width on a diagonal. At 80 degrees the near end would tip up and hide the land. After a little over a third of a turn, the sun comes into view beyond the near ends.
-- **Phone, 16:10:** Flatten the diagonal to about 20 degrees so that the full length fits. Keep the near ports and at least one lit window strip in the middle band.
+- **Phone, 16:10:** Flatten the diagonal to about 14 degrees so that the full length fits. Keep the near ports and at least one lit window strip in the middle band.
 
 ## Motion
 

@@ -39,7 +39,7 @@ Seven glowing green steps going down into the dark.
 
 ## Camera
 
-- **Full window:** From above the opposite rim, looking down and across. The seven steps fill 65 percent of the width. The camera swings 110 degrees each way, not all round. At one end of the swing, the sun stands over the crater's rim.
+- **Full window:** From above the opposite rim, looking down and across. The seven steps fill 65 percent of the width. The camera swings 110 degrees each way, not all round. If the camera is less than about 15 degrees up, the sun stands over the crater's rim at one end of the swing. From any higher, it stays out of view.
 - **Phone, 16:10:** Look down a little more steeply, so that all seven steps fit under the rim. The lander may go.
 
 ## Motion

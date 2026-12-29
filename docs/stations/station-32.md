@@ -58,4 +58,4 @@ Rock tile, round dock, hub collar, and tug for the launch, in dark plate. The ga
 
 ## What a slow device drops
 
-Single trees, which become painted patches, and the reflection in the glass. The villa stays.
+Single trees, which become painted patches. The villa stays.

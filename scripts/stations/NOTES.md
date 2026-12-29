@@ -30,7 +30,7 @@ The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` 
 5. Lit windows are `st.strip`, never modeled panes. Lamps are `st.lamp`.
 6. Mark small clutter `small=True`, so that step 5 of the dropped effects removes it.
 7. Finish with `st.bake(...).save()`.
-8. Add the id to `build.sh`, `measure.mjs`, `check.mjs`, `shots.mjs`, `switches.mjs`, and `sheet.mjs`, to the menu in `viewer/index.html`, and to `PEOPLE` in `viewer/app.js`. Give `check.mjs` its spin rate in `SPIN`, and `switches.mjs` its sun angle. Its painting and portrait come from `public/portraits/`.
+8. Add the id to `build.sh`, `measure.mjs`, `check.mjs`, `shots.mjs`, `switches.mjs`, and `sheet.mjs`, to the menu in `viewer/index.html`, and to `PEOPLE` in `viewer/app.js`. Give `check.mjs` its spin rate in `SPIN`, and `switches.mjs` its sun angle. Stations 50 and 45 look down into a hole, so let `check.mjs` skip the sun check for them if the sun can't be seen, and lower the viewer's limit of 60 degrees (`minPolarAngle`), which holds a desktop camera on a moon to 30 degrees up. Its painting and portrait come from `public/portraits/`.
 9. Run `one.sh`, look at all five pictures at full size, fix, and repeat.
 
 For the other 43, step 8 should become one list that every script reads. With four stations it wasn't worth it.
@@ -71,7 +71,7 @@ Still missing for the other 43, as far as the guides show: inflated fabric, ice,
 | Style guide | Limits on drawn triangles | It doesn't say whether shadows, sky, and glow count. They add 5,000 to 12,000 | I counted everything. The table shows both numbers |
 | Style guide | A sideways turn brings the sun into view on the phone, with the camera 10 degrees up and the sun 4 | The phone's crop cuts the sun off | The phone's camera is 2 degrees up, and the station tips by the other 8, so the opening picture stays the same |
 | Station 0 | Sun in view after "a little under half a turn" | 114 degrees, close to a third of a turn | Kept the lighting, which suits the wheel |
-| Station 7 | Near ends point at Sirius | The whole hull is then in shadow, because light only grazes it | The axle is about 28 degrees off the star, and 34 on the phone |
+| Station 7 | Near ends point at Sirius | The whole hull is then in shadow, because light only grazes it | The axle is about 28 degrees off the star, and 36 on the phone |
 | Station 7 | "A little over a third of a turn" | 142 degrees, which agrees | Nothing |
 | Station 7 | No distance between the cylinders, and no mirror angle | Mirrors that turn with their cylinders would hit the other cylinder's mirrors if set wide | 16 km between axles, and mirrors 15 degrees out |
 | Station 7 | Hang 80 degrees, on a diagonal | At 80 the near end tips up, which hides the land | Hang 100: the same angle from level, with the near end dipped |

@@ -137,7 +137,8 @@ Everything is matte. In the mockup, low roughness blew out to white under Sol, s
 | Rock and dust | `#6b6153` | 1.00 | 0.00 | Asteroids and moons |
 | Dirty ice | `#9aa5a6` | 0.80 | 0.00 | Lalande 25372 |
 
-All but the painted plate are **targets**.
+All but the painted plate, the dark plate, and the mirror are **targets**. Those last two
+were settled by building Sirius.
 
 **Wear has causes.** Edges are worn where things rub. Grime gathers at seams and round
 docks. Micrometeorite pocks are scattered evenly over whatever faces open space. Where
@@ -236,8 +237,10 @@ station chooses its orbit, and an eye adapts.
   axle hangs at. On the phone the camera circles from 2 degrees up, because the crop would
   cut off the sun from 10. The viewer tips the station by the other 8, so its page's angles
   give the same opening picture on both. A moon's ground can't tip, so a moon settlement
-  is seen from about 5 degrees up in both frames. If a page sets its own phone camera, its height
-  and the sun's must add up to well under 10 degrees.
+  is seen from about 5 degrees up in both frames. If a page sets its own phone camera, its
+  height and the sun's must add up to well under 10 degrees. L 1159-16 (50) and Wolf 1061
+  (45) are the exceptions, because both must look down into a hole. The sun may stay out
+  of view there.
 - **Stars crowd toward a faint Milky Way,** as in the mockup: 4,200 points and one
   painted cube map (**measured**), shared by all stations. No nebulas, no colored
   clouds, and no asteroids drifting by. Real belts look empty.

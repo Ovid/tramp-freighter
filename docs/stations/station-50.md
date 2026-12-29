@@ -39,7 +39,7 @@ The one long spiral road, winding down into a pool of orange light.
 
 ## Camera
 
-- **Full window:** From above the rim, looking down at about 35 degrees. The pit fills 85 percent of the width. The camera circles the whole pit. After about half a turn, the sun stands low over the far rim, with the crane black against it.
+- **Full window:** From above the rim, looking down at about 35 degrees. The pit fills 85 percent of the width. The camera circles the whole pit. It looks down too steeply for the sun ever to come into view.
 - **Phone, 16:10:** Look down more steeply, so that the oval of the pit is wider than it is tall. Keep the bottom lamps and the crane's foot in the crop.
 
 ## Motion
