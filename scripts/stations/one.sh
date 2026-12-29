@@ -11,10 +11,19 @@ step() {
   pid=$!
   wait "$pid"
 }
-tiles() { "$BLENDER" -b --python-exit-code 1 -P kit.py -- tiles | grep TILE; }
-station() { "$BLENDER" -b --python-exit-code 1 -P "station_$1.py" 2>&1 | grep -E "STATION|parts:|Error|error|line"; }
+mkdir -p build
+# As in build.sh. All of Blender's output is kept, and shown if it fails, because a crash prints nothing that a filter would expect
+run() {
+  local log="build/$1.log"
+  shift
+  if ! "$BLENDER" -b --python-exit-code 1 -P "$@" > "$log" 2>&1; then
+    cat "$log"
+    return 1
+  fi
+  grep -E "^(TILE|STATION|  parts)" "$log"
+}
 for tile in hull rock dust; do
-  [ -f "viewer/data/tile_$tile.webp" ] || { step tiles; break; }
+  [ -f "viewer/data/tile_$tile.webp" ] || { step run tiles kit.py -- tiles; break; }
 done
-step station "$1"
+step run "station_$1" "station_$1.py"
 step node shots.mjs "$2" "$1"
