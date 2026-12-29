@@ -84,7 +84,7 @@ Still missing for the other 43, as far as the guides show: inflated fabric, ice,
 
 ## What I would change in the guides before the other 43
 
-1. **Say what the triangle limits count.** I suggest every pass, as here. Sirius has only 60 triangles to spare on the phone, so either raise that limit or let phones skip live shadows, which saves about 8,400.
+1. **Say what the triangle limits count.** I suggest every pass, as here. Sirius has only 20 triangles to spare on the phone, so either raise that limit or let phones skip live shadows, which saves about 8,400.
 2. **Give the sun as an angle** from the opening view, instead of "a little under half a turn". Three of the four phrases were wrong.
 3. **Replace the mirror and dark plate values** with the ones above.
 4. **State the shading for rock and dust.** All nine moon settlements and the rocks depend on it.

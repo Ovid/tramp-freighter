@@ -16,7 +16,7 @@ st = Station(
     tile=3.2,
     glow=3,
     nofit=["lamp"],
-    nocast=["hoop", "mullion", "brass", "block", "stay"],
+    nocast=["hoop", "mullion", "brass", "block", "stay", "lid"],
     # double: the walls, hoops, and mirrors are open skins, and we see their inner sides through the glass
     mats=dict(
         dark=dict(relief=0.02, double=True),
@@ -77,6 +77,14 @@ cap.lathe(
     15,
 )
 cap.box((1.52, 0, 0.165), (0.62, 0.05, 0.05), STEEL, T(1.5, 0, 0.15) @ RY(9.5) @ T(-1.5, 0, -0.15))
+lid = st.part("lid", "dark", texel=0.6)  # closes the hole that the cap leaves round the axle
+lid.face(
+    [
+        (0.42 * math.cos(a), 0.42 * math.sin(a), 0.40)
+        for a in (math.tau * i / 12 for i in range(12))
+    ],
+    NEAR_BLACK,
+)
 mir = st.part("mirror", "mirror", texel=0.8)
 n = 9
 ML, MW = 12.4, 1.86  # hinged at the far end, one flat after another, each turned a hair
@@ -118,6 +126,8 @@ for g in PAIR:
         [st.put("brass", T(0, 0, z) @ RZ(90 * k), g, small=abs(z) < 7.5) for k in range(4)]
     for z in (-3.5, 3.5):
         [st.put("brass", T(0, 0, z) @ RZ(90 * k) @ S(1, 1, 0.5), g, small=True) for k in range(4)]
+    st.put("lid", T(0, 0, L), g)
+    st.put("lid", RX(180) @ T(0, 0, L), g)
     for i in range(12):
         st.put("cap", T(0, 0, L) @ RZ(30 * i), g)
         st.put("cap", RX(180) @ T(0, 0, L) @ RZ(30 * i), g)
