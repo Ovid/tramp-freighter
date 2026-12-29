@@ -22,8 +22,8 @@ st = Station(
     star=STARS["M"],
     sun=[44, 4],
     view=dict(
-        desktop=dict(hang=74, lean=-46, roll=0, fill=0.78, cy=0.48),
-        phone=dict(hang=74, lean=-30, roll=0, fill=0.50, cy=0.48),
+        desktop=dict(hang=98, lean=50, roll=0, fill=0.78, cy=0.48),
+        phone=dict(hang=96, lean=32, roll=0, fill=0.50, cy=0.48),
     ),
 )
 W = "drum"

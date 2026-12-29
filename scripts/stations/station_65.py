@@ -18,13 +18,13 @@ st = Station(
     glow=4.0,
     fillLight=2.3,
     mats=dict(hull=dict(relief=0.045, double=True), grow=dict(emit=1.6, double=True)),
-    nocast=["wheel frame", "wheel keel"],
+    nocast=["wheel frame", "wheel keel", "bay"],
     star=dict(**STARS["M"], flare=True),
     sun=SUN,
     # the axle is in line with the star, or the shield would not shield
     view=dict(
-        desktop=dict(hang=94, lean=-15, roll=18, fill=0.75, cy=0.49),
-        phone=dict(hang=94, lean=-15, roll=18, fill=0.60, cy=0.50),
+        desktop=dict(hang=94, lean=-15, roll=18, fill=0.80, cy=0.49),
+        phone=dict(hang=94, lean=-15, roll=18, fill=0.58, cy=0.50),
     ),
 )
 W = "wheel"
@@ -183,4 +183,10 @@ turret(st.part("turret", texel=0.7))
 st.put("turret", RZ(150) @ T(0.95, 0, F + 1.5) @ RY(90) @ RZ(90) @ S(0.75))
 st.lamp(RZ(40) @ T(0.78, 0, F + 1.92) @ S(0.17), tint=BLUE_LAMP)
 st.lamp(RZ(250) @ T(0.78, 0, F + 1.92) @ S(0.10), tint=(1.6, 0.85, 0.3))
+# Three masts watch for flares past the shield's rim. They also keep its black shape from being a plain disc
+for a, l in ((62, 4.2), (81, 2.8), (208, 3.6)):
+    m = RZ(a)
+    truss(st, m @ Vector((14.6, 0, 0.5)), m @ Vector((16.0 + l, 0, 0.5)), 0.42, 2, (0.8, 0.76, 0.7))
+    block(st, m @ T(16.2 + l, 0, 0.5), (0.5, 1.3, 0.9), STEEL)
+    st.lamp(m @ T(16.6 + l, 0, 0.5) @ S(0.26), tint=RED_LAMP)
 st.bake(ao=0.8, wear=0.45, grime=0.5).save()
