@@ -195,7 +195,11 @@ boulders(
     60,
     3,
     44,
-    lambda x, y: not (abs(x) < 13.5 and y > 5) and not (abs(x - PX) < 5 and abs(y - PY) < 5),
+    lambda x, y: (
+        not (abs(x) < 13.5 and y > 5)
+        and not (abs(x - PX) < 5 and abs(y - PY) < 5)
+        and abs(math.hypot(x, y - 14) - 48) > 4.5  # where the camera passes, low over the plain
+    ),
     r_,
     0.9,
     every=1,
