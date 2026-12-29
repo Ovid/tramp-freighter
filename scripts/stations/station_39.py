@@ -74,7 +74,7 @@ for z in (0.2, 0.4, 0.6, 0.8):
 sc = st.part("silo cap", texel=1.4)
 sc.lathe(
     [
-        (R + 0.10, 0, STEEL),
+        (R - 0.05, 0, STEEL),  # inside the silo's top edge, so that it rests on it
         (R + 0.10, 0.18, OC),
         (R * 0.93, 0.50, OC),
         (R * 0.66, 0.92, tuple(v * 1.12 for v in OC)),
@@ -95,7 +95,7 @@ X = [STEP * (i - 3) for i in range(7)]
 for i, (x, h) in enumerate(zip(X, H)):
     t = r_.uniform(0.92, 1.12)
     st.put("silo", T(x, 0, 0.92) @ RZ(67 * i) @ S(1, 1, h - 0.92), tint=(t, t * 0.99, t * 0.96))
-    st.put("silo cap", T(x, 0, h), tint=(1.25, 1.15, 1.0))
+    st.put("silo cap", T(x, 0, h - 0.08), tint=(1.25, 1.15, 1.0))
     st.put("silo foot", T(x, 0, 0))
     bank(st, x, 0, R * 0.96, 0.16, "#756e60")
     # A caged ladder and a pipe on each
@@ -159,9 +159,9 @@ st.put("collar", Matrix.Translation(top - Vector((0, 0, 0.55))))
 for t in (0.28, 0.58):
     p = B.lerp(top, t)
     for s in (-1, 1):
-        truss(st, (p.x + 0.9 * s, p.y + 0.5 * s, 0), (p.x + 0.25 * s, p.y, p.z - 0.45), 0.34, 4)
+        truss(st, (p.x + 0.9 * s, p.y + 0.5 * s, -0.1), (p.x + 0.25 * s, p.y, p.z - 0.45), 0.34, 4)
 for x in (X[1] - STEP / 2, X[3] - STEP / 2, X[5] - STEP / 2):
-    truss(st, (x, G - 0.1, 0), (x, G - 0.05, z0 - 0.5), 0.4, 5)
+    truss(st, (x, G - 0.1, -0.1), (x, G - 0.05, z0 - 0.5), 0.4, 5)
 landing_pad(st, L.x, L.y, 0.02, 2.3, n=8)
 lander(st.part("lander", texel=1.8), hexc("#b39a68"), GR)
 st.put("lander", Matrix.Translation(L + Vector((0, 0, 0.05))) @ RZ(30))
@@ -185,7 +185,7 @@ HUTS = [
 ]
 for i, (x, y, r, a) in enumerate(HUTS):
     far = i == 2
-    st.put("hut", T(x, y, 0) @ RZ(a) @ S(r), tint=(r_.uniform(1.0, 1.25),) * 3, small=far)
+    st.put("hut", T(x, y, -0.06) @ RZ(a) @ S(r), tint=(r_.uniform(1.0, 1.25),) * 3, small=far)
     bank(st, x, y, r, 0.16, "#756e60", small=far)
     for e in (-48, 42):
         st.strip(

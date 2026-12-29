@@ -261,7 +261,7 @@ turret(st.part("turret", texel=0.8))
 for a in range(3):
     rod(
         st,
-        (-4.6, 3.4, 2.2),
+        (-4.6, 3.4, 2.5),  # up inside the turret's hollow foot
         (-4.6 + 1.0 * math.cos(2.1 * a), 3.4 + 1.0 * math.sin(2.1 * a), DOWN.z),
         0.09,
         STEEL,

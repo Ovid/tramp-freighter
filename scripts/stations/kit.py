@@ -1209,7 +1209,7 @@ def landing_pad(st, x, y, z=0.0, r=2.0, lamp=(1.8, 1.0, 0.35), n=6):
         c = [hexc(h) for h in ("#8f8570", "#857b68", "#7d7362", "#4a4238")]
         p.lathe(
             [
-                (1.12, -0.03, ROCK),
+                (1.12, -0.15, ROCK),
                 (1.04, 0.03, c[0]),
                 (0.78, 0.035, c[1]),
                 (0.40, 0.035, SOOT),
@@ -1242,7 +1242,7 @@ def tunnel(st, a, b, r=0.42, c=DARK, small=False):
                 closed=False,
                 caps=(False, False),
             )
-    a, b = Vector((*a, 0)), Vector((*b, 0))
+    a, b = Vector((*a, -0.06)), Vector((*b, -0.06))  # plain() lies 0.05 below 0
     d = b - a
     m = Matrix.Translation(a) @ RZ(math.degrees(math.atan2(d.y, d.x))) @ RY(90) @ RZ(90)
     st.put("tunnel", m @ S(r, r, d.length), tint=to(c), small=small)
@@ -1253,7 +1253,7 @@ def bank(st, x, y, r, h=0.3, c="#7a6f5c", small=False):
     if "bank" not in st.parts:
         p = st.part("bank", "dust", texel=1.0)
         p.plain = "scaled"
-        p.lathe([(1.28, -0.05, MID), (1.10, 0.62, MID), (0.98, 1.0, MID)], 14)
+        p.lathe([(1.28, -0.6, MID), (1.10, 0.62, MID), (0.98, 1.0, MID)], 14)
     st.put("bank", T(x, y, 0) @ RZ(37 * x) @ S(r, r, h), tint=to(hexc(c)), small=small)
 
 

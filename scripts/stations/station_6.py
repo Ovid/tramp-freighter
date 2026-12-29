@@ -237,6 +237,7 @@ for a, b in (
 # Two pads at the edge of town, one of them empty, and the tunnel to them
 for x, y in ((-11.8, -3.2), (-13.2, 2.6)):
     landing_pad(st, x, y, 0.02, 2.0)
+st.parts["pad"].plain = "scaled"  # or the empty one would wear the shade of the lander on the other
 tunnel(st, (-6.4, -2.0), (-9.8, -2.7), 0.40, DARK)
 block(st, T(-9.8, -2.7, 0.35) @ RZ(12), (0.5, 0.9, 0.9), BRASS)
 lander(st.part("lander", texel=1.4))
@@ -244,6 +245,6 @@ st.put("lander", T(-11.8, -3.2, 0.05) @ RZ(35) @ S(0.95), small=True)
 boulders(st, 46, 10, 38, lambda x, y: abs(x) > 15.5 or abs(y) > 10, r_)
 for i in range(7):
     q = (-9.0 + 3.1 * i, -7.4 + 0.8 * math.sin(i))
-    rod(st, (*q, 0), (*q, 0.7), 0.04, BRASS)
+    rod(st, (*q, -0.1), (*q, 0.7), 0.04, BRASS)
     st.lamp(T(*q, 0.75) @ S(0.13), tint=(1.8, 1.1, 0.4))
 st.bake(ao=0.9, wear=0.4, wear_col=(0.40, 0.36, 0.28), grime=0.45, quality=74).save()

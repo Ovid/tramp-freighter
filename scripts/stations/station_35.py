@@ -201,7 +201,7 @@ crag(
     r_,
 )
 for i, (x, y) in enumerate(((-6.6, 1.0), (-4.2, 2.6), (-1.8, 4.2))):
-    st.put("hopper", T(x, y, 0) @ RZ(33))
+    st.put("hopper", T(x, y, -0.06) @ RZ(33))
 truss(
     st,
     (-6.6, 0.6, 1.0),
@@ -217,14 +217,14 @@ lander(st.part("lander", texel=1.4), hexc("#8b8d86"), OCHRE)
 st.put("lander", T(*L, 0.05) @ RZ(28) @ S(1.25))
 for i in range(5):
     x, y = -9 + 2.6 * i, -8.6 - 0.3 * i
-    rod(st, (x, y, 0), (x, y, 0.8), 0.04, STEEL)
+    rod(st, (x, y, -0.1), (x, y, 0.8), 0.04, STEEL)
     st.lamp(T(x, y, 0.85) @ S(0.15), tint=(1.95, 0.85, 0.2))
 cr = st.part("crate", texel=0.6)
 cr.box((0, 0, 0.5), (1, 1, 1), STONE, bottom=False)
 for x, y, s in ((-6.8, -6.8, 0.8), (-5.8, -6.9, 0.55), (-14.6, -3.4, 0.9), (0.6, -4.6, 0.7)):
     st.put(
         "crate",
-        T(x, y, 0) @ RZ(17 * x) @ S(s * 1.4, s, s),
+        T(x, y, -0.06) @ RZ(17 * x) @ S(s * 1.4, s, s),
         tint=to(vary(r_.choice((RUST, GRAY, OCHRE)), 0.1, r_)),
         small=True,
     )
