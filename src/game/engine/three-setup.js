@@ -55,6 +55,7 @@ export function createOrbitControls(camera, canvas) {
   const internals = /** @type {OrbitControlsInternals} */ (
     /** @type {unknown} */ (controls)
   );
+  const idle = controls.state;
 
   // One step per event. By default it grows with the distance scrolled, which
   // makes a trackpad slower and a fast wheel leap.
@@ -67,7 +68,11 @@ export function createOrbitControls(camera, canvas) {
     if (event.target === canvas) _onPointerMove(event);
   };
   internals._onPointerUp = (event) => {
-    if (event.target === canvas) _onPointerUp(event);
+    if (event.target !== canvas) return;
+    _onPointerUp(event);
+    // By default the finger left behind by a pinch starts to turn the camera,
+    // which jerks it when the two don't lift together
+    controls.state = idle;
   };
 
   controls.connect(canvas);

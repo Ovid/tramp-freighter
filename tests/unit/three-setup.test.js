@@ -105,6 +105,32 @@ describe('camera controls', () => {
     expect(heading()).toBeCloseTo(2 * turned);
   });
 
+  it('stay still for the finger left behind by a pinch', () => {
+    const [one, two] = [1, 2].map((id) => ({ id, touch: true, y: 100 }));
+    const pinch = () => {
+      send(canvas, 'pointerdown', { ...one, x: 100 });
+      send(canvas, 'pointerdown', { ...two, x: 200 });
+      send(canvas, 'pointermove', { ...two, x: 300 });
+    };
+    pinch();
+    const zoomed = distance();
+    expect(zoomed).toBeLessThan(START);
+    send(canvas, 'pointerup', { ...two, x: 300 });
+    const pinched = heading();
+    send(canvas, 'pointermove', { ...one, x: 160 });
+    expect(heading()).toBe(pinched);
+
+    send(canvas, 'pointerup', { ...one, x: 160 });
+    pinch();
+    expect(distance()).toBeLessThan(zoomed);
+    send(canvas, 'pointerup', { ...one, x: 100 });
+    send(canvas, 'pointerup', { ...two, x: 300 });
+    const before = heading();
+    send(canvas, 'pointerdown', { ...one, x: 100 });
+    send(canvas, 'pointermove', { ...one, x: 160 });
+    expect(heading()).not.toBe(before);
+  });
+
   it('leave nothing listening on the page once disposed', () => {
     controls.dispose();
     const listening = new Set();
