@@ -3,7 +3,11 @@
  * wrong when it can't.
  */
 
-import { KARMA_CONFIG, PIRATE_PHASE_CHOICES } from '@game/constants/danger.js';
+import {
+  KARMA_CONFIG,
+  PIRATE_PHASE_CHOICES,
+  THREAT_STRENGTH,
+} from '@game/constants/danger.js';
 import { GAME_MODES } from '@game/constants/game.js';
 import {
   REPAIR_CONFIG,
@@ -13,6 +17,7 @@ import {
 import { COLE_FAVOR_MISSIONS } from '@game/data/cole-missions.js';
 import { ALL_NPCS } from '@game/data/npc-data.js';
 import { missionText, passengerLine } from '@game/mission-text.js';
+import { MAX_SAVED_DAY } from '@game/save-format.js';
 import { findStackProblem } from '@game/state/cargo-stack-check.js';
 import { createDefaultMissionState } from '@game/state/state-defaults.js';
 import { goodName } from '@game/utils/display-names.js';
@@ -26,16 +31,38 @@ import { inEnglish } from '@i18n/index.js';
  * @typedef {import('@game/state/game-state').MissionTextFields} MissionTextFields
  */
 
-// Keyed by the EncounterData union, so tsc fails until a new encounter kind
-// is listed here too; otherwise a save taken during it would be rejected
-/** @type {Record<import('@game/state/game-state').EncounterData['type'], true>} */
-const ENCOUNTER_TYPE_SET = {
-  pirate: true,
-  inspection: true,
-  mechanical_failure: true,
-  distress_call: true,
+/** @typedef {import('@game/state/game-state').EncounterData} EncounterData */
+
+/** @param {unknown} value */
+const isPercent = (value) => {
+  const { MIN, MAX } = SHIP_CONFIG.CONDITION_BOUNDS;
+  return isNumber(value) && Number(value) >= MIN && Number(value) <= MAX;
 };
-const ENCOUNTER_TYPES = Object.keys(ENCOUNTER_TYPE_SET);
+
+const FAILURE_TYPES = ['hull_breach', 'engine_failure', 'life_support'];
+
+// What each kind's panel and resolver read of it. Keyed by the EncounterData
+// union, so tsc fails until a new kind is listed here too; otherwise a save
+// taken during it would be rejected.
+/** @type {Record<EncounterData['type'], (encounter: Record<string, unknown>) => boolean>} */
+const ENCOUNTER_CHECKS = {
+  pirate: ({ systemId, threatLevel, demandPercent, threatCause }) =>
+    isNumber(systemId) &&
+    Object.hasOwn(THREAT_STRENGTH, String(threatLevel)) &&
+    (demandPercent === undefined || isPercent(demandPercent)) &&
+    (threatCause === undefined || threatCause === 'hull'),
+  inspection: ({ systemId, severity }) =>
+    isNumber(systemId) && (severity === 'routine' || severity === 'thorough'),
+  mechanical_failure: ({ systemId, type, severity, luckyNegated }) =>
+    isNumber(systemId) &&
+    FAILURE_TYPES.includes(String(type)) &&
+    isPercent(severity) &&
+    (luckyNegated === undefined || typeof luckyNegated === 'boolean'),
+  distress_call: ({ type, options }) =>
+    typeof type === 'string' &&
+    Array.isArray(options) &&
+    options.every((option) => typeof option === 'string'),
+};
 // An NPC record holds null in each until it happens, and older saves lack them
 const NPC_NUMBERS = /** @type {const} */ ([
   'lastTipDay',
@@ -48,8 +75,6 @@ const NPC_NUMBERS = /** @type {const} */ ([
 const ENCOUNTER_PHASES = Object.keys(PIRATE_PHASE_CHOICES);
 
 /**
- * Checks the shape only, not each encounter type's own fields.
- *
  * @param {unknown} value
  * @returns {boolean}
  */
@@ -61,9 +86,11 @@ function isValidOpenEncounter(value) {
   return (
     typeof data === 'object' &&
     data !== null &&
-    ENCOUNTER_TYPES.includes(/** @type {string} */ (data.type)) &&
-    typeof data.encounter === 'object' &&
-    data.encounter !== null &&
+    Object.hasOwn(ENCOUNTER_CHECKS, String(data.type)) &&
+    isPlainObject(data.encounter) &&
+    ENCOUNTER_CHECKS[/** @type {EncounterData['type']} */ (data.type)](
+      data.encounter
+    ) &&
     ENCOUNTER_PHASES.includes(/** @type {string} */ (open.phase)) &&
     typeof open.escalated === 'boolean' &&
     isValidFleeFailed(open.fleeFailed)
@@ -246,6 +273,9 @@ export function findStructureProblem(state) {
     return 'player.daysElapsed is not a number';
   }
   if (state.player.daysElapsed < 0) return 'player.daysElapsed is negative';
+  if (state.player.daysElapsed > MAX_SAVED_DAY) {
+    return 'player.daysElapsed is too large';
+  }
 
   const playerFieldProblem = optionalFieldProblem(state, 'player');
   if (playerFieldProblem) return playerFieldProblem;

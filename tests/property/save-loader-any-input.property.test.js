@@ -3,6 +3,7 @@ import fc from 'fast-check';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { SOL_SYSTEM_ID } from '@game/constants/game.js';
 import { TradingSystem } from '@game/game-trading.js';
+import { gameDayToDate } from '@game/utils/date-utils.js';
 import { checkSave } from '@game/state/save-structure.js';
 import { MIGRATABLE_VERSIONS } from '@game/state/save-migrations.js';
 import {
@@ -59,6 +60,7 @@ function loadsSafely(raw) {
   // JSON, not structuredClone: the state is a read-only Proxy
   if (!checkSave(JSON.parse(JSON.stringify(state)), STAR_DATA).valid)
     return false;
+  gameDayToDate(game.getDaysElapsed());
   game.getCurrentSystem();
   game.getPlayer();
   game.getShip();
@@ -261,7 +263,7 @@ describe('the save loader on any stored data', () => {
   // The random values below seldom land on a given field, so these are tried on
   // every one
   it('a valid save with any one field replaced by a plain wrong value loads and plays, or is refused cleanly', () => {
-    const wrong = [null, 'x', '0', -1, -1e300, {}, []];
+    const wrong = [null, 'x', '0', -1, -1e300, 1e300, {}, []];
     const unplayable = [];
     for (const path of pathsOf(validSave)) {
       for (const value of wrong) {

@@ -34,4 +34,8 @@ export const SAVE_KEY = 'trampFreighterSave';
 // SAVE_KEY doesn't destroy it. Only the latest refused save is kept.
 export const REJECTED_SAVE_KEY = 'trampFreighterSave.rejected';
 
+// The last day a save may hold: far past any play, and within the years the
+// calendar writes with four digits
+export const MAX_SAVED_DAY = 1000000;
+
 export const MARK_DIRTY_DEBOUNCE_MS = 500;
