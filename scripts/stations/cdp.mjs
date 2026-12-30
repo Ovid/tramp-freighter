@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdtemp, rm } from 'node:fs/promises';
 import { writeFileSync, rmSync } from 'node:fs';
 import { join, extname, normalize, sep } from 'node:path';
-import { tmpdir } from 'node:os';
+import { networkInterfaces, tmpdir } from 'node:os';
 const HERE = import.meta.dirname,
   TYPES = {
     '.html': 'text/html',
@@ -24,7 +24,7 @@ const fileFor = (p) => {
   if (!f.startsWith(dir + sep)) throw new Error('outside the served folders');
   return f;
 };
-export const serve = (port = 0) =>
+export const serve = (port = 0, host = '127.0.0.1') =>
   new Promise((done) => {
     const s = createServer(async (req, res) => {
       try {
@@ -40,7 +40,7 @@ export const serve = (port = 0) =>
         console.error('SERVER', req.url, e.code ?? e);
         res.writeHead(404).end();
       }
-    }).listen(port, '127.0.0.1', () => done(s));
+    }).listen(port, host, () => done(s));
   });
 // A signal ends Node without running its exit hooks, which would leave Chrome behind
 for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP'])
@@ -193,6 +193,15 @@ export async function open({
   };
 }
 if (process.argv[1] === import.meta.filename) {
-  const s = await serve(+(process.argv[2] ?? 8790));
-  console.log(`Viewer: http://127.0.0.1:${s.address().port}/?id=0`);
+  const [port = 8790] = process.argv.slice(2).filter((a) => /^\d+$/.test(a)),
+    lan = process.argv.includes('--lan'); // off by default, because anyone on the network can then open the page
+  const s = await serve(+port, lan ? '0.0.0.0' : undefined);
+  const hosts = lan
+    ? Object.values(networkInterfaces())
+        .flat()
+        .filter((a) => a.family === 'IPv4' && !a.internal)
+        .map((a) => a.address)
+    : ['127.0.0.1'];
+  for (const h of hosts)
+    console.log(`Viewer: http://${h}:${s.address().port}/?id=0`);
 }

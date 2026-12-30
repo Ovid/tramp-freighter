@@ -5,6 +5,14 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import {
+  canPrepare,
+  compile,
+  compilePasses,
+  neverSeen,
+  onRejected,
+  warmUp,
+} from './prepare.js';
 
 const $ = (id) => document.getElementById(id),
   DEG = Math.PI / 180,
@@ -98,6 +106,12 @@ renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // the last pass convert
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.info.autoReset = false;
+if (on('fresh')) neverSeen(renderer);
+const rejected = [];
+onRejected(renderer, (name, why) => {
+  rejected.push(name);
+  console.error(`The graphics driver rejected the shader ${name}: ${why}`);
+});
 // Without this, a lost context leaves an empty picture and a count of 0 triangles, and nothing says so
 renderer.domElement.addEventListener('webglcontextlost', () =>
   console.error('The browser lost the WebGL context')
@@ -122,12 +136,18 @@ const final = new ShaderPass({
     void main(){ vec3 c = texture2D(tDiffuse, v).rgb * 1.28; c = c * (1. + c / 7.) / (1. + c * .62); c = sRGBTransferOETF(vec4(c, 1.)).rgb;
       float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); gl_FragColor = vec4(c + (n - .5) * .018, 1.); }`,
 });
-let composer, bloom;
+// The glow was tuned at 0.42, but the old three.js multiplied by the strength twice
+const bloom = new UnrealBloomPass(
+  new THREE.Vector2(4, 4),
+  0.42 ** 2,
+  0.45,
+  1.0
+);
+let composer;
 function buildComposer() {
-  // rebuilt when the number of edge samples changes
+  // rebuilt when the number of edge samples changes. The glow is kept, or its shaders would compile again
   composer?.renderTarget1.dispose();
   composer?.renderTarget2.dispose();
-  bloom?.dispose();
   composer = new EffectComposer(
     renderer,
     new THREE.WebGLRenderTarget(4, 4, {
@@ -135,8 +155,6 @@ function buildComposer() {
       samples: opt.msaa,
     })
   );
-  // The glow was tuned at 0.42, but the old three.js multiplied by the strength twice
-  bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.42 ** 2, 0.45, 1.0);
   for (const p of [new RenderPass(scene, camera), bloom, final])
     composer.addPass(p);
 }
@@ -153,6 +171,7 @@ const FAR = 150,
   QUAD = 24,
   sunDir = new V3();
 const sunMat = new THREE.ShaderMaterial({
+  name: 'sun',
   transparent: true,
   blending: THREE.AdditiveBlending,
   depthWrite: false,
@@ -187,6 +206,7 @@ const companion = new THREE.Points(
     new THREE.Float32BufferAttribute(new Float32Array(9), 3)
   ),
   new THREE.ShaderMaterial({
+    name: 'companion',
     transparent: true,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
@@ -210,6 +230,7 @@ for (const [n, k] of [
 const belt = new THREE.Mesh(
   new THREE.SphereGeometry(1, 32, 24),
   new THREE.ShaderMaterial({
+    name: 'belt',
     transparent: true,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
@@ -228,11 +249,11 @@ const belt = new THREE.Mesh(
 belt.scale.setScalar(FAR);
 belt.frustumCulled = false;
 belt.renderOrder = -1;
-scene.add(belt);
 // The one sky with real air: haze round the horizon, a painted ring of cloud, and two nearer layers that slide past at their own speeds
 const air = new THREE.Mesh(
   new THREE.SphereGeometry(1, 32, 24),
   new THREE.ShaderMaterial({
+    name: 'air',
     depthWrite: false,
     depthTest: false,
     side: THREE.BackSide,
@@ -268,8 +289,7 @@ const air = new THREE.Mesh(
 air.scale.setScalar(FAR);
 air.frustumCulled = false;
 air.renderOrder = -2;
-scene.add(air);
-scene.add(companion);
+let stars;
 {
   const GALAXY = new V3(0.75, 0.48, -0.46).normalize(),
     sky = new THREE.Scene(),
@@ -280,6 +300,7 @@ scene.add(companion);
     new THREE.Mesh(
       new THREE.BoxGeometry(10, 10, 10),
       new THREE.ShaderMaterial({
+        name: 'galaxy',
         side: THREE.BackSide,
         uniforms: { pole: { value: GALAXY } },
         vertexShader:
@@ -290,6 +311,7 @@ scene.add(companion);
       })
     )
   );
+  await compile(renderer, sky, camera);
   new THREE.CubeCamera(0.1, 50, target).update(renderer, sky);
   scene.background = target.texture;
   let s = 11;
@@ -326,9 +348,10 @@ scene.add(companion);
     ['size', z, 1],
   ])
     g.setAttribute(n, new THREE.Float32BufferAttribute(a, k));
-  const stars = new THREE.Points(
+  stars = new THREE.Points(
     g,
     new THREE.ShaderMaterial({
+      name: 'stars',
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
@@ -341,7 +364,6 @@ scene.add(companion);
   );
   stars.frustumCulled = false;
   stars.name = 'stars';
-  scene.add(stars);
 }
 const sun = new THREE.DirectionalLight(0xffffff, 1);
 sun.castShadow = true;
@@ -396,6 +418,7 @@ async function surface(kind, st, map) {
     },
     tile = await tileOf(k.tile);
   const mat = new THREE.MeshStandardMaterial({
+    name: kind,
     map,
     roughness: k.rough,
     metalness: k.metal,
@@ -481,6 +504,7 @@ async function surface(kind, st, map) {
 // Windows are drawn, not built: each strip is one rectangle, and the shader fills it with rooms. Averaging over a pixel's width stops them from shimmering
 const windowMat = (st) =>
   new THREE.ShaderMaterial({
+    name: 'window',
     uniforms: {
       lamp: lampColor,
       pitch: { value: new THREE.Vector2(...st.pitch) },
@@ -505,6 +529,7 @@ const windowMat = (st) =>
   });
 const glassMat = () =>
   new THREE.ShaderMaterial({
+    name: 'glass',
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
@@ -521,6 +546,7 @@ const glassMat = () =>
 const signTime = { value: 0 };
 const signMat = () =>
   new THREE.ShaderMaterial({
+    name: 'sign',
     uniforms: { time: signTime },
     vertexShader:
       'attribute float seed; varying vec2 u; varying vec3 c; varying float s; void main(){ u = uv; c = instanceColor; s = seed; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
@@ -651,7 +677,7 @@ async function load(id) {
           : p.mat === 'sign'
             ? signMat()
             : p.mat === 'lamp'
-              ? new THREE.MeshBasicMaterial({ color: 0xffffff })
+              ? new THREE.MeshBasicMaterial({ name: 'lamp', color: 0xffffff })
               : await surface(p.mat, s, map));
     const sets = new Map();
     for (let i = 0; i < p.n; i++) {
@@ -953,7 +979,7 @@ function pose() {
             );
 }
 function render() {
-  if (!st || painted()) return;
+  if (!ready || painted()) return;
   if (
     opt.shadow === 'live' ||
     shadowsDirty ||
@@ -990,13 +1016,54 @@ function apply(changed) {
   fit();
 }
 const cache = {};
+// The longest time between two frames of the page since the station was picked, whether or not the station was drawn in them
+const watch = { longest: 0, last: 0, shown: 0, since: 0 };
+requestAnimationFrame(function beat(now) {
+  // A hidden page has no frames, and coming back to it is not a freeze
+  if (watch.last && !document.hidden)
+    watch.longest = Math.max(watch.longest, now - watch.last);
+  watch.last = document.hidden ? 0 : now;
+  if (now - watch.since >= 1000) {
+    const fps = ((viewer.frames - watch.shown) * 1000) / (now - watch.since);
+    Object.assign(watch, { shown: viewer.frames, since: now });
+    $('stats').textContent =
+      `${fps.toFixed(0)} frames a second. Longest freeze: ${watch.longest.toFixed(0)} ms. ` +
+      `Rejected shaders: ${rejected.length}. Compiles in the background: ${canPrepare(renderer) ? 'yes' : 'no'}.`;
+  }
+  requestAnimationFrame(beat);
+});
+document.addEventListener('visibilitychange', () => (watch.last = 0));
+let ready = false; // drawing before the shaders are compiled freezes the page
 let failed = false; // apart from opt.painting, which is the user's own choice
 const painted = () => opt.painting || failed;
+/** Compiles what the scene holds now, a task at a time. Rejects if the driver turns a shader down. */
+async function prepare() {
+  const before = rejected.length;
+  await compilePasses(
+    renderer,
+    [
+      bloom.materialHighPassFilter,
+      ...bloom.separableBlurMaterials,
+      bloom.compositeMaterial,
+      bloom.blendMaterial,
+      final.material,
+    ],
+    camera
+  );
+  await compile(renderer, scene, camera);
+  await warmUp(renderer, scene, camera, {
+    type: THREE.HalfFloatType,
+    samples: opt.msaa,
+  });
+  if (rejected.length > before)
+    throw new Error(`rejected shaders: ${rejected.slice(before).join(', ')}`);
+}
 /** Shows station opt.id. Rejects if it could not load, and then shows its painting, unless another station has been picked since. */
 async function show() {
   const id = opt.id,
     p = LIST.find((s) => String(s.id) === id);
   failed = false;
+  watch.longest = 0;
   $('note').textContent = 'Loading the model…';
   $('painting').src = `/portraits/scene/station_${id}.webp`;
   try {
@@ -1010,6 +1077,7 @@ async function show() {
     $('dist').textContent = `${p.ly} LY`;
     const l = await (cache[id] ??= load(id));
     if (opt.id !== id) return;
+    if (st !== l.s) ready = false;
     if (root) scene.remove(root);
     st = l.s;
     root = l.r;
@@ -1026,7 +1094,15 @@ async function show() {
     sunMat.uniforms.spots.value = st.star.spots ?? 0;
     sunMat.uniforms.squash.value = st.star.flat ?? 1;
     sunMat.uniforms.bands.value = st.star.bands ?? 0;
-    companion.visible = !!st.companion;
+    // A sky that this station doesn't have stays out, or a fault in its shader would reject a good model
+    for (const [part, has] of [
+      [companion, st.companion],
+      [belt, st.belt],
+      [air, st.air],
+      [stars, !st.air],
+    ])
+      if (has) scene.add(part);
+      else scene.remove(part);
     if (st.companion) {
       // one [turn, height, color, size], or a list of them
       const { position, tint, size } = companion.geometry.attributes;
@@ -1051,10 +1127,7 @@ async function show() {
       }
       for (const a of [position, tint, size]) a.needsUpdate = true;
     }
-    belt.visible = !!st.belt;
-    air.visible = !!st.air;
     sun.shadow.radius = st.air ? 4 : 1.6; // real air softens shadows
-    scene.getObjectByName('stars').visible = !st.air;
     sky.color.set(st.air?.lit ?? 0x9db8a4);
     sky.groundColor.set(st.air?.shade ?? 0x2a3326);
     if (st.air) {
@@ -1074,8 +1147,15 @@ async function show() {
     axisLight.value
       .set(st.axis?.color ?? '#000')
       .multiplyScalar(st.axis?.power ?? 0);
-    $('note').textContent = 'Drag to turn';
     apply('frame');
+    if (!ready) {
+      await prepare();
+      if (opt.id !== id) return;
+      ready = true;
+      shadowsDirty = true;
+      render();
+    }
+    $('note').textContent = 'Drag to turn';
     document.body.dataset.ready = id;
   } catch (err) {
     delete cache[id];
@@ -1110,7 +1190,7 @@ const clock = new THREE.Timer();
 let due = 0;
 const still = q.has('t');
 const loop = (now) => {
-  if (!st || painted()) return;
+  if (!ready || painted()) return;
   if (now < due - 2) return;
   due = Math.max(due + 1000 / opt.fps, now);
   if (opt.fps >= 60) due = 0;
@@ -1145,13 +1225,7 @@ const viewer = (window.viewer = {
     viewer.sky ??= scene.background;
     scene.background = bg ?? viewer.sky;
     disc.visible = !on;
-    belt.visible = !on && !!st.belt;
-    air.visible = !on && !!st.air;
-    scene.children
-      .filter((c) => c.isPoints)
-      .forEach((c) => {
-        c.visible = !on && (c === companion ? !!st.companion : !st.air);
-      });
+    for (const part of [belt, air, companion, stars]) part.visible = !on;
     bloom.enabled = opt.glow && !on;
     root.traverse((m) => {
       if (!m.isInstancedMesh) return;
@@ -1161,6 +1235,8 @@ const viewer = (window.viewer = {
         (!m.userData.small || opt.small) && !(on && m.name === 'ground');
     });
   },
+  watch,
+  rejected,
   ink: new THREE.MeshBasicMaterial({ color: 0, side: THREE.DoubleSide }),
   renderer,
   scene,

@@ -12,6 +12,7 @@ Run the commands from `scripts/stations/`. They need macOS, Node 22 or later (th
 | `bash build.sh`                  | Deletes `viewer/data`, then rebuilds the three tiles and all 47 stations, five at a time (`JOBS=n` changes that), and compares the ids                                                      |
 | `node ids.mjs`                   | Compares the ids in the style guide's table with the build scripts, the models, the textures, and the viewer's list                                                                         |
 | `node cdp.mjs 8790`              | Serves the viewer at `http://127.0.0.1:8790/?id=0`                                                                                                                                          |
+| `node cdp.mjs 8790 --lan` | The same, for a phone on this network, and prints the address to open. Anyone on the network can open it while it runs |
 | `node measure.mjs`               | Prints the size table, and fails if a download, a triangle count, or a station's texture size is over its limit. `--fps` adds frame times                                                   |
 | `node check.mjs`                 | What turns, flicker, holes, brightness behind the panels, reduced motion, dragging, steps 1, 5, 6, and 7, failed loads, a lost WebGL context, what the server hands out, and console errors |
 | `node switches.mjs`              | Proves that steps 2, 3, and 4 of the dropped effects change the picture                                                                                                                     |
@@ -22,6 +23,16 @@ Run the commands from `scripts/stations/`. They need macOS, Node 22 or later (th
 | `bash all.sh`                    | All of the above, for the final evidence                                                                                                                                                    |
 
 The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` freezes the clock, and `bare=1` hides the panels.
+`fresh=1` puts a new constant in every shader. Browsers and graphics drivers keep the shaders they have seen, so without it only the first visit ever shows a first visit's freeze.
+
+## Opening without a freeze
+
+`viewer/prepare.js` compiles the shaders in the background, and nothing is drawn until they are ready. The line under the controls shows the frame rate, the longest freeze since the station was picked, the rejected shaders, and whether the browser can compile in the background at all.
+
+With `fresh=1` on a Mac, the longest freeze is 83 ms at stations 0, 6, 45, and 78. Two things that weren't obvious:
+
+- After each warm-up draw it waits for a GPU fence. Without that, the next question to the graphics process waits for the draw's pipelines, which blocked for 280 to 380 ms.
+- The offscreen target has the real one's format and sample count, because drivers build a pipeline for each kind of target.
 
 ## How to add a station
 
