@@ -109,18 +109,18 @@
 }
 
 .restricted-badge {
-  color: #ffcc00;
+  color: var(--color-warning);
   font-size: 0.75em;
   font-weight: bold;
   padding: 1px 6px;
-  border: 1px solid #ffcc00;
+  border: 1px solid var(--color-warning);
   border-radius: 3px;
   cursor: help;
 }
 
 .restricted-hint {
   display: block;
-  color: #ffcc00;
+  color: var(--color-warning);
   font-size: 0.7em;
   font-style: italic;
   margin-top: 4px;
@@ -130,7 +130,7 @@
 .restricted-hint-dismiss {
   background: none;
   border: none;
-  color: #ffcc00;
+  color: var(--color-warning);
   font-family: var(--font-family-mono);
   font-size: 1em;
   text-decoration: underline;

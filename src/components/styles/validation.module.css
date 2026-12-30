@@ -28,9 +28,9 @@
 
 :where(.validation-message.warning) {
   display: block;
-  background-color: rgba(255, 255, 0, 0.2);
-  border: 1px solid #ffff00;
-  color: #ffff00;
+  background-color: rgba(var(--warning-rgb), 0.2);
+  border: 1px solid var(--color-warning);
+  color: var(--color-warning);
 }
 
 :where(.validation-message.success) {

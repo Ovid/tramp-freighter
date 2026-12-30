@@ -214,5 +214,5 @@
 
 .jettison-confirm [role='alert'] {
   flex-basis: 100%;
-  color: #ff6666;
+  color: var(--color-danger);
 }

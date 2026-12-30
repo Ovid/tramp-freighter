@@ -332,12 +332,12 @@
 .dev-admin-warning {
   margin-top: 16px;
   padding: 8px;
-  background: rgba(255, 200, 0, 0.2);
-  border: 1px solid rgba(255, 200, 0, 0.5);
+  background: rgba(var(--warning-rgb), 0.2);
+  border: 1px solid rgba(var(--warning-rgb), 0.5);
   border-radius: 4px;
   font-size: var(--font-size-small);
   text-align: center;
-  color: #ffcc00;
+  color: var(--color-warning);
 }
 
 /* The shared rule adds the phone touch target */
