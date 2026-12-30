@@ -452,6 +452,22 @@ export default [
     },
   },
   {
+    files: ['src/hooks/**/*.jsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            PARENT_IMPORT,
+            GAME_DATA_IN_UI,
+            FEATURE_IN_HOOK,
+            BARE_T_IN_JSX,
+          ],
+        },
+      ],
+    },
+  },
+  {
     // The entry point wires game data to the app, so it keeps that import
     files: ['src/main.jsx'],
     rules: {
@@ -494,6 +510,23 @@ export default [
       'no-restricted-imports': [
         'error',
         { patterns: [PARENT_IMPORT, APP_IN_I18N] },
+      ],
+    },
+  },
+  {
+    files: ['src/i18n/**/*.jsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            PARENT_IMPORT,
+            APP_IN_I18N,
+            BARE_T_IN_JSX,
+            // Files here reach it by its neighbour's name too
+            { ...BARE_T_IN_JSX, regex: '^\\./index(\\.js)?$' },
+          ],
+        },
       ],
     },
   },

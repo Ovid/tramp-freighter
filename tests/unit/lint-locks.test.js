@@ -212,6 +212,8 @@ const LOCKS = [
         "import { t } from '@/i18n/index.js';\nt('a');\n",
       ],
       ['src/App.jsx', "import { t } from './i18n/index.js';\nt('a');\n"],
+      ['src/i18n/x.jsx', "import { t } from '@i18n/index.js';\nt('a');\n"],
+      ['src/i18n/x.jsx', "import { t } from './index.js';\nt('a');\n"],
     ],
     pass: [
       [
@@ -302,6 +304,7 @@ describe('layer import locks', () => {
     ['src/App.jsx', './game/game-npcs'],
     ['src/hooks/useX.js', '@features/x/y'],
     ['src/hooks/useX.js', '@/features/x/y'],
+    ['src/hooks/useX.jsx', '@features/x/y'],
     ['src/game/x.js', '@components/ui-config.js'],
     ['src/game/x.js', '@/components/ui-config.js'],
     ['src/game/x.js', '@/hooks/useX'],
