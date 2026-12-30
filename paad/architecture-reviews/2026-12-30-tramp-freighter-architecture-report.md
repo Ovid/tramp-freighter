@@ -121,6 +121,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** The notice asks the game for the days left at the station that closed its board, so it always agrees with the job board, and says nothing about a ban that is over.
 - **Status date:** 2026-12-30 16:37 UTC
+- **Status commit:** 94998aad
 
 ### [F-2] One roll decides all three breakdowns, so damage to one system hides another's failure
 - **Category:** 3 Tight coupling (three separate rules share one draw and depend on the order they are checked)
@@ -142,6 +143,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** Each jump draws a separate roll for every system below its threshold and stops at the first that fails, so each has the chance `FAILURE_CONFIG` gives it. A ship neglected all round now breaks down on about 27% of jumps instead of 15%. A ship with one worn system rolls exactly as before.
 - **Status date:** 2026-12-30 16:39 UTC
+- **Status commit:** a3be6475
 
 ### [F-3] A stalled 3D station download leaves the station's picture blank
 - **Category:** 20 Weak error handling strategy
@@ -153,6 +155,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** The model, its pictures, and the renderer each count as failed after 20 seconds, which brings the painting back and logs why. They share the language loader's check, `rejectIfStalled`.
 - **Status date:** 2026-12-30 16:46 UTC
+- **Status commit:** b0d74702
 
 ### [F-4] Three places break the logging policy
 - **Category:** 34 Inconsistent error/logging conventions
@@ -164,6 +167,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** Sound failures and failed language switches now warn in every build, with the error. A 3D frame that throws or a rejected shader is logged once, by `giveUp`, with its cause and the driver's reason.
 - **Status date:** 2026-12-30 16:53 UTC
+- **Status commit:** 6207f3bd
 
 ### [F-5] The life support failure card doesn't mention the 5 points it costs
 - **Category:** 13 Inconsistent boundaries
@@ -175,6 +179,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** The card has an Immediate Effects line with what the failure takes, in all eight languages. The card and the resolver read the cost from one `lifeSupportEmergencyCosts` in `encounter-costs.js`, as the other failures do.
 - **Status date:** 2026-12-30 16:40 UTC
+- **Status commit:** d233fa1e
 
 ### [F-6] A crash in the rescue screen or the docked screen offers only Reload, which shows the same screen again
 - **Category:** 20 Weak error handling strategy
@@ -185,6 +190,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** Closing a crashed station undocks (or, after the credits, returns to the title). Closing a crashed loss screen docks the rescued captain, or returns a dead one to the title.
 - **Status date:** 2026-12-30 16:56 UTC
+- **Status commit:** 5fd893fd
 
 ### [F-7] The star map says nothing when the browser drops its graphics context
 - **Category:** 20 Weak error handling strategy
@@ -196,6 +202,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** A map on screen that stays without its graphics context for five seconds shows the error message, whose Close leaves the game playable without the map. A context the browser restores in that time carries on as before.
 - **Status date:** 2026-12-30 16:57 UTC
+- **Status commit:** b2fc1ed2
 
 ### [F-8] Loading a game doesn't cancel the save already scheduled
 - **Category:** 26 Poor transactional boundaries
@@ -207,6 +214,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** `loadGame` writes any unsaved change before it reads the save, so Continue brings back the latest state.
 - **Status date:** 2026-12-30 17:01 UTC
+- **Status commit:** a9b2ae30
 
 ### [F-9] Severity colors are copied, and some of the CSS copies can never apply
 - **Category:** 9 Shotgun surgery (also 31)
@@ -218,6 +226,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** The danger panels name design tokens from `css/variables.css` and hold no color of their own, which a test checks. The rules that an inline style always overrode are gone, the warning dialog's zone color now comes from its stylesheet alone, and the distress palette is out of the game constants. No color on screen changed.
 - **Status date:** 2026-12-30 16:42 UTC
+- **Status commit:** 01b1108a
 
 ### [F-10] ShipLossManager restates DebtManager's rule for a missed check-in
 - **Category:** 10 Feature envy / anemic domain model
@@ -228,6 +237,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** One `paidSinceCheckpoint` in `debt.js` decides whether a check-in counts as missed. The check-in, the finance panel's preview, and the rescue bill all call it.
 - **Status date:** 2026-12-30 17:04 UTC
+- **Status commit:** 34a19819
 
 ### [F-11] App-wide settings live in the star map's controls, with separate desktop and phone markup
 - **Category:** 9 Shotgun surgery
@@ -238,6 +248,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** Both menus draw their switches from one list in `CameraControls`, which holds each one's label, state, and handler. A new switch is one entry. The app-wide settings stay in the map's controls, which already work without a map.
 - **Status date:** 2026-12-30 17:07 UTC
+- **Status commit:** fbea9d8a
 
 ### [F-12] The general `DoubleClickGuard` lives in the danger feature and is missing from the docs
 - **Category:** 13 Inconsistent boundaries
@@ -248,6 +259,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** `DoubleClickGuard` is in `src/components/`, and `DEVELOPMENT.md` says when a screen needs it.
 - **Status date:** 2026-12-30 17:04 UTC
+- **Status commit:** 79fbbc7c
 
 ### [F-13] No test confirms abandoning a job, or pauses, resumes, or dismisses a notice
 - **Category:** 32 Missing or inadequate test coverage for critical paths
@@ -258,6 +270,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** Tests now cover confirming and canceling an abandoned job, and a notice's pause, resume, and dismissal: `active-missions-abandon.test.jsx` and `notification-timing.test.jsx`.
 - **Status date:** 2026-12-30 17:04 UTC
+- **Status commit:** 832dd9a4
 
 ### [F-14] The loan conversation is copied into seven dialogue files
 - **Category:** 9 Shotgun surgery
@@ -268,6 +281,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** `buildLoanDialogue` in `loan-dialogue.js` holds the loan's conversation, and each lender's file supplies only its lines and flags. Standing is checked by `canRequestFavor` alone.
 - **Status date:** 2026-12-30 17:09 UTC
+- **Status commit:** a62b4246
 
 ### [F-15] A purchase joins a cargo stack without checking whether it belongs to a job
 - **Category:** 9 Shotgun surgery
@@ -278,6 +292,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** One `sameStack` in `cargo-space.js` decides whether units may join a stack. Purchases, moves between holds, and salvage all use it, so none can join a job's cargo.
 - **Status date:** 2026-12-30 17:04 UTC
+- **Status commit:** 0584a423
 
 ### [F-16] The translation layer imports UI configuration, so game code depends on the UI indirectly
 - **Category:** 13 Inconsistent boundaries
@@ -288,6 +303,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** The language timeout is in `src/i18n/i18n-config.js`, and lint now stops `src/i18n` from importing the UI or the game. The stall check itself moved to `src/download.js`, below every layer, for F-3 to use.
 - **Status date:** 2026-12-30 16:44 UTC
+- **Status commit:** a14e11f1
 
 ### [F-17] `App.jsx` keeps gaining responsibilities
 - **Category:** 11 Low cohesion
@@ -298,6 +314,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** Notices (`useGameNotices`), focus, title, and language (`usePageForView`), and the choice of encounter panel (`EncounterScreen`) moved out. `App.jsx` went from 878 lines to 681, and its effects from 9 to 3. What is left is one job, deciding which screen, panel, and overlay shows, and it still holds 14 `useState` calls for that. Panels are still reset by hand in `resetPanels`.
 - **Status date:** 2026-12-30 17:21 UTC
+- **Status commit:** 74ca2f75
 
 ### [F-18] Nothing reads some stored data, or one capability
 - **Category:** 31 Dead code / unused dependencies
@@ -308,6 +325,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** Gone: `unlockConditions`, `dialogueNode`, `victoryStage`, the two finance rates, and `QuestManager`'s `getCurrentSystem`. `startedDay` and `lastInteraction` stay, and their types say why: they record dates that nothing else in the save holds.
 - **Status date:** 2026-12-30 17:17 UTC
+- **Status commit:** 342d3c22
 
 ### [F-19] The `giveArrivalGift` comment names the wrong manager
 - **Category:** 13 Inconsistent boundaries
@@ -318,6 +336,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** The comment names `NPCFavorsManager`.
 - **Status date:** 2026-12-30 17:04 UTC
+- **Status commit:** 54428c84
 
 ### [F-20] The save-format comment gives half the recipe for a new field
 - **Category:** 24 Inconsistent API contracts
@@ -328,6 +347,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** The comment asks for a check and a load default, and names `OPTIONAL_SAVE_FIELDS`.
 - **Status date:** 2026-12-30 17:04 UTC
+- **Status commit:** e70b3100
 
 ### [F-21] The React types used by the type check are not a declared dependency
 - **Category:** 4 High/unstable dependencies
@@ -338,6 +358,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** `@types/react` and `@types/react-dom` are declared in devDependencies.
 - **Status date:** 2026-12-30 17:04 UTC
+- **Status commit:** 83e8ffa4
 
 ### [F-22] `useClickOutside` names nine parts of the app it must ignore
 - **Category:** 3 Tight coupling
@@ -348,6 +369,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Fixed
 - **Status reason:** Whatever works beside a panel says so with `data-beside-panels`, and the hook names no part of the app for clicks. Tests click the real HUD, phone HUD, tutorial, settings menu, and notices.
 - **Status date:** 2026-12-30 17:06 UTC
+- **Status commit:** 9d994bed
 
 ### [F-23] Four managers have wide capability lists
 - **Category:** 23 Dependency injection misuse
@@ -358,6 +380,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Status:** Won't fix
 - **Status reason:** Checked by script: all 108 capabilities in the four lists are used, so none can be dropped. The lists are wide because a jump, a job, or an encounter touches fuel, credits, time, cargo, and standing. Splitting a manager would pass the same capabilities through one more layer, and the type check already catches a missing one.
 - **Status date:** 2026-12-30 17:21 UTC
+- **Status commit:** 2b9ebcd9
 
 2 security finding(s) written to paad/security/agentic-architecture-2026-12-30-tramp-freighter.md
 

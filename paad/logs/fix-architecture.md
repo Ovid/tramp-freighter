@@ -833,3 +833,18 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
 - **Outcome:** won't fix. Checked by script: all 108 capabilities in the four lists are used, so none can be dropped. The lists are wide because a jump, a job, or an encounter touches fuel, credits, time, cargo, and standing. Splitting a manager would pass the same capabilities through one more layer, and the type check already catches a missing one.
+
+### Security flaws
+
+- S:F-1 fixed and S:F-2 partly fixed. Options, claims, and reasons are in the ignored file under `paad/security/`.
+
+### End of session
+
+- Every option above was chosen by the agent under the user's goal, without asking. The user approved none of them.
+- Each flaw's commit is in the report's Status commit field.
+- **Mistake:** a62b4246 (F-14) was committed with six tests failing, one of them from 9d994bed (F-22), because the command that ran the tests didn't stop when they failed. cbd9bf43 fixed them. Four of the six were fakes that offered a loan at any standing.
+- `make all` passed at the end, on the updated development packages. Nothing was checked in a browser.
+
+Guidance for this config:
+- Commit only in a command that stops when a test fails.
+- After changing what a condition reads, run every test that calls it with a made-up context.
