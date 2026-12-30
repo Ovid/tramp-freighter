@@ -342,6 +342,17 @@ describe('quality', () => {
     expect(renderer().shadowMap.needsUpdate).toBe(true);
   });
 
+  it('lets a load that is still going finish first', async () => {
+    create();
+    await scene.load(0);
+    const loading = scene.load(7);
+    const change = scene.setQuality({ shadows: 'off' });
+    expect(await loading).toBe(true);
+    expect(await change).toBe(true);
+    expect(scene.parts.model.station.id).toBe(7);
+    expect(renderer().shadowMap.enabled).toBe(false);
+  });
+
   it('can start without glow', () => {
     create({ quality: { ...FULL_QUALITY, glow: false } });
     expect(scene.parts.bloom.enabled).toBe(false);

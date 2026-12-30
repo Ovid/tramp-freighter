@@ -181,6 +181,9 @@ export function createStationScene({
   let galaxy = null;
   /** @type {AbortController | null} */
   let work = null;
+  // Settles, and never rejects, when the load that is going ends
+  /** @type {Promise<void> | null} */
+  let loadEnding = null;
   /** @type {number | null} */
   let lastFrameAt = null;
   /** @type {Error | null} */
@@ -501,6 +504,13 @@ export function createStationScene({
     }
   }
 
+  /** Waits for the load that is going, and for any that took its place. */
+  async function untilLoaded() {
+    if (!loadEnding) return;
+    await loadEnding;
+    await untilLoaded();
+  }
+
   function dropModel() {
     if (!model) return;
     scene.remove(model.root);
@@ -537,8 +547,8 @@ export function createStationScene({
      * @returns {Promise<boolean>}
      * @throws When it can't load, or the graphics driver turns a shader down
      */
-    load: (id) =>
-      replaceable(async (signal) => {
+    load(id) {
+      const loaded = replaceable(async (signal) => {
         const next = await loadModel(id, signal);
         if (signal.aborted) {
           next.dispose();
@@ -555,7 +565,14 @@ export function createStationScene({
         animate();
         fit();
         await prepare(signal);
-      }),
+      });
+      const ended = () => {
+        if (loadEnding === mine) loadEnding = null;
+      };
+      const mine = loaded.then(ended, ended);
+      loadEnding = mine;
+      return loaded;
+    },
 
     /** @param {Layout} next */
     resize(next) {
@@ -580,6 +597,10 @@ export function createStationScene({
      * @returns {Promise<boolean>}
      */
     async setQuality(change) {
+      // Compiling again would take the place of a load that is going, and
+      // its station would never show. With none, the change is made at once.
+      if (loadEnding) await untilLoaded();
+      if (state.disposed) return false;
       const before = { ...settings };
       Object.assign(settings, change);
       bloom.enabled = settings.glow;
