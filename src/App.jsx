@@ -27,6 +27,7 @@ import { AchievementToast } from './features/achievements/AchievementToast';
 import { EncounterErrorBoundary } from './features/danger/EncounterErrorBoundary';
 import { EncounterScreen } from './features/danger/EncounterScreen';
 import { DevAdminPanel } from './features/dev-admin/DevAdminPanel';
+import { EndingScreen } from './features/endgame/EndingScreen.jsx';
 import { Epilogue } from './features/endgame/Epilogue.jsx';
 import { PavonisRun } from './features/endgame/PavonisRun.jsx';
 import { PostCreditsStation } from './features/endgame/PostCreditsStation.jsx';
@@ -627,10 +628,12 @@ export default function App({ devMode = false }) {
               {matrixOpen && <MatrixDialog onClose={handleCloseMatrix} />}
 
               {viewMode === VIEW_MODES.PAVONIS_RUN && (
-                <PavonisRun
-                  onComplete={handlePavonisComplete}
-                  onCancel={() => setViewMode(VIEW_MODES.ORBIT)}
-                />
+                <EndingScreen label={t('view.pavonisRun')}>
+                  <PavonisRun
+                    onComplete={handlePavonisComplete}
+                    onCancel={() => setViewMode(VIEW_MODES.ORBIT)}
+                  />
+                </EndingScreen>
               )}
 
               {/* The other-tab dialog must keep the keyboard */}
@@ -654,7 +657,9 @@ export default function App({ devMode = false }) {
               )}
 
               {viewMode === VIEW_MODES.EPILOGUE && (
-                <Epilogue onCreditsComplete={handleCreditsComplete} />
+                <EndingScreen label={t('view.epilogue')}>
+                  <Epilogue onCreditsComplete={handleCreditsComplete} />
+                </EndingScreen>
               )}
             </MobileProvider>
           )}
