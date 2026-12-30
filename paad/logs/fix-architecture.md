@@ -721,3 +721,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** sound had been failing silently in 16 tests, because jsdom has no Web Audio. `tests/setup.js` now stands in for it.
 - **Outcome:** fixed. Sound failures and failed language switches now warn in every build, with the error. A 3D frame that throws or a rejected shader is logged once, by `giveUp`, with its cause and the driver's reason.
+
+### F-6 — A crash in the rescue screen or the docked screen offers only Reload, which shows the same screen again
+
+- **Options:** a boundary around each, whose Close leaves the screen (chosen); clearing the saved state on a crash (passed over: it would throw away the rescue).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. Closing a crashed station undocks (or, after the credits, returns to the title). Closing a crashed loss screen docks the rescued captain, or returns a dead one to the title.

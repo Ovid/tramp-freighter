@@ -84,6 +84,39 @@ const loseToCustoms = () => {
 
 const heading = (name) => screen.queryByRole('heading', { name, level: 2 });
 
+describe('a loss screen that crashes', () => {
+  const close = () =>
+    fireEvent.click(
+      screen.getAllByText('Close', { selector: '.fallback button' }).at(-1)
+    );
+
+  it('still brings a rescued captain back to the station', async () => {
+    continueGame();
+    // A bill the screen can't draw
+    game.subscribe('shipLossChanged', () => {
+      const loss = game.state.world.shipLoss;
+      if (loss) loss.rescue.cargo = null;
+    });
+    await loseByJump();
+    expect(heading('Rescued')).toBeNull();
+    close();
+    expect(game.getShipLoss()).toBeNull();
+    expect(game.isDocked()).toBe(true);
+    expect(screen.getByText('Trade')).toBeInTheDocument();
+  });
+
+  it('still takes a dead captain to the title screen', async () => {
+    game.chooseGameMode('hard');
+    continueGame();
+    vi.spyOn(game, 'getEpilogueStats').mockImplementation(() => {
+      throw new Error('stats failed');
+    });
+    await loseByJump();
+    close();
+    expect(await screen.findByText('New Game')).toBeInTheDocument();
+  });
+});
+
 describe('the loss screen', () => {
   it('waits for the jump animation to end', async () => {
     continueGame();

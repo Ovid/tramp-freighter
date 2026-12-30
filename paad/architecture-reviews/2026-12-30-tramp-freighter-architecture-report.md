@@ -182,6 +182,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** Only the root error boundary is above these screens, and both the rescue and being docked are saved. Encounters, side panels, the map, and the tutorial each have a way out. A hard-mode loss is not a trap, because its save is already deleted. Repeat: the part left out of the fix for 2026-12-18 F-23, now joined by the new ship-loss screen. `docs/backlog.md:9` covers only the story panel.
 - **Evidence:** `src/App.jsx:843-849` (`ShipLossScreen`), `:657-672` (`PostCreditsStation`, `StationMenu`); root boundary at `:556`
 - **Found by:** Error Handling & Observability, earlier-report check
+- **Status:** Fixed
+- **Status reason:** Closing a crashed station undocks (or, after the credits, returns to the title). Closing a crashed loss screen docks the rescued captain, or returns a dead one to the title.
+- **Status date:** 2026-12-30 16:56 UTC
 
 ### [F-7] The star map says nothing when the browser drops its graphics context
 - **Category:** 20 Weak error handling strategy

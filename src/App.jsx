@@ -638,7 +638,10 @@ export default function App({ devMode = false }) {
 
                 <main id="main-content" ref={mainRef} tabIndex={-1}>
                   {viewMode === VIEW_MODES.STATION && (
-                    <>
+                    // Leaving the station unmounts a crashed one
+                    <ErrorBoundary
+                      onClose={postCredits ? handleReturnToTitle : handleUndock}
+                    >
                       {/* One dialog at a time: a story scene first, then the
                           pay. A crashed scene stays pending, so it can't hold
                           the pay back. */}
@@ -683,7 +686,7 @@ export default function App({ devMode = false }) {
                           />
                         </ErrorBoundary>
                       )}
-                    </>
+                    </ErrorBoundary>
                   )}
 
                   {/* The build-flag check repeats initDevMode's so production
@@ -841,11 +844,20 @@ export default function App({ devMode = false }) {
               {/* The other-tab dialog must keep the keyboard */}
               {lossOnScreen && !savesSuspended && (
                 <DoubleClickGuard>
-                  <ShipLossScreen
-                    loss={lossOnScreen}
-                    onContinue={handleRescueContinue}
-                    onReturnToTitle={handleReturnToTitle}
-                  />
+                  {/* The save holds the loss, so a reload would crash again */}
+                  <ErrorBoundary
+                    onClose={
+                      lossOnScreen.rescue
+                        ? handleRescueContinue
+                        : handleReturnToTitle
+                    }
+                  >
+                    <ShipLossScreen
+                      loss={lossOnScreen}
+                      onContinue={handleRescueContinue}
+                      onReturnToTitle={handleReturnToTitle}
+                    />
+                  </ErrorBoundary>
                 </DoubleClickGuard>
               )}
 
