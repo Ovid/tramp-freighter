@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 
 // Unlike data-panel, data-beside-panels doesn't stop Escape from closing the
 // other panels
-const WORKS_BESIDE =
+const WORKS_BESIDE_SELECTOR =
   '[data-panel], [data-beside-panels], [data-modal-overlay], [aria-modal="true"]';
 
 /**
@@ -36,7 +36,7 @@ export function useClickOutside(ref, onClose, enabled = true) {
       const target = /** @type {Element} */ (e.target);
       if (ref.current?.contains(target)) return;
 
-      if (target.closest(WORKS_BESIDE)) return;
+      if (target.closest(WORKS_BESIDE_SELECTOR)) return;
 
       onCloseRef.current();
     };
