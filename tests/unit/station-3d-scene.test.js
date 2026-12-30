@@ -155,6 +155,21 @@ describe('loading a station', () => {
     expect(drawn()).toBe(0);
   });
 
+  it('paints no galaxy once it is cancelled', async () => {
+    create();
+    let compiled;
+    // First the passes, then the galaxy
+    renderer()
+      .compileAsync.mockImplementationOnce(async () => {})
+      .mockImplementationOnce(() => new Promise((done) => (compiled = done)));
+    const loading = scene.load(0);
+    await vi.waitFor(() => expect(compiled).toBeTypeOf('function'));
+    scene.dispose();
+    compiled();
+    expect(await loading).toBe(false);
+    expect(drawn()).toBe(0);
+  });
+
   it('rejects a station whose model is missing', async () => {
     create();
     fetch.mockResolvedValueOnce({ ok: false, status: 404 });

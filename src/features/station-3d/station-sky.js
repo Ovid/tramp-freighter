@@ -249,6 +249,7 @@ function createStars(dpr) {
  * @param {THREE.Camera} camera
  * @param {AbortSignal} signal
  * @returns {Promise<THREE.WebGLCubeRenderTarget>} The caller disposes it
+ * @throws When the signal is aborted, or a shader is rejected
  */
 export async function paintGalaxy(renderer, camera, signal) {
   const scene = new THREE.Scene();
@@ -271,6 +272,7 @@ export async function paintGalaxy(renderer, camera, signal) {
   });
   try {
     await compile(renderer, scene, camera, signal);
+    signal.throwIfAborted();
     new THREE.CubeCamera(galaxyNear, galaxyFar, target).update(renderer, scene);
   } catch (error) {
     target.dispose();
