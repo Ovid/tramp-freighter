@@ -98,6 +98,24 @@ describe('loading a station', () => {
     );
   });
 
+  it('leaves the shaders of a newer load alone when it has given way', async () => {
+    create();
+    const program = { getUniforms: vi.fn() };
+    renderer().info.programs.push(program);
+    let compiled;
+    renderer().compileAsync.mockImplementationOnce(
+      () => new Promise((done) => (compiled = done))
+    );
+    const first = scene.load(0);
+    await vi.waitFor(() => expect(compiled).toBeTypeOf('function'));
+    // The newer load's shaders are still linking, and a check would block
+    renderer().compileAsync.mockImplementation(() => new Promise(() => {}));
+    scene.load(7);
+    compiled();
+    expect(await first).toBe(false);
+    expect(program.getUniforms).not.toHaveBeenCalled();
+  });
+
   it('keeps one station in the graphics memory at a time', async () => {
     create();
     await scene.load(0);

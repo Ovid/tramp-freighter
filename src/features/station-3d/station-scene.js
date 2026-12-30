@@ -457,19 +457,20 @@ export function createStationScene({
         bloom.blendMaterial,
         finalPass.material,
       ],
-      camera
+      camera,
+      signal
     );
     orStop();
     if (!galaxy) {
-      const painted = await paintGalaxy(renderer, camera);
+      const painted = await paintGalaxy(renderer, camera, signal);
       if (signal.aborted) painted.dispose();
       orStop();
       galaxy = painted;
       scene.background = galaxy.texture;
     }
-    await compile(renderer, scene, camera);
+    await compile(renderer, scene, camera, signal);
     orStop();
-    await warmUp(renderer, scene, camera, targetOptions());
+    await warmUp(renderer, scene, camera, targetOptions(), signal);
     orStop();
     state.ready = true;
     state.shadowsDirty = true;

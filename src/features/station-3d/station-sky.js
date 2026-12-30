@@ -247,9 +247,10 @@ function createStars(dpr) {
  * Paints the galaxy once, onto the inside of a cube.
  * @param {THREE.WebGLRenderer} renderer
  * @param {THREE.Camera} camera
+ * @param {AbortSignal} signal
  * @returns {Promise<THREE.WebGLCubeRenderTarget>} The caller disposes it
  */
-export async function paintGalaxy(renderer, camera) {
+export async function paintGalaxy(renderer, camera, signal) {
   const scene = new THREE.Scene();
   const { galaxyBox, galaxyNear, galaxyFar } = SKY;
   const box = new THREE.Mesh(
@@ -269,7 +270,7 @@ export async function paintGalaxy(renderer, camera) {
     type: THREE.HalfFloatType,
   });
   try {
-    await compile(renderer, scene, camera);
+    await compile(renderer, scene, camera, signal);
     new THREE.CubeCamera(galaxyNear, galaxyFar, target).update(renderer, scene);
   } finally {
     box.geometry.dispose();

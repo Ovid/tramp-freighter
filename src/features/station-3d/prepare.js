@@ -105,8 +105,10 @@ export function onRejected(renderer, tell) {
  * @param {WebGLRenderer} renderer
  * @param {import('three').Object3D} scene
  * @param {Camera} camera
+ * @param {AbortSignal} signal - Aborted when a newer load has taken over. Its
+ *   shaders may still be linking, and checking them now would block.
  */
-export async function compile(renderer, scene, camera) {
+export async function compile(renderer, scene, camera, signal) {
   const canvas = renderer.domElement;
   let stop = () => {};
   // compileAsync() waits for ever for the shaders of a lost context
@@ -119,6 +121,7 @@ export async function compile(renderer, scene, camera) {
   } finally {
     canvas.removeEventListener('webglcontextlost', stop);
   }
+  if (signal.aborted) return;
   checkAll(renderer);
   await breathe();
 }
@@ -129,8 +132,9 @@ export async function compile(renderer, scene, camera) {
  * @param {WebGLRenderer} renderer
  * @param {import('three').Material[]} materials
  * @param {Camera} camera
+ * @param {AbortSignal} signal
  */
-export async function compilePasses(renderer, materials, camera) {
+export async function compilePasses(renderer, materials, camera, signal) {
   const shape = new BufferGeometry();
   shape.setAttribute(
     'position',
@@ -145,7 +149,7 @@ export async function compilePasses(renderer, materials, camera) {
   );
   const quads = new Scene();
   for (const material of materials) quads.add(new Mesh(shape, material));
-  await compile(renderer, quads, camera);
+  await compile(renderer, quads, camera, signal);
   shape.dispose();
 }
 
@@ -158,8 +162,9 @@ export async function compilePasses(renderer, materials, camera) {
  * @param {import('three').RenderTargetOptions} like - The options of the target
  *   that the scene is really drawn to, because drivers prepare for each kind of
  *   target apart
+ * @param {AbortSignal} signal
  */
-export async function warmUp(renderer, scene, camera, like) {
+export async function warmUp(renderer, scene, camera, like, signal) {
   const target = new WebGLRenderTarget(1, 1, like);
   const behind = new Scene();
   const { background } = scene;
@@ -179,8 +184,10 @@ export async function warmUp(renderer, scene, camera, like) {
   }
   try {
     await settled(renderer);
+    if (signal.aborted) return;
     draw(behind);
     await settled(renderer);
+    if (signal.aborted) return;
     checkAll(renderer);
   } finally {
     target.dispose();
