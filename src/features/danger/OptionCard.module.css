@@ -26,10 +26,10 @@
 
 .option-type {
   letter-spacing: 1px;
-  color: #ffaa00;
+  color: var(--color-warning);
   font-size: var(--font-size-normal);
   text-transform: uppercase;
-  background-color: rgba(255, 170, 0, 0.2);
+  background-color: rgba(var(--warning-rgb), 0.2);
   padding: 2px 6px;
   border-radius: 3px;
 }
@@ -48,7 +48,7 @@
 
 .ship-risk {
   margin-bottom: 10px;
-  color: #ff6b6b;
+  color: var(--color-danger);
   font-size: var(--font-size-medium);
   font-weight: bold;
 }
@@ -109,41 +109,41 @@
 }
 
 .outcome.failure {
-  background: rgba(255, 107, 107, 0.1);
+  background: rgba(var(--danger-rgb), 0.1);
   border: 1px solid var(--color-danger);
-  background-color: rgba(255, 107, 107, 0.1);
-  border-color: #ff6b6b;
+  background-color: rgba(var(--danger-rgb), 0.1);
+  border-color: var(--color-danger);
 }
 
 .outcome.guaranteed {
   background: rgba(var(--success-rgb), 0.15);
   border: 1px solid var(--color-success);
-  background-color: rgba(255, 170, 0, 0.1);
-  border-color: #ffaa00;
+  background-color: rgba(var(--warning-rgb), 0.1);
+  border-color: var(--color-warning);
 }
 
 .outcome.penalty {
-  border-color: #ff6b6b;
-  background-color: rgba(255, 107, 107, 0.1);
+  border-color: var(--color-danger);
+  background-color: rgba(var(--danger-rgb), 0.1);
 }
 
 .outcome.risk {
-  border-color: #ffaa00;
-  background-color: rgba(255, 170, 0, 0.1);
+  border-color: var(--color-warning);
+  background-color: rgba(var(--warning-rgb), 0.1);
 }
 
 .outcome.damage {
-  background: rgba(255, 107, 107, 0.15);
+  background: rgba(var(--danger-rgb), 0.15);
   border: 1px solid var(--color-danger);
 }
 
 .outcome.warning {
-  background: rgba(255, 170, 0, 0.1);
+  background: rgba(var(--warning-rgb), 0.1);
   border: 1px solid var(--color-secondary);
 }
 
 .outcome.critical {
-  background: rgba(255, 0, 0, 0.15);
+  background: rgba(var(--critical-rgb), 0.15);
   border: 1px solid var(--color-critical);
 }
 

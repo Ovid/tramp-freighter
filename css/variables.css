@@ -8,6 +8,11 @@
      success, so a theme can move one without the other */
   --chrome-rgb: 236, 229, 211;
   --success-rgb: 158, 194, 124;
+  /* Each severity's color is made from these, so that its tints follow it */
+  --warning-rgb: 255, 170, 0;
+  --danger-rgb: 255, 107, 107;
+  --critical-rgb: 255, 0, 0;
+  --info-accent-rgb: 102, 204, 255;
   /* The palette is taken from the painted art: night sky, stone, lamp light */
   --color-text: #ece5d3;
   --color-muted: #a39c88;
@@ -17,10 +22,10 @@
   --color-line: rgba(var(--chrome-rgb), 0.16);
   --color-primary: var(--color-text);
   --color-secondary: #ffaa00;
-  --color-danger: #ff6b6b;
+  --color-danger: rgb(var(--danger-rgb));
   --color-serious: #ff4444;
-  --color-critical: #ff0000;
-  --color-warning: #ffaa00;
+  --color-critical: rgb(var(--critical-rgb));
+  --color-warning: rgb(var(--warning-rgb));
   --color-success: #9ec27c;
   --color-info: #88ff00;
   --color-white: #ffffff;
@@ -166,7 +171,7 @@
   --rep-hostile: #ff0000;
 
   --color-karma: #9966ff;
-  --color-info-accent: #66ccff;
+  --color-info-accent: rgb(var(--info-accent-rgb));
   --color-cyan: #00ffff;
 
   --close-button-size: 24px;

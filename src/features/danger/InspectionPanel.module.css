@@ -23,7 +23,7 @@
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-secondary);
   font-size: var(--font-size-xlarge);
-  border-bottom: var(--section-border-width) solid rgba(255, 170, 0, 0.3);
+  border-bottom: var(--section-border-width) solid rgba(var(--warning-rgb), 0.3);
   padding-bottom: 5px;
 }
 
@@ -42,14 +42,14 @@
 
 .inspection-section {
   background-color: var(--bg-section-secondary);
-  border: var(--section-border-width) solid rgba(255, 170, 0, 0.2);
+  border: var(--section-border-width) solid rgba(var(--warning-rgb), 0.2);
   border-radius: var(--section-border-radius);
   padding: var(--section-padding);
 }
 
 .inspection-status {
-  background-color: rgba(255, 170, 0, 0.1);
-  border-color: rgba(255, 170, 0, 0.4);
+  background-color: rgba(var(--warning-rgb), 0.1);
+  border-color: rgba(var(--warning-rgb), 0.4);
 }
 
 .inspection-info {
@@ -91,7 +91,7 @@
   text-align: center;
   padding: 10px;
   background-color: rgba(0, 0, 0, 0.2);
-  border: 1px solid #ffaa00;
+  border: 1px solid var(--color-warning);
   border-radius: 3px;
 }
 
@@ -102,7 +102,7 @@
   padding: 8px;
   background-color: rgba(0, 0, 0, 0.3);
   border-radius: 3px;
-  border: 1px solid rgba(255, 170, 0, 0.3);
+  border: 1px solid rgba(var(--warning-rgb), 0.3);
 }
 
 .cargo-manifest {
@@ -145,8 +145,8 @@
 }
 
 .cargo-item.restricted {
-  border-color: #ff6b6b;
-  background-color: rgba(255, 107, 107, 0.1);
+  border-color: var(--color-danger);
+  background-color: rgba(var(--danger-rgb), 0.1);
 }
 
 .item-info {
@@ -181,11 +181,11 @@
 }
 
 .status-restricted {
-  color: #ff6b6b;
+  color: var(--color-danger);
   font-size: var(--font-size-normal);
   font-weight: bold;
   padding: 2px 6px;
-  background-color: rgba(255, 107, 107, 0.2);
+  background-color: rgba(var(--danger-rgb), 0.2);
   border-radius: 3px;
   text-transform: uppercase;
 }
@@ -205,8 +205,8 @@
 
 .hidden-cargo-indicator {
   padding: 12px;
-  background-color: rgba(255, 170, 0, 0.1);
-  border: 1px solid rgba(255, 170, 0, 0.3);
+  background-color: rgba(var(--warning-rgb), 0.1);
+  border: 1px solid rgba(var(--warning-rgb), 0.3);
   border-radius: 5px;
   display: flex;
   flex-wrap: wrap;
@@ -222,7 +222,7 @@
 }
 
 .hidden-label {
-  color: #ffaa00;
+  color: var(--color-warning);
   font-size: var(--font-size-normal);
   font-weight: bold;
   text-transform: uppercase;
@@ -241,7 +241,7 @@
 }
 
 .risk-label {
-  color: #ff6b6b;
+  color: var(--color-danger);
   font-size: var(--font-size-small);
   font-weight: bold;
   text-transform: uppercase;
@@ -285,7 +285,7 @@
 }
 
 .summary-value.warning {
-  color: #ff6b6b;
+  color: var(--color-danger);
 }
 
 .summary-value.clear {
@@ -317,8 +317,8 @@
 }
 
 .inspection-options {
-  background-color: rgba(255, 107, 107, 0.05);
-  border-color: rgba(255, 107, 107, 0.2);
+  background-color: rgba(var(--danger-rgb), 0.05);
+  border-color: rgba(var(--danger-rgb), 0.2);
 }
 
 .inspection-option {
@@ -366,8 +366,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 6px 10px;
-  background-color: rgba(255, 170, 0, 0.1);
-  border: 1px solid rgba(255, 170, 0, 0.3);
+  background-color: rgba(var(--warning-rgb), 0.1);
+  border: 1px solid rgba(var(--warning-rgb), 0.3);
   border-radius: 3px;
   margin-bottom: 8px;
 }
@@ -387,7 +387,7 @@
 }
 
 .warning-label {
-  color: #ff6b6b;
+  color: var(--color-danger);
   font-size: var(--font-size-small);
   font-weight: bold;
   text-transform: uppercase;
@@ -417,8 +417,8 @@
   flex-direction: column;
   gap: 4px;
   padding: 8px;
-  background-color: rgba(255, 107, 107, 0.1);
-  border: 1px solid #ff6b6b;
+  background-color: rgba(var(--danger-rgb), 0.1);
+  border: 1px solid var(--color-danger);
   border-radius: 3px;
 }
 
@@ -427,14 +427,14 @@
   flex-direction: column;
   gap: 4px;
   padding: 8px;
-  background-color: rgba(255, 107, 107, 0.1);
-  border: 1px solid #ff6b6b;
+  background-color: rgba(var(--danger-rgb), 0.1);
+  border: 1px solid var(--color-danger);
   border-radius: 3px;
 }
 
 .insufficient-funds {
   padding: 6px;
-  background-color: rgba(255, 0, 0, 0.2);
+  background-color: rgba(var(--critical-rgb), 0.2);
   border-radius: 3px;
   text-align: center;
   margin-top: 5px;

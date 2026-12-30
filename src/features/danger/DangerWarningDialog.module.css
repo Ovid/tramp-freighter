@@ -23,7 +23,7 @@
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-secondary);
   font-size: var(--font-size-xlarge);
-  border-bottom: var(--section-border-width) solid rgba(255, 170, 0, 0.3);
+  border-bottom: var(--section-border-width) solid rgba(var(--warning-rgb), 0.3);
   padding-bottom: 5px;
 }
 
@@ -51,14 +51,14 @@
 
 .warning-section {
   background-color: var(--bg-section-secondary);
-  border: var(--section-border-width) solid rgba(255, 170, 0, 0.2);
+  border: var(--section-border-width) solid rgba(var(--warning-rgb), 0.2);
   border-radius: var(--section-border-radius);
   padding: var(--section-padding);
 }
 
 .destination-info {
-  background-color: rgba(255, 170, 0, 0.1);
-  border-color: rgba(255, 170, 0, 0.4);
+  background-color: rgba(var(--warning-rgb), 0.1);
+  border-color: rgba(var(--warning-rgb), 0.4);
 }
 
 .destination-details {
@@ -120,13 +120,13 @@
   text-align: center;
   padding: 10px;
   background-color: rgba(0, 0, 0, 0.2);
-  border: 1px solid #ffaa00;
+  border: 1px solid var(--color-warning);
   border-radius: 3px;
 }
 
 .risk-assessment {
-  background-color: rgba(255, 107, 107, 0.05);
-  border-color: rgba(255, 107, 107, 0.2);
+  background-color: rgba(var(--danger-rgb), 0.05);
+  border-color: rgba(var(--danger-rgb), 0.2);
 }
 
 .risk-grid {
@@ -139,7 +139,7 @@
 .risk-item {
   padding: 12px;
   background-color: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 107, 107, 0.3);
+  border: 1px solid rgba(var(--danger-rgb), 0.3);
   border-radius: 5px;
 }
 
@@ -153,7 +153,7 @@
 }
 
 .risk-label {
-  color: #ff6b6b;
+  color: var(--color-danger);
   font-size: var(--font-size-small);
   font-weight: bold;
   text-transform: uppercase;
@@ -174,8 +174,8 @@
 }
 
 .risk-value.low {
-  color: #88ff00;
-  border: 1px solid #88ff00;
+  color: var(--color-info);
+  border: 1px solid var(--color-info);
 }
 
 .risk-value.moderate {
@@ -196,7 +196,7 @@
 .risk-factors {
   margin-top: 15px;
   padding-top: 15px;
-  border-top: 1px solid rgba(255, 107, 107, 0.2);
+  border-top: 1px solid rgba(var(--danger-rgb), 0.2);
 }
 
 .factors-list {
@@ -217,8 +217,8 @@
 }
 
 .factor.warning {
-  border-color: #ffaa00;
-  background-color: rgba(255, 170, 0, 0.1);
+  border-color: var(--color-warning);
+  background-color: rgba(var(--warning-rgb), 0.1);
 }
 
 .factor.positive {
@@ -263,13 +263,13 @@
 }
 
 .recommendation.warning {
-  border-color: #ffaa00;
-  background-color: rgba(255, 170, 0, 0.1);
+  border-color: var(--color-warning);
+  background-color: rgba(var(--warning-rgb), 0.1);
 }
 
 .recommendation.critical {
-  border-color: #ff6b6b;
-  background-color: rgba(255, 107, 107, 0.1);
+  border-color: var(--color-danger);
+  background-color: rgba(var(--danger-rgb), 0.1);
 }
 
 .rec-icon {
@@ -299,7 +299,7 @@
   background-color: var(--bg-panel);
   /* Covers what scrolls through the panel's bottom padding, under the bar */
   box-shadow: 0 50px 0 var(--bg-panel);
-  border-top: 1px solid rgba(255, 170, 0, 0.3);
+  border-top: 1px solid rgba(var(--warning-rgb), 0.3);
 }
 
 .warning-actions .warning-btn {
@@ -316,7 +316,7 @@
 
 .warning-btn.primary {
   background-color: var(--fill-primary);
-  color: #000000;
+  color: var(--color-black);
   border-color: var(--border-primary);
 }
 

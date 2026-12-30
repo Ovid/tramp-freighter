@@ -23,7 +23,7 @@
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-secondary);
   font-size: var(--font-size-xlarge);
-  border-bottom: var(--section-border-width) solid rgba(255, 170, 0, 0.3);
+  border-bottom: var(--section-border-width) solid rgba(var(--warning-rgb), 0.3);
   padding-bottom: var(--grid-gap-small);
 }
 
@@ -58,14 +58,14 @@
 
 .distress-section {
   background-color: var(--bg-section-secondary);
-  border: var(--section-border-width) solid rgba(255, 170, 0, 0.2);
+  border: var(--section-border-width) solid rgba(var(--warning-rgb), 0.2);
   border-radius: var(--section-border-radius);
   padding: var(--section-padding);
 }
 
 .call-info {
-  background-color: rgba(255, 170, 0, 0.1);
-  border-color: rgba(255, 170, 0, 0.4);
+  background-color: rgba(var(--warning-rgb), 0.1);
+  border-color: rgba(var(--warning-rgb), 0.4);
 }
 
 .call-details {
@@ -125,7 +125,7 @@
 
 .distress-message {
   background-color: var(--bg-overlay-dark);
-  border: var(--section-border-width) solid rgba(255, 170, 0, 0.3);
+  border: var(--section-border-width) solid rgba(var(--warning-rgb), 0.3);
   border-radius: var(--section-border-radius);
   padding: var(--section-padding);
 }
@@ -376,12 +376,12 @@
 
 .choice-type.moral-neutral {
   color: var(--color-secondary);
-  background-color: rgba(255, 170, 0, 0.2);
+  background-color: rgba(var(--warning-rgb), 0.2);
 }
 
 .choice-type.moral-evil {
   color: var(--color-danger);
-  background-color: rgba(255, 107, 107, 0.2);
+  background-color: rgba(var(--danger-rgb), 0.2);
 }
 
 .choice-description {
@@ -401,8 +401,8 @@
 .costs-section {
   padding: var(--grid-gap-small);
   border-radius: 3px;
-  background-color: rgba(255, 107, 107, 0.1);
-  border: var(--section-border-width) solid rgba(255, 107, 107, 0.2);
+  background-color: rgba(var(--danger-rgb), 0.1);
+  border: var(--section-border-width) solid rgba(var(--danger-rgb), 0.2);
 }
 
 .rewards-section {
@@ -445,7 +445,7 @@
 }
 
 .cost-value.negative {
-  color: #ff6b6b;
+  color: var(--color-danger);
 }
 
 .reward-value {
@@ -463,13 +463,13 @@
 .choice-restriction {
   margin-top: 10px;
   padding: 8px;
-  background-color: rgba(255, 107, 107, 0.1);
-  border: 1px solid rgba(255, 107, 107, 0.3);
+  background-color: rgba(var(--danger-rgb), 0.1);
+  border: 1px solid rgba(var(--danger-rgb), 0.3);
   border-radius: 3px;
 }
 
 .restriction-text {
-  color: #ff6b6b;
+  color: var(--color-danger);
   font-size: var(--font-size-normal);
   font-weight: bold;
   text-align: center;
@@ -478,8 +478,8 @@
 .choice-warning {
   margin-top: var(--grid-gap-small);
   padding: var(--grid-gap-small);
-  background-color: rgba(255, 170, 0, 0.1);
-  border: var(--section-border-width) solid rgba(255, 170, 0, 0.3);
+  background-color: rgba(var(--warning-rgb), 0.1);
+  border: var(--section-border-width) solid rgba(var(--warning-rgb), 0.3);
   border-radius: 3px;
 }
 

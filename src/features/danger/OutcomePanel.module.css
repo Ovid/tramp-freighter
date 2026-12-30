@@ -20,7 +20,7 @@
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-secondary);
   font-size: var(--font-size-xlarge);
-  border-bottom: var(--section-border-width) solid rgba(255, 170, 0, 0.3);
+  border-bottom: var(--section-border-width) solid rgba(var(--warning-rgb), 0.3);
   padding-bottom: 5px;
 }
 
@@ -55,14 +55,14 @@
 
 .outcome-section {
   background-color: var(--bg-section-secondary);
-  border: var(--section-border-width) solid rgba(255, 170, 0, 0.2);
+  border: var(--section-border-width) solid rgba(var(--warning-rgb), 0.2);
   border-radius: var(--section-border-radius);
   padding: var(--section-padding);
 }
 
 .outcome-summary {
-  background-color: rgba(255, 170, 0, 0.1);
-  border-color: rgba(255, 170, 0, 0.4);
+  background-color: rgba(var(--warning-rgb), 0.1);
+  border-color: rgba(var(--warning-rgb), 0.4);
 }
 
 .outcome-result {
@@ -103,14 +103,14 @@
 }
 
 .result-status.failure {
-  color: #ff6b6b;
-  background-color: rgba(255, 107, 107, 0.2);
-  border: 1px solid #ff6b6b;
+  color: var(--color-danger);
+  background-color: rgba(var(--danger-rgb), 0.2);
+  border: 1px solid var(--color-danger);
 }
 
 .result-status.neutral {
   color: var(--color-secondary);
-  background-color: rgba(255, 170, 0, 0.2);
+  background-color: rgba(var(--warning-rgb), 0.2);
   border: 1px solid var(--color-secondary);
 }
 
@@ -139,14 +139,14 @@
   font-style: italic;
   padding: 15px;
   background-color: rgba(0, 0, 0, 0.2);
-  border: 1px solid #ffaa00;
+  border: 1px solid var(--color-warning);
   border-radius: 3px;
   line-height: 1.4;
 }
 
 .consequences-section {
-  background-color: rgba(255, 107, 107, 0.05);
-  border-color: rgba(255, 107, 107, 0.2);
+  background-color: rgba(var(--danger-rgb), 0.05);
+  border-color: rgba(var(--danger-rgb), 0.2);
 }
 
 .consequences-grid {
@@ -213,8 +213,8 @@
 }
 
 .change-value.negative {
-  color: #ff6b6b;
-  border: 1px solid #ff6b6b;
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
 }
 
 .current-karma,
@@ -259,8 +259,8 @@
 }
 
 .good {
-  color: #88ff00;
-  border: 1px solid #88ff00;
+  color: var(--color-info);
+  border: 1px solid var(--color-info);
 }
 
 .neutral {
@@ -269,13 +269,13 @@
 }
 
 .bad {
-  color: #ffaa00;
-  border: 1px solid #ffaa00;
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning);
 }
 
 .very-bad {
-  color: #ff6b6b;
-  border: 1px solid #ff6b6b;
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
 }
 
 .trusted {
@@ -304,8 +304,8 @@
 }
 
 .additional-effects {
-  background-color: rgba(102, 204, 255, 0.05);
-  border-color: rgba(102, 204, 255, 0.2);
+  background-color: rgba(var(--info-accent-rgb), 0.05);
+  border-color: rgba(var(--info-accent-rgb), 0.2);
 }
 
 .effects-list {
@@ -343,7 +343,7 @@
   align-items: center;
   gap: 15px;
   padding-top: 15px;
-  border-top: 1px solid rgba(255, 170, 0, 0.3);
+  border-top: 1px solid rgba(var(--warning-rgb), 0.3);
 }
 
 .outcome-btn {
@@ -360,7 +360,7 @@
 
 .outcome-btn.primary {
   background-color: var(--fill-primary);
-  color: #000000;
+  color: var(--color-black);
   border-color: var(--border-primary);
 }
 
