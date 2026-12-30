@@ -181,13 +181,27 @@ describe('a rejected shader', () => {
     expect(renderer().loop()).toBeNull();
   });
 
-  it('does not spoil the next station', async () => {
+  it('does not spoil the next station, which lacks the sky part that failed', async () => {
     create();
-    renderer().compileAsync.mockImplementationOnce(async () =>
-      renderer().rejectShader('belt')
+    const { belt } = scene.parts.sky.parts;
+    const { programs } = renderer().info;
+    // As Three.js keeps a program that failed, until its material is disposed
+    const failed = {
+      getUniforms: vi.fn(),
+      name: 'belt',
+      diagnostics: { runnable: false },
+    };
+    belt.material.addEventListener('dispose', () =>
+      programs.splice(programs.indexOf(failed), 1)
     );
-    await expect(scene.load(0)).rejects.toThrow('belt');
-    expect(await scene.load(7)).toBe(true);
+    renderer().compileAsync.mockImplementationOnce(async () => {
+      programs.push(failed);
+      renderer().rejectShader('belt');
+    });
+    await expect(scene.load(13)).rejects.toThrow('belt');
+    expect(belt.parent).toBe(scene.parts.scene);
+    expect(await scene.load(0)).toBe(true);
+    expect(belt.parent).toBeNull();
   });
 
   it('spoils the next station if it is one that outlives the first', async () => {

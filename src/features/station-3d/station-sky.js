@@ -371,6 +371,9 @@ export function createSky({ dpr, sunDirection }) {
       } else {
         scene.add(stars);
       }
+      // Three.js keeps a shader that the driver rejected for as long as its
+      // material lives, and that would fail every later station
+      for (const part of all) if (!part.parent) part.material.dispose();
     },
 
     /**
