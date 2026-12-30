@@ -446,14 +446,25 @@ export function createStationScene({
   /**
    * Compiles what the scene holds now, a task at a time, then draws a frame.
    * @param {AbortSignal} signal
+   * @throws With the graphics driver's reason, when it rejected a shader
    */
   async function prepare(signal) {
+    rejection = null;
+    try {
+      await compileAndDraw(signal);
+    } catch (error) {
+      // What found the rejected shader knows only its name
+      throw lost ?? rejection ?? error;
+    }
+  }
+
+  /** @param {AbortSignal} signal */
+  async function compileAndDraw(signal) {
     const orStop = () => {
       if (signal.aborted) throw new Superseded();
       if (lost) throw lost;
       if (rejection) throw rejection;
     };
-    rejection = null;
     orStop();
     if (!canPrepare(renderer))
       throw new Error('This browser can not compile shaders in the background');

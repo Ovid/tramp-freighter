@@ -283,7 +283,7 @@ describe('a rejected shader', () => {
       programs.push(failed);
       renderer().rejectShader('belt');
     });
-    await expect(scene.load(13)).rejects.toThrow('belt');
+    await expect(scene.load(13)).rejects.toThrow(/belt.*made to fail/);
     expect(belt.parent).toBe(scene.parts.scene);
     expect(await scene.load(0)).toBe(true);
     expect(belt.parent).toBeNull();
