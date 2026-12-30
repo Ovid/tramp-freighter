@@ -278,8 +278,8 @@ export default {
   'danger.failure.engineWearLabel': 'Engine Wear:',
   'danger.failure.restartSuccess':
     'Engine restarted, -{engine}% engine condition',
-  'danger.failure.restartFailure':
-    'Engine still failed, -{engine}% engine condition',
+  'danger.failure.repairFailed':
+    'Adrift before the engine runs, +{days, plural, one {# day} other {# days}} delay{passengers, select, yes {, lower fare} other {}}, -{engine}% engine condition',
   'danger.failure.helpName': 'Call for Help',
   'danger.failure.helpType': 'Professional Repair',
   'danger.failure.helpDescription':
@@ -292,8 +292,7 @@ export default {
   'danger.failure.juryRigDescription':
     'Attempt a makeshift repair using available parts and tools.',
   'danger.failure.juryRigSuccess':
-    'Engine operational, -{engine}% engine condition',
-  'danger.failure.juryRigFailure': 'Repair failed, -{engine}% engine condition',
+    'Engine operational, +{days, plural, one {# day} other {# days}} delay{passengers, select, yes {, lower fare} other {}}, -{engine}% engine condition',
   'danger.failure.breachName': 'Hull Breach Damage',
   'danger.failure.breachType': 'Automatic',
   'danger.failure.breachDescription':

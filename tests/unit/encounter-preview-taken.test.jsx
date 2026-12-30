@@ -85,9 +85,9 @@ describe('encounter previews when the ship has less than a cost', () => {
       'engine_failure',
       [
         'Engine restarted, -2% engine condition',
-        'Engine still failed, -2% engine condition',
-        'Engine operational, -2% engine condition',
-        'Repair failed, -2% engine condition',
+        'Adrift before the engine runs, +2 days delay, -2% engine condition',
+        'Engine operational, +1 day delay, -2% engine condition',
+        'Adrift before the engine runs, +3 days delay, -2% engine condition',
       ],
     ],
     ['hull_breach', ["-3% hull integrity, the hold's cargo lost to space"]],

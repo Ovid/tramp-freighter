@@ -253,7 +253,8 @@ const ZH_HANS = {
     '尝试用应急程序重启引擎。有风险，但很快。',
   'danger.failure.engineWearLabel': '引擎磨损：',
   'danger.failure.restartSuccess': '引擎重启，引擎状况-{engine}%',
-  'danger.failure.restartFailure': '引擎仍未恢复，引擎状况-{engine}%',
+  'danger.failure.repairFailed':
+    '漂流至引擎恢复运转，耽误{days, plural, other {#天}}{passengers, select, yes {，船费减少} other {}}，引擎状况-{engine}%',
   'danger.failure.helpName': '呼叫救援',
   'danger.failure.helpType': '专业维修',
   'danger.failure.helpDescription': '联系紧急救援服务，请求专业维修。',
@@ -263,8 +264,8 @@ const ZH_HANS = {
   'danger.failure.juryRigName': '临时抢修',
   'danger.failure.juryRigType': '现场维修',
   'danger.failure.juryRigDescription': '用手头的零件和工具尝试凑合修理。',
-  'danger.failure.juryRigSuccess': '引擎恢复运转，引擎状况-{engine}%',
-  'danger.failure.juryRigFailure': '维修失败，引擎状况-{engine}%',
+  'danger.failure.juryRigSuccess':
+    '引擎恢复运转，耽误{days, plural, other {#天}}{passengers, select, yes {，船费减少} other {}}，引擎状况-{engine}%',
   'danger.failure.breachName': '船体破裂损伤',
   'danger.failure.breachType': '自动',
   'danger.failure.breachDescription':

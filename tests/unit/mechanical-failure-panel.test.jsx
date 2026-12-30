@@ -319,6 +319,33 @@ describe('MechanicalFailurePanel', () => {
     ).toBeGreaterThan(0);
   });
 
+  it.each([
+    [false, ''],
+    [true, ', lower fare'],
+  ])(
+    'the repair cards name the days each result takes (passengers: %s)',
+    (passengers, fare) => {
+      if (passengers) {
+        game.state.missions.active = [{ id: 'p-1', type: 'passenger' }];
+      }
+      render(
+        <MechanicalFailurePanel
+          failure={makeFailure('engine_failure')}
+          onChoice={onChoice}
+        />
+      );
+
+      for (const line of [
+        'Engine restarted, -10% engine condition',
+        `Adrift before the engine runs, +2 days delay${fare}, -10% engine condition`,
+        `Engine operational, +1 day delay${fare}, -5% engine condition`,
+        `Adrift before the engine runs, +3 days delay${fare}, -5% engine condition`,
+      ]) {
+        expect(screen.getByText(line)).toBeInTheDocument();
+      }
+    }
+  );
+
   it('clicking Jury-Rig Repair calls onChoice with jury_rig', () => {
     render(
       <MechanicalFailurePanel

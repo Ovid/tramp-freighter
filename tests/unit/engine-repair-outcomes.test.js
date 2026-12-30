@@ -15,10 +15,10 @@ function repair(choice, success) {
       type: 'mechanical_failure',
       encounter: { type: 'engine_failure', severity: ENGINE },
     });
-    const credits = game.getPlayer().credits;
+    const { credits, daysElapsed } = game.getPlayer();
     const result = game.chooseEncounterOption(choice);
     if (result.outcome.success === success) {
-      return { game, credits };
+      return { game, credits, daysElapsed };
     }
   }
   throw new Error(`No seed gave ${choice} success=${success}`);
@@ -39,4 +39,17 @@ describe.each([
       expect((await game.executeJump(1)).success).toBe(true);
     }
   );
+});
+
+describe('the days an engine repair takes', () => {
+  it.each([
+    ['emergency_restart', true, 0],
+    ['emergency_restart', false, 2],
+    ['jury_rig', true, 1],
+    ['jury_rig', false, 3],
+  ])('%s, success %s: %i', (choice, success, days) => {
+    const { game, daysElapsed } = repair(choice, success);
+
+    expect(game.getDaysElapsed() - daysElapsed).toBe(days);
+  });
 });

@@ -94,13 +94,13 @@ const FR = {
   'game.ship.failure.restartSuccess':
     'Redémarrage d’urgence réussi ! Le moteur tourne à nouveau, mais son état s’est dégradé.',
   'game.ship.failure.restartFailed':
-    'Échec du redémarrage d’urgence. L’état du moteur s’est aggravé et vous restez en panne.',
+    'Échec du redémarrage d’urgence. Vous avez dérivé {days, plural, one {# jour} other {# jours}} avant que le moteur ne reparte, en moins bon état.',
   'game.ship.failure.callForHelp':
     'Le remorqueur de secours est arrivé et a réparé votre moteur. Frais de service facturés, temps perdu.',
   'game.ship.failure.juryRigSuccess':
     'Réparation de fortune réussie ! Le bricolage a remis le moteur en marche.',
   'game.ship.failure.juryRigFailed':
-    'Échec de la réparation de fortune. L’état du moteur s’est aggravé et vous restez en panne.',
+    'Échec de la réparation de fortune. Il a fallu {days, plural, one {# jour} other {# jours}} pour que le moteur reparte, en moins bon état.',
   'game.ship.failure.lifeSupport':
     'Urgence du support vital ! Les systèmes de secours ont pris le relais, mais l’état général s’est dégradé.',
   'game.ship.effect.fuelConsumption':

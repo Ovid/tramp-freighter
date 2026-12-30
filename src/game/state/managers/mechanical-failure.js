@@ -244,22 +244,17 @@ export class MechanicalFailureManager extends BaseManager {
   resolveEmergencyRestart(rng) {
     const success =
       rng < FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.CHANCE;
-
-    if (success) {
-      return {
-        success: true,
-        costs: emergencyRestartCosts(),
-        rewards: {},
-        ...outcomeDescription('game.ship.failure.restartSuccess'),
-      };
-    } else {
-      return {
-        success: false,
-        costs: emergencyRestartCosts(),
-        rewards: {},
-        ...outcomeDescription('game.ship.failure.restartFailed'),
-      };
-    }
+    const costs = emergencyRestartCosts(success);
+    return {
+      success,
+      costs,
+      rewards: {},
+      ...(success
+        ? outcomeDescription('game.ship.failure.restartSuccess')
+        : outcomeDescription('game.ship.failure.restartFailed', {
+            days: costs.days,
+          })),
+    };
   }
 
   resolveCallForHelp() {
@@ -274,22 +269,17 @@ export class MechanicalFailureManager extends BaseManager {
   /** @param {number} rng - From 0 to 1 */
   resolveJuryRig(rng) {
     const success = rng < FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.CHANCE;
-
-    if (success) {
-      return {
-        success: true,
-        costs: juryRigCosts(),
-        rewards: {},
-        ...outcomeDescription('game.ship.failure.juryRigSuccess'),
-      };
-    } else {
-      return {
-        success: false,
-        costs: juryRigCosts(),
-        rewards: {},
-        ...outcomeDescription('game.ship.failure.juryRigFailed'),
-      };
-    }
+    const costs = juryRigCosts(success);
+    return {
+      success,
+      costs,
+      rewards: {},
+      ...(success
+        ? outcomeDescription('game.ship.failure.juryRigSuccess')
+        : outcomeDescription('game.ship.failure.juryRigFailed', {
+            days: costs.days,
+          })),
+    };
   }
 
   resolveLifeSupportEmergency() {

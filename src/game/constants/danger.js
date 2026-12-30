@@ -228,6 +228,8 @@ export const FAILURE_CONFIG = {
   ENGINE_FAILURE: {
     CONDITION_THRESHOLD: 30,
     CHANCE: 0.15,
+    // Added to a repair that fails, before the engine runs again
+    ADRIFT_DAYS: 2,
     // An ENGINE_COST is condition lost, whether or not the attempt works
     EMERGENCY_RESTART: {
       CHANCE: 0.5,
@@ -240,6 +242,7 @@ export const FAILURE_CONFIG = {
     JURY_RIG: {
       CHANCE: 0.75,
       ENGINE_COST: 5,
+      DAYS_COST: 1, // Whether or not it works
     },
   },
 

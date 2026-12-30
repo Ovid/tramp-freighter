@@ -462,6 +462,7 @@
     "ENGINE_FAILURE": {
       "CONDITION_THRESHOLD": 30,
       "CHANCE": 0.15,
+      "ADRIFT_DAYS": 2,
       "EMERGENCY_RESTART": {
         "CHANCE": 0.5,
         "ENGINE_COST": 10
@@ -472,7 +473,8 @@
       },
       "JURY_RIG": {
         "CHANCE": 0.75,
-        "ENGINE_COST": 5
+        "ENGINE_COST": 5,
+        "DAYS_COST": 1
       }
     },
     "LIFE_SUPPORT": {

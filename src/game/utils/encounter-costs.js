@@ -62,10 +62,12 @@ export function lifeSupportEmergencyCosts() {
   };
 }
 
-/** An emergency restart, whether or not it works. */
-export function emergencyRestartCosts() {
+/** @param {boolean} success */
+export function emergencyRestartCosts(success) {
+  const { EMERGENCY_RESTART, ADRIFT_DAYS } = FAILURE_CONFIG.ENGINE_FAILURE;
   return {
-    engine: FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.ENGINE_COST,
+    engine: EMERGENCY_RESTART.ENGINE_COST,
+    ...(!success && { days: ADRIFT_DAYS }),
     survivable: /** @type {const} */ (true),
   };
 }
@@ -81,10 +83,12 @@ export function callForHelpCosts() {
   };
 }
 
-/** A jury rig, whether or not it works. */
-export function juryRigCosts() {
+/** @param {boolean} success */
+export function juryRigCosts(success) {
+  const { JURY_RIG, ADRIFT_DAYS } = FAILURE_CONFIG.ENGINE_FAILURE;
   return {
-    engine: FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST,
+    engine: JURY_RIG.ENGINE_COST,
+    days: JURY_RIG.DAYS_COST + (success ? 0 : ADRIFT_DAYS),
     survivable: /** @type {const} */ (true),
   };
 }

@@ -135,9 +135,9 @@ The Danger System adds tension and risk to space travel through pirate encounter
 4. WHEN life support condition is below 30%, THE System SHALL have a 5% chance for life support emergencies
 5. WHEN hull breach occurs, THE System SHALL cause immediate cargo loss and reduce hull integrity by 5%
 6. WHEN engine failure occurs, THE System SHALL strand the player and present repair options
-7. WHEN the player chooses emergency restart for engine failure, THE System SHALL calculate 50% success chance with -10% engine condition cost
+7. WHEN the player chooses emergency restart for engine failure, THE System SHALL calculate 50% success chance with -10% engine condition cost, and +2 days adrift if it fails
 8. WHEN the player chooses call for help for engine failure, THE System SHALL impose ₡10,000 cost and +2 days delay
-9. WHEN the player chooses jury-rig repair for engine failure, THE System SHALL calculate 75% success chance with -5% engine condition cost
+9. WHEN the player chooses jury-rig repair for engine failure, THE System SHALL calculate 75% success chance with -5% engine condition cost and +1 day, and a further +2 days adrift if it fails
 10. WHEN a failure occurs, THE System SHALL apply immediate consequences (cargo loss, stranding, system damage)
 11. WHEN presenting repair options, THE System SHALL display clear success rates and costs for each option
 

@@ -95,13 +95,13 @@ const ES = {
   'game.ship.failure.restartSuccess':
     '¡Reinicio de emergencia logrado! El motor vuelve a funcionar, pero su estado ha empeorado.',
   'game.ship.failure.restartFailed':
-    'El reinicio de emergencia falló. El motor empeoró y tu nave sigue a la deriva.',
+    'El reinicio de emergencia falló. Tu nave quedó a la deriva {days, plural, one {# día} other {# días}} hasta que el motor volvió a funcionar, en peor estado.',
   'game.ship.failure.callForHelp':
     'Llegó un remolcador de rescate y reparó tu motor. Se cobró el servicio y se perdió tiempo.',
   'game.ship.failure.juryRigSuccess':
     '¡Reparación improvisada lograda! El arreglo puso el motor en marcha otra vez.',
   'game.ship.failure.juryRigFailed':
-    'La reparación improvisada falló. El motor empeoró y tu nave sigue a la deriva.',
+    'La reparación improvisada falló. El motor tardó {days, plural, one {# día} other {# días}} en volver a funcionar, y quedó en peor estado.',
   'game.ship.failure.lifeSupport':
     '¡Emergencia de soporte vital! Los sistemas de respaldo se activaron, pero el estado general ha empeorado.',
   'game.ship.effect.fuelConsumption':

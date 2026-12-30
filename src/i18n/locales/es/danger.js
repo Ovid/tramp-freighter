@@ -289,8 +289,8 @@ const ES = {
   'danger.failure.engineWearLabel': 'Desgaste del motor:',
   'danger.failure.restartSuccess':
     'Motor reiniciado, -{engine} % de estado del motor',
-  'danger.failure.restartFailure':
-    'El motor sigue averiado, -{engine} % de estado del motor',
+  'danger.failure.repairFailed':
+    'A la deriva hasta que el motor arranque, +{days, plural, one {# día} other {# días}} de retraso{passengers, select, yes {, tarifa más baja} other {}}, -{engine} % de estado del motor',
   'danger.failure.helpName': 'Pedir ayuda',
   'danger.failure.helpType': 'Reparación profesional',
   'danger.failure.helpDescription':
@@ -303,9 +303,7 @@ const ES = {
   'danger.failure.juryRigDescription':
     'Intenta un arreglo improvisado con las piezas y herramientas disponibles.',
   'danger.failure.juryRigSuccess':
-    'Motor operativo, -{engine} % de estado del motor',
-  'danger.failure.juryRigFailure':
-    'Reparación fallida, -{engine} % de estado del motor',
+    'Motor operativo, +{days, plural, one {# día} other {# días}} de retraso{passengers, select, yes {, tarifa más baja} other {}}, -{engine} % de estado del motor',
   'danger.failure.breachName': 'Daños por la brecha en el casco',
   'danger.failure.breachType': 'Automático',
   'danger.failure.breachDescription':

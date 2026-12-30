@@ -91,13 +91,13 @@ const PT_BR = {
   'game.ship.failure.restartSuccess':
     'Reinício de emergência bem-sucedido! O motor voltou a funcionar, mas o estado dele piorou.',
   'game.ship.failure.restartFailed':
-    'O reinício de emergência falhou. O estado do motor piorou, e a nave continua à deriva.',
+    'O reinício de emergência falhou. A nave ficou {days, plural, one {# dia} other {# dias}} à deriva até o motor voltar a funcionar, em pior estado.',
   'game.ship.failure.callForHelp':
     'Um rebocador de resgate chegou e consertou o motor. O serviço foi cobrado, e você perdeu tempo.',
   'game.ship.failure.juryRigSuccess':
     'A gambiarra deu certo! O conserto improvisado pôs o motor para funcionar de novo.',
   'game.ship.failure.juryRigFailed':
-    'A gambiarra falhou. O estado do motor piorou, e a nave continua à deriva.',
+    'A gambiarra falhou. O motor levou {days, plural, one {# dia} other {# dias}} para voltar a funcionar, em pior estado.',
   'game.ship.failure.lifeSupport':
     'Emergência no suporte de vida! Os sistemas reserva entraram em ação, mas o estado geral piorou.',
   'game.ship.effect.fuelConsumption':

@@ -287,7 +287,8 @@ const ID = {
   'danger.failure.engineWearLabel': 'Keausan Mesin:',
   'danger.failure.restartSuccess':
     'Mesin menyala lagi, -{engine}% kondisi mesin',
-  'danger.failure.restartFailure': 'Mesin tetap mati, -{engine}% kondisi mesin',
+  'danger.failure.repairFailed':
+    'Terkatung-katung sampai mesin hidup, tertunda +{days, number} hari{passengers, select, yes {, ongkos berkurang} other {}}, -{engine}% kondisi mesin',
   'danger.failure.helpName': 'Panggil Bantuan',
   'danger.failure.helpType': 'Perbaikan Profesional',
   'danger.failure.helpDescription':
@@ -299,8 +300,8 @@ const ID = {
   'danger.failure.juryRigType': 'Perbaikan Lapangan',
   'danger.failure.juryRigDescription':
     'Coba perbaiki seadanya dengan suku cadang dan perkakas yang ada.',
-  'danger.failure.juryRigSuccess': 'Mesin berfungsi, -{engine}% kondisi mesin',
-  'danger.failure.juryRigFailure': 'Perbaikan gagal, -{engine}% kondisi mesin',
+  'danger.failure.juryRigSuccess':
+    'Mesin berfungsi, tertunda +{days, number} hari{passengers, select, yes {, ongkos berkurang} other {}}, -{engine}% kondisi mesin',
   'danger.failure.breachName': 'Kerusakan akibat Lambung Jebol',
   'danger.failure.breachType': 'Otomatis',
   'danger.failure.breachDescription':

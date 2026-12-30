@@ -90,13 +90,13 @@ const ID = {
   'game.ship.failure.restartSuccess':
     'Nyala ulang darurat berhasil! Mesin hidup lagi, tetapi kondisinya menurun.',
   'game.ship.failure.restartFailed':
-    'Nyala ulang darurat gagal. Kondisi mesin memburuk dan kamu masih terdampar.',
+    'Nyala ulang darurat gagal. Kamu terkatung-katung {days, number} hari sebelum mesin hidup lagi, dengan kondisi lebih buruk.',
   'game.ship.failure.callForHelp':
     'Kapal tunda penyelamat datang dan memperbaiki mesinmu. Kamu membayar biaya layanan dan kehilangan waktu.',
   'game.ship.failure.juryRigSuccess':
     'Perbaikan seadanya berhasil! Tambal sulam itu membuat mesin hidup lagi.',
   'game.ship.failure.juryRigFailed':
-    'Perbaikan seadanya gagal. Kondisi mesin memburuk dan kamu masih terdampar.',
+    'Perbaikan seadanya gagal. Butuh {days, number} hari sampai mesin hidup lagi, dengan kondisi lebih buruk.',
   'game.ship.failure.lifeSupport':
     'Penunjang kehidupan terganggu! Sistem cadangan menyala, tetapi kondisi keseluruhannya menurun.',
   'game.ship.effect.fuelConsumption':

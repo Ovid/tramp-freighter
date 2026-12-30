@@ -77,12 +77,14 @@ const ZH_HANS = {
     '检测到船体破裂！应急舱壁已关闭，但货舱的东西全被抽进了太空。',
   'game.ship.failure.restartSuccess':
     '紧急重启成功！引擎恢复运转，但状况有所恶化。',
-  'game.ship.failure.restartFailed': '紧急重启失败。引擎状况恶化，你仍然被困。',
+  'game.ship.failure.restartFailed':
+    '紧急重启失败。你漂流了{days, plural, other {#天}}，引擎才恢复运转，状况也更差了。',
   'game.ship.failure.callForHelp':
     '救援拖船赶到，修好了你的引擎。你付了服务费，也耽误了时间。',
   'game.ship.failure.juryRigSuccess':
     '临时抢修成功！凑合的办法让引擎重新转了起来。',
-  'game.ship.failure.juryRigFailed': '临时抢修失败。引擎状况恶化，你仍然被困。',
+  'game.ship.failure.juryRigFailed':
+    '临时抢修失败。花了{days, plural, other {#天}}，引擎才恢复运转，状况也更差了。',
   'game.ship.failure.lifeSupport':
     '维生系统告急！备用系统已启动，但整体状况有所恶化。',
   'game.ship.effect.fuelConsumption':

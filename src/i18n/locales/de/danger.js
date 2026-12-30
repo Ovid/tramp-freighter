@@ -287,8 +287,8 @@ const DE = {
   'danger.failure.engineWearLabel': 'Verschleiß:',
   'danger.failure.restartSuccess':
     'Triebwerk läuft wieder, -{engine}\u00a0% Triebwerk',
-  'danger.failure.restartFailure':
-    'Triebwerk bleibt aus, -{engine}\u00a0% Triebwerk',
+  'danger.failure.repairFailed':
+    'Du treibst, bis das Triebwerk läuft, +{days, plural, one {# Tag} other {# Tage}}{passengers, select, yes {, weniger Fahrgeld} other {}}, -{engine}\u00a0% Triebwerk',
   'danger.failure.helpName': 'Hilfe rufen',
   'danger.failure.helpType': 'Profi-Reparatur',
   'danger.failure.helpDescription':
@@ -301,9 +301,7 @@ const DE = {
   'danger.failure.juryRigDescription':
     'Versuch, das Triebwerk mit dem zu flicken, was an Bord ist.',
   'danger.failure.juryRigSuccess':
-    'Triebwerk läuft, -{engine}\u00a0% Triebwerk',
-  'danger.failure.juryRigFailure':
-    'Reparatur gescheitert, -{engine}\u00a0% Triebwerk',
+    'Triebwerk läuft, +{days, plural, one {# Tag} other {# Tage}}{passengers, select, yes {, weniger Fahrgeld} other {}}, -{engine}\u00a0% Triebwerk',
   'danger.failure.breachName': 'Hüllenbruch',
   'danger.failure.breachType': 'Automatisch',
   'danger.failure.breachDescription':

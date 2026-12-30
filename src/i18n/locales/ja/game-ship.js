@@ -83,13 +83,13 @@ const JA = {
   'game.ship.failure.restartSuccess':
     '緊急再始動に成功！　エンジンは再び動き出しましたが、状態は悪化しました。',
   'game.ship.failure.restartFailed':
-    '緊急再始動に失敗。エンジンの状態は悪化し、立ち往生したままです。',
+    '緊急再始動に失敗。{days, plural, other {#日}}漂流した末にエンジンは再び動き出しましたが、状態は悪化しました。',
   'game.ship.failure.callForHelp':
     '救助船が到着し、エンジンを修理しました。料金を請求され、日数も失いました。',
   'game.ship.failure.juryRigSuccess':
     '間に合わせの修理に成功！　その場しのぎの処置で、エンジンが再び動き出しました。',
   'game.ship.failure.juryRigFailed':
-    '間に合わせの修理に失敗。エンジンの状態は悪化し、立ち往生したままです。',
+    '間に合わせの修理に失敗。エンジンが再び動き出すまでに{days, plural, other {#日}}かかり、状態も悪化しました。',
   'game.ship.failure.lifeSupport':
     '生命維持に異常発生！　予備系統が作動しましたが、全体の状態は悪化しました。',
   'game.ship.effect.fuelConsumption':
