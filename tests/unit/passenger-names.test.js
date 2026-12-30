@@ -55,10 +55,10 @@ describe('a generated passenger name', () => {
     const women = PASSENGER_CONFIG.FIRST_NAMES.filter((first) =>
       ['petrov', 'volkov'].every((last) => nameOf(first, last).endsWith('а'))
     );
+    // Jun and Quinn suit anyone, so they are among the men's names too
+    const mens = PASSENGER_CONFIG.TYPES.business.firstNames;
     expect(women).toEqual(
-      PASSENGER_CONFIG.FIRST_NAMES.filter((first) =>
-        /^(?:ava|clara|elena|grace|iris|kira|maya|petra|rosa|tara)$/.test(first)
-      )
+      PASSENGER_CONFIG.FIRST_NAMES.filter((first) => !mens.includes(first))
     );
   });
 
