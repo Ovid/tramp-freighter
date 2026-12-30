@@ -21,6 +21,21 @@ export function createRenderer() {
 }
 
 /**
+ * Makes a see-through object draw in front of the stars beyond its own origin
+ * and behind the nearer ones. By default Three.js goes by the middle of the
+ * shape, so each lane would cross over some glows and under others.
+ * @param {import('three').BufferGeometry} geometry - With its final positions
+ */
+export function sortByOrigin(geometry) {
+  geometry.computeBoundingSphere();
+  const sphere = geometry.boundingSphere;
+  if (!sphere) return;
+  // Still holds the whole shape, or part of it could vanish at a screen edge
+  sphere.radius += sphere.center.length();
+  sphere.center.set(0, 0, 0);
+}
+
+/**
  * What createOrbitControls changes inside OrbitControls, which its types hide.
  * three-setup.test.js fails if a new version of Three.js renames any of it.
  * @typedef {object} OrbitControlsInternals

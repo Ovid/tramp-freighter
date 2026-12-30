@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { LinearSRGBColorSpace } from 'three';
+import { LinearSRGBColorSpace, Vector3 } from 'three';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
 import { VISUAL_CONFIG } from '../../src/game/render-config.js';
@@ -83,6 +83,33 @@ describe('initScene colours', () => {
       expect(sprite.material.color.toArray()).toEqual(
         raw(originalColor).map((c) => c * VISUAL_CONFIG.starGlowGain)
       );
+    }
+  });
+});
+
+describe('initScene drawing order', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  // Three.js draws see-through things by the middle of their bounding sphere,
+  // the farthest first, and hides them when all of the sphere is off screen
+  it('places the lanes, boundary, and starfield at Sol, whole', () => {
+    stubWebGL();
+    const { starfield, sectorBoundary, wormholes } = initScene(
+      STAR_DATA,
+      WORMHOLE_DATA
+    );
+    const drawn = [starfield, sectorBoundary, ...wormholes.map((w) => w.line)];
+    for (const { geometry } of drawn) {
+      const { center, radius } = geometry.boundingSphere;
+      expect(center.toArray()).toEqual([0, 0, 0]);
+      const { position } = geometry.attributes;
+      const farthest = Math.max(
+        ...Array.from({ length: position.count }, (_, i) =>
+          new Vector3().fromBufferAttribute(position, i).length()
+        )
+      );
+      // A hair of slack: the positions are 32-bit
+      expect(radius).toBeGreaterThan(farthest * 0.999999);
     }
   });
 });

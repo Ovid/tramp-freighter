@@ -14,7 +14,11 @@ import {
 import { devLog } from '@game/utils/dev-logger.js';
 
 import { createStarSystems, createStarTexture } from './stars.js';
-import { createOrbitControls, createRenderer } from './three-setup.js';
+import {
+  createOrbitControls,
+  createRenderer,
+  sortByOrigin,
+} from './three-setup.js';
 import { createWormholeLines } from './wormholes.js';
 
 /** @typedef {ReturnType<typeof createOrbitControls>} OrbitControls */
@@ -169,6 +173,7 @@ function setupSectorBoundary(scene) {
 
   // EdgesGeometry has its own copy of the edges
   sphereGeometry.dispose();
+  sortByOrigin(edgesGeometry);
 
   const material = new THREE.LineBasicMaterial({
     color: VISUAL_CONFIG.sectorBoundaryColor,
@@ -259,6 +264,8 @@ function createStarfield(scene) {
     'color',
     new THREE.BufferAttribute(colors, VECTOR3_COMPONENTS)
   );
+
+  sortByOrigin(starfieldGeometry);
 
   const starTexture = createStarTexture();
 
