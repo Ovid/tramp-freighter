@@ -150,6 +150,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Failure scenario:** With 3D stations on, the player docks on a connection that stalls. The space stays empty, with nothing logged, until the browser gives up or the player docks again. The menu still works. A specialist reproduced it by rendering the real station menu with a request that never ends.
 - **Evidence:** `src/features/station-3d/station-scene.js:260-270` (`loadModel`), excerpt: "fetch(fileUrl(`station_${id}.bin`), { signal })"; `src/features/station-3d/station-show.js:204`, excerpt: "start().catch(giveUp);"; `src/features/station-3d/Station3d.module.css:20-24`; compare `src/i18n/index.js:183`, excerpt: "A stalled download never rejects by itself"
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** The model, its pictures, and the renderer each count as failed after 20 seconds, which brings the painting back and logs why. They share the language loader's check, `rejectIfStalled`.
+- **Status date:** 2026-12-30 16:46 UTC
 
 ### [F-4] Three places break the logging policy
 - **Category:** 34 Inconsistent error/logging conventions

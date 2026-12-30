@@ -5,7 +5,7 @@ import { STATION_3D_CONFIG } from '../../src/game/render-config.js';
 import { createFakeRenderer, serveStations } from '../fixtures/fake-webgl.js';
 
 // Outside the mock, which is made anew after each vi.resetModules()
-const THREE = vi.hoisted(() => ({ WebGLRenderer: vi.fn() }));
+const THREE = vi.hoisted(() => ({ WebGLRenderer: vi.fn(), picture: null }));
 // jsdom has no WebGL and loads no pictures; everything else is real
 vi.mock('three', async (importOriginal) => {
   const actual = await importOriginal();
@@ -13,7 +13,7 @@ vi.mock('three', async (importOriginal) => {
     ...actual,
     WebGLRenderer: THREE.WebGLRenderer,
     TextureLoader: vi.fn(() => ({
-      loadAsync: vi.fn(async () => new actual.Texture()),
+      loadAsync: async () => (await THREE.picture) ?? new actual.Texture(),
     })),
   };
 });
@@ -87,6 +87,7 @@ const measured = slow.ignoreMs + slow.measureMs + 200;
 beforeEach(() => {
   clock = 0;
   shows = [];
+  THREE.picture = null;
   shown = vi.fn();
   renderer = createFakeRenderer();
   THREE.WebGLRenderer.mockReset().mockImplementation(() => renderer);
@@ -133,6 +134,28 @@ describe('the painting comes back', () => {
     (await launch())();
     await untilLogged();
     expect(logged()).toMatch(/Station 0 could not load: 404/);
+    gone();
+  });
+
+  it.each([
+    ['the model', () => fetch.mockReturnValue(new Promise(() => {}))],
+    ['the picture', () => (THREE.picture = new Promise(() => {}))],
+  ])('when the download of %s stalls', async (_what, stall) => {
+    stall();
+    const start = await launch();
+    // Loading the code takes real time, which the fake clock doesn't pass
+    await import('../../src/features/station-3d/station-scene.js');
+    const { downloadTimeoutMs } = STATION_3D_CONFIG;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      start();
+      await vi.advanceTimersByTimeAsync(downloadTimeoutMs - 1000);
+      expect(errors).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(logged()).toMatch(/timed out/);
+    } finally {
+      vi.useRealTimers();
+    }
     gone();
   });
 

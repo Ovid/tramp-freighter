@@ -707,3 +707,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
 - **Outcome:** fixed. The language timeout is in `src/i18n/i18n-config.js`, and lint now stops `src/i18n` from importing the UI or the game. The stall check itself moved to `src/download.js`, below every layer, for F-3 to use.
+
+### F-3 — A stalled 3D station download leaves the station's picture blank
+
+- **Options:** a timeout on each download (chosen); one on the whole start (passed over: compiling pauses in a hidden tab, so it would give up on a good model).
+- **Claims that failed:** none.
+- **Surprises during the fix:** a stalled picture hung in the same way, not only for the model the report names.
+- **Outcome:** fixed. The model, its pictures, and the renderer each count as failed after 20 seconds, which brings the painting back and logs why. They share the language loader's check, `rejectIfStalled`.

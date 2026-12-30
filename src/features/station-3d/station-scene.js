@@ -10,6 +10,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
+import { rejectIfStalled } from '@/download.js';
 import { MS_PER_SECOND } from '@game/constants/game.js';
 import {
   createOrbitControls,
@@ -67,6 +68,13 @@ const {
 
 /** Thrown inside when the scene was disposed, or asked for another station. */
 class Superseded extends Error {}
+
+/**
+ * @template T
+ * @param {Promise<T>} download
+ */
+const inTime = (download) =>
+  rejectIfStalled(download, STATION_3D_CONFIG.downloadTimeoutMs);
 
 /** A soft shoulder for the highlights, and a little grain. */
 const createFinalPass = () =>
@@ -230,10 +238,12 @@ export function createStationScene({
   /** @param {string} file */
   async function loadTexture(file) {
     const url = fileUrl(file);
-    const texture = await new THREE.TextureLoader().loadAsync(url).catch(() => {
-      // Three.js rejects with a bare event, which names nothing
-      throw new Error(`${url} could not load`);
-    });
+    const texture = await inTime(
+      new THREE.TextureLoader().loadAsync(url).catch(() => {
+        // Three.js rejects with a bare event, which names nothing
+        throw new Error(`${url} could not load`);
+      })
+    );
     texture.flipY = false;
     texture.anisotropy = STATION_3D_CONFIG.anisotropy;
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -259,11 +269,13 @@ export function createStationScene({
   /** @param {number} id @param {AbortSignal} signal */
   async function loadModel(id, signal) {
     const [buffer, map] = await Promise.all([
-      fetch(fileUrl(`station_${id}.bin`), { signal }).then((response) => {
-        if (!response.ok)
-          throw new Error(`Station ${id} could not load: ${response.status}`);
-        return response.arrayBuffer();
-      }),
+      inTime(
+        fetch(fileUrl(`station_${id}.bin`), { signal }).then((response) => {
+          if (!response.ok)
+            throw new Error(`Station ${id} could not load: ${response.status}`);
+          return response.arrayBuffer();
+        })
+      ),
       loadTexture(`station_${id}.webp`),
     ]);
     if (signal.aborted) {
