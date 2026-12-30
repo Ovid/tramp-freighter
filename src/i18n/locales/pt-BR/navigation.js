@@ -16,6 +16,7 @@ const PT_BR = {
   'navigation.cameraControls.regions': 'Regiões',
   'navigation.cameraControls.antimatter': 'Antimatéria',
   'navigation.cameraControls.jumpWarnings': 'Avisos de salto',
+  'navigation.cameraControls.stations3d': 'Estações em 3D (experimental)',
   'navigation.cameraControls.findStar': 'Buscar estrela',
   'navigation.cameraControls.findStarSystem': 'Buscar sistema estelar',
   'navigation.cameraControls.zoomIn': 'Aproximar',

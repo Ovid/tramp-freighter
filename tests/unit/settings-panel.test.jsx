@@ -6,6 +6,7 @@ import {
   fireEvent,
 } from '@testing-library/react';
 import { CameraControls } from '../../src/features/navigation/CameraControls.jsx';
+import { getStations3d } from '../../src/features/station-3d/station-3d-setting.js';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame, holdJump } from '../test-utils.js';
 
@@ -66,6 +67,28 @@ describe('Settings Panel', () => {
     expect(screen.getByText('Boundary')).toBeTruthy();
     expect(screen.getByText('Antimatter')).toBeTruthy();
     expect(screen.getByText('Jump Warnings')).toBeTruthy();
+  });
+
+  it.each([
+    ['desktop', undefined],
+    ['phone', 'mobile'],
+  ])('turns 3D stations on for this device, on a %s', (_, layout) => {
+    rtlRender(<CameraControls {...defaultProps} />, {
+      wrapper: createWrapper(game, {
+        starmap: noopStarmap,
+        isMobile: Boolean(layout),
+      }),
+    });
+    fireEvent.click(screen.getByLabelText(/settings/i));
+    const toggle = screen.getByLabelText('3D stations (experimental)');
+    expect(toggle.checked).toBe(false);
+    fireEvent.click(toggle);
+    expect(toggle.checked).toBe(true);
+    expect(getStations3d()).toBe(true);
+    // It belongs to the device, not to the save
+    expect(game.setPreference).not.toHaveBeenCalled();
+    fireEvent.click(toggle);
+    expect(getStations3d()).toBe(false);
   });
 
   it('renders action buttons', () => {

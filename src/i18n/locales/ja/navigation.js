@@ -15,6 +15,7 @@ const JA = {
   'navigation.cameraControls.regions': '地域',
   'navigation.cameraControls.antimatter': '反物質',
   'navigation.cameraControls.jumpWarnings': 'ジャンプ警告',
+  'navigation.cameraControls.stations3d': '3Dステーション（試験機能）',
   'navigation.cameraControls.findStar': '星を検索',
   'navigation.cameraControls.findStarSystem': '星系を検索',
   'navigation.cameraControls.zoomIn': '拡大',

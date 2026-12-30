@@ -15,6 +15,7 @@ const FR = {
   'navigation.cameraControls.regions': 'Régions',
   'navigation.cameraControls.antimatter': 'Antimatière',
   'navigation.cameraControls.jumpWarnings': 'Alertes de saut',
+  'navigation.cameraControls.stations3d': 'Stations en 3D (expérimental)',
   'navigation.cameraControls.findStar': 'Trouver une étoile',
   'navigation.cameraControls.findStarSystem': 'Trouver un système stellaire',
   'navigation.cameraControls.zoomIn': 'Zoom avant',

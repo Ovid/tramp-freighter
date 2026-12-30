@@ -15,6 +15,7 @@ const ID = {
   'navigation.cameraControls.regions': 'Wilayah',
   'navigation.cameraControls.antimatter': 'Antimateri',
   'navigation.cameraControls.jumpWarnings': 'Peringatan Lompatan',
+  'navigation.cameraControls.stations3d': 'Stasiun 3D (eksperimental)',
   'navigation.cameraControls.findStar': 'Cari Bintang',
   'navigation.cameraControls.findStarSystem': 'Cari sistem bintang',
   'navigation.cameraControls.zoomIn': 'Perbesar',

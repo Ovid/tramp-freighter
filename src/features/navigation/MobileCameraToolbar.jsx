@@ -24,6 +24,7 @@ import styles from './MobileCameraToolbar.module.css';
 const TOGGLE_LABELS = {
   showAntimatter: 'navigation.cameraControls.antimatter',
   showJumpWarnings: 'navigation.cameraControls.jumpWarnings',
+  showStations3d: 'navigation.cameraControls.stations3d',
   showBoundary: 'navigation.cameraControls.boundary',
   showRegions: 'navigation.cameraControls.regions',
 };

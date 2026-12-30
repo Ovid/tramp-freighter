@@ -16,6 +16,7 @@ const DE = {
   'navigation.cameraControls.regions': 'Regionen',
   'navigation.cameraControls.antimatter': 'Antimaterie',
   'navigation.cameraControls.jumpWarnings': 'Sprungwarnungen',
+  'navigation.cameraControls.stations3d': '3D-Stationen (experimentell)',
   'navigation.cameraControls.findStar': 'Stern suchen',
   'navigation.cameraControls.findStarSystem': 'Sternsystem suchen',
   'navigation.cameraControls.zoomIn': 'Vergrößern',

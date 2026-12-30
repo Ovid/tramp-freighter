@@ -17,6 +17,7 @@ export default {
   'navigation.cameraControls.regions': 'Regions',
   'navigation.cameraControls.antimatter': 'Antimatter',
   'navigation.cameraControls.jumpWarnings': 'Jump Warnings',
+  'navigation.cameraControls.stations3d': '3D stations (experimental)',
   'navigation.cameraControls.findStar': 'Find Star',
   'navigation.cameraControls.findStarSystem': 'Find star system',
   'navigation.cameraControls.zoomIn': 'Zoom In',
