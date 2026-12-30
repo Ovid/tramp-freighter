@@ -20,14 +20,14 @@ import { RotationSpeedSlider } from './RotationSpeedSlider';
 
 import styles from './MobileCameraToolbar.module.css';
 
-/** @type {Record<string, import('@i18n/index.js').MessageKey | undefined>} */
-const TOGGLE_LABELS = {
-  showAntimatter: 'navigation.cameraControls.antimatter',
-  showJumpWarnings: 'navigation.cameraControls.jumpWarnings',
-  showStations3d: 'navigation.cameraControls.stations3d',
-  showBoundary: 'navigation.cameraControls.boundary',
-  showRegions: 'navigation.cameraControls.regions',
-};
+/**
+ * An on/off setting, drawn by both the desktop and the phone menu
+ *
+ * @typedef {Object} SettingsToggle
+ * @property {import('@i18n/index.js').MessageKey} labelKey
+ * @property {boolean} checked
+ * @property {() => void} [onToggle]
+ */
 
 /**
  * Leaves out the control for any optional handler that is absent.
@@ -38,9 +38,7 @@ const TOGGLE_LABELS = {
  * @param {() => void} [props.onZoomOut]
  * @param {(value: string) => void} props.onFindStar
  * @param {Array<{value: string, label: string}>} [props.starOptions]
- * @param {Record<string, boolean>} [props.toggles] - Toggle key to whether it is on.
- *   Throws on a key that isn't in TOGGLE_LABELS.
- * @param {(key: string) => void} props.onToggle
+ * @param {SettingsToggle[]} [props.toggles]
  * @param {number} props.rotationSpeed - Degrees per second; 0 is off
  * @param {(speed: number) => void} [props.onRotationSpeedChange]
  * @param {() => void} [props.onShowInstructions]
@@ -57,8 +55,7 @@ export function MobileCameraToolbar({
   onZoomOut,
   onFindStar,
   starOptions = /** @type {Array<{value: string, label: string}>} */ ([]),
-  toggles = {},
-  onToggle,
+  toggles = [],
   rotationSpeed,
   onRotationSpeedChange,
   onShowInstructions,
@@ -147,20 +144,12 @@ export function MobileCameraToolbar({
               />
             </label>
           )}
-          {Object.entries(toggles).map(([key, value]) => {
-            const labelKey = TOGGLE_LABELS[key];
-            if (!labelKey) throw new Error(`No label for toggle: ${key}`);
-            return (
-              <label key={key} className={styles.mobileToolbarToggle}>
-                <input
-                  type="checkbox"
-                  checked={value}
-                  onChange={() => onToggle(key)}
-                />
-                {t(labelKey)}
-              </label>
-            );
-          })}
+          {toggles.map(({ labelKey, checked, onToggle }) => (
+            <label key={labelKey} className={styles.mobileToolbarToggle}>
+              <input type="checkbox" checked={checked} onChange={onToggle} />
+              {t(labelKey)}
+            </label>
+          ))}
           {onShowInstructions && (
             <button
               className={styles.mobileToolbarAction}

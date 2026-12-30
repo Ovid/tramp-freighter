@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { useLayoutEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NotificationList } from '@components/NotificationList.jsx';
@@ -11,8 +12,11 @@ const { FADE_DURATION } = NOTIFICATION_CONFIG;
 let queue;
 
 function Toasts() {
-  queue = useNotification();
-  return <NotificationList {...queue} />;
+  const notices = useNotification();
+  useLayoutEffect(() => {
+    queue = notices;
+  });
+  return <NotificationList {...notices} />;
 }
 
 const show = (...messages) =>

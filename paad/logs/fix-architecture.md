@@ -798,3 +798,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** Escape still names the settings menu, which is a panel for a click but must not stop Escape.
 - **Outcome:** fixed. Whatever works beside a panel says so with `data-beside-panels`, and the hook names no part of the app for clicks. Tests click the real HUD, phone HUD, tutorial, settings menu, and notices.
+
+### F-11 — App-wide settings live in the star map's controls, with separate desktop and phone markup
+
+- **Options:** one list for both menus (chosen); moving the app-wide settings out of the navigation feature (passed over: they share the menu's button, popover, and layout on both screens, so the move would split one menu across two features).
+- **Claims that failed:** none.
+- **Surprises during the fix:** the phone menu now lists Boundary and Regions first, as the desktop one does.
+- **Outcome:** fixed. Both menus draw their switches from one list in `CameraControls`, which holds each one's label, state, and handler. A new switch is one entry. The app-wide settings stay in the map's controls, which already work without a map.

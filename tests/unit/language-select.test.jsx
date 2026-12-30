@@ -91,8 +91,7 @@ describe('LanguageSelect', () => {
           onZoomOut={vi.fn()}
           onFindStar={vi.fn()}
           starOptions={[]}
-          toggles={{}}
-          onToggle={vi.fn()}
+          toggles={[]}
         />
       );
       fireEvent.click(screen.getByLabelText('Settings'));

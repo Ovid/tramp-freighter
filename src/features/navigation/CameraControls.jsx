@@ -170,6 +170,39 @@ export function CameraControls({
     game.setPreference('jumpWarningsEnabled', !jumpWarningsEnabled);
   };
 
+  /** @type {import('./MobileCameraToolbar').SettingsToggle[]} */
+  const toggles = [
+    {
+      labelKey: 'navigation.cameraControls.antimatter',
+      checked: antimatter,
+      onToggle: toggleAntimatter,
+    },
+    {
+      labelKey: 'navigation.cameraControls.jumpWarnings',
+      checked: jumpWarningsEnabled,
+      onToggle: toggleJumpWarnings,
+    },
+    {
+      labelKey: 'navigation.cameraControls.stations3d',
+      checked: stations3d,
+      onToggle: toggleStations3d,
+    },
+  ];
+  if (cameraState) {
+    toggles.unshift(
+      {
+        labelKey: 'navigation.cameraControls.boundary',
+        checked: cameraState.boundaryVisible,
+        onToggle: onToggleBoundary,
+      },
+      {
+        labelKey: 'navigation.cameraControls.regions',
+        checked: cameraState.regionsVisible,
+        onToggle: onToggleRegions,
+      }
+    );
+  }
+
   if (isMobile) {
     return (
       <>
@@ -184,26 +217,7 @@ export function CameraControls({
             onRotationSpeedChange={
               cameraState ? setAutoRotationSpeed : undefined
             }
-            toggles={{
-              showAntimatter: antimatter,
-              showJumpWarnings: jumpWarningsEnabled,
-              showStations3d: stations3d,
-              ...(cameraState && {
-                showBoundary: cameraState.boundaryVisible,
-                showRegions: cameraState.regionsVisible,
-              }),
-            }}
-            onToggle={(key) => {
-              /** @type {Record<string, (() => void) | undefined>} */
-              const handlers = {
-                showAntimatter: toggleAntimatter,
-                showJumpWarnings: toggleJumpWarnings,
-                showStations3d: toggleStations3d,
-                showBoundary: onToggleBoundary,
-                showRegions: onToggleRegions,
-              };
-              handlers[key]?.();
-            }}
+            toggles={toggles}
             onShowInstructions={() => setShowInstructions(true)}
             onReplayTutorial={canReplayTutorial ? replayTutorial : undefined}
             onShowSound={() => setShowSound(true)}
@@ -266,89 +280,31 @@ export function CameraControls({
 
           <div className={styles.settingsList}>
             {cameraState && (
-              <>
-                <label className={toggleStyles.toggleRow}>
-                  <span className={toggleStyles.toggleLabel}>
-                    {t('navigation.cameraControls.starRotation')}
-                  </span>
-                  <RotationSpeedSlider
-                    className={styles.settingsRangeInput}
-                    value={autoRotationSpeed}
-                    onChange={setAutoRotationSpeed}
-                  />
-                </label>
-
-                <label className={toggleStyles.toggleRow}>
-                  <span className={toggleStyles.toggleLabel}>
-                    {t('navigation.cameraControls.boundary')}
-                  </span>
-                  <input
-                    type="checkbox"
-                    className={toggleStyles.toggleInput}
-                    checked={cameraState.boundaryVisible}
-                    onChange={onToggleBoundary}
-                    aria-label={t('navigation.cameraControls.boundary')}
-                  />
-                  <span className={toggleStyles.toggleSlider} />
-                </label>
-
-                <label className={toggleStyles.toggleRow}>
-                  <span className={toggleStyles.toggleLabel}>
-                    {t('navigation.cameraControls.regions')}
-                  </span>
-                  <input
-                    type="checkbox"
-                    className={toggleStyles.toggleInput}
-                    checked={cameraState.regionsVisible}
-                    onChange={onToggleRegions}
-                    aria-label={t('navigation.cameraControls.regions')}
-                  />
-                  <span className={toggleStyles.toggleSlider} />
-                </label>
-              </>
+              <label className={toggleStyles.toggleRow}>
+                <span className={toggleStyles.toggleLabel}>
+                  {t('navigation.cameraControls.starRotation')}
+                </span>
+                <RotationSpeedSlider
+                  className={styles.settingsRangeInput}
+                  value={autoRotationSpeed}
+                  onChange={setAutoRotationSpeed}
+                />
+              </label>
             )}
 
-            <label className={toggleStyles.toggleRow}>
-              <span className={toggleStyles.toggleLabel}>
-                {t('navigation.cameraControls.antimatter')}
-              </span>
-              <input
-                type="checkbox"
-                className={toggleStyles.toggleInput}
-                checked={antimatter}
-                onChange={toggleAntimatter}
-                aria-label={t('navigation.cameraControls.antimatter')}
-              />
-              <span className={toggleStyles.toggleSlider} />
-            </label>
-
-            <label className={toggleStyles.toggleRow}>
-              <span className={toggleStyles.toggleLabel}>
-                {t('navigation.cameraControls.jumpWarnings')}
-              </span>
-              <input
-                type="checkbox"
-                className={toggleStyles.toggleInput}
-                checked={jumpWarningsEnabled}
-                onChange={toggleJumpWarnings}
-                aria-label={t('navigation.cameraControls.jumpWarnings')}
-              />
-              <span className={toggleStyles.toggleSlider} />
-            </label>
-
-            <label className={toggleStyles.toggleRow}>
-              <span className={toggleStyles.toggleLabel}>
-                {t('navigation.cameraControls.stations3d')}
-              </span>
-              <input
-                type="checkbox"
-                className={toggleStyles.toggleInput}
-                checked={stations3d}
-                onChange={toggleStations3d}
-                aria-label={t('navigation.cameraControls.stations3d')}
-              />
-              <span className={toggleStyles.toggleSlider} />
-            </label>
+            {toggles.map(({ labelKey, checked, onToggle }) => (
+              <label key={labelKey} className={toggleStyles.toggleRow}>
+                <span className={toggleStyles.toggleLabel}>{t(labelKey)}</span>
+                <input
+                  type="checkbox"
+                  className={toggleStyles.toggleInput}
+                  checked={checked}
+                  onChange={onToggle}
+                  aria-label={t(labelKey)}
+                />
+                <span className={toggleStyles.toggleSlider} />
+              </label>
+            ))}
 
             <div className={styles.settingsDivider} />
 

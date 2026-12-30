@@ -235,6 +235,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** Sound, language, the captain's name, and 3D stations sit in the map's camera controls, so `App.jsx` draws a second copy when the map crashes. A new toggle needs an edit in several places. A missing label throws, but a missing handler does nothing.
 - **Evidence:** `src/features/navigation/CameraControls.jsx:205`, excerpt: "handlers[key]?.();"; `src/features/navigation/MobileCameraToolbar.jsx:24` (`TOGGLE_LABELS`); `src/App.jsx:613-619`
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** Both menus draw their switches from one list in `CameraControls`, which holds each one's label, state, and handler. A new switch is one entry. The app-wide settings stay in the map's controls, which already work without a map.
+- **Status date:** 2026-12-30 17:07 UTC
 
 ### [F-12] The general `DoubleClickGuard` lives in the danger feature and is missing from the docs
 - **Category:** 13 Inconsistent boundaries

@@ -14,12 +14,11 @@ describe('MobileCameraToolbar', () => {
       { value: '0', label: 'Sol' },
       { value: '1', label: 'Alpha Centauri' },
     ],
-    toggles: {
-      showAntimatter: false,
-      showJumpWarnings: true,
-      showBoundary: false,
-    },
-    onToggle: vi.fn(),
+    toggles: [
+      { labelKey: 'navigation.cameraControls.antimatter', checked: false },
+      { labelKey: 'navigation.cameraControls.jumpWarnings', checked: true },
+      { labelKey: 'navigation.cameraControls.boundary', checked: false },
+    ].map((toggle) => ({ ...toggle, onToggle: vi.fn() })),
   };
 
   it('should render zoom buttons', () => {

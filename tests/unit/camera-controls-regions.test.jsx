@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { CameraControls } from '../../src/features/navigation/CameraControls';
 import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-function renderControls({ isMobile, regionsVisible, onToggleRegions }) {
+function renderControls({
+  isMobile,
+  regionsVisible,
+  onToggleRegions = () => {},
+}) {
   render(
     <CameraControls
       cameraState={{ boundaryVisible: false, regionsVisible }}
@@ -42,5 +46,20 @@ describe('Regions switch in the map settings', () => {
     expect(box.checked).toBe(false);
     fireEvent.click(box);
     expect(onToggleRegions).toHaveBeenCalledTimes(1);
+  });
+
+  it('desktop and mobile offer the same switches', () => {
+    const names = (isMobile) => {
+      renderControls({ isMobile, regionsVisible: true });
+      const opener = isMobile ? 'Settings' : 'Toggle settings';
+      fireEvent.click(screen.getByRole('button', { name: opener }));
+      const found = screen
+        .getAllByRole('checkbox')
+        .map((box) => box.closest('label').textContent.trim());
+      cleanup();
+      return found;
+    };
+    expect(names(true)).toEqual(names(false));
+    expect(names(true)).toHaveLength(5);
   });
 });
