@@ -2,6 +2,8 @@ import '@testing-library/jest-dom/vitest';
 
 import { LOCALES, setLocale } from '@i18n/index.js';
 
+import { FakeAudioContext } from './fake-audio-context.js';
+
 // Keeps what it is given, so a test can load what it saved
 class LocalStorageMock {
   constructor() {
@@ -80,6 +82,11 @@ if (typeof window !== 'undefined' && !window.matchMedia) {
     addEventListener: () => {},
     removeEventListener: () => {},
   });
+}
+
+// jsdom has no Web Audio, and the game warns when sound fails
+if (typeof window !== 'undefined' && !window.AudioContext) {
+  window.AudioContext = FakeAudioContext;
 }
 
 // jsdom has no canvas context, which texture code draws on

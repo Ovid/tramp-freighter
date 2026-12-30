@@ -206,8 +206,9 @@ export function createStationScene({
   };
 
   onRejected(renderer, (name, why) => {
-    console.error(`The graphics driver rejected the shader ${name}: ${why}`);
-    rejection = new Error(`The shader ${name} was rejected`);
+    rejection = new Error(
+      `The graphics driver rejected the shader ${name}: ${why}`
+    );
     // One made late, after the model was showing. Before that, prepare() finds
     // it
     fail(rejection);
@@ -429,7 +430,6 @@ export function createStationScene({
       controls.update();
       render();
     } catch (error) {
-      console.error('The 3D station stopped:', error);
       fail(new Error('A frame could not be drawn', { cause: error }));
       return;
     }

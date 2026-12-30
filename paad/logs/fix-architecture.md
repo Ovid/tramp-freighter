@@ -714,3 +714,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** a stalled picture hung in the same way, not only for the model the report names.
 - **Outcome:** fixed. The model, its pictures, and the renderer each count as failed after 20 seconds, which brings the painting back and logs why. They share the language loader's check, `rejectIfStalled`.
+
+### F-4 — Three places break the logging policy
+
+- **Options:** log where the failure is handled (chosen); log where it is found and stay quiet later (passed over: a failed download is only known to `giveUp`).
+- **Claims that failed:** none.
+- **Surprises during the fix:** sound had been failing silently in 16 tests, because jsdom has no Web Audio. `tests/setup.js` now stands in for it.
+- **Outcome:** fixed. Sound failures and failed language switches now warn in every build, with the error. A 3D frame that throws or a rejected shader is logged once, by `giveUp`, with its cause and the driver's reason.

@@ -161,6 +161,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Failure scenario:** An audio error turns sound off for the session. The player isn't told, and a bug report has nothing to go on. A specialist reproduced this with an audio context that throws. A failed language switch tells the player but discards the error.
 - **Evidence:** `src/sound/index.js:44-54` (`fail`), excerpt: "devLog('Sound is off after an error', error);"; `src/components/LanguageSelect.jsx:35` (`handleChange`), excerpt: "} catch {"; `src/features/station-3d/station-scene.js:420` and `station-show.js:145`
 - **Found by:** Error Handling & Observability, earlier-report checks
+- **Status:** Fixed
+- **Status reason:** Sound failures and failed language switches now warn in every build, with the error. A 3D frame that throws or a rejected shader is logged once, by `giveUp`, with its cause and the driver's reason.
+- **Status date:** 2026-12-30 16:53 UTC
 
 ### [F-5] The life support failure card doesn't mention the 5 points it costs
 - **Category:** 13 Inconsistent boundaries

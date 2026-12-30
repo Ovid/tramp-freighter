@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeAudioContext, loadWithFakeAudio } from '../fake-audio-context.js';
 
 let sound;
+let warned;
 const ctx = () => FakeAudioContext.instances[0];
 const frequencies = (at) =>
   ctx()
@@ -14,9 +15,11 @@ beforeEach(async () => {
   vi.useFakeTimers();
   localStorage.clear();
   sound = await loadWithFakeAudio(() => import('@/sound/index.js'));
+  warned = vi.spyOn(console, 'warn').mockImplementation(() => {});
 });
 
 afterEach(() => {
+  warned.mockRestore();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -188,6 +191,7 @@ describe('sound module', () => {
     expect(vi.getTimerCount()).toBe(0);
     sound.playSound('click');
     expect(FakeAudioContext.instances).toHaveLength(1);
+    expect(warned).toHaveBeenCalledOnce();
   });
 
   it.each(['missing', 'throwing'])(
@@ -244,6 +248,10 @@ describe('sound module', () => {
     ctx().createOscillator = throws;
     ctx().close = throws;
     expect(() => vi.advanceTimersByTime(1000)).not.toThrow();
+    expect(warned.mock.calls.map(([message]) => message)).toEqual([
+      'Sound is off after an error',
+      'Sound did not close',
+    ]);
     expect(vi.getTimerCount()).toBe(0);
     sound.playSound('click');
     expect(FakeAudioContext.instances).toHaveLength(1);

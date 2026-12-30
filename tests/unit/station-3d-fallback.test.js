@@ -182,6 +182,7 @@ describe('the painting comes back', () => {
     await vi.waitFor(gone);
     expect(shown).not.toHaveBeenCalledWith(true);
     expect(logged()).toMatch(/rock.*made to fail/);
+    expect(errors).toHaveBeenCalledOnce();
   });
 
   it('when a shader is rejected after the model shows', async () => {
@@ -190,6 +191,19 @@ describe('the painting comes back', () => {
     renderer.rejectShader('hull');
     gone();
     expect(logged()).toMatch(/hull.*made to fail/);
+    expect(errors).toHaveBeenCalledOnce();
+  });
+
+  it('when a frame can not be drawn, and says why once', async () => {
+    (await launch())();
+    await untilShown();
+    renderer.render.mockImplementationOnce(() => {
+      throw new Error('bad frame');
+    });
+    renderer.loop()(0);
+    gone();
+    expect(errors).toHaveBeenCalledOnce();
+    expect(errors.mock.calls[0][1].cause.message).toBe('bad frame');
   });
 });
 
