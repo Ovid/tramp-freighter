@@ -501,6 +501,18 @@ say(
   (await load(0)) === 'loaded' && !(await r.ev(painting)),
   'the next station shows its model again'
 );
+await r.ev(
+  `{ const { scene } = viewer, was = scene.onBeforeRender; scene.onBeforeRender = () => { scene.onBeforeRender = was; throw new Error('made to fail in a frame'); }; } 1`
+);
+await r.wait(500);
+const stopped = await r.ev(painting);
+await load(7);
+const drawnAt = await r.ev('viewer.frames');
+await r.wait(500);
+say(
+  stopped && (await r.ev('viewer.frames')) > drawnAt,
+  'the station after a frame that failed keeps drawing'
+);
 await r.ev('viewer.set({ id: "5" }).catch(() => {}); 1');
 await load(32);
 await r.wait(1300);

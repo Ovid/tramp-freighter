@@ -160,6 +160,7 @@ async function show() {
       fit();
       if (!(await station.load(p.id))) return;
       shown = id;
+      renderer.setAnimationLoop(loop); // the scene stops it when a frame fails
     }
     $('note').textContent = 'Drag to turn';
     apply('frame');
