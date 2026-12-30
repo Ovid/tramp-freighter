@@ -9,8 +9,8 @@ or **target** (a choice, not yet tested). The sizes, spin rates, and proportions
 station pages are all targets. The mockup has never run on a real phone or an ordinary
 laptop, so no speed on those devices is measured.
 
-Four stations are built: 0, 5, 7, and 32. Start from their scripts and the shared kit, not
-from the mockup, which was a local file and isn't in the repo.
+All 47 stations are built. Start from their scripts and the shared kit, not from the
+mockup, which was a local file and isn't in the repo.
 [`scripts/stations/NOTES.md`](../../scripts/stations/NOTES.md) says how to add a station,
 and where these guides turned out to be wrong.
 
@@ -258,8 +258,8 @@ station chooses its orbit, and an eye adapts.
 - **Phone, 16:10:** the crop takes 19 percent off the top and bottom of the square
   (**measured**), so reframe tall subjects instead of cropping them. The thing to
   remember sits between 20 and 60 percent of the way down the square.
-- **Drag to turn, no zoom.** The camera goes all the way round, except at 45, 78, and 82,
-  where rock is in the way and each page sets the limits. It never passes below ground
+- **Drag to turn, no zoom.** The camera goes all the way round, except at 35, 45, 78,
+  and 82, where rock or the rail is in the way and each page sets the limits. It never passes below ground
   level on a moon, or right over a pole.
 - **Spin at the true rate.** Every page gives it. Two turns a minute is one turn in 30
   seconds, which is a calm speed. Still parts stay perfectly still, because the contrast

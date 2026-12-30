@@ -173,10 +173,11 @@ export async function open({
         f,
         Buffer.from(
           (
-            await send(
-              'Page.captureScreenshot',
-              clip ? { clip: { ...clip, scale: 1 } } : {}
-            )
+            await send('Page.captureScreenshot', {
+              // Node drops a message over 4 MB, and a busy picture of the whole window passes that as a PNG
+              ...(f.endsWith('.webp') ? { format: 'webp', quality: 95 } : {}),
+              ...(clip ? { clip: { ...clip, scale: 1 } } : {}),
+            })
           ).data,
           'base64'
         )

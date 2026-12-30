@@ -88,7 +88,7 @@ st.put("ground")
 pad = st.part("pad", "dust", texel=1.6)
 pad.lathe(
     [
-        (6.6, -0.04, ROCK),
+        (6.6, -0.15, ROCK),
         (6.2, 0.03, hexc("#8f8570")),
         (4.4, 0.04, hexc("#857b68")),
         (0, 0.04, hexc("#7d7362")),
@@ -124,10 +124,11 @@ for x, y, a, s in (
     (-2.6, 5.6, 180, 1.25),
     (3.6, 5.5, 176, 1.2),
 ):
-    st.put("berm", T(x, y, -0.05) @ RZ(a) @ S(s))
+    st.put("berm", T(x, y, -0.09) @ RZ(a) @ S(s))
 stone = st.part("rock", "rock", texel=0.4)
 r_ = random.Random(3)
 boulder(stone, r_)
+drawn = as_drawn(st)
 for i in range(46):
     a, d = r_.uniform(0, math.tau), 9 + 26 * r_.random() ** 1.3
     s = r_.uniform(0.12, 0.6) * (1 if r_.random() < 0.8 else 1.8)
@@ -135,7 +136,7 @@ for i in range(46):
     if abs(x) > 9 or abs(y + 6) > 12:
         st.put(
             "rock",
-            T(x, y, height(x, y))
+            facing(*drawn(x, y))
             @ RZ(r_.uniform(0, 360))
             @ RX(r_.uniform(-14, 14))
             @ S(s, s * r_.uniform(0.6, 1.2), s * r_.uniform(0.6, 1.1)),
@@ -146,7 +147,7 @@ for i in range(46):
 h = st.part("hangar", "dark", texel=2.0)
 W, F, H = 5.2, -3.6, 2.5
 prof = lambda x: [
-    (x, 4.2, 0),
+    (x, 4.2, -0.1),  # the ground lies a little below zero
     (x, 4.2, H),
     (x, F + 0.5, H + 0.15),
     (x, F - 0.55, H - 0.35),
@@ -154,7 +155,7 @@ prof = lambda x: [
     (x, F + 0.1, H - 0.75),
     (x, F + 0.1, H - 0.5),
     (x, 3.9, H - 0.3),
-    (x, 3.9, 0),
+    (x, 3.9, -0.1),
 ]
 h.loft(
     [prof(-W), prof(W)],
@@ -167,11 +168,11 @@ for x in (-W, -1.75, 1.75, W):
         STEEL if abs(x) < W else DARK,
     )
 for s in (-1, 1):
-    h.box((s * (W + 0.02), 0.3, H / 2), (0.30, 7.6, H), DARK)
+    h.box((s * (W + 0.02), 0.3, H / 2 - 0.05), (0.30, 7.6, H + 0.1), DARK)
 st.put("hangar")
 for x in (-3.4, 0, 3.4):
-    st.lamp(T(x, F + 0.35, H - 0.82) @ S(1.5, 0.16, 0.06), tint=(1.9, 1.2, 0.5))
-    st.lamp(T(x, 3.7, 1.35) @ S(0.9, 0.05, 0.5), tint=(0.95, 0.55, 0.2))
+    st.lamp(T(x, F - 0.05, H - 0.775) @ S(1.5, 0.16, 0.09), tint=(1.9, 1.2, 0.5))
+    st.lamp(T(x, 3.88, 1.35) @ S(0.9, 0.05, 0.5), tint=(0.95, 0.55, 0.2))
 
 # Modules: two lengths, stacked with less and less care, leaning out over the mouth
 A = st.part("long", "dark", texel=1.7)
@@ -180,6 +181,7 @@ A.box((0, 1.17, 0.95), (1.1, 0.08, 0.8), RUST)  # between the two window strips
 A.box((-1.2, -0.1, 1.76), (1.2, 1.1, 0.16), STEEL)
 A.box((1.1, -0.3, 1.78), (0.5, 0.7, 0.2), NEAR_BLACK, bottom=False)
 brass = st.part("brass strip", "dark", texel=1.7)
+brass.plain = "scaled"  # or the first one's shadows would show on every copy
 brass.cyl(0.09, 0.09, -1.9, 1.9, 6, BRASS, T(0, -1.2, 1.35) @ RY(90))
 LOST = (2, 8, 11, 13)  # the long modules, in order, whose brass strip is missing
 C = st.part("short", "dark", texel=1.7)
@@ -231,8 +233,8 @@ for kind, x, y, z, a, t, lit, k in (
     ("long", -1.4, -2.7, z0 + 7.06, -9, D1, "fb", 0.9),
     ("long", -2.6, -3.0, z0 + 8.66, 7, B1, "fbe", 0.9),
     ("short", -3.6, -3.1, z0 + 10.22, -6, O, "fbe", 1),
-    ("short", -10.6, 1.2, 0.02, 30, O, "fb", 1),
-    ("long", 10.2, 1.8, 0.02, -18, D1, "fbe", 1),
+    ("short", -10.6, 1.2, -0.08, 30, O, "fb", 1),
+    ("long", 10.2, 1.8, -0.08, -18, D1, "fbe", 1),
 ):
     module(kind, x, y, z, a, t, lit, k=k)
 
@@ -245,12 +247,15 @@ def truss(p, q, n):
     [st.put("bay", m @ S(1, 1, 1 / n) @ T(0, 0, i)) for i in range(n)]
 
 
-truss((-6.0, -4.0, 0), (-4.6, -3.2, 6.1), 7)
-truss((5.7, -3.4, 0), (4.4, -2.4, 4.3), 5)
-truss((-6.6, 1.0, 0), (-5.6, 0.4, 4.3), 5)
-truss((6.3, 0.4, 0), (5.9, -0.6, 2.6), 3)
-for (x, y, z), w, hh, c, a in SIGNS:
-    truss((x * 0.72, y + 1.9, z + hh / 2 + 0.3), (x, y + 0.1, z + hh / 2 + 0.3), 2)
+truss((-6.0, -4.0, -0.1), (-4.6, -3.2, 6.1), 7)
+truss((5.7, -3.4, -0.1), (4.4, -2.4, 4.3), 5)
+truss((-6.6, 1.0, -0.1), (-5.6, 0.4, 4.3), 5)
+truss((6.3, 0.4, -0.1), (5.9, -0.6, 2.6), 3)
+for i, ((x, y, z), w, hh, c, a) in enumerate(SIGNS):
+    top = z + hh / 2 + 0.3
+    # The tower is narrow behind the middle sign, so its arm slants in to reach a module and clear the dish
+    root = (-1.6, -3.6, 10.9) if i == 1 else (x * 0.72, y + 1.9, top)
+    truss(root, (x, y + 0.1, top), 2)
 sign_frame(st.part("frame", "dark", texel=0.9), 2.6, 2.1)
 panel(st.part("sign", "sign"))
 for i, ((x, y, z), w, hh, c, a) in enumerate(SIGNS):
@@ -258,16 +263,18 @@ for i, ((x, y, z), w, hh, c, a) in enumerate(SIGNS):
     st.put("frame", m @ S((w + 0.24) / 2.82, 1, (hh + 0.24) / 2.32))
     st.put("sign", m @ T(0, -0.135, 0) @ S(w, 1, hh), tint=c)
 cw = st.part("catwalk", "steel", texel=0.6)
+cw.plain = "scaled"  # or the first one's shadows would show on every copy
 catwalk(cw)
 for x, y, z, a in (
     (-3.3, -3.15, z0 + 0.04, 0),
     (3.6, -3.05, z0 + 0.04, -3),
-    (-2.6, -3.95, z0 + 1.8, 3),
-    (-0.9, -4.05, z0 + 3.58, -4),
-    (-2.9, -4.45, z0 + 5.34, 5),
+    (-2.6, -3.75, z0 + 1.8, 3),
+    (-0.9, -3.90, z0 + 3.58, -4),
+    (-2.9, -4.26, z0 + 5.34, 5),
 ):
     st.put("catwalk", T(x, y, z) @ RZ(a), small=z > 7)
 pipe = st.part("pipe", "steel", texel=0.4)
+pipe.plain = "scaled"  # or the first one's shadows would show on every copy
 pipe.cyl(0.085, 0.085, 0, 1, 7, STEEL, caps=(False, False))
 
 
@@ -278,27 +285,28 @@ def run(pts, t=(1, 1, 1), k=1.0):
 
 
 run(
-    [(-5.1, -2.9, 0.1), (-5.1, -2.95, 3.6), (-4.2, -3.55, 4.2), (-3.9, -3.6, 6.0)],
+    [(-5.1, -2.9, -0.1), (-5.1, -2.95, 3.6), (-4.2, -3.55, 4.2), (-3.9, -3.6, 6.0)],
     (1.2, 0.8, 0.5),
     1.3,
 )
-run([(5.5, -2.4, 0.1), (5.5, -2.5, 4.6), (3.7, -2.9, 4.9), (3.6, -3.0, 6.1)])
-run([(3.0, -3.45, 4.4), (3.0, -3.5, 6.0), (2.3, -3.5, 6.3)], (1.2, 0.8, 0.5))
-run([(2.0, 3.1, 0), (2.0, 3.2, 6.0), (1.2, 3.3, 6.4)], k=1.5)
-run([(-1.8, 2.9, 0), (-1.8, 2.9, 4.2)], k=1.5)
+run([(5.5, -2.4, -0.1), (5.5, -2.5, 4.6), (3.7, -2.9, 4.9), (3.6, -3.0, 6.1)])
+run([(3.0, -2.6, 4.1), (3.0, -2.6, 6.0), (2.3, -2.3, 6.5)], (1.2, 0.8, 0.5))  # from roof to wall
+run([(2.0, 3.1, -0.1), (2.0, 3.2, 6.0), (1.2, 3.3, 6.4)], k=1.5)
+run([(-1.8, 2.9, -0.1), (-1.8, 2.9, 4.2)], k=1.5)
 tank = st.part("tank", texel=0.8)
+tank.plain = "scaled"  # or the first one's shadows would show on every copy
 capsule(tank, 0.55, 2.3, 8)
 for x, y, z, a, t in (
-    (-6.7, -2.2, 0.6, 80, (1, 1, 1)),
-    (-6.7, -2.2, 1.75, 80, (1.1, 0.8, 0.6)),
-    (7.7, -1.8, 0.6, 96, (0.8, 0.85, 0.6)),
+    (-6.7, -2.2, 0.48, 80, (1, 1, 1)),
+    (-6.7, -2.2, 1.58, 80, (1.1, 0.8, 0.6)),
+    (7.7, -1.8, 0.48, 96, (0.8, 0.85, 0.6)),
     (1.4, 0.9, z0 + 4.2, 90, (1.2, 1.15, 1)),
 ):
     st.put("tank", T(x, y, z) @ RZ(a), tint=t)
 dome(st.part("dome", texel=1.3), 2.1, 13)
-st.put("dome", T(-11.0, -3.6, 0))
-st.put("dome", T(9.8, -2.6, 0) @ S(0.72), tint=(1.1, 0.95, 0.8))
-st.strip(T(-11.0, -3.6, 0.62) @ RZ(-100) @ T(2.02, 0, 0) @ RY(-14), 0.9, 0.26)
+st.put("dome", T(-11.0, -3.6, -0.08))
+st.put("dome", T(9.8, -2.6, -0.08) @ S(0.72), tint=(1.1, 0.95, 0.8))
+st.strip(T(-11.0, -3.6, 0.54) @ RZ(-100) @ T(2.02, 0, 0) @ RY(-14), 0.9, 0.26)
 lander(st.part("lander", texel=1.6))
 for x, y, a, s, t, sm in (
     (-2.4, -9.2, 24, 0.95, (1, 1, 1), False),
@@ -306,12 +314,13 @@ for x, y, a, s, t, sm in (
     (5.4, -8.6, 70, 0.85, (1.1, 0.82, 0.62), True),
     (0.6, -0.4, 95, 0.62, (0.9, 0.75, 0.5), False),
 ):
-    st.put("lander", T(x, y, 0.05) @ RZ(a) @ S(s), tint=t, small=sm)
+    st.put("lander", T(x, y, -0.06 if y > -5 else 0.04) @ RZ(a) @ S(s), tint=t, small=sm)
 st.group("dish", 0, tuple(Vector((0.6, -1.6, z0 + 9.3)) + slide(z0 + 6.8)))
 dish(st.part("dish", texel=1.2), 1.45)
 st.put("dish", RZ(28) @ RX(56) @ T(0, 0, 0.35), "dish")
-st.put("pipe", Matrix.Translation(slide(z0 + 6.8)) @ T(0.6, -1.6, z0 + 6.8) @ S(1.6, 1.6, 2.3))
+st.put("pipe", Matrix.Translation(slide(z0 + 6.8)) @ T(0.6, -1.6, z0 + 6.8) @ S(1.6, 1.6, 2.5))
 beacon_mast(st.part("aerial", "steel", texel=0.3), 1.6)
+st.parts["aerial"].plain = "scaled"  # or the first one's shadows would show on every copy
 for x, y, z, s in (
     (-3.0, -2.8, z0 + 11.5, 1.5),
     (-3.7, -3.3, z0 + 11.5, 0.9),
@@ -322,7 +331,7 @@ for x, y, z, s in (
 st.lamp(T(-3.0, -2.8, z0 + 13.92) @ S(0.12), tint=(1.9, 0.16, 0.1))
 post = [(-4.4, -13.6), (5.4, -14.6), (-6.0, -8.0), (7.6, -11.5)]
 for x, y in post:
-    st.put("pipe", T(x, y, 0) @ S(0.6, 0.6, 0.5))
+    st.put("pipe", T(x, y, -0.1) @ S(0.6, 0.6, 0.6))
     st.lamp(T(x, y, 0.54) @ S(0.12), tint=(1.8, 1.0, 0.35))
 box = st.part("crate", texel=0.6)
 box.box((0, 0, 0.5), (1, 1, 1), STONE, bottom=False)
@@ -336,7 +345,7 @@ for x, y, s, t in (
 ):
     st.put(
         "crate",
-        T(x, y, 0.7 if (x, s) == (4.95, 0.4) else 0) @ RZ(17 * x) @ S(s * 1.4, s, s),
+        T(x, y, 0.63 if (x, s) == (4.95, 0.4) else -0.06) @ RZ(17 * x) @ S(s * 1.4, s, s),
         tint=t,
         small=True,
     )

@@ -10,12 +10,10 @@ const $ = (id) => document.getElementById(id),
   DEG = Math.PI / 180,
   V3 = THREE.Vector3;
 // Who is there, and the system's name and distance, which show before the model loads, and beside the painting if it can't
-const PEOPLE = {
-  0: ['cole_sol', 'Marcus Cole', 'Loan Shark', 'Sol', '0.0'],
-  7: ['whisper_sirius', 'Whisper', 'Information Broker', 'Sirius', '8.6'],
-  32: ['tanaka_barnards', 'Tanaka', 'Engineer', 'L 372-58', '12.1'],
-  5: ['liu_wolf359', '"Lucky" Liu', 'Gambler', 'Wolf 359', '7.8'],
-};
+const LIST = await (await fetch('stations.json')).json();
+document.querySelector('select[name=id]').innerHTML = LIST.map(
+  (s) => `<option value="${s.id}">${s.id} ${s.name}</option>`
+).join('');
 $('services').innerHTML = [
   ['jobs', 'Job Board'],
   ['trade', 'Trade'],
@@ -138,18 +136,22 @@ const sunMat = new THREE.ShaderMaterial({
     color: { value: new THREE.Color() },
     radius: { value: 0.5 },
     spots: { value: 0 },
+    squash: { value: 1 }, // height over width: a star that spins fast is squashed
+    bands: { value: 0 }, // cloud belts, for a brown dwarf
+    flare: { value: 0 },
     time: { value: 0 },
   },
   vertexShader:
     'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-  fragmentShader: `uniform vec3 color; uniform float radius, spots, time; varying vec2 p; ${NOISE}
-    void main(){ float d = length(p), r = d / radius, aa = fwidth(r); vec3 c = vec3(0.);
+  fragmentShader: `uniform vec3 color; uniform float radius, spots, squash, bands, flare, time; varying vec2 p; ${NOISE}
+    void main(){ float d = length(vec2(p.x, p.y / squash)), r = d / radius, aa = fwidth(r); vec3 c = vec3(0.);
       if (r < 1. + aa) { float mu = sqrt(max(0., 1. - r * r)); vec3 n = vec3(p / radius, mu);
         float cells = fbm(n * 9. + vec3(time * .02, 0., time * .03)), dark = smoothstep(.56, .68, fbm(n * 2.6 + 3.)) * spots;
         vec3 face = mix(color * color * color, color * color, mu) * (.7 + .5 * mu) * (.85 + .3 * cells) * (1. - .5 * dark);
+        if (bands > 0.) face = color * (.35 + .65 * mu) * (.55 + .9 * bands * smoothstep(.3, .7, fbm(vec3(n.x * .8 + time * .01, n.y * 7. + .5 * fbm(n * 4.), 2.)))) * .32;
         c += face * 3.4 * (1. - smoothstep(1. - aa, 1. + aa, r)); }
       float q = max(r, 1.), glow = .42 * pow(q, -2.5) + .035 * pow(q, -1.25);
-      c += color * glow * smoothstep(.9, 1.1, r) * smoothstep(1., .3, d / ${(QUAD / 2).toFixed(1)}); gl_FragColor = vec4(c, 1.); }`,
+      c += color * glow * smoothstep(.9, 1.1, r) * smoothstep(1., .3, d / ${(QUAD / 2).toFixed(1)}); float e = length(p - radius * vec2(-.80, .55)) / radius; c += flare * vec3(.52, .66, 1.) * (2.2 * exp(-e * e * 9.) + .30 * exp(-e * 1.6)); gl_FragColor = vec4(c, 1.); }`,
 });
 const disc = new THREE.Mesh(new THREE.PlaneGeometry(QUAD, QUAD), sunMat);
 disc.scale.setScalar(FAR / 46);
@@ -158,7 +160,7 @@ scene.add(disc);
 const companion = new THREE.Points(
   new THREE.BufferGeometry().setAttribute(
     'position',
-    new THREE.Float32BufferAttribute([0, 0, 0], 3)
+    new THREE.Float32BufferAttribute(new Float32Array(9), 3)
   ),
   new THREE.ShaderMaterial({
     transparent: true,
@@ -166,12 +168,83 @@ const companion = new THREE.Points(
     depthWrite: false,
     uniforms: { dpr },
     vertexShader:
-      'uniform float dpr; void main(){ gl_PointSize = 9. * dpr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      'attribute vec3 tint; attribute float size; uniform float dpr; varying vec3 c; void main(){ c = tint; gl_PointSize = size * dpr; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader:
-      'void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(vec3(.96, .97, 1.) * (3. * exp(-d * d * 40.) + .3 * exp(-d * 5.)) * smoothstep(1., .6, d), 1.); }',
+      'varying vec3 c; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(c * (3. * exp(-d * d * 40.) + .3 * exp(-d * 5.)) * smoothstep(1., .6, d), 1.); }',
   })
 );
 companion.frustumCulled = false;
+for (const [n, k] of [
+  ['tint', 3],
+  ['size', 1],
+])
+  companion.geometry.setAttribute(
+    n,
+    new THREE.Float32BufferAttribute(new Float32Array(3 * k), k)
+  );
+// A thin belt of dust across the whole sky, for the few systems whose pages ask for one
+const belt = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 32, 24),
+  new THREE.ShaderMaterial({
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.BackSide,
+    uniforms: {
+      pole: { value: new V3() },
+      color: { value: new THREE.Color() },
+      width: { value: 0.05 },
+    },
+    vertexShader:
+      'varying vec3 v; void main(){ v = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform vec3 pole, color; uniform float width; varying vec3 v; ${NOISE}
+      void main(){ vec3 n = normalize(v); float h = (dot(n, pole) + (fbm(n * 3.) - .5) * width * .7) / width; gl_FragColor = vec4(color * exp(-h * h) * (.35 + 1.1 * fbm(n * 9.)), 1.); }`,
+  })
+);
+belt.scale.setScalar(FAR);
+belt.frustumCulled = false;
+belt.renderOrder = -1;
+scene.add(belt);
+// The one sky with real air: haze round the horizon, a painted ring of cloud, and two nearer layers that slide past at their own speeds
+const air = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 32, 24),
+  new THREE.ShaderMaterial({
+    depthWrite: false,
+    depthTest: false,
+    side: THREE.BackSide,
+    uniforms: {
+      top: { value: new THREE.Color() },
+      haze: { value: new THREE.Color() },
+      deep: { value: new THREE.Color() },
+      lit: { value: new THREE.Color() },
+      shade: { value: new THREE.Color() },
+      sunDir: { value: sunDir },
+      sunLight: { value: new THREE.Color() },
+      time: { value: 0 },
+    },
+    vertexShader:
+      'varying vec3 v; void main(){ v = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform vec3 top, haze, deep, lit, shade, sunDir, sunLight; uniform float time; varying vec3 v; ${NOISE}
+      vec3 cloud(vec3 c, vec3 n, float turn, float at, float tall, float scale, float far){
+        vec3 q = vec3(n.x * cos(turn) - n.z * sin(turn), n.y * 2.2, n.x * sin(turn) + n.z * cos(turn));
+        float puff = fbm(q * scale * 2.6 + 5.), edge = at + tall * (fbm(vec3(q.x, at * 9., q.z) * scale) - .5) + tall * .35 * (puff - .5);
+        float in_ = smoothstep(edge + .012, edge - .012, n.y), under = clamp((edge - n.y) / tall, 0., 1.);
+        float day = .55 + .45 * dot(normalize(n + vec3(0., .3, 0.)), sunDir);
+        vec3 body = mix(lit * (.55 + .75 * day), shade, smoothstep(.0, .75, under + .9 * (puff - .5)));
+        return mix(c, mix(body, haze, far), in_); }
+      void main(){ vec3 n = normalize(v); float s = max(dot(n, sunDir), 0.);
+        vec3 c = mix(haze, top, smoothstep(-.02, .62, n.y));
+        c = cloud(c, n, 0., .045, .20, 2.4, .62);
+        c = cloud(c, n, time * .0016, -.050, .20, 3.1, .34);
+        c = cloud(c, n, time * .0042, -.170, .24, 3.7, .10);
+        c = mix(c, deep, smoothstep(-.25, -.85, n.y));
+        gl_FragColor = vec4(c + sunLight * (.10 * pow(s, 5.) + .22 * pow(s, 60.)), 1.); }`,
+  })
+);
+air.scale.setScalar(FAR);
+air.frustumCulled = false;
+air.renderOrder = -2;
+scene.add(air);
 scene.add(companion);
 {
   const GALAXY = new V3(0.75, 0.48, -0.46).normalize(),
@@ -243,11 +316,11 @@ scene.add(companion);
     })
   );
   stars.frustumCulled = false;
+  stars.name = 'stars';
   scene.add(stars);
 }
 const sun = new THREE.DirectionalLight(0xffffff, 1);
 sun.castShadow = true;
-sun.shadow.radius = 1.6;
 scene.add(sun, sun.target);
 const sky = new THREE.HemisphereLight(0x9db8a4, 0x2a3326, 0.35),
   fill = new THREE.DirectionalLight(0x7fa892, 0.35);
@@ -279,11 +352,16 @@ const KINDS = {
   frost: { rough: 0.9, metal: 0, bump: 0 },
   rock: { rough: 1, metal: 0, tile: 'rock', dusty: 1, tileMix: 0.6 },
   dust: { rough: 1, metal: 0, tile: 'dust', dusty: 1 },
+  fabric: { rough: 0.95, metal: 0, tileMix: 0.35 },
+  tank: { rough: 0.9, metal: 0, tileMix: 0.45 },
+  ice: { rough: 0.8, metal: 0, tile: 'rock', dusty: 1, tileMix: 0.45 },
+  grow: { rough: 0.9, metal: 0, bump: 0, tileMix: 0.3, emit: 1 }, // frosted glass with lamps and crops behind it
   garden: { rough: 1, metal: 0, axis: 1, bump: 0 },
   land: { rough: 1, metal: 0, axis: 1, bump: 0 },
 };
 const lampColor = { value: new THREE.Color() },
-  axisLight = { value: new THREE.Color(0, 0, 0) };
+  axisLight = { value: new THREE.Color(0, 0, 0) },
+  breath = { value: 1 }; // a slow swell and fade in whatever glows, for a furnace or a beacon
 const PARS = THREE.ShaderChunk.lights_physical_pars_fragment;
 async function surface(kind, st, map) {
   const k = {
@@ -307,6 +385,7 @@ async function surface(kind, st, map) {
       tileSize: { value: (k.scale ?? 1) * (st.tile ?? 4) },
       relief: { value: (k.relief ?? 0.035) * k.bump },
       axisLight,
+      breath,
     });
     sh.vertexShader =
       'attribute float seed; varying vec3 vP, vG, vAx; varying vec3 vN3;\n' +
@@ -318,7 +397,7 @@ async function surface(kind, st, map) {
       );
     // The tile is laid on from the side each surface faces, in the part's own axes, and shifted from copy to copy so that copies don't match
     sh.fragmentShader =
-      'uniform sampler2D tile; uniform float tileSize, relief; uniform vec3 axisLight; varying vec3 vP, vG, vAx, vN3; float gHeight;\n' +
+      'uniform sampler2D tile; uniform float tileSize, relief; uniform float breath; uniform vec3 axisLight; varying vec3 vP, vG, vAx, vN3; float gHeight;\n' +
       sh.fragmentShader
         .replace(
           '#include <map_fragment>',
@@ -357,7 +436,8 @@ async function surface(kind, st, map) {
         .replace(
           '#include <emissivemap_fragment>',
           `#include <emissivemap_fragment>
-        ${k.axis ? `{ vec3 n = normalize(vN3g), a = -normalize(vec3(vG.x, 0., vG.z)); totalEmissiveRadiance += diffuseColor.rgb * axisLight * (.30 + .70 * max(0., dot(n, a) * .5 + .5)); }` : ''}`
+        ${k.axis ? `{ vec3 n = normalize(vN3g), a = -normalize(vec3(vG.x, 0., vG.z)); totalEmissiveRadiance += diffuseColor.rgb * axisLight * (.30 + .70 * max(0., dot(n, a) * .5 + .5)); }` : ''}
+        ${k.emit ? `totalEmissiveRadiance += diffuseColor.rgb * breath * ${k.emit.toFixed(3)};` : ''}`
         );
     if (k.axis) {
       // land inside a drum: lit from the axle, whichever way it has turned
@@ -495,14 +575,17 @@ async function load(id) {
         slide: new V3().fromArray(d.slide),
         period: d.period,
         start: d.start ?? 0,
+        steps: d.steps,
+        back: d.back,
       };
+    if (d.drift) g.userData.drift = d.drift;
     r.add(g);
   });
   const mats = {},
     small = [],
     points = [],
     beacons = [];
-  let reach = 0; // the furthest copy of anything, framed or not, so that the near plane never cuts it
+  let reach = 0; // the furthest corner of anything, framed or not, so that the near plane never cuts it
   const slice = (Type, o, n) =>
     new Type(buf.slice(base + o, base + o + n * Type.BYTES_PER_ELEMENT));
   for (const p of s.parts) {
@@ -510,8 +593,9 @@ async function load(id) {
       idx = slice(Uint16Array, p.idx, p.ni),
       at = slice(Float32Array, p.at, p.n * 10),
       tint = slice(Uint8Array, p.tint, p.n * 4),
+      corners = Float32Array.from(raw, (v) => (v / 32767) * p.k),
       [P, N] = creased(
-        Float32Array.from(raw, (v) => (v / 32767) * p.k),
+        corners,
         idx,
         Math.cos((['rock', 'dust'].includes(p.mat) ? 75 : 33) * DEG)
       );
@@ -554,12 +638,9 @@ async function load(id) {
       const m = new THREE.InstancedMesh(geo, mat, rows.length),
         M = new THREE.Matrix4(),
         c = new THREE.Color(),
+        corner = new V3(),
         seeds = new Float32Array(rows.length),
-        pulse =
-          p.mat === 'lamp' &&
-          rows.every(
-            (i) => tint[i * 4] > 2 * tint[i * 4 + 1] && tint[i * 4 + 1] < 60
-          );
+        pulse = p.name === 'beacon';
       rows.forEach((i, j) => {
         M.compose(
           new V3().fromArray(at, i * 10),
@@ -576,13 +657,15 @@ async function load(id) {
           )
         );
         seeds[j] = ((i * 7919 + 13) % 1009) / 1009;
-        reach = Math.max(
-          reach,
-          new V3()
-            .setFromMatrixPosition(M)
-            .add(gs[k & 127].position)
-            .length()
-        );
+        for (let v = 0; v < corners.length; v += 3)
+          reach = Math.max(
+            reach,
+            corner
+              .fromArray(corners, v)
+              .applyMatrix4(M)
+              .add(gs[k & 127].position)
+              .length()
+          );
         if (!s.nofit?.includes(p.name))
           for (let v = 0; v < P.length; v += 9)
             points.push(
@@ -611,13 +694,15 @@ async function load(id) {
       gs[k & 127].add(m);
     }
   }
-  const lights = (s.pools ?? []).map(({ at, color, power, reach }) => {
-    const l = new THREE.PointLight(color, power, reach, 1.6);
-    l.position.fromArray(at);
-    l.userData.power = power;
-    r.add(l);
-    return l;
-  });
+  const lights = (s.pools ?? []).map(
+    ({ at, color, power, reach, keep, swell }) => {
+      const l = new THREE.PointLight(color, power, reach, 1.6);
+      l.position.fromArray(at);
+      l.userData = { power, keep, swell };
+      r.add(l);
+      return l;
+    }
+  );
   s.reach = reach;
   return { s, r, gs, small, points, beacons, lights };
 }
@@ -688,7 +773,11 @@ function frame() {
     cy: v.cyShift ?? (box[2] + box[3]) / 2,
     R,
   };
-  camera.near = Math.max(0.5, st.ground ? 3 : hi - Math.max(R, st.reach) - 1.5);
+  camera.near = Math.max(
+    0.5,
+    st.near ??
+      (st.ground ? 3 : hi - Math.max(R, st.reach + target.length()) - 1.5)
+  );
   camera.far = st.ground ? 700 : hi + FAR;
   orbit.target.copy(target);
   camera.up.set(0, 1, 0);
@@ -702,8 +791,11 @@ function frame() {
     opt.frame === 'phone'
       ? [level, level]
       : st.ground
-        ? [60 * DEG, 85 * DEG]
+        ? (st.polar ?? [60, 85]).map((d) => d * DEG)
         : [25 * DEG, 155 * DEG];
+  // A crater wall or a cave lets the camera swing only so far each way
+  const swing = (st.swing ?? Infinity) * DEG;
+  [orbit.minAzimuthAngle, orbit.maxAzimuthAngle] = [-swing, swing];
   orbit.update();
   const [az, e2] = st.sun;
   sunDir.set(
@@ -767,13 +859,30 @@ function fit() {
 }
 let shadowsDirty = true,
   lastShadow = 0;
+const slideFrom = new V3();
 function pose() {
   for (const g of groups) {
     g.rotation.y = (g.phase ?? 0) * DEG + (g.rpm * time * Math.PI) / 30;
+    // Loose things in weightless places: a few degrees one way, and slowly back
+    if (g.userData.drift)
+      g.rotation.y = g.userData.drift * DEG * Math.sin(time / 17);
     if (g.userData.slide) {
-      const { at, slide, period, start } = g.userData,
-        way = THREE.MathUtils.euclideanModulo(time / period + start, 1);
-      g.position.fromArray(at).addScaledVector(slide, way);
+      const { at, slide, period, start, steps, back } = g.userData;
+      let way = THREE.MathUtils.euclideanModulo(time / period + start, 1);
+      if (steps) {
+        // a queue: move up one place, then wait
+        const w = way * steps;
+        way =
+          (Math.floor(w) + THREE.MathUtils.smoothstep(w % 1, 0, 0.15)) / steps;
+      }
+      if (back) way = 1 - Math.abs(2 * way - 1); // a lift: out, and home again
+      // on a turning arm, the way out turns with the arm
+      g.position
+        .copy(slide)
+        .multiplyScalar(way)
+        .applyQuaternion(g.quaternion)
+        .add(slideFrom.fromArray(at));
+      if (back) continue;
       // it grows from nothing and shrinks away again, so that starting over never shows
       g.scale.setScalar(Math.max(0.001, Math.min(1, 12 * way, 12 * (1 - way))));
     }
@@ -782,8 +891,28 @@ function pose() {
     m.color.setScalar(
       opt.calm ? 1 : 0.55 + 0.45 * Math.cos((time * Math.PI) / 1.6 + late)
     );
+  const [period, depth] = st?.breathe ?? [1, 0];
+  breath.value = opt.calm
+    ? 1
+    : 1 - depth * (0.5 - 0.5 * Math.cos((time * 2 * Math.PI) / period));
+  for (const l of pools) {
+    const { power, keep, swell } = l.userData;
+    l.intensity = opt.small || keep ? power * (swell ? breath.value : 1) : 0;
+  }
   signTime.value = opt.calm ? 0 : time / 5;
   sunMat.uniforms.time.value = opt.calm ? 0 : time;
+  air.material.uniforms.time.value = opt.calm ? 0 : time;
+  if (st?.star.flare === 'steady')
+    sunMat.uniforms.flare.value = 0.5; // a spot that is always there, and lights nothing
+  else if (st?.star.flare) {
+    // once a minute: brighter over three seconds, and gone eight seconds later
+    const at = ((time % 60) + 60) % 60,
+      s = THREE.MathUtils.smoothstep,
+      f = opt.calm ? 0 : s(at, 20, 23) * (1 - s(at, 23, 31));
+    sunMat.uniforms.flare.value = f;
+    sun.color.set(st.star.light).lerp(new THREE.Color('#bfd4ff'), 0.4 * f);
+    sun.intensity = 1.85 * st.star.power * (1 + 0.5 * f);
+  } else sunMat.uniforms.flare.value = 0;
   if (st?.sway && root)
     for (const g of groups)
       if (g.name === 'dish')
@@ -811,13 +940,9 @@ function render() {
   renderer.shadowMap.autoUpdate = false;
   disc.position.copy(camera.position).addScaledVector(sunDir, FAR);
   disc.quaternion.copy(camera.quaternion);
-  if (st.companion) {
-    const [a, e] = st.companion.map((x) => x * DEG);
-    companion.position
-      .set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e))
-      .multiplyScalar(FAR)
-      .add(camera.position);
-  }
+  companion.position.copy(camera.position);
+  belt.position.copy(camera.position);
+  air.position.copy(camera.position);
   renderer.info.reset();
   composer.render();
 }
@@ -828,7 +953,6 @@ function apply(changed) {
   if (changed === 'msaa' || !composer) buildComposer();
   bloom.enabled = opt.glow;
   for (const m of smallMeshes) m.visible = opt.small;
-  for (const l of pools) l.intensity = opt.small ? l.userData.power : 0;
   if (changed === 'frame') {
     sun.shadow.mapSize.setScalar(opt.frame === 'phone' ? 2048 : 4096);
     sun.shadow.map?.dispose();
@@ -845,18 +969,19 @@ const painted = () => opt.painting || failed;
 /** Shows station opt.id. Rejects if it could not load, and then shows its painting, unless another station has been picked since. */
 async function show() {
   const id = opt.id,
-    p = PEOPLE[id];
+    p = LIST.find((s) => String(s.id) === id);
   failed = false;
   $('note').textContent = 'Loading the model…';
   $('painting').src = `/portraits/scene/station_${id}.webp`;
   try {
     if (!p) throw new Error(`there is no station ${id}`);
-    $('npcArt').src = `/portraits/npc/${p[0]}.webp`;
-    $('npcName').textContent = p[1];
-    $('npcRole').textContent = p[2];
-    $('title').textContent = `${p[3]} Station`;
-    $('hudSystem').textContent = p[3];
-    $('dist').textContent = `${p[4]} LY`;
+    $('npcArt').hidden = !p.who;
+    if (p.who) $('npcArt').src = `/portraits/npc/${p.who[0]}.webp`;
+    $('npcName').textContent = p.who?.[1] ?? 'Nobody you know';
+    $('npcRole').textContent = p.who?.[2] ?? '';
+    $('title').textContent = `${p.name} Station`;
+    $('hudSystem').textContent = p.name;
+    $('dist').textContent = `${p.ly} LY`;
     const l = await (cache[id] ??= load(id));
     if (opt.id !== id) return;
     if (root) scene.remove(root);
@@ -873,7 +998,51 @@ async function show() {
     sunMat.uniforms.color.value.set(st.star.disc);
     sunMat.uniforms.radius.value = 0.5 * (st.star.size ?? 1);
     sunMat.uniforms.spots.value = st.star.spots ?? 0;
+    sunMat.uniforms.squash.value = st.star.flat ?? 1;
+    sunMat.uniforms.bands.value = st.star.bands ?? 0;
     companion.visible = !!st.companion;
+    if (st.companion) {
+      // one [turn, height, color, size], or a list of them
+      const { position, tint, size } = companion.geometry.attributes;
+      const all = Array.isArray(st.companion[0])
+        ? st.companion
+        : [st.companion];
+      for (let i = 0; i < 3; i++) {
+        const [a = 0, e = 0, color = '#f6f8ff', big = 9] = all[i] ?? [
+          0,
+          0,
+          '#000',
+          0,
+        ];
+        position.setXYZ(
+          i,
+          Math.sin(a * DEG) * Math.cos(e * DEG) * FAR,
+          Math.sin(e * DEG) * FAR,
+          Math.cos(a * DEG) * Math.cos(e * DEG) * FAR
+        );
+        tint.setXYZ(i, ...new THREE.Color(color).toArray());
+        size.setX(i, big);
+      }
+      for (const a of [position, tint, size]) a.needsUpdate = true;
+    }
+    belt.visible = !!st.belt;
+    air.visible = !!st.air;
+    sun.shadow.radius = st.air ? 4 : 1.6; // real air softens shadows
+    scene.getObjectByName('stars').visible = !st.air;
+    sky.color.set(st.air?.lit ?? 0x9db8a4);
+    sky.groundColor.set(st.air?.shade ?? 0x2a3326);
+    if (st.air) {
+      for (const [k, hex] of Object.entries(st.air))
+        air.material.uniforms[k].value.set(hex);
+      air.material.uniforms.sunLight.value.set(st.star.light);
+    }
+    if (st.belt) {
+      belt.material.uniforms.pole.value.fromArray(st.belt.pole).normalize();
+      belt.material.uniforms.color.value
+        .set(st.belt.color)
+        .multiplyScalar(st.belt.power);
+      belt.material.uniforms.width.value = st.belt.width;
+    }
     sky.intensity = fill.intensity = 0.35 * (st.fillLight ?? 1);
     lampColor.value.set(st.lamp);
     axisLight.value
@@ -950,10 +1119,12 @@ const viewer = (window.viewer = {
     viewer.sky ??= scene.background;
     scene.background = bg ?? viewer.sky;
     disc.visible = !on;
+    belt.visible = !on && !!st.belt;
+    air.visible = !on && !!st.air;
     scene.children
       .filter((c) => c.isPoints)
       .forEach((c) => {
-        c.visible = !on && (c !== companion || !!st.companion);
+        c.visible = !on && (c === companion ? !!st.companion : !st.air);
       });
     bloom.enabled = opt.glow && !on;
     root.traverse((m) => {

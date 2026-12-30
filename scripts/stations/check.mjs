@@ -1,14 +1,19 @@
 /** @fileoverview Checks what a picture can't prove: what turns, what flickers, where it is bright, and that every switch works. */
 import { execFileSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
 import { get } from 'node:http';
 import { open, serve } from './cdp.mjs';
+import { BUILT, SPIN as GUIDE, picked } from './ids.mjs';
+const IDS = picked(),
+  only = IDS !== BUILT; // some ids: skip what the viewer does alike for all of them
 const p = await open({
     width: 1500,
     height: 1010,
     scale: 1,
-    query: '?id=0&t=0&bare=1',
+    query: `?id=${IDS[0]}&t=0&bare=1`,
   }),
-  tmp = `${import.meta.dirname}/build/`;
+  // named for this process, because two checks may run at once
+  bare = `${import.meta.dirname}/build/bare-${process.pid}.png`;
 let fail = 0;
 const say = (ok, t) => {
   if (!ok) fail++;
@@ -16,20 +21,29 @@ const say = (ok, t) => {
 };
 const set = (o) =>
   p.ev(
-    `viewer.set(${JSON.stringify({ frame: 'desktop', t: 0, ...o })}).then(() => 1)`
+    `viewer.set(${JSON.stringify({ frame: 'desktop', t: 0, calm: false, shadow: 'live', ...o })}).then(() => 1)`
   );
-// Turns a minute, by station and then by group. A group that isn't listed must stand still
-const SPIN = {
-  0: { wheel: 1 },
-  7: { left: 0.473, right: -0.473 },
-  32: { drum: 2 },
+const size = async (width, height) => {
+  await p.send('Emulation.setDeviceMetricsOverride', {
+    width,
+    height,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await p.wait(200); // the viewer fits itself to the window when it hears of the change
 };
+// Groups that turn at another rate than the style guide's table gives. Every other one turns at the table's rate or stands still, and STILL ones must
+const SPIN = { 1: { near: -1.7, far: -1.7 }, 7: { right: -0.473 } },
+  STILL = /^(still|ship|dish|drift)/;
 /** The sideways turns, out of every fifth degree, at which the sun is in the picture and nothing solid hides it. */
 const sunTurns = (id, frame) =>
   p.ev(`(async () => {
   const T = await import('three'), ray = new T.Raycaster(), seen = [];
   for (let turn = 0; turn < 360; turn += 5) {
     await viewer.set({ id: '${id}', frame: '${frame}', turn, t: 0 });
+    // Where rock is in the way, the camera stops short of the turn that was asked for
+    const got = viewer.orbit.getAzimuthalAngle() * 180 / Math.PI;
+    if (Math.abs(((got - turn) % 360 + 540) % 360 - 180) > .5) continue;
     const [az, up] = viewer.st.sun.map((d) => d * Math.PI / 180), to = new T.Vector3(Math.sin(az) * Math.cos(up), Math.sin(up), Math.cos(az) * Math.cos(up));
     viewer.scene.updateMatrixWorld(); viewer.camera.updateMatrixWorld();
     const at = viewer.camera.position.clone().addScaledVector(to, 400).project(viewer.camera);
@@ -40,7 +54,7 @@ const sunTurns = (id, frame) =>
   }
   return seen;
 })()`);
-for (const id of ['0', '7', '32', '5']) {
+for (const id of IDS.map(String)) {
   console.log(`Station ${id}`);
   await set({ id });
   const angles = `(() => { const o = {}; viewer.scene.traverse((g) => { if (g.isGroup && g.name) o[g.name] = [g.rotation.y, g.children.map((c) => c.name)]; }); return o; })()`;
@@ -49,13 +63,27 @@ for (const id of ['0', '7', '32', '5']) {
   const b = await p.ev(angles);
   for (const [n, [r, kids]] of Object.entries(b)) {
     const turn = ((r - a[n][0]) / (2 * Math.PI)) * 2;
-    const want = SPIN[id]?.[n] ?? 0;
-    if (n !== 'dish')
+    const want = STILL.test(n) ? 0 : (SPIN[id]?.[n] ?? GUIDE[id]);
+    if (!/^(dish|drift)/.test(n))
       say(
         Math.abs(turn - want) < 1e-6,
         `${n} turns ${turn.toFixed(3)} times a minute: ${kids.join(', ')}`
       );
   }
+  const turning = Object.entries(b)
+    .filter(([n]) => !STILL.test(n))
+    .flatMap(([, [, kids]]) => kids);
+  say(
+    id in GUIDE && GUIDE[id] > 0 === turning.length > 0,
+    `it ${turning.length ? 'turns' : 'stands still'}, and the guide's table says ${GUIDE[id] ?? 'nothing'}`
+  );
+  const wrong = await p.ev(
+    `(() => { const o = []; viewer.scene.traverse((m) => { if (m.isInstancedMesh && m.parent.rpm && (/^(dock|port|berth|tug|barge|boat|launch|lander|freighter|radiator|turret)/.test(m.name) || ['rock', 'dust'].includes(viewer.st.parts.find((q) => q.name === m.name).mat))) o.push(m.name); }); return o; })()`
+  );
+  say(
+    !wrong.length,
+    `docks, ships, radiators, turrets, and rock stand still: ${wrong.join(', ') || 'none of them turns'}`
+  );
   if (id === '32')
     say(
       ['glass', 'rib', 'hoop'].every((n) => b.drum[1].includes(n)) &&
@@ -91,14 +119,66 @@ for (const id of ['0', '7', '32', '5']) {
   for (const frame of ['desktop', 'phone']) {
     const seen = await sunTurns(id, frame);
     say(
-      seen.length > 0,
+      seen.length > 0 || ['45', '50'].includes(id), // these look down into a hole
       `${frame}: the sun is in view and unhidden at ${seen.length} of 72 sideways turns: ${seen.join(', ') || 'none'}`
     );
   }
+  // On a moon, dragging as far as it goes must not take the camera under the ground, or so close to something that the near plane slices it.
+  // A tall window shows the most ground, and one any narrower than this gets the phone frame
+  if (await p.ev('!!viewer.st.ground'))
+    for (const [frame, width, height] of [
+      ['desktop', 1500, 1010],
+      ['desktop', 770, 1600],
+      ['phone', 1500, 1010],
+    ]) {
+      await size(width, height);
+      await set({ id, frame });
+      const [under, cut, sliced] = await p.ev(`(async () => {
+        const T = await import('three'), { orbit, camera, scene } = viewer, at = orbit.target, far = camera.position.distanceTo(at), start = orbit.getPolarAngle(), was = camera.position.clone(), ray = new T.Raycaster(), up = new T.Vector3(0, 1, 0), faces = [], under = [], cut = [], sliced = {};
+        scene.updateMatrixWorld();
+        const ground = scene.getObjectByName('ground'), M = new T.Matrix4(), v = new T.Vector3();
+        scene.traverse((m) => {
+          if (!m.isInstancedMesh || m.name === 'ground' || m.material.transparent) return;
+          const q = m.geometry.attributes.position; // three corners to a face
+          for (let i = 0; i < m.count; i++) {
+            m.getMatrixAt(i, M); M.premultiply(m.matrixWorld);
+            const at = Array.from({ length: q.count }, (_, k) => new T.Vector3().fromBufferAttribute(q, k).applyMatrix4(M));
+            for (let k = 0; k < at.length; k += 3) faces.push([new T.Triangle(at[k], at[k + 1], at[k + 2]), m.name]);
+          }
+        });
+        const side = ground.material.side; ground.material.side = T.DoubleSide;
+        const ends = [orbit.minAzimuthAngle, orbit.maxAzimuthAngle].filter(Number.isFinite).map((a) => a * 180 / Math.PI);
+        for (const turn of new Set([...ends, ...Array.from({ length: 72 }, (_, i) => i * 5 - 180)])) {
+          const a = turn * Math.PI / 180;
+          if (a < orbit.minAzimuthAngle - 1e-9 || a > orbit.maxAzimuthAngle + 1e-9) continue;
+          for (const tip of new Set([orbit.minPolarAngle, start, orbit.maxPolarAngle])) {
+            const eye = new T.Vector3().setFromSphericalCoords(far, tip, a).add(at), where = Math.round(turn) + '/' + Math.round(tip * 180 / Math.PI);
+            ray.set(eye, up); ray.far = Infinity;
+            if (ray.intersectObject(ground).length) under.push(where);
+            for (const [f, n] of faces) if (f.closestPointToPoint(eye, v).distanceToSquared(eye) < camera.near ** 2) (sliced[n] ??= new Set()).add(where);
+            // Ground between the camera and the bottom edge of its near plane isn't drawn, and leaves stars there
+            camera.position.copy(eye); camera.lookAt(at); camera.updateMatrixWorld();
+            for (let x = -1; x <= 1; x += .1) {
+              v.set(x, -1, -1).unproject(camera).sub(eye);
+              ray.far = v.length(); ray.set(eye, v.normalize());
+              if (ray.intersectObject(ground).length) { cut.push(where); break; }
+            }
+          }
+        }
+        ground.material.side = side;
+        camera.position.copy(was); orbit.update();
+        return [under, cut, Object.entries(sliced).map(([n, w]) => n + ' at ' + [...w].slice(0, 4).join(' '))];
+      })()`);
+      say(
+        !under.length && !cut.length && !sliced.length,
+        `${frame}, ${width}x${height}: at every fifth turn and at the ends, at the lowest, first, and highest tilt, the camera is above the ground (${under.slice(0, 4).join(' ') || 'yes'}), sees no hole in it (${cut.slice(0, 4).join(' ') || 'yes'}), and is clear of everything (${sliced.join(', ') || 'yes'})`
+      );
+      await size(1500, 1010);
+    }
   // One strip, four rooms long and one storey tall, drawn straight on with every lamp lit
-  const [middle, edge] = await p.ev(`(async () => {
+  const panes = await p.ev(`(async () => {
     const T = await import('three'), r = viewer.renderer;
-    let strip; viewer.scene.traverse((m) => { if (m.name === 'strip') strip ??= m; });
+    let strip; viewer.scene.traverse((m) => { if (m.name === 'strip') strip ??= m; }); if (!strip) return null;
     const mat = strip.material.clone(), [x, y] = mat.uniforms.pitch.value; mat.uniforms.dark.value = 0; mat.uniforms.power.value = 1; mat.uniforms.lamp.value = new T.Color(1, 1, 1);
     const m = new T.InstancedMesh(strip.geometry, mat, 1); m.frustumCulled = false;
     m.setMatrixAt(0, new T.Matrix4().makeScale(1, y, x * 4)); m.setColorAt(0, new T.Color(1, 1, 1));
@@ -108,14 +188,15 @@ for (const id of ['0', '7', '32', '5']) {
     const at = (i, j) => px[(j * 400 + i) * 4], rooms = [50, 150, 250, 350];
     return [Math.min(...rooms.map((i) => at(i, 50))), Math.max(...rooms.flatMap((i) => [at(i, 8), at(i, 92), at(i - 45, 50), at(i + 45, 50)]))];
   })()`);
-  say(
-    middle > 2 * edge,
-    `window panes sit in the middle of their rooms: brightness ${middle} there, and ${edge} at the edges`
-  );
+  if (panes)
+    say(
+      panes[0] > 2 * panes[1],
+      `window panes sit in the middle of their rooms: brightness ${panes[0]} there, and ${panes[1]} at the edges`
+    );
   // The same strip, 100 rooms by 80, with one window in eight meant to be dark, and then three in four
   const dark = await p.ev(`(async () => {
     const T = await import('three'), r = viewer.renderer, W = 800, H = 640;
-    let strip; viewer.scene.traverse((m) => { if (m.name === 'strip') strip ??= m; });
+    let strip; viewer.scene.traverse((m) => { if (m.name === 'strip') strip ??= m; }); if (!strip) return null;
     const mat = strip.material.clone(), [x, y] = mat.uniforms.pitch.value; mat.uniforms.power.value = 1; mat.uniforms.lamp.value = new T.Color(1, 1, 1);
     const m = new T.InstancedMesh(strip.geometry, mat, 1); m.frustumCulled = false;
     m.setMatrixAt(0, new T.Matrix4().makeScale(1, y * 80, x * 100)); m.setColorAt(0, new T.Color(1, 1, 1));
@@ -130,10 +211,11 @@ for (const id of ['0', '7', '32', '5']) {
     to.dispose(); mat.dispose();
     return out;
   })()`);
-  say(
-    Math.abs(dark[0] - 12.5) < 4 && Math.abs(dark[1] - 75) < 6,
-    `dark windows: ${dark[0].toFixed(1)} percent when an eighth is asked for, and ${dark[1].toFixed(1)} for three quarters`
-  );
+  if (dark)
+    say(
+      Math.abs(dark[0] - 12.5) < 4 && Math.abs(dark[1] - 75) < 6,
+      `dark windows: ${dark[0].toFixed(1)} percent when an eighth is asked for, and ${dark[1].toFixed(1)} for three quarters`
+    );
   // Two faces at the same height swap when the depth range moves a little. Nothing else in the picture should change
   let worst = 0;
   for (const turn of [0, 47, 95, 140, 180, 233, 290]) {
@@ -175,14 +257,14 @@ for (const id of ['0', '7', '32', '5']) {
   );
   await set({ id, t: 3 });
   await p.wait(200);
-  await p.snap(tmp + 'bare.png');
+  await p.snap(bare);
   for (const [n, box] of [
     ['left panel', '280x390+20+20'],
     ['title', '330x75+580+15'],
     ['right panel', '300x815+1180+20'],
   ]) {
     const [mean, max] = execFileSync('magick', [
-      tmp + 'bare.png',
+      bare,
       '-crop',
       box,
       '+repage',
@@ -202,6 +284,7 @@ for (const id of ['0', '7', '32', '5']) {
       `behind the ${n}: brightness ${(mean * 100).toFixed(0)}% on average, ${(max * 100).toFixed(0)}% at most`
     );
   }
+  rmSync(bare);
   const tris = {};
   for (const [n, o] of Object.entries({
     'all on': {},
@@ -268,6 +351,15 @@ for (const id of ['0', '7', '32', '5']) {
       ),
       'reduced motion moves the dish before its last shadow is drawn'
     );
+}
+if (only) {
+  await p.close();
+  say(
+    !p.errors.length,
+    `console errors: ${p.errors.slice(0, 4).join(' | ') || 'none'}`
+  );
+  console.log(fail ? `${fail} checks failed` : 'All checks passed');
+  process.exit(fail ? 1 : 0);
 }
 // A moon whose page gives no camera height. Tipping the ground would slope the horizon, and put the camera underneath it
 await set({ id: '5' });

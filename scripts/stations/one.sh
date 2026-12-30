@@ -16,7 +16,7 @@ mkdir -p build
 run() {
   local log="build/$1.log"
   shift
-  if ! "$BLENDER" -b --python-exit-code 1 -P "$@" > "$log" 2>&1; then
+  if ! nice -n 19 "$BLENDER" -b --python-exit-code 1 -P "$@" > "$log" 2>&1; then
     cat "$log"
     return 1
   fi

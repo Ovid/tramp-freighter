@@ -1,22 +1,20 @@
-/** @fileoverview One sheet: each model beside its painting and a portrait. usage: node sheet.mjs */
+/** @fileoverview One sheet: each model beside its painting and a portrait. usage: node sheet.mjs [id ...] */
 import { mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { open } from './cdp.mjs';
+import { BUILT, LIST, picked } from './ids.mjs';
 const D = import.meta.dirname,
   b = `${D}/build/`,
+  ids = picked(),
   p = await open({
     width: 1500,
     height: 1010,
     scale: 1.5,
-    query: '?id=0&t=3&bare=1',
+    query: `?id=${ids[0]}&t=3&bare=1`,
   }),
   args = [];
-for (const [id, npc] of [
-  [0, 'cole_sol'],
-  [7, 'whisper_sirius'],
-  [32, 'tanaka_barnards'],
-  [5, 'liu_wolf359'],
-]) {
+for (const id of ids) {
+  const npc = LIST.find((s) => s.id === id).who?.[0] ?? 'tanaka_barnards';
   await p.ev(
     `viewer.set({ id: '${id}', frame: 'desktop', t: 3 }).then(() => 1)`
   );
@@ -43,7 +41,7 @@ execFileSync('magick', [
   '640x640+5+5',
   '-background',
   '#0a0e0b',
-  `${D}/shots/contact-sheet.png`,
+  `${D}/shots/contact-sheet${ids !== BUILT ? `-${ids.join('-').slice(0, 60)}` : ''}.png`,
 ]);
 await p.close();
 if (p.errors.length) console.log('console errors:', p.errors);

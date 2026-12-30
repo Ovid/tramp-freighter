@@ -2009,3 +2009,96 @@ Rejected in part:
 | Spec A, finding 2 | `docs/stations/STYLE-GUIDE.md:239` | Change "well under 10" to a figure that 9 meets | Sol and Sirius lose the sun on the phone at a total of 8. |
 | Error Handling B, finding 1 | `scripts/stations/check.mjs:328-337` | Adding `t=abc&turn=abc` to the address tests the fix | The check passes with the bug present. It needs its own assertion. See S5. |
 | Concurrency A, finding 1 | `scripts/stations/build.sh:11` | The old build is deleted, and every Blender is killed | Not reproduced. From zsh, the script died before the `rm` in all 10 runs. From bash 3.2, the build carried on. The lost shell is real. See S4. |
+
+## ovid/blender-2 @ 93997f83 — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-2-2026-12-29-18-10-52-93997f83.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Concurrency A, finding 1 | `scripts/stations/check.mjs:193` | Two runs of `check.mjs` at once share `build/bare.png`, so one can judge the other's picture | The shared path is real, but nothing runs two at once, and `all.sh` runs the scripts in turn. Speculative. |
+| Spec A, finding 5 | `scripts/stations/station_19.py:21` | Procyon's star has strength 0.95, and the guide says 1.15 | `NOTES.md:193` lists "less glare" among 19's changes, which covers it in part. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic B, finding 4; Contract A, finding 1; Contract B, finding 4 | `scripts/stations/viewer/app.js:642-646` | Steady red beacons are a defect at 6, 14, 19, 23, 33, 36, 46, 49, 50, 52, 53, 57, 64, 65, 91, and 105, and red lamps should be split off automatically | The guide lets a beacon move but doesn't require it, and only page 0 asks for a pulse. Splitting them would make station 5 blink, and its page says "Nothing blinks". See S25. |
+| Spec B, finding 10 | `scripts/stations/station_64.py:25` | The brown dwarf's light is too strong and too red | `NOTES.md:215` records "Red gleam, darker". |
+| Spec B, finding 5 | `scripts/stations/station_76.py:13` | Too few dark windows | `NOTES.md:220` records "brighter cabins". |
+| Error Handling B, finding 1 | `scripts/stations/station_76.py:189` | Crater rims are painted on the drum and the cable | Not confirmed. The missing paint on the rocks is real. See S12. |
+
+## ovid/blender-2 @ 753f273a — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-2-2026-12-29-19-29-25-753f273a.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec A, finding 6 | `scripts/stations/station_1.py:158-175` | Six ships break the style guide's limit of five | The page asks for "five ships at once" and, separately, "One tug creeps toward an empty clamp". The model has exactly that, and a page's own figure wins over the general rule. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Spec B, finding 6 | `scripts/stations/station_46.py:203` | The tug and barge at 46 are too short | The page calls all three "market boats", and the rule is for tugs and barges. |
+| Spec B, finding 4 | `scripts/stations/station_63.py:123` | Dropping all 150 unlit lanterns is a fault | It drops more than the page asks, but they are dark anyway. |
+| Spec B, finding 3 | `scripts/stations/station_39.py:186` | Hut 5 is the nearest to the camera | It is the second nearest. With the view's roll, hut 4 is nearer. |
+| Spec A, finding 3; Spec B, finding 4 | stations 1, 12, 15, 16, 76, and 91 | Adding `small=True` is enough | It would leave holes, detached torn ends, or bare rocks, or there is no fixed far side. See S4. |
+| Concurrency B, finding 1 | `scripts/stations/station_75.py:54` | Rotating the rows to index 7 or 11 gives a clear section | Rooftop blocks stand at 68, 72, and 108 degrees and would print there instead. |
+| Concurrency B, root fix | `scripts/stations/kit.py:1564` | Keep the first copy's scale for every `plain` part | It would re-bake every rod and block. Make it opt-in. See S9. |
+| Logic A, finding 3 | `scripts/stations/station_14.py:222` | Start the arm at (5.3, 0, 0) with a slide of -1.7 | It reaches past the range that was checked for clearance. See S11. |
+| Concurrency A, finding 1 | `scripts/stations/build/check-65.txt` | Station 82's 7% against 43% shows the shared picture | 82 was rebuilt between the two runs. The other stations' figures do show it. See I3. |
+
+## ovid/blender-2 @ 03c9071a — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-2-2026-12-29-21-12-06-03c9071a.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec B, finding 4 | `scripts/stations/station_92.py:101-109` | The train is about 700 m long, not 620 m | That counts the dock ring. The page gives the ring its own size and speaks of docking "in line with the train". The pods alone measure 600 m, within 4%. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Concurrency A, finding 3 | `scripts/stations/station_0.py:60-81` | Station 0's bare rim sections show a skylight's print | The print is real, but those six sections are under the spokes' feet, which cover it. See S1 for station 11. |
+| Error Handling A, finding 2 | `scripts/stations/station_35.py:9-46` | The sun is at turns 205 to 260, so `swing=150` keeps it on the negative side | Those are another station's figures. Station 35's are 95 to 155 on desktop and 110 to 135 on the phone. The value 150 still works. See I7. |
+| Logic B, finding 1 | `scripts/stations/station_36.py:116-130` | Move the back's ring, hoop, and beams, or cut the sections' bottom faces | `bk.plain = True` cures it without moving anything. See I5. |
+| Logic B, finding 2 | `scripts/stations/station_42.py:119` | End the truss at `ZS[-1] + 0.4` | Its rods stick out 0.06 past its end and would still reach the dock. See S8. |
+| Spec B, finding 1 | `scripts/stations/station_46.py:22-23` | The second star's place is Important | One small missing point of light spoils nothing in view. See S26. |
+
+## ovid/blender-2 @ 72b26dbb — 2026-12-29
+
+Report: `paad/code-reviews/ovid-blender-2-2026-12-29-22-17-34-72b26dbb.md`
+
+Rejected outright:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Concurrency A, finding 2 | `scripts/stations/station_6.py:53, 110-123` | The first stack's duct lost its contact shadow, and the other two kept theirs | True, but only on faces that look at the stack. Neither the specialist's six pictures nor the verifier's shows it, and the only cure offered would change every station that uses `plain`. |
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Logic B, finding 1 | `scripts/stations/station_73.py:223-236` | The left bank's gap isn't from a recent fix | e2acdf72 took it from 0.62 to 2.10 units. The claim holds for the other three. See I1. |
+| Logic B, finding 1 | `scripts/stations/station_73.py:235` | Start the bank at `(1.45, -3.0)` | It leaves 0.03 units showing. See I1. |
+| Contract B, finding 1; Logic B, finding 1 | `scripts/stations/station_73.py:245` | Put a block under the turret | It would store 2,504 of 2,500 triangles. See S9. |
+| Logic B, Contract A, Contract B, and Spec B, coverage notes | `scripts/stations/station_45.py:23` | The camera is fine at the lowest tilt | They measured its height, or looked in the default window only. See I2. |
+| Contract A, finding 1 | `scripts/stations/kit.py:740` | Moving the pane toward the axle is enough | It leaves a slit under the pane's middle. See I3. |
+| Error Handling B, finding 3 | `scripts/stations/station_56.py:192` | Start the dock at `X[1] + 14.8` | The gap stays the same, because the cage has no frame at that end. See S13. |
+| Logic A, finding 5 | `scripts/stations/station_14.py:161` | Alternate the plates with `(i // 6) % 2` | It gives three crossings instead of two. See S19. |
+| Logic A, finding 7 | `scripts/stations/station_19.py:135` | Change the rib to 0.88 and nothing else | The block inside it comes loose. See S22. |
+| Logic B, finding 5; Error Handling B, finding 2 | `scripts/stations/station_50.py:216` | Lower the crane's lamp to 0.24 or 0.22 | Both leave a gap. See S15. |
+| Logic B, finding 5 | `scripts/stations/station_67.py:135` | 10 of the 14 tears are loose, and a shift of 0.07 closes them | All 14 are, and 0.07 leaves a gap. See S21. |
+| Logic B, finding 5 | `scripts/stations/station_63.py:122` | Place the lanterns at 0.972 | Most stay loose. See S21. |
+| Logic B, finding 4 | `scripts/stations/station_53.py:89` | Rollers at 3.24 | They would graze the turning frames. See S20. |
+| Logic B, finding 3 | `scripts/stations/station_50.py:105-118` | The hole is a triangle | It has four corners. See S8. |
+| Concurrency B, finding 3 | `scripts/stations/station_49.py:166` | Run the lamp from 0.3 to 0.7 | It meets the hazard cuffs. See S12. |
+| Error Handling B, finding 4 | `scripts/stations/station_49.py:120` | Offset the nets by `s * 0.30` | One stays 0.03 units off. See S14. |

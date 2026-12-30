@@ -39,7 +39,7 @@ The line of orange lamps running up the rail and off over the edge of the world.
 
 ## Camera
 
-- **Full window:** Low, beside the loading end, looking up along the rail at a slight angle. The rail runs from lower left to upper right across 85 percent of the width. After about half a turn, we look back past the bunker toward the sun on the horizon.
+- **Full window:** Low, beside the loading end, looking up along the rail at a slight angle. The rail runs from lower left to upper right across 85 percent of the width. After about half a turn, we look back past the bunker toward the sun on the horizon. The camera swings 150 degrees each way, because the rail is in the way beyond that.
 - **Phone, 16:10:** Turn until the rail climbs less steeply across the frame, so that its far end is under the top edge.
 
 ## Motion

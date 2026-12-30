@@ -5,6 +5,7 @@ The axle is Z here, and becomes Y in the viewer. Every part is stored once; put(
 import bpy, bmesh, json, math, os, random, shutil, struct, subprocess, sys
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "viewer", "data")
@@ -84,6 +85,7 @@ class Part:
         s.c = []
         s.uv = []
         s.n = None
+        s.plain = False  # shared by many places, so it is baked by itself and not in the corner where its first copy happens to stand. "scaled" keeps that copy's scale, for a part whose own shape is a unit tall
 
     def face(s, pts, c, m=None, uv=None):
         i = len(s.v)
@@ -550,11 +552,13 @@ def rock_skin(p, rad, back, front, inner, tris, c=ROCK):
     bpy.data.objects.remove(o)
 
 
-def ground(p, height, r0, r1, sectors=48, rings=11, c=ROCK):
-    """Open country round a moon base out to its horizon. height(x, y) gives the hills."""
+def ground(p, height, r0, r1, sectors=48, rings=11, c=ROCK, radii=None):
+    """Open country round a moon base out to its horizon. height(x, y) gives the hills. radii sets the rings by hand, for a crater."""
+    radii = radii or [r0 * (r1 / r0) ** (i / rings) for i in range(rings + 1)]
+    rings = len(radii) - 1
     P = lambda i, j: (
         lambda r, a: (r * math.cos(a), r * math.sin(a), height(r * math.cos(a), r * math.sin(a)))
-    )(r0 * (r1 / r0) ** (i / rings), math.tau * (j + 0.5 * (i % 2)) / sectors)
+    )(radii[i], math.tau * (j + 0.5 * (i % 2)) / sectors)
     for j in range(sectors):
         p.face([(0, 0, height(0, 0)), P(0, j), P(0, j + 1)], c)
         for i in range(rings):
@@ -622,6 +626,635 @@ def panel(p):
         (1, 1, 1),
         uv=[(0, 0), (1, 0), (1, 1), (0, 1)],
     )
+
+
+# ---------------------------------------------------------------- wheels and struts, for the stations after the pilots
+MID = (0.27, 0.27, 0.27)
+OCHRE, GLOW_GREEN, GRAY = hexc("#b08a4a"), hexc("#7f9355"), hexc("#77756c")
+HAZARD, HAZARD_DARK = hexc("#c79a32"), hexc("#1f1f1b")
+
+
+def to(c, base=MID, k=1.0):
+    """The tint that turns a part painted in base into the colour c."""
+    return tuple(min(1.99, k * v / b) for v, b in zip(c, base))
+
+
+def rod(st, a, b, r, c=STEEL, group="still", small=False):
+    """A round strut or cable from a to b. All of a station's rods are copies of one, so they cost almost no download."""
+    if "rod" not in st.parts:
+        p = st.part("rod", "steel", texel=0.3)
+        p.cyl(1, 1, 0, 1, 5, MID, caps=(False, False))
+        p.plain = True
+    st.put("rod", aim(a, b) @ S(r, r, 1), group, to(c), small)
+
+
+def block(st, m, size, c=STEEL, group="still", small=False, mat="hull"):
+    """A plain box, size along each axis of m. All of a station's blocks are copies of one."""
+    n = "block" if mat == "hull" else "block " + mat
+    if n not in st.parts:
+        p = st.part(n, mat, texel=0.5)
+        p.box((0, 0, 0), (1, 1, 1), MID)
+        p.plain = True
+    st.put(n, m @ S(*size), group, to(c), small)
+
+
+def truss(st, a, b, w, n, c=(1, 1, 1), group="still", small=False, t=None):
+    """A square girder of n bays from a to b. All of a station's girders are copies of one bay, so only the first call can set its thickness, t."""
+    if "bay" not in st.parts:
+        p = st.part("bay", "steel", texel=0.8)
+        p.thick = t or 0.09
+        p.plain = "scaled"
+        girder_bay(p, 1.0, p.thick, STEEL)
+    assert t in (None, getattr(st.parts["bay"], "thick", None)), (
+        f"a girder asks for a thickness of {t}, but the first one has set another"
+    )
+    m = aim(a, b)
+    for i in range(n):
+        st.put("bay", m @ S(w, w, 1 / n) @ T(0, 0, i), group, c, small)
+
+
+def rim(
+    st,
+    name,
+    group,
+    floor,
+    height,
+    depth,
+    n=36,
+    chords=2,
+    paint=(CREAM, PALE, STEEL, NEAR_BLACK),
+    window=(0.30, 0.64),
+    tint=lambda i: (1, 1, 1),
+    have=lambda i: True,
+    lit=lambda i: True,
+    flange=True,
+    keels=2,
+    keel_depth=None,
+    roof=None,
+    roof_mat="frost",
+    roof_tint=lambda i: (0.62, 0.60, 0.50),
+    decks=0.62,
+    mat="hull",
+    texel=1.5,
+):
+    """A wheel's rim in n sections: a solid, ribbed floor on the outside, a sunken window band in each flat side, and a roof that faces the hub.
+    window gives the band's lower and upper edge as shares of the height, or None. have and lit say which sections exist, and which show light."""
+    deg = 360 / n
+    d = depth / 2
+    ro, ri = floor + 0.05 * height, floor - height
+    k = 0.28 * min(height, d)
+    h = [(ro - k, d)]
+    body, trim, steel, dark = paint
+    cols = [body]
+    if window:
+        b0, b1 = floor - window[0] * height, floor - window[1] * height
+        rec, e = 0.13 * d, 0.03 * height
+        h += [(b0 + e, d), (b0, d - rec), (b1, d - rec), (b1 - e, d)]
+        cols += [trim, steel, dark, steel]
+    h += [(ri + k, d), (ri, d - k)]
+    cols += [trim, body]
+    prof = [(ro, -(d - k)), (ro, d - k)] + h + [(r, -z) for r, z in h[::-1]]
+    col = [body] + cols + [body] + cols[1:][::-1] + [body]
+    rim_section(st.part(name, mat, texel=texel), prof, deg, chords, col)
+    if flange:
+        g = [(ro + 0.03 * height, z) for z in (-(d - k), d - k)]
+        side = [(ro - k, d * 1.03), (ri + k, d * 1.03), (ri - 0.03 * height, d - k)]
+        rim_section(
+            st.part(name + " frame", mat, texel=0.6),
+            g + side + [(r, -z) for r, z in side[::-1]],
+            deg * 0.07,
+            1,
+            [trim],
+        )
+    if keels:
+        p = st.part(name + " keel", mat, texel=0.4)
+        p.box(
+            (ro + 0.02 * height, 0, 0),
+            (0.09 * height, 0.09 * height, 2 * (d - k)),
+            steel,
+            bottom=False,
+        )
+    if roof:
+        w = 2 * math.pi * ri / n * 0.86
+        p = st.part(name + " roof", roof_mat, texel=0.6)
+        # with two chords the rim bends under the middle of the pane, and rises past a flat pane's ends
+        rise = w / 2 * math.tan(math.pi / (2 * n)) if chords == 2 else 0
+        p.box(
+            (ri - 0.01 * height - rise / 2, 0, 0),
+            (0.07 * height + rise, w, roof * 2 * (d - k)),
+            (0.8, 0.8, 0.8),
+        )
+    for i in range(n):
+        if not have(i):
+            continue
+        m = RZ(deg * i)
+        st.put(name, m, group, tint(i))
+        if flange:
+            st.put(name + " frame", m @ RZ(deg / 2), group, tint(i))
+        for j in range(keels):
+            st.put(name + " keel", m @ RZ(deg * ((j + 0.5) / keels - 0.5)), group, small=True)
+        if roof and roof_tint(i):
+            st.put(name + " roof", m, group, roof_tint(i))
+        if window and lit(i):
+            r = (b0 + b1) / 2
+            for j in range(chords):
+                a = m @ RZ(deg * ((j + 0.5) / chords - 0.5))
+                for s in (1, -1):
+                    st.strip(
+                        a
+                        @ T(r * math.cos(math.radians(deg / chords / 2)), 0, s * (d - rec * 0.82))
+                        @ RY(-90 * s)
+                        @ RX(90 - 90 * s),
+                        2 * r * math.sin(math.radians(deg / chords / 2)) * 0.98,
+                        (b0 - b1) * decks,
+                        group,
+                    )
+    return dict(ro=ro, ri=ri, d=d)
+
+
+def spoke(
+    p, r0, r1, w, h, foot=1.7, c=CREAM, trim=STEEL, rings=4, lane=None, dark=NEAR_BLACK, flare=0.12
+):
+    """A lift shaft along X with cut corners, wide feet at both ends, and ring frames. lane paints two of its corners."""
+    l = r1 - r0
+    a, b = r0 + l * flare, r1 - l * flare
+    k = 0.2 * min(w, h)
+    beam(p, r0, a, w * foot, h * foot, k, trim, w1=w, h1=h, caps=False)
+    beam(p, a, b, w, h, k, (lambda i, j: lane if lane and j in (1, 5) else c), caps=False)
+    beam(p, b, r1, w, h, k, trim, w1=w * foot, h1=h * foot, caps=False)
+    for i in range(rings):
+        x = a + (b - a) * (i + 0.5) / rings
+        beam(p, x - 0.05 * w, x + 0.05 * w, w * 1.1, h * 1.1, k, trim)
+    for s in (-1, 1):
+        p.box(((a + b) / 2, 0, s * h * 0.51), (b - a, w * 0.16, h * 0.06), dark)
+
+
+def spoke_windows(st, m, r0, r1, w, h, n, group, share=0.55, tall=0.10):
+    """Short rows of windows across a spoke, one row to a deck, on its two broad sides."""
+    for i in range(n):
+        x = r0 + (r1 - r0) * (i + 0.5) / n
+        for s in (1, -1):
+            st.strip(
+                m @ T(x, s * (w / 2 + 0.004), 0) @ RZ(90 * s) @ RX(-90 * s), h * share, tall, group
+            )
+
+
+def hub(
+    st,
+    name,
+    group,
+    r,
+    d,
+    n=6,
+    paint=(CREAM, PALE, STEEL, NEAR_BLACK),
+    window=True,
+    mat="hull",
+    sides=6,
+    bore=0.45,
+):
+    """A round, stepped hub, stored as one of n wedges. r is its radius, and d half its depth."""
+    body, trim, steel, dark = paint
+    p = st.part(name, mat, texel=1.3)
+    half = [
+        (r * bore, d, steel),
+        (r * (bore + 0.12), d, steel),
+        (r * (bore + 0.14), d * 0.92, steel),
+        (r * (bore + 0.30), d * 0.88, body),
+        (r * (bore + 0.32), d * 0.74, steel),
+        (r * 0.92, d * 0.70, trim),
+        (r, d * 0.50, body),
+        (r * 1.02, d * 0.24, body),
+        (r * 0.975, d * 0.22, dark),
+    ]
+    back = [(q, -z, c) for (q, z, _), c in zip(half[::-1], [dark] + [c for *_, c in half[:0:-1]])]
+    p.lathe(half + back, sides, -180 / n, 180 / n, down=True)
+    for s in (-1, 1):
+        p.box((r * (bore + 0.42), 0, s * d * 0.74), (r * 0.12, r * 0.18, d * 0.12), steel)
+    for i in range(n):
+        st.put(name, RZ(360 / n * i), group)
+        if window:
+            for j in range(3):
+                for s in (1, -1):
+                    st.strip(
+                        RZ(360 / n * (i + (j - 1) / 3))
+                        @ T(r * (bore + 0.22) * math.cos(math.pi / n / sides), 0, s * d * 0.905)
+                        @ RY(-90 * s)
+                        @ RX(90 - 90 * s),
+                        r * (bore + 0.22) * math.tau / n / 3 * 0.75,
+                        r * 0.055,
+                        group,
+                    )
+
+
+def turret(p, c=OLIVE):
+    """A small gun mount a unit across, standing on z = 0 and pointing along X."""
+    p.cyl(0.42, 0.36, 0, 0.22, 8, NEAR_BLACK, caps=(False, True))
+    p.loft([chamfer(0.62, 0.56, 0.22), chamfer(0.5, 0.42, 0.62)], lambda i, j: vary(c, 0.12))
+    for y in (-0.11, 0.11):
+        p.cyl(0.05, 0.04, 0, 0.72, 6, SOOT, T(0.2, y, 0.42) @ RY(80))
+    p.box((-0.3, 0, 0.4), (0.2, 0.3, 0.26), STEEL)
+
+
+def boat(p, c=OCHRE, c2=STEEL):
+    """A small, boxy boat a unit long, nose at -Z: a cabin, a hold, and a square engine."""
+    p.loft(
+        [chamfer(0.20, 0.18, -0.5), chamfer(0.40, 0.34, -0.36), chamfer(0.40, 0.34, -0.12)],
+        lambda i, j: vary(c, 0.12),
+    )
+    p.box((0, 0, 0.10), (0.46, 0.38, 0.38), vary(c2, 0.1))
+    p.box((0, 0.21, 0.10), (0.30, 0.06, 0.28), RUST)
+    p.box((0, 0, 0.33), (0.30, 0.26, 0.08), NEAR_BLACK)
+    p.cyl(0.08, 0.13, 0.37, 0.5, 7, SOOT)
+
+
+def shuttle(st, at, ship, size, collar=0.02, small=False):
+    """Puts a ship nose in at a port: at has the port's face at its origin, and Z pointing out."""
+    st.put(ship, at @ T(0, 0, size / 2 + collar) @ S(size), small=small)
+
+
+def arc_tube(p, pts, r, n, c, m=None, caps=(False, False)):
+    """A round pipe through a list of points, for curved arms, hoses, and ribbons of cable."""
+    pts = [Vector(q) for q in pts]
+    rings, side = [], None
+    for i, q in enumerate(pts):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        if side is None:
+            side = d.orthogonal().normalized()
+        side = (side - d * side.dot(d)).normalized()
+        up = d.cross(side)
+        k = r(i / (len(pts) - 1)) if callable(r) else r
+        rings.append(
+            [
+                tuple(q + (side * math.cos(math.tau * j / n) + up * math.sin(math.tau * j / n)) * k)
+                for j in range(n)
+            ]
+        )
+    p.loft(rings, c, m, caps)
+
+
+def ragged(p, m, w, l, c, r, teeth=7, thick=0.0):
+    """A torn plate in the XY plane of m: w wide on X, running along Y to a ragged edge about l away. Its material must be double."""
+    x = [w * (i / teeth - 0.5) for i in range(teeth + 1)]
+    y = [l * r.uniform(0.35, 1.25) for _ in x]
+    bend = [r.uniform(-0.10, 0.10) * l for _ in x]
+    for i in range(teeth):
+        p.face(
+            [
+                (x[i], 0, 0),
+                (x[i + 1], 0, 0),
+                (x[i + 1], y[i + 1], bend[i + 1]),
+                (x[i], y[i], bend[i]),
+            ],
+            vary(c, 0.15, r),
+            m,
+        )
+        if thick:
+            p.face(
+                [
+                    (x[i], 0, thick),
+                    (x[i + 1], 0, thick),
+                    (x[i + 1], y[i + 1] * 0.9, bend[i + 1] + thick),
+                    (x[i], y[i] * 0.9, bend[i] + thick),
+                ],
+                c,
+                m,
+            )
+
+
+STARS = dict(
+    G=dict(disc="#fff1d8", light="#ffe9c4", power=1.0),
+    F=dict(disc="#f8f7ff", light="#f2f3ff", power=1.15),
+    A=dict(disc="#cad7ff", light="#a9c4ff", power=1.2, size=0.9),
+    K=dict(disc="#ffd9a0", light="#ffbe72", power=0.9),
+    M=dict(disc="#ffa050", light="#ff9650", power=0.8, spots=1),
+    late=dict(disc="#ff8438", light="#ff7e3a", power=0.55, spots=1),  # M6.5 and later
+    white=dict(disc="#f4f7ff", light="#e4ebff", power=1.0, size=0.12),
+    cool=dict(disc="#fff6e6", light="#fff0d9", power=1.0, size=0.12),
+    brown=dict(disc="#7a3040", light="#8a3a4c", power=0.2, size=2.2, bands=1),
+)
+# Lamp colour, the share of windows that are dark, and four paints: body, trim, structure, recess
+SOL = dict(lamp="#ffe2b0", dark=0.12)
+CENTAURI = dict(lamp="#c9d68a", dark=0.12)
+SIRIUS = dict(lamp="#f2b34a", dark=0.12)
+ERIDANI = dict(lamp="#f08a35", dark=0.12)
+OUTER = dict(lamp="#c98a3c", dark=0.75)
+CENTAURI_PAINT = (hexc("#b89a66"), hexc("#cdbb92"), STEEL, NEAR_BLACK)
+ERIDANI_PAINT = (hexc("#85877f"), hexc("#9a9b93"), hexc("#6a6c68"), hexc("#3b3c3a"))
+SIRIUS_PAINT = (DARK, hexc("#4a4a46"), STEEL, SOOT)
+SALVAGE = [
+    hexc(c)
+    for c in (
+        "#7b7a58",
+        "#a2653f",
+        "#8a8270",
+        "#b08a4a",
+        "#77756c",
+        "#bfb39b",
+        "#5f6b66",
+        "#8d5a44",
+    )
+]
+BLUE_LAMP = (1.1, 1.55, 1.75)  # the pale-blue fuel lamp of the Outer Reach
+RED_LAMP = (1.9, 0.16, 0.1)
+
+
+def patches(
+    st, group, r0, r1, d, n, colors, size=(0.35, 0.8), thick=0.03, small=True, r=random, flat=1
+):
+    """Repair plates on the flat sides of a rim, standing a little proud: n of them, between the radii r0 and r1, at the height d."""
+    for _ in range(n):
+        s = r.choice((-1, 1))
+        w = min(r1 - r0, r.uniform(*size))
+        block(
+            st,
+            RZ(r.uniform(0, 360)) @ T(r.uniform(r0 + w / 2, r1 - w / 2), 0, s * d),
+            (w, r.uniform(*size), thick),
+            vary(r.choice(colors), 0.1, r),
+            group,
+            small,
+        )
+
+
+def hazard_beam(p, r0, r1, w, h, n, m=None):
+    """A stretch of beam along X, painted in n hazard stripes."""
+    k = 0.2 * min(w, h)
+    x = [r0 + (r1 - r0) * i / n for i in range(n + 1)]
+    p.loft(
+        [chamfer_ring(w, h, k, v) for v in x],
+        lambda i, j: (HAZARD, HAZARD_DARK)[min(i, n - 1) % 2],
+        m,
+        (False, False),
+    )
+
+
+def sun_dir(st, frame="desktop"):
+    """Where the star is, in the station's own axes, for mirrors, shields, and radiators."""
+    v = st.meta["view"][frame]
+    h, l = math.radians(v["hang"]), math.radians(v["lean"])
+    q = Vector((0, 1, 0)).rotation_difference(
+        Vector((math.sin(h) * math.sin(l), math.cos(h), math.sin(h) * math.cos(l)))
+    )
+    q = q @ Vector((0, 1, 0)).rotation_difference(Vector((0, 1, 0)))
+    from mathutils import Quaternion
+
+    q = q @ Quaternion((0, 1, 0), math.radians(v["roll"]))
+    az, up = (math.radians(a) for a in st.meta["sun"])
+    x, y, z = q.inverted() @ Vector(
+        (math.sin(az) * math.cos(up), math.sin(up), math.cos(az) * math.cos(up))
+    )
+    return Vector((x, -z, y))
+
+
+def facing(at, n, spin=0):
+    """A matrix at a point whose Z looks along n."""
+    return (
+        Matrix.Translation(Vector(at))
+        @ Vector(n).to_track_quat("Z", "Y").to_matrix().to_4x4()
+        @ RZ(spin)
+    )
+
+
+def disc_wedge(
+    p, rings, deg, cols, thick, gap=0.04, dish=lambda r: 0.0, tip=0.6, back=None, r=random, skip=()
+):
+    """One wedge of a great round plate made of flat panels, facing +Z. rings gives (inner radius, outer radius, panels across), and skip the (ring, panel) pairs that are missing."""
+    for k, (r0, r1, n) in enumerate(rings):
+        for i in range(n):
+            if (k, i) in skip:
+                continue
+            a = math.radians(deg * ((i + 0.5) / n - 0.5))
+            half = math.radians(deg / n) / 2
+            q = []
+            for rr, s in ((r0 + gap, -1), (r1 - gap, -1), (r1 - gap, 1), (r0 + gap, 1)):
+                t = a + s * (half - gap / max(rr, 0.5))
+                q.append(Vector((rr * math.cos(t), rr * math.sin(t), dish(rr))))
+            mid = sum(q, Vector()) / 4
+            e = Matrix.Rotation(math.radians(r.uniform(-tip, tip)), 4, "X") @ Matrix.Rotation(
+                math.radians(r.uniform(-tip, tip)), 4, "Y"
+            )
+            q = [mid + e @ (v - mid) for v in q]
+            c = vary(r.choice(cols), 0.08, r)
+            b = vary(r.choice(back), 0.10, r) if back else c
+            p.loft(
+                [[tuple(v - Vector((0, 0, thick))) for v in q], [tuple(v) for v in q]],
+                lambda i, j, c=c, b=b: c if i else b,
+            )
+
+
+def deck_row(st, m, x, w, d, tall, group, share=0.84, lit=lambda k: True, tint=(1, 1, 1)):
+    """One deck's windows round a block on the end of an arm that runs along X: w is the block's size on Y, and d on Z."""
+    for k, s in enumerate((1, -1)):
+        if lit(k):
+            at = m @ T(x, 0, s * (d / 2 + 0.006)) @ RY(-90 * s) @ RX(90 - 90 * s)
+            st.strip(at, w * share, tall, group, tint=tint)
+        if lit(k + 2):
+            at = m @ T(x, s * (w / 2 + 0.006), 0) @ RZ(90 * s) @ RX(-90 * s)
+            st.strip(at, d * share, tall, group, tint=tint)
+
+
+def net(p, rad, back, front, lines=8, hoops=5, w=0.09, lift=0.07, c=STEEL, steps=14):
+    """Flat steel straps drawn over a rock made by egg(). Its material must be double."""
+    P = lambda z, a: Vector(((rad(z, a) + lift) * math.cos(a), (rad(z, a) + lift) * math.sin(a), z))
+    z = lambda t: (back if t < 0 else front) * math.sin(t * math.pi / 2)
+
+    def strap(pts, side):
+        for i in range(len(pts) - 1):
+            a, b = pts[i], pts[i + 1]
+            u, v = [side(q) * w / 2 for q in (a, b)]
+            p.face([tuple(a - u), tuple(a + u), tuple(b + v), tuple(b - v)], c)
+
+    for i in range(lines):
+        a = math.tau * (i + 0.5) / lines
+        pts = [P(z(-0.93 + 1.9 * j / steps), a) for j in range(steps + 1)]
+        strap(pts, lambda q: Vector((-q.y, q.x, 0)).normalized())
+    for i in range(hoops):
+        h = z(-0.75 + 1.5 * i / (hoops - 1))
+        pts = [P(h, math.tau * j / 24) for j in range(25)]
+        strap(pts, lambda q: Vector((0, 0, 1)))
+
+
+def machine_arm(st, pts, w, c=OCHRE, group="still", small=False, hand=None):
+    """A jointed arm through a list of points: tapered limbs with a heavy knuckle at every joint. The last point is its hand.
+    hand names a group for the last limb and its fingers, so that they can move while the rest stays."""
+    if "limb" not in st.parts:
+        p = st.part("limb", texel=0.9)
+        p.plain = "scaled"
+        p.loft([chamfer(1.0, 1.0, 0, 0.25), chamfer(0.72, 0.72, 1, 0.25)], MID)
+        for s in (-1, 1):
+            p.box((s * 0.44, 0, 0.45), (0.10, 0.34, 0.66), tuple(v * 0.45 for v in MID))
+        k = st.part("knuckle", texel=0.8)
+        k.plain = "scaled"
+        k.cyl(0.85, 0.85, -0.75, 0.75, 10, tuple(v * 0.8 for v in MID), RX(90))
+        k.cyl(0.45, 0.45, -0.92, 0.92, 8, tuple(v * 0.4 for v in MID), RX(90))
+    pts = [Vector(p) for p in pts]
+    n = len(pts) - 1
+    own = T(*(-v for v in st.groups[hand]["at"])) if hand else Matrix()
+    for i in range(n):
+        k = w * (1 - 0.35 * i / n)
+        limb = aim(pts[i], pts[i + 1]) @ S(k, k, 1)
+        if hand and i == n - 1:
+            st.put("limb", own @ limb, hand, to(c), small)
+        else:
+            st.put("limb", limb, group, to(c), small)
+        d = pts[min(i + 1, n)] - pts[i]
+        st.put("knuckle", facing(pts[i], d) @ S(k), group, to(STEEL), small)
+    m = facing(pts[-1], pts[-1] - pts[-2])
+    for a in (0, 120, 240):  # three fingers
+        block(
+            st,
+            own @ m @ RZ(a) @ T(w * 0.30, 0, w * 0.30) @ RY(-14),
+            (w * 0.16, w * 0.24, w * 0.75),
+            STEEL,
+            hand or group,
+            small,
+        )
+
+
+def drum_gore(p, prof, deg, chords):
+    """One gore of a drum or a bell: prof is a list of (radius, z, colour), walked so that the outside faces out."""
+    p.lathe(prof, chords, -deg / 2, deg / 2)
+
+
+def crag(p, pts, c, edge=None, w=0.06, r=random, sharp=18):
+    """A rock with broad, flat facets: the tightest skin round a set of points. edge paints a thin line of light along each sharp ridge.
+    Returns the facets, as (middle, normal), for things that stand on it."""
+    b = bmesh.new()
+    for q in pts:
+        b.verts.new(q)
+    out = bmesh.ops.convex_hull(b, input=list(b.verts))
+    for v in {
+        e for e in out["geom_interior"] + out["geom_unused"] if isinstance(e, bmesh.types.BMVert)
+    }:
+        b.verts.remove(v)
+    b.normal_update()
+    bmesh.ops.recalc_face_normals(b, faces=list(b.faces))
+    facets = []
+    for f in b.faces:
+        p.face([tuple(v.co) for v in f.verts], vary(c, 0.12, r))
+        facets.append((f.calc_center_median(), f.normal.copy()))
+    if edge:
+        for e in b.edges:
+            if len(e.link_faces) != 2 or math.degrees(e.calc_face_angle(0)) < sharp:
+                continue
+            u, v = [x.co for x in e.verts]
+            for f in e.link_faces:
+                t = f.normal.cross((v - u).normalized())
+                if t.dot(f.calc_center_median() - u) < 0:
+                    t = -t
+                o = f.normal * 0.012
+                i, j = [
+                    t * w * r.uniform(0.15, 1.3) for _ in "uv"
+                ]  # uneven, or it looks like a wire frame
+                q = [u + o, v + o, v + j + o, u + i + o]
+                if (q[1] - q[0]).cross(q[2] - q[0]).dot(f.normal) < 0:
+                    q = q[::-1]
+                p.face([tuple(x) for x in q], vary(edge, 0.25, r))
+    b.free()
+    return facets
+
+
+def bundle(p, r, c=ROCK):
+    """A bag of rubble or scrap about a unit across, held in a tight net."""
+    pts = [(r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1)) for _ in range(14)]
+    pts = [Vector(q).normalized() * r.uniform(0.38, 0.52) for q in pts]
+    crag(p, pts, c, hexc("#a8a493"), 0.035, r, sharp=5)
+
+
+def plain(seed=3.0, flat=12, hills=5.6):
+    """The height of open moon country: level in the middle, and hills on the horizon that stay below the sun."""
+    from mathutils import noise
+
+    def height(x, y):
+        r = math.hypot(x, y)
+        far = min(1, max(0, (r - 26) / 90))
+        h = 0.22 * noise.noise(Vector((x, y, 0)) * 0.14) * min(1, max(0, (r - flat) / 10)) - 0.05
+        big = max(0, noise.fractal(Vector((x, y, seed)) * 0.021, 1.0, 2.0, 4) + 0.22)
+        return h + far * (1.2 + hills * big) * (r / 120) ** 0.5
+
+    return height
+
+
+def as_drawn(st):
+    """Finds the ground under a place, as (point, normal). A height function is no use for small things, because between its corners the drawn ground is flat."""
+    g = st.parts["ground"]
+    tree = BVHTree.FromPolygons(g.v, g.f)
+    return lambda x, y: tree.ray_cast(Vector((x, y, 500)), Vector((0, 0, -1)))[:2]
+
+
+def boulders(st, n, near, far, keep=lambda x, y: True, r=random, big=0.6, every=2):
+    """Loose rocks on the ground, wherever keep says there is room for one. Step 5 drops one in every so many, and 1 drops them all."""
+    if "rock" not in st.parts:
+        p = st.part("rock", "rock", texel=0.4)
+        p.plain = "scaled"
+        boulder(p, r)
+    drawn = as_drawn(st)
+    while n:
+        a, d = r.uniform(0, math.tau), near + (far - near) * r.random() ** 1.3
+        x, y = d * math.cos(a), d * math.sin(a)
+        s = r.uniform(0.2 * big, big) * (1 if r.random() < 0.8 else 1.8)
+        n -= 1
+        if keep(x, y):
+            m = facing(*drawn(x, y)) @ RZ(r.uniform(0, 360)) @ RX(r.uniform(-14, 14))
+            st.put(
+                "rock",
+                m @ S(s, s * r.uniform(0.6, 1.2), s * r.uniform(0.6, 1.1)),
+                small=n % every == 0,
+            )
+
+
+def landing_pad(st, x, y, z=0.0, r=2.0, lamp=(1.8, 1.0, 0.35), n=6):
+    """A round, scorched pad, with lamps on short posts round it."""
+    if "pad" not in st.parts:
+        p = st.part("pad", "dust", texel=1.2)
+        c = [hexc(h) for h in ("#8f8570", "#857b68", "#7d7362", "#4a4238")]
+        p.lathe(
+            [
+                (1.12, -0.15, ROCK),
+                (1.04, 0.03, c[0]),
+                (0.78, 0.035, c[1]),
+                (0.40, 0.035, SOOT),
+                (0.18, 0.04, c[3]),
+                (0, 0.04, c[2]),
+            ],
+            20,
+        )
+    st.put("pad", T(x, y, z) @ S(r, r, 1))
+    for i in range(n):
+        a = math.tau * (i + 0.5) / n
+        q = Vector((x + r * 1.05 * math.cos(a), y + r * 1.05 * math.sin(a), z))
+        rod(st, q, q + Vector((0, 0, 0.3)), 0.03, STEEL)
+        st.lamp(Matrix.Translation(q + Vector((0, 0, 0.34))) @ S(0.10), tint=lamp)
+
+
+def tunnel(st, a, b, r=0.42, c=DARK, small=False):
+    """A half-buried passage between two buildings."""
+    if "tunnel" not in st.parts:
+        p = st.part("tunnel", texel=0.8)
+        p.plain = "scaled"
+        arc = [(math.cos(t), math.sin(t)) for t in [math.pi * i / 6 for i in range(7)]]
+        p.loft(
+            [[(x, y, z) for x, y in arc] for z in (0, 1)], MID, closed=False, caps=(False, False)
+        )
+        for z in (0.24, 0.5, 0.76):
+            p.loft(
+                [[(1.07 * x, 1.07 * y, z + d) for x, y in arc] for d in (-0.02, 0.02)],
+                tuple(v * 0.7 for v in MID),
+                closed=False,
+                caps=(False, False),
+            )
+    a, b = Vector((*a, -0.06)), Vector((*b, -0.06))  # plain() lies 0.05 below 0
+    d = b - a
+    m = Matrix.Translation(a) @ RZ(math.degrees(math.atan2(d.y, d.x))) @ RY(90) @ RZ(90)
+    st.put("tunnel", m @ S(r, r, d.length), tint=to(c), small=small)
+
+
+def bank(st, x, y, r, h=0.3, c="#7a6f5c", small=False):
+    """Dust pushed up against the foot of a round building."""
+    if "bank" not in st.parts:
+        p = st.part("bank", "dust", texel=1.0)
+        p.plain = "scaled"
+        p.lathe([(1.28, -0.6, MID), (1.10, 0.62, MID), (0.98, 1.0, MID)], 14)
+    st.put("bank", T(x, y, 0) @ RZ(37 * x) @ S(r, r, h), tint=to(hexc(c)), small=small)
 
 
 # ---------------------------------------------------------------- painted land, seen from above
@@ -850,8 +1483,17 @@ def tiles():
 
 
 # ---------------------------------------------------------------- a station: parts, placements, baking, and packing
+# Every option that the kit or the viewer reads
+OPTIONS = set(
+    "name unit_m ground lamp dark pitch bay tile glow fillLight shadowR nofit nocast noshadow mats star companion sun"
+    " view pools breathe polar near swing sway belt air axis back".split()
+)
+
+
 class Station:
     def __init__(s, id, seed=None, **meta):
+        unknown = [k for k in meta if k not in OPTIONS]
+        assert not unknown, f"there is no such option: {', '.join(unknown)}"
         bpy.ops.wm.read_factory_settings(use_empty=True)
         random.seed(id if seed is None else seed)
         s.id = id
@@ -875,6 +1517,9 @@ class Station:
         assert max(tint) * 128 < 255.5, (
             f"{part}: a tint of {max(tint)} is over 1.99, the most a byte can hold"
         )
+        assert m is None or m.determinant() > 0, (
+            f"{part}: a mirrored copy is inside out, and is lit from the wrong side"
+        )
         s.rows[part].append((m or Matrix(), group, tint, small))
 
     def strip(s, m, l, h, group="still", small=False, tint=(1, 1, 1)):
@@ -887,12 +1532,18 @@ class Station:
             assert up.x * at.x + up.y * at.y < 1e-6, (
                 "a window strip's ceiling points away from the axle"
             )
+            out = m.to_3x3().col[0]
+            assert out.x * at.x + out.y * at.y < 0.5 * at.to_2d().length, (
+                "a window strip faces outward, in the floor"
+            )
         s.put("strip", m @ S(1, l, h), group, tint, small)
 
-    def lamp(s, m, group="still", tint=(1, 1, 1), small=False):
-        if "lamp" not in s.parts:
-            s.part("lamp", "lamp").box((0, 0, 0), (1, 1, 1), (1, 1, 1))
-        s.put("lamp", m, group, tint, small)
+    def lamp(s, m, group="still", tint=(1, 1, 1), small=False, beacon=False):
+        """A glowing box. The viewer makes a beacon pulse, and keeps every other lamp steady, whatever its colour."""
+        n = "beacon" if beacon else "lamp"
+        if n not in s.parts:
+            s.part(n, "lamp").box((0, 0, 0), (1, 1, 1), (1, 1, 1))
+        s.put(n, m, group, tint, small)
 
     def paint_strip(s, px):
         """A painted picture (rows from the top) kept in the bottom of the station's texture. Faces use uv from 0 to 1 inside it."""
@@ -910,6 +1561,15 @@ class Station:
     ):
         for n, rows in s.rows.items():
             assert rows, n + " is never placed"
+        mats = {p.mat for p in s.parts.values()}
+        for k, have in (
+            ("nocast", s.parts),
+            ("nofit", s.parts),
+            ("noshadow", s.parts),
+            ("mats", mats),
+        ):
+            unknown = [n for n in s.meta.get(k, ()) if n not in have]
+            assert not unknown, f"{k} names what this station doesn't have: {', '.join(unknown)}"
         sc = bpy.context.scene
         baked = [
             p
@@ -926,13 +1586,22 @@ class Station:
                 for l in poly.loop_indices:
                     at.data[l].color = (*p.c[poly.index], 1)
         objs = []
+        clear = 500  # where the next plain part goes, well away from the station and from the one before it
         for p in s.parts.values():
             for i, (m, g, *_) in enumerate(s.rows[p.name]):
                 if p.mat in ("window", "glass", "lamp", "sign", "haze"):
                     continue
                 first = p in baked and i == 0
+                slides = "slide" in s.groups[g]
+                if slides and not first:
+                    continue  # it would leave its shade on the ground when it moves off
                 o = bpy.data.objects.new(p.name, p.me.copy() if first else p.me)
                 o.matrix_world = Matrix.Translation(s.groups[g]["at"]) @ m
+                if first and (p.plain or slides):
+                    k = Vector((1, 1, 1)) if p.plain is True else m.to_scale()
+                    xs = [v[0] * k.x for v in p.v]
+                    o.matrix_world = T(clear - min(xs), 0, 0) @ S(*k)
+                    clear += max(xs) - min(xs) + 9
                 sc.collection.objects.link(o)
                 if first:
                     objs.append(o)
@@ -940,6 +1609,7 @@ class Station:
             bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 0, floor))
         bpy.context.view_layer.update()
         s.covered()
+        s.printed(ao)
         bpy.ops.object.select_all(action="DESELECT")
         own = []
         for o in objs:
@@ -1145,6 +1815,59 @@ class Station:
             bad += sum(hits) > len(hits) / 2
         print(f"STATION {s.id}: {bad} of {len(rows)} window strips are mostly covered")
 
+    def printed(s, ao):
+        """Names each part whose first copy stands in much deeper shade than its other copies do. The bake would print that shade on all of them, and the cure is plain."""
+        vs, fs, places = [], [], {}
+        for p in s.parts.values():
+            if p.mat in ("window", "glass", "lamp", "sign", "haze"):
+                continue
+            # as in bake(): what slides leaves no shade behind
+            places[p.name] = [
+                Matrix.Translation(s.groups[g]["at"]) @ m
+                for m, g, *_ in s.rows[p.name]
+                if "slide" not in s.groups[g]
+            ]
+            for w in places[p.name]:
+                o = len(vs)
+                vs += [w @ Vector(v) for v in p.v]
+                fs += [[o + i for i in f] for f in p.f]
+        tree = BVHTree.FromPolygons(vs, fs)
+        r = random.Random(1)  # its own, so that no station's own rolls change
+
+        def shade(w, at, n):
+            """How open a spot on a part is, from 0 to 1, in the copy placed by w."""
+            at, n = w @ at, (w.to_3x3().inverted().transposed() @ n).normalized()
+            free = 0
+            for _ in range(16):
+                d = Vector((r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))).normalized() + n
+                free += tree.ray_cast(at + n * 1e-3, d.normalized(), ao)[0] is None
+            return free / 16
+
+        for p in s.parts.values():
+            rows = places.get(p.name, [])
+            alone = p.plain or "slide" in s.groups[s.rows[p.name][0][1]]
+            if alone or p.mat == "land" or len(rows) < 2:
+                continue
+            others = rows[1 :: max(1, len(rows) // 6)][:7]
+            spots = []
+            for f in p.f:
+                q = [Vector(p.v[i]) for i in f]
+                for i in range(1, len(q) - 1):
+                    n = (q[i] - q[0]).cross(q[i + 1] - q[0])
+                    if n.length > 1e-9:
+                        spots.append((q[0], q[i], q[i + 1], n))
+            dark = 0
+            for a, b, c, n in r.choices(spots, [q[3].length for q in spots], k=120):
+                u, v = sorted((r.random(), r.random()))
+                at, n = a * u + b * (v - u) + c * (1 - v), n.normalized()
+                rest = sorted(shade(w, at, n) for w in others)
+                dark += rest[-1 - len(rest) // 4] - shade(rows[0], at, n) > 0.35
+            # A quarter of its area. A smaller print can still show, so look at the pictures too
+            if dark >= 30:
+                print(
+                    f"STATION {s.id}: every {p.name} wears the shade of the first one, on {round(dark / 1.2)}% of its area"
+                )
+
     def save(s):
         blob = bytearray()
         head = dict(
@@ -1154,7 +1877,12 @@ class Station:
                 dict(
                     name=n,
                     at=[round(g["at"][0], 4), round(g["at"][2], 4), round(-g["at"][1], 4)],
-                    **{k: v for k, v in g.items() if k != "at"},
+                    **{k: v for k, v in g.items() if k not in ("at", "slide")},
+                    **(
+                        {"slide": [g["slide"][0], g["slide"][2], -g["slide"][1]]}
+                        if "slide" in g
+                        else {}
+                    ),
                 )
                 for n, g in s.groups.items()
             ],

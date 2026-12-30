@@ -15,7 +15,7 @@ st = Station(
     bay=8,
     tile=3.2,
     glow=3,
-    nofit=["lamp"],
+    nofit=["lamp", "beacon"],
     nocast=["hoop", "mullion", "brass", "block", "stay", "lid"],
     # double: the walls, hoops, and mirrors are open skins, and we see their inner sides through the glass
     mats=dict(
@@ -55,8 +55,10 @@ arc_strip(st.part("glass", "glass"), R - 0.03, -L, L, 60, 6)
 bar = st.part("mullion", "steel", texel=0.4)
 bar.box((R - 0.02, 0, 0), (0.05, 0.035, 2 * L), STEEL)
 hoop = st.part("hoop", "steel", texel=0.6)
+hoop.plain = "scaled"  # or the first one's shadows would show on every copy
 band(hoop, R - 0.03, 0.05, 0.055, 6, STEEL, 0, 90)
 brass = st.part("brass", "brass", texel=0.7)
+brass.plain = "scaled"  # or the first one's shadows would show on every copy
 band(brass, R + 0.01, 0.16, 0.05, 6, BRASS, 0, 90)
 cap = st.part("cap", "dark", texel=1.5)  # an end wall: heavy rim, shallow cone, bearing
 cap.lathe(
@@ -157,6 +159,7 @@ for g in PAIR:
 
 # The frames are still, and hold both axles
 bay = st.part("bay", "steel", texel=0.8)
+bay.plain = "scaled"  # or the first one's shadows would show on every copy
 girder_bay(bay, 0.62, 0.075, STEEL)
 port = st.part("port", "brass", texel=1.2)
 round_dock(port, 0.40, 0.42, 14, BRASS, STEEL)
@@ -185,9 +188,9 @@ for i, (x, off, period, start, size, glow) in enumerate(
     )
 ):
     away = dict(at=(x + off[0], off[1], L + 1.5 + off[2]), period=period, start=start)
-    away["slide"] = [-off[0], -off[2], off[1]]  # in the viewer's axes, where Y is up
+    away["slide"] = [-v for v in off]
     st.group(f"ship {i}", 0, **away)
     st.group(f"ship {i} beacon", 0, **away)
     st.lamp(S(size), f"ship {i}", tuple(glow * c for c in (1.0, 0.96, 0.86)), True)
-    st.lamp(T(0.05, 0, 0.03) @ S(0.022), f"ship {i} beacon", (1.9, 0.16, 0.1), True)
+    st.lamp(T(0.05, 0, 0.03) @ S(0.022), f"ship {i} beacon", (1.9, 0.16, 0.1), True, True)
 st.bake(ao=0.5, wear=0.35, wear_col=(0.32, 0.31, 0.28), grime=0.3).save()

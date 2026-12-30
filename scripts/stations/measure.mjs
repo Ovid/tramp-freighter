@@ -3,12 +3,13 @@ import { statSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { execFileSync, execSync } from 'node:child_process';
 import { open } from './cdp.mjs';
+import { picked } from './ids.mjs';
 const D = `${import.meta.dirname}/viewer/data/`,
   size = (f) => statSync(D + f).size,
   dim = (f) =>
     execFileSync('magick', ['identify', '-format', '%wx%h', D + f]).toString(),
   kb = (n) => (n / 1000).toFixed(1),
-  IDS = [0, 7, 32, 5],
+  IDS = picked(),
   bad = [];
 const stored = (id) => {
   const b = readFileSync(`${D}station_${id}.bin`),
@@ -24,7 +25,7 @@ const p = await open({
     width: 1500,
     height: 1010,
     scale: 2,
-    query: '?id=0&t=3',
+    query: `?id=${IDS[0]}&t=3`,
   }),
   rows = [];
 for (const id of IDS) {
@@ -39,7 +40,8 @@ for (const id of IDS) {
   const m = size(`station_${id}.bin`),
     t = size(`station_${id}.webp`),
     s = stored(id);
-  const texture = dim(`station_${id}.webp`);
+  const texture = dim(`station_${id}.webp`),
+    before = bad.length;
   limit(`${id} download`, m + t, 150000);
   limit(`${id} texture`, Math.max(...texture.split('x')), 1024);
   limit(`${id} stored`, s, 2500);
@@ -47,6 +49,7 @@ for (const id of IDS) {
   limit(`${id} phone`, n.phone.total, 25000);
   rows.push({
     station: id,
+    over: bad.length > before ? 'OVER' : '',
     'model KB': kb(m),
     'texture KB': kb(t),
     'total KB': kb(m + t),
@@ -96,7 +99,12 @@ if (process.argv.includes('--fps')) {
     ],
     ['1500 x 1010 window at 2x', 1500, 1010, 2],
   ]) {
-    const f = await open({ width: w, height: h, scale, query: '?id=0' }),
+    const f = await open({
+        width: w,
+        height: h,
+        scale,
+        query: `?id=${IDS[0]}`,
+      }),
       out = [];
     const gpu = await f.ev(
       `(() => { const g = viewer.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER); })()`

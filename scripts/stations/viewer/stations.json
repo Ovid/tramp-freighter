@@ -1,0 +1,108 @@
+[
+  {
+    "id": 0,
+    "name": "Sol",
+    "ly": "0.0",
+    "who": ["cole_sol", "Marcus Cole", "Loan Shark"]
+  },
+  {
+    "id": 1,
+    "name": "Alpha Centauri",
+    "ly": "4.4",
+    "who": [
+      "kowalski_alpha_centauri",
+      "Station Master Kowalski",
+      "Station Master"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Barnard's Star",
+    "ly": "6.0",
+    "who": ["chen_barnards", "Wei Chen", "Dock Worker"]
+  },
+  {
+    "id": 5,
+    "name": "Wolf 359",
+    "ly": "7.8",
+    "who": ["liu_wolf359", "\"Lucky\" Liu", "Gambler"]
+  },
+  { "id": 6, "name": "Lalande 21185", "ly": "8.3" },
+  {
+    "id": 7,
+    "name": "Sirius",
+    "ly": "8.6",
+    "who": ["whisper_sirius", "Whisper", "Information Broker"]
+  },
+  { "id": 9, "name": "L 726-8", "ly": "8.8" },
+  {
+    "id": 11,
+    "name": "Ross 154",
+    "ly": "9.7",
+    "who": ["okonkwo_ross154", "Father Okonkwo", "Chaplain"]
+  },
+  { "id": 12, "name": "Ross 248", "ly": "10.4" },
+  {
+    "id": 13,
+    "name": "Epsilon Eridani",
+    "ly": "10.5",
+    "who": ["vasquez_epsilon", "Captain Vasquez", "Retired Trader"]
+  },
+  { "id": 14, "name": "Lacaille 9352", "ly": "10.8" },
+  { "id": 15, "name": "Ross 128", "ly": "10.9" },
+  { "id": 16, "name": "L 789-6", "ly": "11.1" },
+  {
+    "id": 19,
+    "name": "Procyon",
+    "ly": "11.4",
+    "who": ["rodriguez_procyon", "\"Rusty\" Rodriguez", "Mechanic"]
+  },
+  { "id": 23, "name": "Struve 2398", "ly": "11.6" },
+  { "id": 27, "name": "G51-15", "ly": "11.9" },
+  {
+    "id": 31,
+    "name": "Tau Ceti",
+    "ly": "11.9",
+    "who": ["kim_tau_ceti", "Dr. Sarah Kim", "Station Administrator"]
+  },
+  {
+    "id": 32,
+    "name": "L 372-58",
+    "ly": "12.1",
+    "who": ["tanaka_barnards", "Tanaka", "Engineer"]
+  },
+  { "id": 33, "name": "L 725-32", "ly": "12.1" },
+  {
+    "id": 34,
+    "name": "Luyten's Star",
+    "ly": "12.4",
+    "who": ["osman_luyten", "Zara Osman", "Trader"]
+  },
+  { "id": 35, "name": "SO 0253+1652", "ly": "12.6" },
+  { "id": 36, "name": "Kapteyn's Star", "ly": "12.8" },
+  { "id": 39, "name": "Lacaille 8760", "ly": "12.9" },
+  { "id": 42, "name": "DENIS 1048-39", "ly": "13.2" },
+  { "id": 45, "name": "Wolf 1061", "ly": "13.9" },
+  { "id": 46, "name": "Wolf 424", "ly": "14.1" },
+  { "id": 48, "name": "CD-37 15492", "ly": "14.3" },
+  { "id": 49, "name": "van Maanen's Star", "ly": "14.4" },
+  { "id": 50, "name": "L 1159-16", "ly": "14.6" },
+  { "id": 51, "name": "L 143-23", "ly": "15.8" },
+  { "id": 52, "name": "LP 731-58", "ly": "14.8" },
+  { "id": 53, "name": "BD+68 946", "ly": "14.8" },
+  { "id": 55, "name": "L 145-141", "ly": "15.1" },
+  { "id": 56, "name": "G158-27", "ly": "15.4" },
+  { "id": 57, "name": "Ross 780", "ly": "15.4" },
+  { "id": 63, "name": "Groombridge 1618", "ly": "15.9" },
+  { "id": 64, "name": "DENIS 0255-47", "ly": "16.0" },
+  { "id": 65, "name": "BD+20 2465", "ly": "16.0" },
+  { "id": 67, "name": "LP 944-20", "ly": "16.2" },
+  { "id": 73, "name": "70 Ophiuchi", "ly": "16.6" },
+  { "id": 75, "name": "Altair", "ly": "16.8" },
+  { "id": 76, "name": "G9-38", "ly": "17.1" },
+  { "id": 78, "name": "L 722-22", "ly": "19.6" },
+  { "id": 82, "name": "Lalande 25372", "ly": "17.8" },
+  { "id": 91, "name": "Sigma Draconis", "ly": "18.9" },
+  { "id": 92, "name": "L 668-21", "ly": "18.9" },
+  { "id": 105, "name": "CD-40 9712", "ly": "19.4" }
+]
