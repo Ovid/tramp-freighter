@@ -98,6 +98,15 @@ describe('docked screen and its map: nothing covers anything', () => {
     expect(rule(STATION, '.station-nav button')).toMatch(/padding:\s*8px 16px/);
   });
 
+  // The boxes in front of the sky would otherwise take every drag
+  it('a drag on the sky reaches the 3D station', () => {
+    const wide = media(STATION, '(min-width: 701px)');
+    expect(wide).toMatch(/\.place:has\([^{]*\{\s*pointer-events:\s*none/);
+    expect(
+      rule(read('src/features/station-3d/Station3d.module.css'), '.stage')
+    ).toMatch(/pointer-events:\s*auto/);
+  });
+
   it('the colony keeps a gap above Return to title', () => {
     expect(rule(COLONY, '.station-actions')).toMatch(/margin-top:\s*20px/);
   });

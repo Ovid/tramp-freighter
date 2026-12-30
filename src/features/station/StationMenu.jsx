@@ -3,7 +3,7 @@
  * and the way out.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
 import { MISSION_CONFIG } from '@game/constants/missions.js';
@@ -23,6 +23,11 @@ import { getPortraitUrl } from '@components/portraits/portrait-url.js';
 import buttonStyles from '@components/styles/button.module.css';
 import portraitStyles from '@components/styles/portrait.module.css';
 import { StationPeople } from '@features/station/StationPeople.jsx';
+import {
+  getStations3d,
+  subscribeStations3d,
+} from '@features/station-3d/station-3d-setting.js';
+import { Station3d } from '@features/station-3d/Station3d.jsx';
 
 import styles from './StationMenu.module.css';
 
@@ -85,9 +90,12 @@ function jobFailedText(t, notice) {
  * @param {Object} props
  * @param {(panelName: string, npcId?: string|null) => void} props.onOpenPanel
  * @param {() => void} props.onUndock
+ * @param {boolean} [props.covered] - Something hides the whole screen, so a 3D
+ *   station needn't be drawn
  */
-export function StationMenu({ onOpenPanel, onUndock }) {
+export function StationMenu({ onOpenPanel, onUndock, covered = false }) {
   const t = useT();
+  const stations3d = useSyncExternalStore(subscribeStations3d, getStations3d);
 
   const currentSystemId = useInGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const game = useGame();
@@ -119,6 +127,13 @@ export function StationMenu({ onOpenPanel, onUndock }) {
 
   const npcsAtSystem = game.getNPCsHere();
 
+  const painting = (
+    <Portrait
+      src={getPortraitUrl('scene', `station_${system.id}`)}
+      className={styles.stationArt}
+    />
+  );
+
   return (
     // No data-panel: it fills the window, so a click on it is a click outside
     // any open popover
@@ -137,10 +152,13 @@ export function StationMenu({ onOpenPanel, onUndock }) {
             {t('nav.distanceLy', { distance })}
           </span>
         </p>
-        <Portrait
-          src={getPortraitUrl('scene', `station_${system.id}`)}
-          className={styles.stationArt}
-        />
+        {stations3d ? (
+          <Station3d systemId={system.id} covered={covered}>
+            {painting}
+          </Station3d>
+        ) : (
+          painting
+        )}
       </section>
 
       <div className={styles.menu}>

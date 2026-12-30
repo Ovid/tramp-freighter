@@ -521,6 +521,7 @@ project-root/
 │   │   ├── ship-status/          # Ship status panel
 │   │   ├── sound/                # Sound dialog
 │   │   ├── station/              # StationMenu, PanelContainer
+│   │   ├── station-3d/           # 3D stations (see 3D stations above)
 │   │   ├── title-screen/         # Title and ship-naming
 │   │   ├── trade/                # Trading panel
 │   │   ├── tutorial/             # First-run tutorial box and its text
