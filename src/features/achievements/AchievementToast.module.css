@@ -15,7 +15,7 @@
   border: 2px solid var(--border-primary);
   border-radius: 5px;
   padding: 12px 20px;
-  z-index: var(--z-modal);
+  z-index: var(--z-notification);
   font-family: var(--font-family-mono);
   display: flex;
   align-items: center;
