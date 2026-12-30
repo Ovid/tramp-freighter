@@ -46,7 +46,6 @@ describe('multi-step actions check before writing', () => {
       id: 'stale_quest',
       name: 'Stale',
       npcs: [],
-      victoryStage: 1,
       stages: [
         { stage: 1, rewards: { credits: 100, rep: { nobody_here: 5 } } },
       ],

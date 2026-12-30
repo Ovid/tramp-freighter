@@ -14,11 +14,6 @@ export const TANAKA_QUEST = {
   id: 'tanaka',
   npcId: 'tanaka_barnards',
 
-  unlockConditions: {
-    systemsVisited: ENDGAME_CONFIG.TANAKA_UNLOCK_SYSTEMS_VISITED,
-    system: ENDGAME_CONFIG.TANAKA_SYSTEM,
-  },
-
   stages: [
     {
       stage: 1,
@@ -32,7 +27,6 @@ export const TANAKA_QUEST = {
         rep: { tanaka_barnards: ENDGAME_CONFIG.STAGE_1_REWARD_REP },
         engineRestore: true,
       },
-      dialogueNode: 'mission_1_offer',
     },
     {
       stage: 2,
@@ -45,7 +39,6 @@ export const TANAKA_QUEST = {
         rep: { tanaka_barnards: ENDGAME_CONFIG.STAGE_2_REWARD_REP },
         upgrade: 'advanced_sensors',
       },
-      dialogueNode: 'mission_2_offer',
     },
     {
       stage: 3,
@@ -59,7 +52,6 @@ export const TANAKA_QUEST = {
         credits: ENDGAME_CONFIG.STAGE_3_REWARD_CREDITS,
         rep: { tanaka_barnards: ENDGAME_CONFIG.STAGE_3_REWARD_REP },
       },
-      dialogueNode: 'mission_3_offer',
     },
     {
       stage: 4,
@@ -70,7 +62,6 @@ export const TANAKA_QUEST = {
       rewards: {
         rep: { tanaka_barnards: ENDGAME_CONFIG.STAGE_4_REWARD_REP },
       },
-      dialogueNode: 'mission_4_offer',
     },
     {
       stage: 5,
@@ -85,11 +76,8 @@ export const TANAKA_QUEST = {
       rewards: {
         upgrade: 'range_extender',
       },
-      dialogueNode: 'mission_5_offer',
     },
   ],
-
-  victoryStage: ENDGAME_CONFIG.VICTORY_STAGE,
 };
 
 export const ALL_QUESTS = [TANAKA_QUEST];

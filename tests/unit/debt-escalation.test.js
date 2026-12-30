@@ -28,13 +28,14 @@ describe('Debt Escalation (#77)', () => {
     expect(rate).toBe(COLE_DEBT_CONFIG.INTEREST_RATE_HIGH);
   });
 
-  it('should update interestRate in finance when heat changes', () => {
+  it('should follow heat with the interest rate Cole charges', () => {
     const finance = gsm.debtManager.getFinance();
-    expect(finance.interestRate).toBe(COLE_DEBT_CONFIG.INTEREST_RATE_LOW);
+    const rate = () => gsm.debtManager.getDebtInfo().interestRate;
+    expect(rate()).toBe(COLE_DEBT_CONFIG.INTEREST_RATE_LOW);
 
     finance.heat = 0;
     gsm.debtManager.updateHeat(COLE_DEBT_CONFIG.HEAT_TIER_LOW_MAX + 1);
-    expect(finance.interestRate).toBe(COLE_DEBT_CONFIG.INTEREST_RATE_MEDIUM);
+    expect(rate()).toBe(COLE_DEBT_CONFIG.INTEREST_RATE_MEDIUM);
   });
 
   it('should use tier-appropriate interest rate when applying interest', () => {

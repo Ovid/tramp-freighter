@@ -308,7 +308,7 @@ describe('Finance Boundary Tests', () => {
         expect(state.player.finance.heat).toBe(0);
       });
 
-      it('should reset lien rate to 0 when debt reaches 0', () => {
+      it('should withhold nothing once debt reaches 0', () => {
         const state = gsm.state;
         state.player.credits = 5000;
         state.player.debt = 1000;
@@ -316,7 +316,7 @@ describe('Finance Boundary Tests', () => {
 
         debtManager.makePayment(1000);
 
-        expect(state.player.finance.lienRate).toBe(0);
+        expect(debtManager.applyWithholding(1000).withheld).toBe(0);
       });
     });
 

@@ -571,7 +571,6 @@ export class GameCoordinator {
       getOwnState: () => this.requireState().quests,
       getDaysElapsed: () => this.requireState().player.daysElapsed,
       getGameSeed: () => this.requireState().meta.seed,
-      getCurrentSystem: () => this.requireState().player.currentSystem,
       getCredits: () => this.requireState().player.credits,
       getShipHull: () => this.requireState().ship.hull,
       getShipEngine: () => this.requireState().ship.engine,

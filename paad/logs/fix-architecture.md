@@ -812,3 +812,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** the seven copies were compared by script before they were replaced, and had the same structure.
 - **Outcome:** fixed. `buildLoanDialogue` in `loan-dialogue.js` holds the loan's conversation, and each lender's file supplies only its lines and flags. Standing is checked by `canRequestFavor` alone.
+
+### F-18 — Nothing reads some stored data, or one capability
+
+- **Options:** remove what can be worked out again, keep the dates (chosen); remove the dates too (passed over: a later feature could not get them back, and the loader requires `lastInteraction`).
+- **Claims that failed:** none.
+- **Surprises during the fix:** an old save that still holds the two rates loads, and nothing reads them.
+- **Outcome:** fixed. Gone: `unlockConditions`, `dialogueNode`, `victoryStage`, the two finance rates, and `QuestManager`'s `getCurrentSystem`. `startedDay` and `lastInteraction` stay, and their types say why: they record dates that nothing else in the save holds.

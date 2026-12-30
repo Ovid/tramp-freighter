@@ -302,6 +302,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** Nothing reads three quest fields and two saved finance rates, so editing them changes nothing. `QuestManager` is given a `getCurrentSystem` it never uses. Repeat of 2026-12-26 F-14 and F-15. Newly noted: a quest's `startedDay` and an NPC's `lastInteraction` are also written and never read by play.
 - **Evidence:** `src/game/data/quest-definitions.js:17-92` (`unlockConditions`, `dialogueNode`, `victoryStage`); `src/game/state/managers/debt.js:152-153` (`lienRate`, `interestRate`); `src/game/state/managers/quest-manager.js:27`, excerpt: "@property {function(): number} getCurrentSystem", and `:159` (`startedDay`); `src/game/state/managers/npc.js:149` (`lastInteraction`)
 - **Found by:** Security & Code Quality, Coupling & Dependencies, earlier-report check
+- **Status:** Fixed
+- **Status reason:** Gone: `unlockConditions`, `dialogueNode`, `victoryStage`, the two finance rates, and `QuestManager`'s `getCurrentSystem`. `startedDay` and `lastInteraction` stay, and their types say why: they record dates that nothing else in the save holds.
+- **Status date:** 2026-12-30 17:17 UTC
 
 ### [F-19] The `giveArrivalGift` comment names the wrong manager
 - **Category:** 13 Inconsistent boundaries

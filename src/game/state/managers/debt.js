@@ -151,16 +151,14 @@ export class DebtManager extends BaseManager {
   }
 
   /**
-   * Adds `delta` to heat, within its bounds, and resets the lien and interest
-   * rates to match. The caller announces and saves the change.
+   * Adds `delta` to heat, within its bounds. The caller announces and saves the
+   * change.
    *
    * @param {number} delta
    */
   updateHeat(delta) {
     const finance = this.getFinance();
     finance.heat = this.clampHeat(finance.heat + delta);
-    finance.lienRate = this.getLienRate();
-    finance.interestRate = this.getInterestRate();
   }
 
   // Interest builds wherever the player is, so Cole's goodwill isn't tied
@@ -417,8 +415,6 @@ export class DebtManager extends BaseManager {
     if (this.getDebt() === 0) {
       finance.heat = 0;
       finance.pendingFavor = null;
-      finance.lienRate = 0;
-      finance.interestRate = 0;
       if (!finance.debtClearedBonusGiven) {
         finance.debtClearedBonusGiven = true;
         this.modifyColeRep(COLE_DEBT_CONFIG.REP_DEBT_CLEARED_BONUS);

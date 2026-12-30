@@ -23,12 +23,9 @@ describe('Cole Debt System', () => {
       const state = gsm.state;
       expect(state.player.finance).toEqual(expect.any(Object));
       expect(state.player.finance.heat).toBe(COLE_DEBT_CONFIG.STARTING_HEAT);
-      expect(state.player.finance.lienRate).toBe(
-        COLE_DEBT_CONFIG.STARTING_LIEN_RATE
-      );
-      expect(state.player.finance.interestRate).toBe(
-        COLE_DEBT_CONFIG.INTEREST_RATE
-      );
+      const { lienRate, interestRate } = gsm.debtManager.getDebtInfo();
+      expect(lienRate).toBe(COLE_DEBT_CONFIG.STARTING_LIEN_RATE);
+      expect(interestRate).toBe(COLE_DEBT_CONFIG.INTEREST_RATE);
       expect(state.player.finance.lastInterestDay).toBe(0);
       expect(state.player.finance.nextCheckpoint).toBe(
         COLE_DEBT_CONFIG.STARTING_CHECKPOINT_DAY
