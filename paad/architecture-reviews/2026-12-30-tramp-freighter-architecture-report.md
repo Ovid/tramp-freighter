@@ -193,6 +193,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Failure scenario:** A graphics driver resets and the browser doesn't restore the context. The player has a blank or frozen map and no message. If the browser does restore it, three.js recovers.
 - **Evidence:** no `webglcontextlost` listener in `src/features/navigation/StarMapCanvas.jsx` or the star map code in `src/game/engine/`; compare `src/features/station-3d/station-scene.js:212` and `src/features/matrix/matrix-scene.js:848`; `mapFailed` at `src/App.jsx:170`
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** A map on screen that stays without its graphics context for five seconds shows the error message, whose Close leaves the game playable without the map. A context the browser restores in that time carries on as before.
+- **Status date:** 2026-12-30 16:57 UTC
 
 ### [F-8] Loading a game doesn't cancel the save already scheduled
 - **Category:** 26 Poor transactional boundaries

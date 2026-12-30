@@ -217,6 +217,15 @@ export const StarMapCanvas = forwardRef(
       let handleResize = null;
       // App keeps the published star methods after the map is gone
       let disposed = false;
+      let contextLost = false;
+      let secondsLost = 0;
+      const handleContextLost = () => {
+        contextLost = true;
+        secondsLost = 0;
+      };
+      const handleContextRestored = () => {
+        contextLost = false;
+      };
 
       const teardown = () => {
         disposed = true;
@@ -226,6 +235,14 @@ export const StarMapCanvas = forwardRef(
         }
 
         if (handleResize) window.removeEventListener('resize', handleResize);
+        renderer.domElement.removeEventListener(
+          'webglcontextlost',
+          handleContextLost
+        );
+        renderer.domElement.removeEventListener(
+          'webglcontextrestored',
+          handleContextRestored
+        );
 
         if (
           renderer &&
@@ -302,6 +319,14 @@ export const StarMapCanvas = forwardRef(
         const pinnedStars = [null, null];
 
         container.appendChild(renderer.domElement);
+        renderer.domElement.addEventListener(
+          'webglcontextlost',
+          handleContextLost
+        );
+        renderer.domElement.addEventListener(
+          'webglcontextrestored',
+          handleContextRestored
+        );
 
         if (stars && stars.length > 0) {
           /** @type {{x: number, y: number, pointerType: string}|null} */
@@ -460,6 +485,14 @@ export const StarMapCanvas = forwardRef(
           const currentTime = Date.now() / MS_PER_SECOND;
           const dt = currentTime - lastFrameTime;
           lastFrameTime = currentTime;
+          if (contextLost) {
+            // Three.js draws nothing until the browser restores it, and the
+            // first frame after a background tab spans all of that time
+            secondsLost += Math.min(dt, 1);
+            if (secondsLost > VISUAL_CONFIG.contextLostSeconds) {
+              throw new Error('The star map lost its graphics context');
+            }
+          }
           const speed = resolveAutoRotationSpeed(
             autoRotationPrefRef.current,
             reducedMotionRef.current

@@ -7,6 +7,7 @@ import { GameProvider } from '../../src/context/GameContext';
 import { MobileProvider } from '../../src/context/MobileContext';
 import { StarmapProvider } from '../../src/context/StarmapContext';
 import { initScene } from '../../src/game/engine/scene';
+import { VISUAL_CONFIG } from '../../src/game/render-config.js';
 import { FakeAudioContext, loadWithFakeAudio } from '../fake-audio-context.js';
 import { noopStarmap } from '../react-test-utils';
 import { createRealGame } from '../test-utils.js';
@@ -144,6 +145,92 @@ describe('Star map frame that throws', () => {
 
     expect(onSystemSelected).not.toHaveBeenCalled();
     expect(star.selectionRing).toBeUndefined();
+  });
+});
+
+// Three.js draws nothing without its context, and throws nothing either
+describe('Star map that loses its graphics context', () => {
+  const { contextLostSeconds } = VISUAL_CONFIG;
+  let frames;
+  let now;
+  let canvas;
+
+  /** Draws a second's worth of frames at a time. */
+  const pass = (seconds) => {
+    for (let i = 0; i < seconds; i++) {
+      now += 1000;
+      act(() => frames.splice(0).forEach((frame) => frame()));
+    }
+  };
+  const lose = () => canvas.dispatchEvent(new Event('webglcontextlost'));
+  const failed = () => screen.queryByText('map failed') !== null;
+
+  const show = async (props) => {
+    const components = sceneWithRender(vi.fn());
+    canvas = components.renderer.domElement;
+    initScene.mockReturnValueOnce(components);
+    render(
+      <GameProvider game={createRealGame()}>
+        <MobileProvider isMobile={false}>
+          <StarmapProvider value={noopStarmap}>
+            <Boundary>
+              <StarMapCanvas {...props} />
+            </Boundary>
+          </StarmapProvider>
+        </MobileProvider>
+      </GameProvider>
+    );
+    await act(async () => {});
+  };
+
+  beforeEach(() => {
+    frames = [];
+    now = 1_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    vi.stubGlobal('requestAnimationFrame', (cb) => frames.push(cb));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('shows the error boundary if the browser does not restore it', async () => {
+    await show();
+    lose();
+    pass(contextLostSeconds - 1);
+    expect(failed()).toBe(false);
+    pass(2);
+    expect(failed()).toBe(true);
+  });
+
+  it('carries on if the browser restores it, and waits afresh next time', async () => {
+    await show();
+    for (let i = 0; i < 3; i++) {
+      lose();
+      pass(contextLostSeconds - 1);
+      canvas.dispatchEvent(new Event('webglcontextrestored'));
+      pass(contextLostSeconds + 1);
+    }
+    expect(failed()).toBe(false);
+  });
+
+  it('does not count time spent in the background', async () => {
+    await show();
+    lose();
+    now += contextLostSeconds * 10_000;
+    pass(1);
+    expect(failed()).toBe(false);
+  });
+
+  it('does not count time spent covered', async () => {
+    await show({ hidden: true });
+    lose();
+    pass(contextLostSeconds * 2);
+    expect(failed()).toBe(false);
   });
 });
 

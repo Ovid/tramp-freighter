@@ -1569,6 +1569,7 @@
     "cameraFov": 60,
     "cameraNear": 1,
     "cameraFar": 10000,
+    "contextLostSeconds": 5,
     "zoomStepRatio": 0.1,
     "zoomMinStep": 10,
     "sectorBoundaryRadius": 300,

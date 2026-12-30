@@ -133,6 +133,9 @@ export const VISUAL_CONFIG = {
   cameraFov: 60, // degrees
   cameraNear: 1,
   cameraFar: 10000, // beyond the starfield shell, so nothing clips
+  // How long a map on screen waits for the browser to give back a lost graphics
+  // context before it counts as failed
+  contextLostSeconds: 5,
   zoomStepRatio: 0.1, // each zoom click moves this share of the current distance
   zoomMinStep: 10, // but never less than this, so close-in zoom still moves
   sectorBoundaryRadius: 300,

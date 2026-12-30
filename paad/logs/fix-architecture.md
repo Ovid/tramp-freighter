@@ -728,3 +728,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
 - **Outcome:** fixed. Closing a crashed station undocks (or, after the credits, returns to the title). Closing a crashed loss screen docks the rescued captain, or returns a dead one to the title.
+
+### F-7 — The star map says nothing when the browser drops its graphics context
+
+- **Options:** listen on the canvas and count time in the frame loop (chosen); fail at once, as the 3D station does (passed over: Three.js recovers a restored context by itself).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. A map on screen that stays without its graphics context for five seconds shows the error message, whose Close leaves the game playable without the map. A context the browser restores in that time carries on as before.
