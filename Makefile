@@ -52,7 +52,8 @@ dup: ## Fail on duplicated code above the jscpd threshold
 
 audit: ## List known advisories for the installed packages; needs the network, so not in make all
 	@echo "In the packages players download:"
-	npm audit --omit=dev
+	@# The - goes on to the second list, which fails for anything in this one
+	-npm audit --omit=dev
 	@echo "In every package, build and test tools included:"
 	npm audit
 
