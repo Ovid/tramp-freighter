@@ -30,6 +30,7 @@ const TITLE = {
   id: 'kapten',
   ja: '船長',
   'pt-BR': 'comandante|capitão|capitã',
+  ru: 'капитан',
   'zh-Hans': '船长',
 };
 
@@ -41,6 +42,7 @@ const FEMININE = {
   es: /as?$/u,
   fr: /^(?:la|ma|sa)$|(?<!^l)e$/u,
   'pt-BR': /(?:[aà]s?|ã)$|^mulher$/u,
+  ru: /(?<!с)я$|(?:а|ась)$|^(?:дочь|мэм|её|ей|ней)$/u,
 };
 
 /**
@@ -131,6 +133,7 @@ const MAN_OR_WOMAN = {
   id: /(?<!\p{L})(?:pria|wanita)(?!\p{L})/iu,
   ja: /男|女/u,
   'pt-BR': /(?<!\p{L})(?:homem|mulher)(?!\p{L})/iu,
+  ru: /мужчин|женщин/iu,
   'zh-Hans': /男人|女人/u,
 };
 
@@ -408,7 +411,8 @@ describe('the captain in the catalogs', () => {
     it('leaves Vasquez, who has no gender, out of the form of address', () => {
       const about = Object.keys(catalog).filter(
         (key) =>
-          /Vasquez|巴斯克斯|バスケス/.test(catalog[key]) && !isVasquezLine(key)
+          /Vasquez|巴斯克斯|バスケス|Васкес/.test(catalog[key]) &&
+          !isVasquezLine(key)
       );
       // None found means the name is spelled another way here
       expect(about).not.toEqual([]);

@@ -39,8 +39,31 @@ describe('a generated passenger name', () => {
     expect(nameOf(first, last)).toBe(expected);
   });
 
+  it.each([
+    ['a Western name', 'ava', 'amir', 'Ава Амир'],
+    ['an East Asian name', 'jun', 'tanaka', 'Дзюн Танака'],
+    ['a man’s Russian surname', 'dmitri', 'petrov', 'Дмитрий Петров'],
+    ['a woman’s Russian surname', 'elena', 'petrov', 'Елена Петрова'],
+    ['another of them', 'kira', 'volkov', 'Кира Волкова'],
+  ])('is written the Russian way: %s', (_, first, last, expected) => {
+    setLocale('ru');
+    expect(nameOf(first, last)).toBe(expected);
+  });
+
+  it('gives every woman’s first name the ending in Russian', () => {
+    setLocale('ru');
+    const women = PASSENGER_CONFIG.FIRST_NAMES.filter((first) =>
+      ['petrov', 'volkov'].every((last) => nameOf(first, last).endsWith('а'))
+    );
+    expect(women).toEqual(
+      PASSENGER_CONFIG.FIRST_NAMES.filter((first) =>
+        /^(?:ava|clara|elena|grace|iris|kira|maya|petra|rosa|tara)$/.test(first)
+      )
+    );
+  });
+
   it('reads the same in every language in Latin letters', () => {
-    const others = ['ja', 'zh-Hans'];
+    const others = ['ja', 'ru', 'zh-Hans'];
     for (const lang of Object.keys(LOCALES).filter(
       (l) => !others.includes(l)
     )) {
@@ -65,7 +88,7 @@ describe('a generated passenger name', () => {
       expect(new Set(names).size, lang).toBe(
         FIRST_NAMES.length * LAST_NAMES.length
       );
-      if (lang === 'ja' || lang === 'zh-Hans') {
+      if (['ja', 'ru', 'zh-Hans'].includes(lang)) {
         expect(names.filter((name) => /\p{Script=Latin}/u.test(name))).toEqual(
           []
         );

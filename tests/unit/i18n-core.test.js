@@ -172,6 +172,7 @@ describe('joining', () => {
     expect(unitList('en').format(['A', 'B', 'C'])).toBe('A, B, C');
     expect(unitList('de').format(['A', 'B', 'C'])).toBe('A, B und C');
     expect(unitList('fr').format(['A', 'B', 'C'])).toBe('A, B et C');
+    expect(unitList('ru').format(['A', 'B', 'C'])).toBe('A, B и C');
     expect(unitList('zh-Hans').format(['A', 'B', 'C'])).toBe('A、B和C');
     expect(unitList('ja').format(['A', 'B', 'C'])).toBe('A、B、C');
   });

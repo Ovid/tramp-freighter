@@ -13,6 +13,7 @@ const NOTICE = {
   id: /tiba-tiba/,
   ja: /予期せず/,
   'pt-BR': /inesperadamente/,
+  ru: /неожиданно/,
   'zh-Hans': /意外/,
 };
 

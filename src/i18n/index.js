@@ -25,6 +25,7 @@ export const LOCALES = {
   id: 'Bahasa Indonesia',
   ja: '日本語',
   'pt-BR': 'Português (Brasil)',
+  ru: 'Русский',
   'zh-Hans': '简体中文',
 };
 
@@ -128,9 +129,14 @@ let captainParams = new Map();
 /** @type {Record<string, unknown>} */
 let sharedParams = {};
 
-// Chinese and Japanese run sentences and list items together
+// Chinese and Japanese run sentences together
 /** @type {readonly Locale[]} */
 const WITHOUT_SPACES = ['ja', 'zh-Hans'];
+
+// A unit list has only a space between its items in Japanese and Russian, and
+// nothing at all in Chinese
+/** @type {readonly Locale[]} */
+const WITHOUT_UNIT_COMMAS = ['ja', 'ru', 'zh-Hans'];
 
 /** @returns {Locale} */
 export function getLocale() {
@@ -143,9 +149,8 @@ export function getLocale() {
  * @param {Locale} [lang] - React passes useLocale(), so it re-renders on a switch
  */
 export function unitList(lang = locale) {
-  // A unit list has only a space between its items in Japanese, and nothing at
-  // all in Chinese; a conjunction has 、 in both
-  const type = WITHOUT_SPACES.includes(lang) ? 'conjunction' : 'unit';
+  // A conjunction separates them in every language
+  const type = WITHOUT_UNIT_COMMAS.includes(lang) ? 'conjunction' : 'unit';
   return new Intl.ListFormat(lang, { type, style: 'short' });
 }
 

@@ -31,6 +31,7 @@ describe("Tanaka's low-trust line", () => {
     id: ['unit', 'hari'],
     ja: ['ユニット', '日'],
     'pt-BR': ['unidades', 'dias'],
+    ru: ['единиц', 'дней'],
     'zh-Hans': ['单位', '天'],
   };
 
