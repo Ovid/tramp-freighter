@@ -24,14 +24,8 @@ import { MobileProvider } from './context/MobileContext';
 import { useNotificationContext } from './context/NotificationContext';
 import { StarmapProvider } from './context/StarmapContext';
 import { AchievementToast } from './features/achievements/AchievementToast';
-import { CombatPanel } from './features/danger/CombatPanel';
-import { DistressCallPanel } from './features/danger/DistressCallPanel';
 import { EncounterErrorBoundary } from './features/danger/EncounterErrorBoundary';
-import { InspectionPanel } from './features/danger/InspectionPanel';
-import { MechanicalFailurePanel } from './features/danger/MechanicalFailurePanel';
-import { NegotiationPanel } from './features/danger/NegotiationPanel';
-import { OutcomePanel } from './features/danger/OutcomePanel';
-import { PirateEncounterPanel } from './features/danger/PirateEncounterPanel';
+import { EncounterScreen } from './features/danger/EncounterScreen';
 import { DevAdminPanel } from './features/dev-admin/DevAdminPanel';
 import { Epilogue } from './features/endgame/Epilogue.jsx';
 import { PavonisRun } from './features/endgame/PavonisRun.jsx';
@@ -55,25 +49,18 @@ import { TitleScreen } from './features/title-screen/TitleScreen';
 import { Tutorial } from './features/tutorial/Tutorial';
 import { useEncounterOrchestration } from './hooks/useEncounterOrchestration';
 import { useGameEvent, useGameEvents } from './hooks/useGameEvent';
+import { useGameNotices } from './hooks/useGameNotices.js';
 import { useGameSound } from './hooks/useGameSound';
-import { useLocale, useT } from './hooks/useLocale.js';
+import { useT } from './hooks/useLocale.js';
 import { useMediaQuery } from './hooks/useMediaQuery.js';
 import { useMobileLayout } from './hooks/useMobileLayout';
+import { usePageForView } from './hooks/usePageForView.js';
 import { playSound } from './sound/index.js';
-import { getPageTitle, VIEW_MODES } from './view-modes.js';
+import { VIEW_MODES } from './view-modes.js';
 
 import styles from './App.module.css';
 import buttonStyles from './components/styles/button.module.css';
 import modalStyles from './components/styles/modal.module.css';
-
-// No numbers: exact values are in the Cargo Manifest and on Job Complete.
-const PASSENGER_MOOD_MESSAGES = /** @type {const} */ ({
-  delay: 'app.passengerMood.delay',
-  combat: 'app.passengerMood.combat',
-  low_life_support: 'app.passengerMood.lowLifeSupport',
-  happier: 'app.passengerMood.happier',
-  less_happy: 'app.passengerMood.lessHappy',
-});
 
 const STATION_COMPACT_QUERY = `(max-width: ${STATION_COMPACT_BREAKPOINT_PX}px)`;
 
@@ -85,27 +72,17 @@ export default function App({ devMode = false }) {
   const game = useGame();
   const { isMobile } = useMobileLayout();
   const notificationCtx = useNotificationContext();
+  const showInfo = notificationCtx?.showInfo;
   const currentSystemId = useGameEvent(EVENT_NAMES.LOCATION_CHANGED);
   const savesSuspended = useGameEvent(EVENT_NAMES.SAVES_SUSPENDED);
   const docked = useGameEvent(EVENT_NAMES.DOCKED_CHANGED);
   const tutorialRunning = Boolean(
     useGameEvent(EVENT_NAMES.PREFERENCES_CHANGED)?.tutorialStep
   );
-  const locale = useLocale();
   const t = useT();
 
-  const {
-    currentEncounter,
-    encounterOutcome,
-    encounterPhase,
-    combatContext,
-    escalated,
-    outcomeEncounter,
-    handleEncounterChoice,
-    handleEncounterCrash,
-    handleOutcomeContinue,
-    registerSetViewMode,
-  } = useEncounterOrchestration(game, notificationCtx);
+  const { registerSetViewMode, handleEncounterCrash, ...encounter } =
+    useEncounterOrchestration(game, notificationCtx);
 
   const starmapRef = useRef(
     /** @type {{selectStarById: (systemId: number) => void, deselectStar: () => void}|null} */ (
@@ -173,146 +150,13 @@ export default function App({ devMode = false }) {
     registerSetViewMode(setViewMode);
   }, [registerSetViewMode]);
 
-  // The context object is rebuilt on every toast change, but its methods are
-  // stable, so effects that depend on these don't resubscribe each time
-  const showError = notificationCtx?.showError;
-  const showInfo = notificationCtx?.showInfo;
-
-  // Subscribed directly, like the scanner toasts: a hook would re-render all
-  // of App for each one. The events carry no text; each has one notice.
-  useEffect(() => {
-    if (!game || !showError) return;
-    const handleSaveFailed = () => showError(t('game.save.failed'));
-    const handleUnexpectedError = () => showError(t('game.unexpectedError'));
-    game.subscribe(EVENT_NAMES.SAVE_FAILED, handleSaveFailed);
-    game.subscribe(EVENT_NAMES.UNEXPECTED_ERROR, handleUnexpectedError);
-    return () => {
-      game.unsubscribe(EVENT_NAMES.SAVE_FAILED, handleSaveFailed);
-      game.unsubscribe(EVENT_NAMES.UNEXPECTED_ERROR, handleUnexpectedError);
-    };
-  }, [game, showError, t]);
-
+  useGameNotices(game);
+  usePageForView(viewMode, mapOpen, mainRef);
   useStationCrashNotice();
   const inOrbit = viewMode === VIEW_MODES.ORBIT;
   useStationPreload(
     inOrbit && (game.getCurrentSystem()?.st ?? 0) > 0 ? currentSystemId : null
   );
-
-  // Otherwise a view change drops keyboard focus to the page body
-  useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      switch (viewMode) {
-        case VIEW_MODES.TITLE: {
-          const btn = /** @type {HTMLElement | null} */ (
-            document.querySelector('[data-title-menu] button')
-          );
-          if (btn) btn.focus();
-          break;
-        }
-        case VIEW_MODES.ORBIT: {
-          // A dialog that opened with the view has already taken focus
-          if (document.querySelector('[aria-modal="true"]')) break;
-          if (mainRef.current) mainRef.current.focus();
-          break;
-        }
-        case VIEW_MODES.STATION: {
-          if (document.querySelector('[aria-modal="true"]')) break;
-          const heading = /** @type {HTMLElement | null} */ (
-            document.querySelector('#station-interface h2')
-          );
-          if (heading) {
-            heading.setAttribute('tabindex', '-1');
-            heading.focus();
-          } else if (document.activeElement === document.body) {
-            // Looking at the map from the dock. A system panel or dialog that
-            // opened with it has already taken focus.
-            mainRef.current?.focus();
-          }
-          break;
-        }
-        case VIEW_MODES.ENCOUNTER: {
-          // Not the first button: it is a choice, and a second Enter meant for
-          // the jump would make it before the player has read anything
-          const title = /** @type {HTMLElement | null} */ (
-            document.querySelector('[aria-modal="true"] h2')
-          );
-          if (title) {
-            title.setAttribute('tabindex', '-1');
-            title.focus({ preventScroll: true });
-          }
-          break;
-        }
-        case VIEW_MODES.PAVONIS_RUN:
-        case VIEW_MODES.EPILOGUE: {
-          const container = /** @type {HTMLElement | null} */ (
-            document.querySelector('#pavonis-run, #epilogue')
-          );
-          if (container) {
-            container.setAttribute('tabindex', '-1');
-            container.focus();
-          }
-          break;
-        }
-      }
-    });
-    return () => cancelAnimationFrame(id);
-  }, [viewMode, mapOpen]);
-
-  // Screen readers pick their voice from lang; RTL languages will set dir here too
-  useEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
-
-  useEffect(() => {
-    document.title = getPageTitle(viewMode, t);
-  }, [viewMode, t]);
-
-  useEffect(() => {
-    if (!game || !showInfo) return;
-
-    /** @param {{count: number, total: number}} data */
-    const handleCollected = ({ count, total }) => {
-      showInfo(t('app.scanner.collected', { count, total }));
-    };
-    const handleAlreadySampled = () => {
-      showInfo(t('app.scanner.alreadyScanned'));
-    };
-    const handleNotFound = () => {
-      showInfo(t('app.scanner.notFound'));
-    };
-
-    game.subscribe(EVENT_NAMES.EXOTIC_MATTER_COLLECTED, handleCollected);
-    game.subscribe(
-      EVENT_NAMES.EXOTIC_MATTER_ALREADY_SAMPLED,
-      handleAlreadySampled
-    );
-    game.subscribe(EVENT_NAMES.EXOTIC_MATTER_NOT_FOUND, handleNotFound);
-    return () => {
-      game.unsubscribe(EVENT_NAMES.EXOTIC_MATTER_NOT_FOUND, handleNotFound);
-      game.unsubscribe(EVENT_NAMES.EXOTIC_MATTER_COLLECTED, handleCollected);
-      game.unsubscribe(
-        EVENT_NAMES.EXOTIC_MATTER_ALREADY_SAMPLED,
-        handleAlreadySampled
-      );
-    };
-  }, [game, showInfo, t]);
-
-  useEffect(() => {
-    if (!game || !showInfo) return;
-    /** @param {{reason: import('@game/state/game-state').PassengerMoodReason}} data */
-    const handleSatisfaction = ({ reason }) => {
-      showInfo(t(PASSENGER_MOOD_MESSAGES[reason]));
-    };
-    game.subscribe(
-      EVENT_NAMES.PASSENGER_SATISFACTION_CHANGED,
-      handleSatisfaction
-    );
-    return () =>
-      game.unsubscribe(
-        EVENT_NAMES.PASSENGER_SATISFACTION_CHANGED,
-        handleSatisfaction
-      );
-  }, [game, showInfo, t]);
 
   // Asked only once docked: before a game exists there are no flags to read
   const postCredits =
@@ -731,61 +575,7 @@ export default function App({ devMode = false }) {
 
                   {viewMode === VIEW_MODES.ENCOUNTER && (
                     <EncounterErrorBoundary onError={handleEncounterCrash}>
-                      <DoubleClickGuard>
-                        {currentEncounter && !encounterOutcome && (
-                          <>
-                            {currentEncounter.type === 'pirate' &&
-                              encounterPhase === 'initial' && (
-                                <PirateEncounterPanel
-                                  encounter={currentEncounter.encounter}
-                                  onChoice={handleEncounterChoice}
-                                  escalated={escalated}
-                                />
-                              )}
-                            {currentEncounter.type === 'pirate' &&
-                              encounterPhase === 'combat' && (
-                                <CombatPanel
-                                  combat={currentEncounter.encounter}
-                                  onChoice={handleEncounterChoice}
-                                  fleeContext={combatContext}
-                                />
-                              )}
-                            {currentEncounter.type === 'pirate' &&
-                              encounterPhase === 'negotiation' && (
-                                <NegotiationPanel
-                                  encounter={currentEncounter.encounter}
-                                  onChoice={handleEncounterChoice}
-                                />
-                              )}
-                            {currentEncounter.type === 'inspection' && (
-                              <InspectionPanel
-                                inspection={currentEncounter.encounter}
-                                onChoice={handleEncounterChoice}
-                              />
-                            )}
-                            {currentEncounter.type === 'mechanical_failure' && (
-                              <MechanicalFailurePanel
-                                failure={currentEncounter.encounter}
-                                onChoice={handleEncounterChoice}
-                              />
-                            )}
-                            {currentEncounter.type === 'distress_call' && (
-                              <DistressCallPanel
-                                distressCall={currentEncounter.encounter}
-                                onChoice={handleEncounterChoice}
-                              />
-                            )}
-                          </>
-                        )}
-                        {encounterOutcome && (
-                          <OutcomePanel
-                            outcome={encounterOutcome}
-                            encounter={outcomeEncounter}
-                            onContinue={handleOutcomeContinue}
-                            onClose={handleOutcomeContinue}
-                          />
-                        )}
-                      </DoubleClickGuard>
+                      <EncounterScreen {...encounter} />
                     </EncounterErrorBoundary>
                   )}
 

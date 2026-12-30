@@ -507,6 +507,8 @@ project-root/
 │   │   ├── encounter-outcome-display.js   # Turns a resolved outcome into outcome-screen text
 │   │   ├── useDangerZone.js / useJumpValidation.js
 │   │   ├── useDialogue.js / useStarData.js
+│   │   ├── useGameNotices.js     # Notices for what the game reports by event alone
+│   │   ├── usePageForView.js     # Focus, page title, and language for the current screen
 │   │   ├── useGameSound.js       # Sounds for clicks, docking, and screens
 │   │   ├── useLocale.js          # useT(): the active language's translator
 │   │   ├── useFocusTrap.js       # Keyboard focus for dialogs

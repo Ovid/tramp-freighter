@@ -295,6 +295,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** It handles view modes, focus, five kinds of notice, panel state, crash fallbacks, and every overlay. It never unmounts, so each overlay has to be reset by whatever leaves the screen. Repeat of 2026-05-03-16-34-16 F-5: 601 lines then, 878 now, with 14 `useState` and 9 `useEffect` calls.
 - **Evidence:** `src/App.jsx:492-499` (`resetPanels`), excerpt: "App never unmounts, so a panel still open"
 - **Found by:** Structure & Boundaries, earlier-report check
+- **Status:** Fixed
+- **Status reason:** Notices (`useGameNotices`), focus, title, and language (`usePageForView`), and the choice of encounter panel (`EncounterScreen`) moved out. `App.jsx` went from 878 lines to 681, and its effects from 9 to 3. What is left is one job, deciding which screen, panel, and overlay shows, and it still holds 14 `useState` calls for that. Panels are still reset by hand in `resetPanels`.
+- **Status date:** 2026-12-30 17:21 UTC
 
 ### [F-18] Nothing reads some stored data, or one capability
 - **Category:** 31 Dead code / unused dependencies

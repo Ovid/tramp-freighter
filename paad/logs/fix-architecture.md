@@ -819,3 +819,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** an old save that still holds the two rates loads, and nothing reads them.
 - **Outcome:** fixed. Gone: `unlockConditions`, `dialogueNode`, `victoryStage`, the two finance rates, and `QuestManager`'s `getCurrentSystem`. `startedDay` and `lastInteraction` stay, and their types say why: they record dates that nothing else in the save holds.
+
+### F-17 — `App.jsx` keeps gaining responsibilities
+
+- **Options:** move out what isn't about which screen shows (chosen); also move panel state to a hook (passed over: every handler left in `App.jsx` reads and writes it, so the hook would be `App.jsx` under another name).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. Notices (`useGameNotices`), focus, title, and language (`usePageForView`), and the choice of encounter panel (`EncounterScreen`) moved out. `App.jsx` went from 878 lines to 681, and its effects from 9 to 3. What is left is one job, deciding which screen, panel, and overlay shows, and it still holds 14 `useState` calls for that. Panels are still reset by hand in `resetPanels`.
