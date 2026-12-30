@@ -323,6 +323,7 @@ const FR = {
   'danger.failure.lifeSupportType': 'Critique',
   'danger.failure.lifeSupportDescription':
     'Le support vital est défaillant. Protocoles d’urgence activés.',
+  'danger.failure.lifeSupportEffects': '-{lifeSupport} % de support vital',
   'danger.failure.actionRequiredLabel': 'Action immédiate requise :',
   'danger.failure.lifeSupportAction':
     'Rejoignez immédiatement la station la plus proche pour réparer le support vital',

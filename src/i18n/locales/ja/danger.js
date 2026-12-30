@@ -298,6 +298,7 @@ const JA = {
   'danger.failure.lifeSupportType': '危機的',
   'danger.failure.lifeSupportDescription':
     '生命維持が機能を失いつつあります。緊急プロトコルが作動しました。',
+  'danger.failure.lifeSupportEffects': '生命維持-{lifeSupport}%',
   'danger.failure.actionRequiredLabel': '至急の対応：',
   'danger.failure.lifeSupportAction':
     'ただちに最寄りのステーションへ向かい、生命維持を修理してください',

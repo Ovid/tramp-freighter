@@ -686,3 +686,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** the property test pinned the shared roll, so its case for all three systems was replaced by measured odds for every combination. A lucky near miss saved open under the old odds, on a ship with several worn systems, re-rolls differently and may refuse its only button; that needs a save made mid-encounter across the update, and was left.
 - **Outcome:** fixed. Each jump draws a separate roll for every system below its threshold and stops at the first that fails, so each has the chance `FAILURE_CONFIG` gives it. A ship neglected all round now breaks down on about 27% of jumps instead of 15%. A ship with one worn system rolls exactly as before.
+
+### F-5 — The life support failure card doesn't mention the 5 points it costs
+
+- **Options:** a shared cost function and a line on the card (chosen); text without a number (passed over: the hull card shows its number).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. The card has an Immediate Effects line with what the failure takes, in all eight languages. The card and the resolver read the cost from one `lifeSupportEmergencyCosts` in `encounter-costs.js`, as the other failures do.

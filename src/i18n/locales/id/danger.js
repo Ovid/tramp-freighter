@@ -315,6 +315,7 @@ const ID = {
   'danger.failure.lifeSupportType': 'Kritis',
   'danger.failure.lifeSupportDescription':
     'Sistem penunjang kehidupan mulai gagal. Protokol darurat diaktifkan.',
+  'danger.failure.lifeSupportEffects': '-{lifeSupport}% penunjang kehidupan',
   'danger.failure.actionRequiredLabel': 'Perlu Tindakan Segera:',
   'danger.failure.lifeSupportAction':
     'Segera menuju stasiun terdekat untuk memperbaiki penunjang kehidupan',

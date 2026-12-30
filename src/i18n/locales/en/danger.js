@@ -308,6 +308,7 @@ export default {
   'danger.failure.lifeSupportType': 'Critical',
   'danger.failure.lifeSupportDescription':
     'Life support systems are failing. Emergency protocols activated.',
+  'danger.failure.lifeSupportEffects': '-{lifeSupport}% life support',
   'danger.failure.actionRequiredLabel': 'Immediate Action Required:',
   'danger.failure.lifeSupportAction':
     'Proceed to nearest station immediately for life support repairs',

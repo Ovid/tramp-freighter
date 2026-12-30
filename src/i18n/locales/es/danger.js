@@ -320,6 +320,7 @@ const ES = {
   'danger.failure.lifeSupportType': 'Crítico',
   'danger.failure.lifeSupportDescription':
     'Los sistemas de soporte vital están fallando. Protocolos de emergencia activados.',
+  'danger.failure.lifeSupportEffects': '-{lifeSupport} % de soporte vital',
   'danger.failure.actionRequiredLabel': 'Acción inmediata necesaria:',
   'danger.failure.lifeSupportAction':
     'Ve de inmediato a la estación más cercana para reparar el soporte vital',

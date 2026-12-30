@@ -318,6 +318,7 @@ const DE = {
   'danger.failure.lifeSupportType': 'Kritisch',
   'danger.failure.lifeSupportDescription':
     'Die Lebenserhaltung fällt aus. Der Notbetrieb läuft.',
+  'danger.failure.lifeSupportEffects': '-{lifeSupport}\u00a0% Lebenserhaltung',
   'danger.failure.actionRequiredLabel': 'Jetzt nötig:',
   'danger.failure.lifeSupportAction':
     'Flieg sofort zur nächsten Station und lass die Lebenserhaltung reparieren',

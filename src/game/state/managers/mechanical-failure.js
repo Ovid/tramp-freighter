@@ -8,6 +8,7 @@ import {
   emergencyRestartCosts,
   hullBreachCosts,
   juryRigCosts,
+  lifeSupportEmergencyCosts,
 } from '@game/utils/encounter-costs.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
@@ -293,10 +294,7 @@ export class MechanicalFailureManager extends BaseManager {
   resolveLifeSupportEmergency() {
     return {
       success: false,
-      costs: {
-        lifeSupport: FAILURE_CONFIG.LIFE_SUPPORT.EMERGENCY_COST,
-        survivable: /** @type {const} */ (true),
-      },
+      costs: lifeSupportEmergencyCosts(),
       rewards: {},
       ...outcomeDescription('game.ship.failure.lifeSupport'),
     };

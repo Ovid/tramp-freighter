@@ -277,6 +277,7 @@ const ZH_HANS = {
   'danger.failure.lifeSupportName': '维生系统告急',
   'danger.failure.lifeSupportType': '危急',
   'danger.failure.lifeSupportDescription': '维生系统正在失效。应急程序已启动。',
+  'danger.failure.lifeSupportEffects': '维生系统-{lifeSupport}%',
   'danger.failure.actionRequiredLabel': '需要立即行动：',
   'danger.failure.lifeSupportAction': '立即前往最近的空间站维修维生系统',
   'danger.failure.riskLabel': '风险：',

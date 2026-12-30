@@ -15,6 +15,7 @@ import {
   emergencyRestartCosts,
   hullBreachCosts,
   juryRigCosts,
+  lifeSupportEmergencyCosts,
 } from '@game/utils/encounter-costs.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
@@ -59,6 +60,9 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
   const restartWear = game.previewTakenCosts(emergencyRestartCosts()).engine;
   const juryRigWear = game.previewTakenCosts(juryRigCosts()).engine;
   const breachDamage = game.previewTakenCosts(hullBreachCosts()).hull;
+  const emergencyDrain = game.previewTakenCosts(
+    lifeSupportEmergencyCosts()
+  ).lifeSupport;
   // A hull breach empties the hold
   const jobsLostToBreach = failedJobsPreview(
     jobsFailedByPercentLoss(
@@ -423,6 +427,14 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                     {t('danger.failure.lifeSupportDescription')}
                   </div>
                   <div className={cardStyles.optionOutcomes}>
+                    <OutcomeLine
+                      kind={cardStyles.damage}
+                      label={t('danger.failure.immediateEffectsLabel')}
+                    >
+                      {t('danger.failure.lifeSupportEffects', {
+                        lifeSupport: emergencyDrain,
+                      })}
+                    </OutcomeLine>
                     <OutcomeLine
                       kind={cardStyles.critical}
                       label={t('danger.failure.actionRequiredLabel')}

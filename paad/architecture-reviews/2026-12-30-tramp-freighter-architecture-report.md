@@ -166,6 +166,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Failure scenario:** The player presses the only button, and life support drops by up to 5 points that the card never named. No decision depends on it.
 - **Evidence:** `src/features/danger/MechanicalFailurePanel.jsx:414-436`; `src/game/state/managers/mechanical-failure.js:295` (`resolveLifeSupportEmergency`), excerpt: "lifeSupport: FAILURE_CONFIG.LIFE_SUPPORT.EMERGENCY_COST,"
 - **Found by:** Structure & Boundaries, earlier-report check
+- **Status:** Fixed
+- **Status reason:** The card has an Immediate Effects line with what the failure takes, in all eight languages. The card and the resolver read the cost from one `lifeSupportEmergencyCosts` in `encounter-costs.js`, as the other failures do.
+- **Status date:** 2026-12-30 16:40 UTC
 
 ### [F-6] A crash in the rescue screen or the docked screen offers only Reload, which shows the same screen again
 - **Category:** 20 Weak error handling strategy

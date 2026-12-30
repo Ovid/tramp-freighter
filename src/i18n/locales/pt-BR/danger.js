@@ -317,6 +317,7 @@ const PT_BR = {
   'danger.failure.lifeSupportType': 'Crítico',
   'danger.failure.lifeSupportDescription':
     'Os sistemas de suporte de vida estão falhando. Protocolos de emergência ativados.',
+  'danger.failure.lifeSupportEffects': '-{lifeSupport}% de suporte de vida',
   'danger.failure.actionRequiredLabel': 'Ação imediata necessária:',
   'danger.failure.lifeSupportAction':
     'Siga imediatamente para a estação mais próxima e repare o suporte de vida',

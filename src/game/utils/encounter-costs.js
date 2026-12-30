@@ -55,6 +55,13 @@ export function hullBreachCosts() {
   };
 }
 
+export function lifeSupportEmergencyCosts() {
+  return {
+    lifeSupport: FAILURE_CONFIG.LIFE_SUPPORT.EMERGENCY_COST,
+    survivable: /** @type {const} */ (true),
+  };
+}
+
 /** An emergency restart, whether or not it works. */
 export function emergencyRestartCosts() {
   return {

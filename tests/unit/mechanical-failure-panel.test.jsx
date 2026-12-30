@@ -227,6 +227,24 @@ describe('MechanicalFailurePanel', () => {
     expect(screen.getByText('Environment stable')).toBeTruthy();
   });
 
+  it.each([
+    [90, FAILURE_CONFIG.LIFE_SUPPORT.EMERGENCY_COST],
+    // Survivable damage leaves 1%
+    [3, 2],
+  ])(
+    'names what a life support failure takes from a ship at %i%%',
+    (lifeSupport, taken) => {
+      game.state.ship.lifeSupport = lifeSupport;
+      render(
+        <MechanicalFailurePanel
+          failure={makeFailure('life_support')}
+          onChoice={onChoice}
+        />
+      );
+      expect(screen.getByText(`-${taken}% life support`)).toBeInTheDocument();
+    }
+  );
+
   it('severity color mapping works for each failure type', () => {
     const { unmount: u1 } = render(
       <MechanicalFailurePanel
