@@ -105,6 +105,21 @@ describe('camera controls', () => {
     expect(heading()).toBeCloseTo(2 * turned);
   });
 
+  it('survive a finger lifting off a panel during a mouse drag', () => {
+    // dispatchEvent reports a listener's error here instead of throwing it
+    const onError = vi.fn((event) => event.preventDefault());
+    window.addEventListener('error', onError);
+    try {
+      send(canvas, 'pointerdown', { button: 0, x: 100, y: 100 });
+      send(button, 'pointerup', { touch: true, id: 2, x: 700, y: 500 });
+      expect(onError).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener('error', onError);
+    }
+    send(canvas, 'pointermove', { x: 130, y: 100 });
+    expect(heading()).not.toBe(0);
+  });
+
   it('stay still for the finger left behind by a pinch', () => {
     const [one, two] = [1, 2].map((id) => ({ id, touch: true, y: 100 }));
     const pinch = () => {
