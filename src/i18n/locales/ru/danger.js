@@ -73,7 +73,7 @@ const RU = {
   'danger.warning.title': 'Опасный прыжок',
   'danger.warning.shipHeading': 'Ваш корабль',
   'danger.warning.shipCritical':
-    'Если по прибытии хоть одна из систем корабля окажется на 0\u00a0%, он погибнет.',
+    'Если по прибытии хоть одна из систем окажется на 0\u00a0%, корабль будет потерян.',
   'danger.warning.shipFatal': 'Ваш корабль не переживёт этот прыжок.',
   'danger.warning.destinationHeading': 'Место назначения',
   'danger.warning.securityLabel': 'Уровень безопасности:',

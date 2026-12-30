@@ -6,13 +6,13 @@ const RU = {
   'shipLoss.died.title': 'Гибель вместе с кораблём',
   'shipLoss.system':
     '{system, select, hull {Корпус не выдержал.} engine {Двигатель отказал.} other {Жизнеобеспечение отказало.}}',
-  'shipLoss.cause.jump': 'Корабль погиб при прыжке в систему {system}.',
+  'shipLoss.cause.jump': 'Корабль потерян при прыжке в систему {system}.',
   'shipLoss.cause.fleePirates':
-    'Корабль погиб, уходя от пиратов в системе {system}.',
+    'Корабль потерян при бегстве от пиратов в системе {system}.',
   'shipLoss.cause.fightPirates':
-    'Корабль погиб в бою с пиратами в системе {system}.',
+    'Корабль потерян в бою с пиратами в системе {system}.',
   'shipLoss.cause.fleeCustoms':
-    'Корабль погиб, уходя от таможни в системе {system}.',
+    'Корабль потерян при бегстве от таможни в системе {system}.',
   'shipLoss.rescued.tow':
     'Вас отбуксировала бригада спасателей. Маркус Коул им заплатил и ждёт, что вы всё вернёте.',
   'shipLoss.bill.title': 'Чего это стоило',

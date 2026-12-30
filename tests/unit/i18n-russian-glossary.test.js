@@ -58,6 +58,8 @@ const REJECTED = [
   ],
   [/(?<!\p{L})(?:Ш[её]пот|Виспер)(?!\p{L})/u, 'Уиспер'],
   [/Внешни\p{L}+ Предел|Дальни\p{L}+ Рубеж/iu, 'Внешние Рубежи (Outer Reach)'],
+  // A rescued ship is towed and patched up, so it never perished
+  [/корабл\p{L}* (?:погиб|погибн)/iu, 'корабль потерян (lost ship)'],
 ];
 
 const NAMES =
