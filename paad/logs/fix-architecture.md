@@ -848,3 +848,21 @@ Batch: every open flaw. The user set the session to run without questions, so th
 Guidance for this config:
 - Commit only in a command that stops when a test fails.
 - After changing what a condition reads, run every test that calls it with a made-up context.
+
+## 2026-12-30 — `2026-12-30-22-17-32-tramp-freighter-architecture-report.md`, branch `ovid/architecture`, commit 9c446959
+
+Batch: F-1, the report's only flaw. Run in the session that wrote the report, at the user's request. The safety net came first (67f9c96a): `engine-repair-outcomes.test.js`.
+
+### F-1 — A failed engine repair does exactly what a successful one does
+
+- **Options:** a failure costs days adrift, and a Jury-Rig always takes a day (chosen by the user); the breakdown stays open until a repair works (passed over: the roll is seeded by day and system, so it needs a saved attempt count); only correct the text (passed over: the chances would still decide nothing).
+- **Claims that failed:** none.
+- **Surprises during the fix:** a property test pinned a successful Jury-Rig at no days, and `encounter-preview-taken.test.jsx` quoted the old card lines; both were updated to the chosen rule. The two failure lines became the same sentence, so they share one message.
+- **Outcome:** fixed in 2d604739. `npm run balance` met all its bands.
+
+### End of session
+
+- Every part of `make all` passed, run as separate commands. Nothing was checked in a browser.
+
+Guidance for this config:
+- Don't run ESLint while Vitest starts: it can crash on Vitest's temporary config file.

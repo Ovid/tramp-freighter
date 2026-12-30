@@ -98,6 +98,10 @@ The developer asked for flaws that should be addressed, and nothing found just t
 - **Evidence:** `src/game/state/managers/mechanical-failure.js:244` (`resolveEmergencyRestart`) and `:275` (`resolveJuryRig`); both branches of the first return "costs: emergencyRestartCosts(), rewards: {},". Text: `src/i18n/locales/en/game-ship.js:86, 92`, and `danger.js:262`, excerpt: "The ship is stranded until repairs are completed." Only display code reads `success` for these choices.
 - **History:** The behavior dates from the first version (`a2b11430`, 2025-12-29). Equal wear is deliberate (`src/game/constants/danger.js:231`). `docs/specs/danger-system/requirements.md:137-141` says that an engine failure "SHALL strand the player", but not what a failed repair does. No backlog entry or decision covers it. `116f2aa0` fixed the same kind of mismatch in Call for Help today.
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** A failed repair leaves the ship adrift for 2 days before the engine runs, and a Jury-Rig takes 1 day even when it works. The chance now decides something, and Emergency Restart is the quicker gamble: 1 day and 10 wear on average, against 1.5 days and 5 wear. The cards and outcomes name the days in all eight languages.
+- **Status date:** 2026-12-30 21:34 UTC
+- **Status commit:** 2d604739
 
 ## Coverage Checklist
 
