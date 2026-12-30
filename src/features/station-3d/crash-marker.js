@@ -10,6 +10,23 @@ const MARKER = 'trampFreighterStations3dDrawing';
 /** @type {(() => void) | null} */
 let release = null;
 
+function storeMarker() {
+  try {
+    localStorage.setItem(MARKER, String(true));
+  } catch {
+    // Without storage, a crash goes unnoticed
+  }
+}
+
+/**
+ * Two windows that each draw a station share the marker, and the one that
+ * stops first removes it.
+ * @param {StorageEvent} event
+ */
+function keepMarker({ key }) {
+  if (key === MARKER) storeMarker();
+}
+
 /** Called before the renderer starts, and whenever drawing resumes. */
 export function setMarker() {
   if (release) return;
@@ -17,11 +34,8 @@ export function setMarker() {
   const done = new Promise((resolve) => {
     release = resolve;
   });
-  try {
-    localStorage.setItem(MARKER, String(true));
-  } catch {
-    // Without storage, a crash goes unnoticed
-  }
+  storeMarker();
+  window.addEventListener('storage', keepMarker);
   // The browser gives this up when the window closes or crashes. Shared,
   // because two windows can each draw a station. Absent without HTTPS.
   navigator.locks
@@ -39,6 +53,7 @@ function removeMarker() {
 
 export function clearMarker() {
   if (!release) return;
+  window.removeEventListener('storage', keepMarker);
   removeMarker();
   release();
   release = null;

@@ -217,6 +217,23 @@ describe('the crash marker', () => {
     expect(marked()).toBe(true);
   });
 
+  /** What this window is told when another one changes the marker. */
+  const elsewhere = (newValue) =>
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: MARKER, newValue })
+    );
+
+  it('comes back when another window that drew a station removes it', async () => {
+    const show = await start();
+    localStorage.removeItem(MARKER);
+    elsewhere(null);
+    expect(marked()).toBe(true);
+
+    show.dispose();
+    elsewhere(null);
+    expect(marked()).toBe(false);
+  });
+
   const crashed = async () => {
     vi.resetModules();
     const { crashedLastTime } =
