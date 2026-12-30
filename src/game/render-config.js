@@ -372,8 +372,8 @@ export const MATRIX_CONFIG = {
   // most files at one size, and size is how a star shows a file's length.
   minStarSizePx: 5,
   dimmed: 0.22, // brightness of a star that isn't part of the current level
-  // Tighter and less boosted than the star map's: with every star one green,
-  // a wide halo is all there is to see
+  // Tighter and less boosted than the star map's, whose wide halos make this
+  // many stars garish and busy
   /** @type {Array<[number, string]>} */
   starStops: [
     [0, 'rgba(255, 255, 255, 1.0)'],
