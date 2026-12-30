@@ -8,6 +8,7 @@ import { MS_PER_SECOND } from '@game/constants/game.js';
 import { STATION_3D_CONFIG } from '@game/render-config.js';
 
 import { clearMarker, crashedLastTime, setMarker } from './crash-marker.js';
+import { getStations3d } from './station-3d-setting.js';
 import { loadRenderer, stationFileUrl } from './station-files.js';
 
 const { slow: SLOW } = STATION_3D_CONFIG;
@@ -26,6 +27,7 @@ let stepsTaken = 0;
 function createFrameWatch(onSlow) {
   /** @type {number | null} */
   let from = null;
+  let last = 0;
   let frames = 0;
   return {
     /** For a pause in the drawing, which is not a slow frame */
@@ -35,6 +37,9 @@ function createFrameWatch(onSlow) {
 
     /** @param {number} now */
     frame(now) {
+      // The computer slept, which doesn't always hide the page first
+      if (now - last > SLOW.measureMs) from = null;
+      last = now;
       from ??= now + SLOW.ignoreMs;
       if (now < from) {
         frames = 0;
@@ -152,7 +157,9 @@ export function showStation({
   }
 
   async function start() {
-    if (stepsTaken > STEPS.length || (await crashedLastTime())) return;
+    if (stepsTaken > STEPS.length) return;
+    // A setting that is on in spite of the crash is the player's new choice
+    if ((await crashedLastTime()) && !getStations3d()) return;
     const { createStationScene, FULL_QUALITY } = await loadRenderer();
     if (ended) return;
     started = true;

@@ -439,7 +439,7 @@ say(
 await r.ev('viewer.set({ id: "0", frame: "phone" })');
 say(
   await r.ev(
-    'getComputedStyle(viewer.renderer.domElement).touchAction === "pan-y" && viewer.orbit.minPolarAngle === viewer.orbit.maxPolarAngle'
+    'getComputedStyle(viewer.renderer.domElement).touchAction === "pan-y pinch-zoom" && viewer.orbit.minPolarAngle === viewer.orbit.maxPolarAngle'
   ),
   'phone: dragging turns sideways only, and leaves up and down to the page'
 );

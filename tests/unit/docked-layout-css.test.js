@@ -102,6 +102,8 @@ describe('docked screen and its map: nothing covers anything', () => {
   it('a drag on the sky reaches the 3D station', () => {
     const wide = media(STATION, '(min-width: 701px)');
     expect(wide).toMatch(/\.place:has\([^{]*\{\s*pointer-events:\s*none/);
+    // Without the pointer it can't scroll, so nothing may be scrolled away
+    expect(wide).toMatch(/pointer-events:\s*none;[^}]*overflow:\s*visible/);
     expect(
       rule(read('src/features/station-3d/Station3d.module.css'), '.stage')
     ).toMatch(/pointer-events:\s*auto/);

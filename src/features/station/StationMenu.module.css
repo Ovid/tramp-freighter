@@ -69,6 +69,9 @@
 @media (min-width: 701px) {
   .place:has([data-station-3d='showing']) {
     pointer-events: none;
+    /* It can't be scrolled without the pointer. Only the hidden painting is
+       ever too tall for it. */
+    overflow: visible;
   }
 
   /* The sky behind these can be as bright as they are. Each margin gives back

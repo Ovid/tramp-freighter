@@ -255,9 +255,9 @@ describe('drawing', () => {
     expect(renderer().loop()).toBeNull();
   });
 
-  it('leaves vertical swipes to the page', () => {
+  it('leaves vertical swipes and pinches to the page', () => {
     create();
-    expect(scene.canvas.style.touchAction).toBe('pan-y');
+    expect(scene.canvas.style.touchAction).toBe('pan-y pinch-zoom');
   });
 
   it('frames the phone again when the window changes shape', async () => {

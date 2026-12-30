@@ -253,6 +253,18 @@ describe('the crash marker', () => {
   });
 });
 
+describe('after a crash', () => {
+  it('draws again once the player turns 3D back on', async () => {
+    localStorage.setItem(MARKER, 'true');
+    const open = await launch();
+    const { setStations3d } =
+      await import('../../src/features/station-3d/station-3d-setting.js');
+    setStations3d(true);
+    open();
+    await untilShown();
+  });
+});
+
 describe('a slow device', () => {
   const ratio = () => renderer.setPixelRatio.mock.calls.at(-1)[0];
 
@@ -273,6 +285,17 @@ describe('a slow device', () => {
     show.setVisible(false);
     clock += 60_000;
     show.setVisible(true);
+    draw(60, measured);
+    expect(renderer.setPixelRatio).not.toHaveBeenCalled();
+  });
+
+  // A computer that sleeps doesn't always hide the page first
+  it('does not count one long gap', async () => {
+    (await launch())();
+    await untilShown();
+    renderer.setPixelRatio.mockClear();
+    draw(60, slow.ignoreMs + slow.measureMs / 2);
+    clock += 60_000;
     draw(60, measured);
     expect(renderer.setPixelRatio).not.toHaveBeenCalled();
   });

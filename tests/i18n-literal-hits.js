@@ -179,6 +179,8 @@ const NOT_DISPLAY = new Set([
   "'--tutorial-height'",
   // Fetched to detect dev mode
   '`.dev?t=',
+  // A CSS value set from code
+  'touchAction = ',
   // A WebGL extension
   "extensions.has('KHR_parallel_shader_compile')",
   // Names an animation phase in a console error

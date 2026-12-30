@@ -130,7 +130,7 @@ export function createStationScene({
   controls.enableZoom = false;
   // The controls turn off scrolling on the canvas, which would trap a phone's
   // vertical swipes
-  canvas.style.touchAction = 'pan-y';
+  canvas.style.touchAction = 'pan-y pinch-zoom';
 
   const shared = createSharedUniforms();
   const sky = createSky({
