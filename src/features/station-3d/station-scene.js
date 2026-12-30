@@ -463,8 +463,12 @@ export function createStationScene({
     orStop();
     if (!galaxy) {
       const painted = await paintGalaxy(renderer, camera, signal);
-      if (signal.aborted) painted.dispose();
-      orStop();
+      try {
+        orStop();
+      } catch (error) {
+        painted.dispose();
+        throw error;
+      }
       galaxy = painted;
       scene.background = galaxy.texture;
     }

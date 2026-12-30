@@ -178,11 +178,11 @@ export async function warmUp(renderer, scene, camera, like, signal) {
   scene.background = null;
   renderer.shadowMap.needsUpdate = true;
   try {
-    draw(scene);
-  } finally {
-    scene.background = background;
-  }
-  try {
+    try {
+      draw(scene);
+    } finally {
+      scene.background = background;
+    }
     await settled(renderer);
     if (signal.aborted) return;
     draw(behind);

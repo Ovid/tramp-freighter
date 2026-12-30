@@ -170,6 +170,53 @@ describe('loading a station', () => {
   });
 });
 
+describe('a load that fails', () => {
+  const freed = () => {
+    const targets = [];
+    const { dispose } = THREE.WebGLRenderTarget.prototype;
+    vi.spyOn(THREE.WebGLRenderTarget.prototype, 'dispose').mockImplementation(
+      function free() {
+        targets.push(this);
+        dispose.call(this);
+      }
+    );
+    return targets;
+  };
+
+  it('frees the hidden picture that its first draw was for', async () => {
+    create();
+    const targets = freed();
+    renderer().render.mockImplementation((what) => {
+      if (what === scene.parts.scene) throw new Error('no draw');
+    });
+    await expect(scene.load(0)).rejects.toThrow('no draw');
+    expect(targets.some((target) => target.width === 1)).toBe(true);
+  });
+
+  it('frees the galaxy that it could not paint', async () => {
+    create();
+    const targets = freed();
+    renderer().render.mockImplementationOnce(() => {
+      throw new Error('no draw');
+    });
+    await expect(scene.load(0)).rejects.toThrow('no draw');
+    expect(targets.some((target) => target.isWebGLCubeRenderTarget)).toBe(
+      true
+    );
+  });
+
+  it('frees the galaxy that was painted as the context was lost', async () => {
+    create();
+    const targets = freed();
+    // The galaxy is painted with the first draw
+    renderer().render.mockImplementationOnce(() => renderer().loseContext());
+    await expect(scene.load(0)).rejects.toThrow('context');
+    expect(targets.some((target) => target.isWebGLCubeRenderTarget)).toBe(
+      true
+    );
+  });
+});
+
 describe('a rejected shader', () => {
   it('fails the load, and says which and why', async () => {
     create();

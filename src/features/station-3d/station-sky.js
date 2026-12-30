@@ -272,6 +272,9 @@ export async function paintGalaxy(renderer, camera, signal) {
   try {
     await compile(renderer, scene, camera, signal);
     new THREE.CubeCamera(galaxyNear, galaxyFar, target).update(renderer, scene);
+  } catch (error) {
+    target.dispose();
+    throw error;
   } finally {
     box.geometry.dispose();
     box.material.dispose();
