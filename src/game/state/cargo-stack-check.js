@@ -24,8 +24,11 @@ export function findStackProblem(value, at) {
   const stack = /** @type {RawCargoStack} */ (value);
   if (!stack.good) return `${at}.good is missing`;
   // Every screen that shows the hold names its goods, and throws on one
-  // without a name
-  if (!Object.hasOwn(EN, keyOf('good', stack.good))) {
+  // without a name. A list of one name would read as that name in the key
+  if (
+    typeof stack.good !== 'string' ||
+    !Object.hasOwn(EN, keyOf('good', stack.good))
+  ) {
     return `${at}.good ${stack.good} is not a known good`;
   }
   if (typeof stack.qty !== 'number') return `${at}.qty is not a number`;

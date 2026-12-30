@@ -39,6 +39,16 @@ const isPercent = (value) => {
   return isNumber(value) && Number(value) >= MIN && Number(value) <= MAX;
 };
 
+/**
+ * A list of one name reads as that name when it is used as a key, so only a
+ * string counts.
+ *
+ * @param {object} table
+ * @param {unknown} key
+ */
+const isKeyOf = (table, key) =>
+  typeof key === 'string' && Object.hasOwn(table, key);
+
 const FAILURE_TYPES = ['hull_breach', 'engine_failure', 'life_support'];
 
 // What each kind's panel and resolver read of it. Keyed by the EncounterData
@@ -48,14 +58,14 @@ const FAILURE_TYPES = ['hull_breach', 'engine_failure', 'life_support'];
 const ENCOUNTER_CHECKS = {
   pirate: ({ systemId, threatLevel, demandPercent, threatCause }) =>
     isNumber(systemId) &&
-    Object.hasOwn(THREAT_STRENGTH, String(threatLevel)) &&
+    isKeyOf(THREAT_STRENGTH, threatLevel) &&
     (demandPercent === undefined || isPercent(demandPercent)) &&
     (threatCause === undefined || threatCause === 'hull'),
   inspection: ({ systemId, severity }) =>
     isNumber(systemId) && (severity === 'routine' || severity === 'thorough'),
   mechanical_failure: ({ systemId, type, severity, luckyNegated }) =>
     isNumber(systemId) &&
-    FAILURE_TYPES.includes(String(type)) &&
+    FAILURE_TYPES.some((known) => known === type) &&
     isPercent(severity) &&
     (luckyNegated === undefined || typeof luckyNegated === 'boolean'),
   distress_call: ({ type, options }) =>
@@ -86,7 +96,7 @@ function isValidOpenEncounter(value) {
   return (
     typeof data === 'object' &&
     data !== null &&
-    Object.hasOwn(ENCOUNTER_CHECKS, String(data.type)) &&
+    isKeyOf(ENCOUNTER_CHECKS, data.type) &&
     isPlainObject(data.encounter) &&
     ENCOUNTER_CHECKS[/** @type {EncounterData['type']} */ (data.type)](
       data.encounter

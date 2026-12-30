@@ -52,6 +52,25 @@ it.each(
   }
 });
 
+// ['pirate'] reads as 'pirate' wherever it is turned into a string, but equals
+// it nowhere, so no panel would open
+it.each([
+  ['pirate', 'threatLevel'],
+  ['mechanical_failure', 'type'],
+])('refuses a %s whose %s is in a list', (type, field) => {
+  open(type, { ...ENCOUNTERS[type], [field]: [ENCOUNTERS[type][field]] });
+  expect(loads()).toBe(false);
+});
+
+it.each(Object.keys(ENCOUNTERS))(
+  'refuses a %s whose kind is in a list',
+  (type) => {
+    open(type, ENCOUNTERS[type]);
+    state.world.openEncounter.encounter.type = [type];
+    expect(loads()).toBe(false);
+  }
+);
+
 it('loads a day up to the last one it can date', () => {
   state.player.daysElapsed = MAX_SAVED_DAY;
   expect(loads()).toBe(true);
