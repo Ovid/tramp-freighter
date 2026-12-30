@@ -69,7 +69,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom'],
-          three: ['three'],
+          three: ['three', 'three/examples/jsm/controls/OrbitControls.js'],
           intl: ['intl-messageformat'],
           // English alone: it is always needed. Each other language gets a
           // chunk of its own from its dynamic import, downloaded when used.
