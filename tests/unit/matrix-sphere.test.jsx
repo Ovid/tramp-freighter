@@ -14,6 +14,7 @@ vi.mock('three', async (importOriginal) => ({
     domElement: document.createElement('canvas'),
     setSize: vi.fn(),
     setPixelRatio: vi.fn(),
+    setTransparentSort: vi.fn(),
     render: vi.fn(),
     dispose: vi.fn(),
     forceContextLoss: vi.fn(),

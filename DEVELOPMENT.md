@@ -308,11 +308,13 @@ Combat, inspection, distress, and mechanical-failure paths use `SeededRandom` (`
 
 ### Three.js Engine
 
-The Three.js stack lives in `src/game/engine/` (`scene.js`, `stars.js`, `wormholes.js`, `interaction.js`, `game-animation.js`) and is mounted by `src/features/navigation/StarMapCanvas.jsx`. `initScene()` (`scene.js`) is called once in an empty-deps `useEffect`, guarded by `sceneRef.current` so React StrictMode double-mounts don't reinitialize. It returns an object containing `scene`, `camera`, `renderer`, `controls`, `lights`, `stars`, `wormholes`, and `sectorBoundary`, which `StarMapCanvas` stores in `sceneRef` for the lifetime of the component.
+The Three.js stack lives in `src/game/engine/` (`scene.js`, `stars.js`, `wormholes.js`, `interaction.js`, `game-animation.js`) and is mounted by `src/features/navigation/StarMapCanvas.jsx`. `initScene()` (`scene.js`) is called once per mount, in a `useEffect` whose deps are the game and its star data, which don't change while the map is mounted. It is guarded by `sceneRef.current` so React StrictMode double-mounts don't reinitialize. It returns an object containing `scene`, `camera`, `renderer`, `controls`, `lights`, `stars`, `wormholes`, and `sectorBoundary`, which `StarMapCanvas` stores in `sceneRef` for the lifetime of the component.
+
+**Setup:** the star map and the code viewer make their renderer and camera controls with `three-setup.js`, never directly. It turns three.js's color management off, because every color in the game was chosen without it, and keeps zoom, touch, and the drawing order of see-through things the same when three.js changes its defaults. It overrides private methods of `OrbitControls`, so expect `three-setup.test.js` to fail first in a three.js upgrade.
 
 **Container handoff:** the renderer's `domElement` is appended to a stable `containerRef` `<div>`. The ref is set once and the renderer never re-attaches.
 
-**Animation loop:** `requestAnimationFrame` runs inside `StarMapCanvas` (`animate()` closure), decoupled from React's render cycle. It animates label scale, selection rings, and camera damping, then calls `renderer.render()`. While the docked screen covers the map (the `hidden` prop) the loop keeps running but draws nothing. It never sets React state; React updates come only from `useGameEvent` subscriptions.
+**Animation loop:** `requestAnimationFrame` runs inside `StarMapCanvas` (`animate()` closure), decoupled from React's render cycle. It animates label scale, selection rings, and camera damping, then calls `renderer.render()`. While the docked screen covers the map (the `hidden` prop) the loop keeps running but draws nothing. It sets React state only to report a failed frame: `setFrameError` rethrows the error during a render, because an error thrown in `requestAnimationFrame` never reaches the `ErrorBoundary` by itself. Every other React update comes from `useGameEvent` subscriptions, never from the loop.
 
 **Data flow:** `createStarSystems(scene, starData)` and `createWormholeLines(scene, connections, starObjects)` receive their data as parameters at init time — they do not read from `GameCoordinator`. Dynamic updates (current-system indicator, selection ring, fuel-range coloring) are imperative function calls from `StarMapCanvas` in response to `useGameEvent` re-renders.
 
@@ -561,6 +563,7 @@ project-root/
 │       │   └── managers/            # domain managers (see table above)
 │       │
 │       ├── engine/                  # Three.js
+│       │   ├── three-setup.js       # Renderer and camera controls, for the star map and code viewer
 │       │   ├── scene.js
 │       │   ├── stars.js / star-visuals.js   # The stars / each spectral type's colour and size
 │       │   ├── wormholes.js
@@ -764,9 +767,9 @@ npm run dev
 
 ### Three.js scene doesn't render
 
-1. Check browser console for WebGL errors.
+1. Check browser console for WebGL errors. The map needs WebGL 2.
 2. Verify `StarMapCanvas` is mounted (React DevTools).
-3. Confirm `initScene` is called exactly once (empty-deps `useEffect`).
+3. Confirm `initScene` is called exactly once per mount (the `useEffect` with the deps `[game, starData]`).
 4. Verify the container ref is attached before scene init.
 5. Make sure Three.js resources aren't disposed prematurely on a parent re-render.
 

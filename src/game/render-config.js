@@ -20,6 +20,9 @@ export const SPECTRAL_COLORS = {
   D: 0xffffff, // White dwarf
 };
 
+// The distance left after one step of the wheel, before the controls' zoomSpeed
+export const ZOOM_STEP = 0.95;
+
 export const VECTOR3_COMPONENTS = 3; // x, y, z per vertex in a BufferAttribute
 
 /**

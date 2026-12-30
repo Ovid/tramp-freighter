@@ -29,6 +29,7 @@ function createMockSceneComponents(THREE) {
 
   const mockControls = {
     update: vi.fn(),
+    dispose: vi.fn(),
   };
 
   const mockScene = {

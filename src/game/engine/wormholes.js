@@ -10,6 +10,7 @@ import { VECTOR3_COMPONENTS, VISUAL_CONFIG } from '@game/render-config.js';
 import { devLog } from '@game/utils/dev-logger.js';
 
 import { laneTint } from './region-tint.js';
+import { sortByOrigin } from './three-setup.js';
 
 /**
  * @typedef {object} WormholeConnection
@@ -104,6 +105,7 @@ export function createWormholeLines(scene, connections, starObjects) {
         'position',
         new THREE.BufferAttribute(positions, VECTOR3_COMPONENTS)
       );
+      sortByOrigin(geometry);
 
       const material = new THREE.LineBasicMaterial({
         color: VISUAL_CONFIG.connectionColors.default,

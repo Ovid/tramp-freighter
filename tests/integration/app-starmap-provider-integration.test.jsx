@@ -16,6 +16,7 @@ describe('Integration: App StarmapProvider Integration', () => {
     // jsdom has no WebGL
     vi.mock('three', async (importOriginal) => ({
       MathUtils: (await importOriginal()).MathUtils,
+      ColorManagement: {},
       Scene: vi.fn(() => ({
         add: vi.fn(),
         remove: vi.fn(),
@@ -56,7 +57,11 @@ describe('Integration: App StarmapProvider Integration', () => {
           domElement: document.createElement('canvas'),
           dispose: vi.fn(),
         },
-        controls: { update: vi.fn(), target: { x: 0, y: 0, z: 0 } },
+        controls: {
+          update: vi.fn(),
+          dispose: vi.fn(),
+          target: { x: 0, y: 0, z: 0 },
+        },
         lights: [],
         stars: [],
         sectorBoundary: { visible: true },

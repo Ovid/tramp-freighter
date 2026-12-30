@@ -43,7 +43,7 @@ export const createBeamMaterial = (from, to = from) =>
   void main() {
     float core = abs(dot(normalize(facing), normalize(toEye)));
     gl_FragColor = vec4(mix(from, to, along), opacity * core * core);
-    #include <encodings_fragment>
+    #include <colorspace_fragment>
   }
 `,
     transparent: true,
@@ -141,7 +141,7 @@ export const createCodeMaterial = ({ shared, size, color }) =>
         vec2 at = cell + vec2(1.0 - gl_PointCoord.x, gl_PointCoord.y);
         float ink = texture2D(sheet, vec2(at.x, columns - at.y) / columns).r;
         gl_FragColor = vec4(mix(color, vec3(1.0), head), ink * light);
-        #include <encodings_fragment>
+        #include <colorspace_fragment>
       }
     `,
     transparent: true,

@@ -369,7 +369,7 @@ Use these consistently instead of relative paths.
 - **Hooks**: Use React hooks for state and effects
 - **useEffect cleanup**: Always clean up subscriptions, timers, Three.js resources
 - **No object creation in loops**: Cache objects in `useRef` or `useState`
-- **Three.js initialization**: Once in `useEffect` with empty deps `[]`
+- **Three.js initialization**: Once per mount, in a `useEffect` whose deps change only when the scene must be torn down or rebuilt
 - **Accessibility**: Lint (`jsx-a11y`) enforces the basics. Components need `aria-label` on icon-only buttons, semantic HTML, and keyboard-navigable controls
 
 ### Import Order

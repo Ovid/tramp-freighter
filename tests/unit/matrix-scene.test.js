@@ -24,6 +24,7 @@ vi.mock('three', async (importOriginal) => {
       }),
       setSize: vi.fn(),
       setPixelRatio: vi.fn(),
+      setTransparentSort: vi.fn(),
       render: vi.fn(),
       dispose: vi.fn(),
       forceContextLoss: vi.fn(),

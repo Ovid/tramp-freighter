@@ -5,7 +5,6 @@
  */
 
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 import { MS_PER_SECOND } from '@game/constants/game.js';
 import {
@@ -23,6 +22,10 @@ import {
   updateLabels,
   updateStarSizes,
 } from '@game/engine/stars.js';
+import {
+  createOrbitControls,
+  createRenderer,
+} from '@game/engine/three-setup.js';
 import {
   LABEL_CONFIG,
   MATRIX_CONFIG,
@@ -96,7 +99,7 @@ export function createMatrixScene(
 ) {
   // No separate check for WebGL: it would use up a context, and past the
   // browser's limit the oldest one, the star map's, is dropped
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const renderer = createRenderer();
   const canvas = renderer.domElement;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(
@@ -115,7 +118,7 @@ export function createMatrixScene(
     owned.push(resource);
     return resource;
   };
-  /** @type {OrbitControls | null} */
+  /** @type {ReturnType<typeof createOrbitControls> | null} */
   let controls = null;
   /** @type {number | null} */
   let frame = null;
@@ -717,7 +720,7 @@ export function createMatrixScene(
       sendCamera(file ? stars.get(file.path) : ringed);
     };
 
-    controls = new OrbitControls(camera, canvas);
+    controls = createOrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = VISUAL_CONFIG.dampingFactor;
     controls.enablePan = false;

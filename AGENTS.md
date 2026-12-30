@@ -45,7 +45,7 @@ Tramp Freighter Blues is a single-player space trading survival game built with 
 ### Performance Rules
 - **CRITICAL:** Never create objects in hot loops (animation frames, frequent events)
 - Cache DOM queries and THREE.js objects
-- Initialize THREE.js scenes once in `useEffect` with empty dependencies
+- Initialize THREE.js scenes once per mount, in a `useEffect` whose deps change only when the scene must be torn down or rebuilt
 - Dispose THREE.js resources on component unmount
 
 ### File Organization

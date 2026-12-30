@@ -6,6 +6,18 @@ import { getStarVisuals } from '../../src/game/engine/star-visuals.js';
 import { VISUAL_CONFIG } from '../../src/game/render-config.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 
+describe('star colours', () => {
+  // Fixed values, so that a new version of three.js can't shift them unseen
+  it.each([
+    ['A1', '#cedaff'],
+    ['G2', '#ffeccd'],
+    ['K2', '#ffce90'],
+    ['M5.5', '#ff7136'],
+  ])('draws %s as %s', (type, color) => {
+    expect(getStarVisuals(type).color).toBe(color);
+  });
+});
+
 describe('Star Rendering with Visual Properties', () => {
   let scene;
   let consoleLogSpy;

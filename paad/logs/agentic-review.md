@@ -2102,3 +2102,21 @@ Rejected in part:
 | Logic B, finding 3 | `scripts/stations/station_50.py:105-118` | The hole is a triangle | It has four corners. See S8. |
 | Concurrency B, finding 3 | `scripts/stations/station_49.py:166` | Run the lamp from 0.3 to 0.7 | It meets the hazard cuffs. See S12. |
 | Error Handling B, finding 4 | `scripts/stations/station_49.py:120` | Offset the nets by `s * 0.30` | One stays 0.03 units off. See S14. |
+
+## ovid/three-js-upgrade @ 0832b15f — 2026-12-30
+
+Report: `paad/code-reviews/ovid-three-js-upgrade-2026-12-30-10-30-33-0832b15f.md`
+
+Rejected outright: none.
+
+Rejected in part:
+
+| Lens | Location | Part rejected | Why |
+|---|---|---|---|
+| Spec Compliance B, checked list | `scripts/stations/viewer/app.js:118` | A bloom strength of 0.14 equals the old 0.42 | The old blend multiplied by the source alpha, so the strength counted twice. See S3. |
+| Error Handling B, checked list | `scripts/stations/viewer/app.js:425-439` | The `( 1.0 - F )` darkening is too small to report | Its average of 1 to 5% hides the views toward the sun, where removing the factors cuts the error by about 70%. See S4. |
+| Spec Compliance B, finding 1 | `scripts/stations/viewer/app.js:425-439` | Severity Important | Only developers use the viewer, and the difference is subtle. Lowered to Suggestion. See S4. |
+| Logic A, finding 1; Contract A, finding A1 | `src/game/engine/three-setup.js:29-36` | Panning puts Sol behind the camera | Panning moves in the plane of the screen, so Sol's depth stays the same. It also takes a zoom and a turn. See S1. |
+| Logic A, finding 1 | `src/game/engine/three-setup.js:29-36` | Zooming in and looking outward puts Sol behind the camera | The camera always faces the view's center, so that must be moved off Sol first. See S1. |
+| Logic A, finding 2 | `tests/unit/three-setup.test.js:92-107` | A test can expect no error and an unchanged drag | The drag is the same without the override, and `dispatchEvent` doesn't rethrow. The test must listen on `window`. See S2. |
+| Spec Compliance A, finding 2 | `src/game/engine/three-setup.js:69-71` | Drop the `_onPointerUp` override if no visible case exists | One does: a finger lifting from a panel during a mouse drag throws without it. See S2. |

@@ -53,7 +53,10 @@ function labelAsDrawn(tint) {
 
 /** CIELAB of a colour as a player with that vision sees it */
 function seenAs(hex, vision) {
-  const linear = new THREE.Color(hex).convertSRGBToLinear().toArray();
+  const linear = new THREE.Color()
+    .setHex(hex, THREE.LinearSRGBColorSpace)
+    .convertSRGBToLinear()
+    .toArray();
   const [r, g, b] = VISION[vision].map((row) => {
     const v = row.reduce((sum, k, i) => sum + k * linear[i], 0);
     return Math.min(1, Math.max(0, v));

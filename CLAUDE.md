@@ -61,7 +61,7 @@ JS + JSDoc, checked by `tsc` with `strict`, `noImplicitReturns`, `noFallthroughC
 
 ### React Patterns
 - Feature utility files contain pure functions for validation/calculations
-- Three.js scenes initialize once in `useEffect` with empty deps; dispose on unmount. Read props and callbacks inside the scene through a ref updated in `useLayoutEffect`, never from the first render's closure.
+- Three.js scenes initialize once per mount, in a `useEffect` whose deps change only when the scene must be torn down or rebuilt; dispose on unmount. Read props and callbacks inside the scene through a ref updated in `useLayoutEffect`, never from the first render's closure.
 - Effects are for syncing with something outside React (game events, DOM, browser APIs). Compute derived state during render; respond to a user action in its handler. `react-hooks/set-state-in-effect` enforces part of this.
 - Every timer, listener, or subscription an effect or hook creates is removed in its cleanup, including hooks that live at the app root.
 - Don't suppress `react-hooks/exhaustive-deps` (tested: `source-rule-locks.test.js`). Any suppression makes the React Compiler skip the whole component or hook, which silences every compiler-based lint rule there. Read a value the effect must not re-run for through a ref or `useCallback`. A value that should refresh when game state changes is computed during render, not memoized with extra deps.

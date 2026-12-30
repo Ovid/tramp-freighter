@@ -1662,5 +1662,6 @@
       "maxFall": 2.5
     }
   },
-  "WEAK_SPOT_COUNT": 5
+  "WEAK_SPOT_COUNT": 5,
+  "ZOOM_STEP": 0.95
 }
