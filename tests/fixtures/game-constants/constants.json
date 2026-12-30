@@ -1697,7 +1697,7 @@
     },
     "loadSliceMs": 8,
     "fencePollMs": 10,
-    "crashAnswerMs": 250,
+    "crashAnswerMs": 1000,
     "camera": {
       "fov": 32,
       "near": 1,
