@@ -5,7 +5,6 @@
  */
 
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 import {
   SPECTRAL_COLORS,
@@ -15,20 +14,21 @@ import {
 import { devLog } from '@game/utils/dev-logger.js';
 
 import { createStarSystems, createStarTexture } from './stars.js';
+import { createOrbitControls, createRenderer } from './three-setup.js';
 import { createWormholeLines } from './wormholes.js';
+
+/** @typedef {ReturnType<typeof createOrbitControls>} OrbitControls */
 
 /**
  * Returns the star map's scene and everything in it that the caller must
  * animate or dispose.
  * @param {import('@game/state/game-state').StarSystem[]} starData - The game's map, never the built-in one
  * @param {import('@game/state/game-state').Wormhole[]} wormholeData - The game's lanes
- * @throws {Error} If WebGL is not supported
+ * @throws {Error} If WebGL 2 is not supported
  */
 export function initScene(starData, wormholeData) {
   const canvas = document.createElement('canvas');
-  const gl =
-    canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-  if (!gl) {
+  if (!canvas.getContext('webgl2')) {
     throw new Error('WebGL not supported');
   }
 
@@ -52,8 +52,11 @@ export function initScene(starData, wormholeData) {
   camera.position.set(initialPos, initialPos, initialPos);
   camera.lookAt(0, 0, 0);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  // The caller gets nothing back from a throw, so the renderer is released here
+  const renderer = createRenderer();
+  /** @type {OrbitControls|null} */
+  let controls = null;
+  // The caller gets nothing back from a throw, so what holds on to the page or
+  // the GPU is released here
   try {
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(window.devicePixelRatio);
@@ -71,7 +74,7 @@ export function initScene(starData, wormholeData) {
     directionalLight.position.set(1, 1, 1).normalize();
     scene.add(directionalLight);
 
-    const controls = setupCameraControls(camera, renderer);
+    controls = setupCameraControls(camera, renderer);
 
     devLog('Scene initialized successfully');
 
@@ -92,6 +95,7 @@ export function initScene(starData, wormholeData) {
       wormholes,
     };
   } catch (error) {
+    controls?.dispose();
     renderer.dispose();
     throw error;
   }
@@ -105,7 +109,7 @@ export function initScene(starData, wormholeData) {
  * @returns {OrbitControls}
  */
 function setupCameraControls(camera, renderer) {
-  const controls = new OrbitControls(camera, renderer.domElement);
+  const controls = createOrbitControls(camera, renderer.domElement);
 
   controls.mouseButtons = {
     LEFT: THREE.MOUSE.ROTATE,

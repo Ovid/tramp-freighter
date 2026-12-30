@@ -17,6 +17,9 @@ import {
   WHITE_DWARF_VISUALS,
 } from '@game/render-config.js';
 
+// Turns off colour management, which would blend these colours differently
+import './three-setup.js';
+
 /**
  * Returns how a star looks on the map, blended by its number between its class
  * and the next. Throws if `type` is empty; an unknown class gets the fallback.

@@ -558,7 +558,7 @@ export function updateLabels(
     if (!labelTexture) {
       throw new Error(`Label for star ${star.data.id} has no texture`);
     }
-    const canvas = labelTexture.image;
+    const canvas = /** @type {HTMLCanvasElement} */ (labelTexture.image);
     const aspect = canvas.width / canvas.height;
     star.label.scale.set(height * aspect, height, 1);
 

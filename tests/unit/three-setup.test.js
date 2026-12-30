@@ -1,0 +1,129 @@
+// @vitest-environment jsdom
+import * as THREE from 'three';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  createOrbitControls,
+  createRenderer,
+} from '../../src/game/engine/three-setup.js';
+
+// jsdom has no WebGL, so the renderer is stubbed; everything else is real
+vi.mock('three', async (importOriginal) => ({
+  ...(await importOriginal()),
+  WebGLRenderer: vi.fn(() => ({})),
+}));
+
+const START = 1000;
+const ZOOM_SPEED = 1.2;
+/** What one step of the wheel does to the distance, whatever its size */
+const ZOOM_STEP = 0.95 ** ZOOM_SPEED;
+
+describe('colours', () => {
+  it('reach the screen as they are written, with no conversion', () => {
+    expect(createRenderer().outputColorSpace).toBe(THREE.LinearSRGBColorSpace);
+    expect(new THREE.Color(0x336699).toArray()).toEqual([0.2, 0.4, 0.6]);
+  });
+});
+
+describe('camera controls', () => {
+  let canvas;
+  let button;
+  let camera;
+  let controls;
+
+  beforeEach(() => {
+    // jsdom lacks pointer capture and layout, which OrbitControls uses
+    canvas = Object.defineProperties(document.createElement('canvas'), {
+      setPointerCapture: { value: () => {} },
+      releasePointerCapture: { value: () => {} },
+      clientHeight: { value: 600 },
+    });
+    button = document.createElement('button');
+    document.body.append(canvas, button);
+    camera = new THREE.PerspectiveCamera();
+    camera.position.set(0, 0, START);
+    controls = createOrbitControls(camera, canvas);
+    controls.zoomSpeed = ZOOM_SPEED;
+  });
+
+  afterEach(() => {
+    controls.dispose();
+    document.body.replaceChildren();
+  });
+
+  /** jsdom has no PointerEvent */
+  const send = (target, type, { id = 1, touch = false, x, y, ...rest }) => {
+    const at = { clientX: x, clientY: y };
+    const event = new MouseEvent(type, { bubbles: true, ...at, ...rest });
+    Object.defineProperties(event, {
+      pointerId: { value: id },
+      pointerType: { value: touch ? 'touch' : 'mouse' },
+      pageX: { value: x },
+      pageY: { value: y },
+    });
+    target.dispatchEvent(event);
+  };
+  const distance = () => controls.getDistance();
+  const heading = () => controls.getAzimuthalAngle();
+
+  it.each([
+    ['a trackpad', { deltaY: 1 }],
+    ['a wheel', { deltaY: 100 }],
+    ['a fast wheel', { deltaY: 480 }],
+    ['a wheel that counts lines', { deltaY: 3, deltaMode: 1 }],
+    ['a pinch on a trackpad', { deltaY: 2, ctrlKey: true }],
+  ])('zoom by the same step for each event from %s', (_, init) => {
+    canvas.dispatchEvent(new WheelEvent('wheel', init));
+    expect(distance()).toBeCloseTo(START / ZOOM_STEP);
+    canvas.dispatchEvent(
+      new WheelEvent('wheel', { ...init, deltaY: -init.deltaY })
+    );
+    expect(distance()).toBeCloseTo(START);
+  });
+
+  it('zoom by the same step for each move of a middle-button drag', () => {
+    send(canvas, 'pointerdown', { button: 1, x: 100, y: 100 });
+    send(canvas, 'pointermove', { x: 100, y: 101 });
+    expect(distance()).toBeCloseTo(START / ZOOM_STEP);
+    send(canvas, 'pointermove', { x: 100, y: 160 });
+    expect(distance()).toBeCloseTo(START / ZOOM_STEP ** 2);
+  });
+
+  it('turn with one finger, whatever another finger does off the canvas', () => {
+    send(canvas, 'pointerdown', { touch: true, x: 100, y: 100 });
+    send(canvas, 'pointermove', { touch: true, x: 130, y: 100 });
+    const turned = heading();
+    expect(turned).not.toBe(0);
+
+    const other = { touch: true, id: 2 };
+    send(button, 'pointerdown', { ...other, x: 700, y: 500 });
+    send(button, 'pointermove', { ...other, x: 720, y: 520 });
+    send(button, 'pointerup', { ...other, x: 720, y: 520 });
+    expect(heading()).toBe(turned);
+
+    send(canvas, 'pointermove', { touch: true, x: 160, y: 100 });
+    expect(heading()).toBeCloseTo(2 * turned);
+  });
+
+  it('leave nothing listening on the page once disposed', () => {
+    controls.dispose();
+    const listening = new Set();
+    const key = (type, listener, options) =>
+      [type, listener.name, Boolean(options?.capture)].join();
+    vi.spyOn(document, 'addEventListener').mockImplementation((...args) => {
+      listening.add(key(...args));
+    });
+    vi.spyOn(document, 'removeEventListener').mockImplementation((...args) => {
+      listening.delete(key(...args));
+    });
+    try {
+      const others = createOrbitControls(camera, canvas);
+      send(canvas, 'pointerdown', { x: 100, y: 100 });
+      expect(listening.size).toBeGreaterThan(0);
+      others.dispose();
+      expect([...listening]).toEqual([]);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+});
