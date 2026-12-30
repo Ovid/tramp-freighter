@@ -13,10 +13,32 @@ import { ZOOM_STEP } from '@game/render-config.js';
 // screen as written. Colour management would convert them on the way.
 ColorManagement.enabled = false;
 
+/** @typedef {import('three/src/renderers/webgl/WebGLRenderLists.js').RenderItem} RenderItem */
+
+/**
+ * The order Three.js draws see-through things in, the farthest first, except
+ * that things with their origin behind the camera count as farthest. By default
+ * they count as nearest, so all the lanes, whose origin is Sol, would jump in
+ * front of every star once the camera passed it.
+ * @param {RenderItem} a
+ * @param {RenderItem} b
+ */
+function farthestFirst(a, b) {
+  const depthA = a.z < 0 ? Infinity : a.z;
+  const depthB = b.z < 0 ? Infinity : b.z;
+  return (
+    a.groupOrder - b.groupOrder ||
+    a.renderOrder - b.renderOrder ||
+    // Not a plain subtraction, because Infinity - Infinity is NaN
+    (depthA === depthB ? a.id - b.id : depthA < depthB ? 1 : -1)
+  );
+}
+
 /** @returns {WebGLRenderer} */
 export function createRenderer() {
   const renderer = new WebGLRenderer({ antialias: true });
   renderer.outputColorSpace = LinearSRGBColorSpace;
+  renderer.setTransparentSort(farthestFirst);
   return renderer;
 }
 

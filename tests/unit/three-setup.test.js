@@ -10,7 +10,7 @@ import {
 // jsdom has no WebGL, so the renderer is stubbed; everything else is real
 vi.mock('three', async (importOriginal) => ({
   ...(await importOriginal()),
-  WebGLRenderer: vi.fn(() => ({})),
+  WebGLRenderer: vi.fn(() => ({ setTransparentSort: vi.fn() })),
 }));
 
 const START = 1000;
@@ -22,6 +22,55 @@ describe('colours', () => {
   it('reach the screen as they are written, with no conversion', () => {
     expect(createRenderer().outputColorSpace).toBe(THREE.LinearSRGBColorSpace);
     expect(new THREE.Color(0x336699).toArray()).toEqual([0.2, 0.4, 0.6]);
+  });
+});
+
+describe('see-through things', () => {
+  const camera = new THREE.PerspectiveCamera(60, 1, 1, 10000);
+  camera.position.set(0, 0, 100);
+  camera.updateMatrixWorld();
+  const toScreen = new THREE.Matrix4().multiplyMatrices(
+    camera.projectionMatrix,
+    camera.matrixWorldInverse
+  );
+  /** As Three.js hands it over. The camera is at 100, looking toward lower z */
+  const item = (name, at, id, rest) => ({
+    name,
+    id,
+    groupOrder: 0,
+    renderOrder: 0,
+    z: new THREE.Vector4(0, 0, at, 1).applyMatrix4(toScreen).z,
+    ...rest,
+  });
+  const drawn = (...items) => {
+    const [[order]] = createRenderer().setTransparentSort.mock.calls;
+    return items.sort(order).map(({ name }) => name);
+  };
+
+  it('draw from the farthest to the nearest, and first when behind the camera', () => {
+    expect(
+      drawn(
+        item('near star', 50, 1),
+        item('lane from Sol, behind', 500, 2),
+        item('far star', -900, 3),
+        item('another lane from Sol', 500, 4)
+      )
+    ).toEqual([
+      'lane from Sol, behind',
+      'another lane from Sol',
+      'far star',
+      'near star',
+    ]);
+  });
+
+  it('draw in the order they are given, whatever their depth', () => {
+    expect(
+      drawn(
+        item('last group', -900, 1, { groupOrder: 1 }),
+        item('label', 500, 2, { renderOrder: 1 }),
+        item('star', 50, 3)
+      )
+    ).toEqual(['star', 'label', 'last group']);
   });
 });
 
