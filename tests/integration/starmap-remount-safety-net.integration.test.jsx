@@ -39,7 +39,7 @@ function sceneFor(systemIds) {
       render: vi.fn(),
       dispose: vi.fn(),
     },
-    controls: { update: vi.fn() },
+    controls: { update: vi.fn(), dispose: vi.fn() },
     lights: {
       ambientLight: {},
       directionalLight: {

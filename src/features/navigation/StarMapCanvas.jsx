@@ -243,6 +243,8 @@ export const StarMapCanvas = forwardRef(
         // No scene left to play a jump in
         game.setJumpAnimator(null);
 
+        controls.dispose();
+
         if (renderer) {
           if (
             container &&

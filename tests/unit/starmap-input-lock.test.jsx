@@ -29,6 +29,7 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
     // The jump animation saves and restores the camera target
     controls: {
       update: vi.fn(),
+      dispose: vi.fn(),
       target: new THREE.Vector3(),
       enabled: true,
       minDistance: 0,

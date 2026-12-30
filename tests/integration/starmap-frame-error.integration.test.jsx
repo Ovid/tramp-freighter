@@ -38,7 +38,7 @@ function sceneWithRender(renderFn) {
       render: renderFn,
       dispose: vi.fn(),
     },
-    controls: { update: vi.fn() },
+    controls: { update: vi.fn(), dispose: vi.fn() },
     lights: {
       ambientLight: {},
       directionalLight: {

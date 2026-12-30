@@ -28,7 +28,7 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
     render: vi.fn(),
     dispose: vi.fn(),
   };
-  const mockControls = { update: vi.fn() };
+  const mockControls = { update: vi.fn(), dispose: vi.fn() };
   const mockScene = {
     background: null,
     fog: null,

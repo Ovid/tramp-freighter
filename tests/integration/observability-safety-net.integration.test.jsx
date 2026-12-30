@@ -44,7 +44,7 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
           render: vi.fn(),
           dispose: vi.fn(),
         },
-        controls: { update: vi.fn() },
+        controls: { update: vi.fn(), dispose: vi.fn() },
         lights: {
           ambientLight: {},
           directionalLight: {

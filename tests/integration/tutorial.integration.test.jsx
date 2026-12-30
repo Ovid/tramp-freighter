@@ -30,7 +30,7 @@ vi.mock('@game/engine/scene', async (importOriginal) => {
         render: vi.fn(),
         dispose: vi.fn(),
       },
-      controls: { update: vi.fn() },
+      controls: { update: vi.fn(), dispose: vi.fn() },
       lights: {},
       stars: [star(0), star(1)],
       sectorBoundary: { visible: true },

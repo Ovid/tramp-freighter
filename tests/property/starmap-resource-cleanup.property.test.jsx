@@ -32,6 +32,7 @@ function createMockSceneComponents(THREE) {
 
   const mockControls = {
     update: vi.fn(),
+    dispose: vi.fn(),
   };
 
   const mockScene = {
@@ -108,6 +109,28 @@ describe('Property: Resource cleanup', () => {
       mockComponents.mockGeometry.dispose.mockClear();
       mockComponents.mockMaterial.dispose.mockClear();
     }
+  });
+
+  /**
+   * Feature: react-migration, Property 18: Resource cleanup on unmount
+   * Validates: Requirements 14.4
+   */
+  it('should dispose of the camera controls on unmount', () => {
+    const { controls } = mockComponents;
+    controls.dispose.mockClear();
+    const { unmount } = render(
+      <GameProvider game={createRealGame()}>
+        <MobileProvider isMobile={false}>
+          <StarmapProvider value={noopStarmap}>
+            <StarMapCanvas />
+          </StarmapProvider>
+        </MobileProvider>
+      </GameProvider>
+    );
+    expect(controls.dispose).not.toHaveBeenCalled();
+    unmount();
+    // They listen on the document, which would keep the whole map alive
+    expect(controls.dispose).toHaveBeenCalledOnce();
   });
 
   /**
