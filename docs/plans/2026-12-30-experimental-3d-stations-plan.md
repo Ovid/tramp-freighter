@@ -4,15 +4,19 @@
 
 ## 1. Stop the freeze, then test on real devices (needs you)
 - In the existing viewer, prepare each station's shaders with three.js's `compileAsync`, and draw nothing until it finishes. No patch to three.js is needed.
-- Deal with three.js's shader error check, which otherwise blocks at each shader's first draw. Turn it off with `renderer.debug.checkShaderErrors = false`, but keep it on in development and in `check.mjs`, or a broken shader fails silently.
-- Prepare the glow's shaders the same way, and find what else blocks when the viewer opens. On a Mac with new shaders, opening froze for 1.8 seconds, and preparing both sets cut that to 0.5.
-- Make the viewer show its frame rate and longest freeze, and whether the browser has `KHR_parallel_shader_compile`. Without that, `compileAsync` doesn't really wait.
+- Keep three.js's shader error check on, for players too, but run it early: call `getUniforms()` on every program as soon as `compileAsync` finishes, before anything draws. That takes about 4 ms. Left until the first draw, it blocks for about 300 to 400 ms. Leave skies that the station doesn't use out of the scene first, or a fault in one would reject a good model.
+- Set `renderer.debug.onShaderError` to report a rejected shader. Step 6 says what the game does then.
+- Prepare the glow's shaders the same way, on a shape without normals. With normals, three.js compiles them all again at the first draw.
+- `compileAsync` can't reach the shadow pass or the sky background. Draw each once to a tiny offscreen target, in separate tasks. The viewer also draws its sky cube as it starts, so prepare that shader early too.
+- Measured with new shaders at stations 0, 6, and 78 on a Mac: the longest freeze was 1.7 to 2.4 seconds before, and 131 to 160 ms with all but the sky cube prepared. At Sol on an iPhone it went from 2,387 to 237 ms, which is still over the limit. The sky cube took 159 ms there, and preparing it is untested.
+- Make the viewer show its frame rate, its longest freeze, how many shaders were rejected, and whether the browser has `KHR_parallel_shader_compile`. Without that, `compileAsync` doesn't really wait, so such devices stay on the painting.
 - Add an option that puts a new constant in every shader. Browsers and drivers cache shaders, so a repeat visit looks fine even when a first one freezes.
-- Open it on a phone and an ordinary laptop. Try 0 first, for the cost of opening, then 1, 49, 57, and the slowest: 78, 45, and 6. Note any crash.
-- **If anything freezes for over 200 ms (my proposed limit), or it runs badly, stop here.** Change the budget or the effects, or leave such devices on the painting.
+- Add an option to `cdp.mjs` that accepts connections from the local network and prints the address to open. It is off by default.
+- Open it on a phone and an ordinary laptop. Try 0 first, for the cost of opening, then 1, 49, 57, and the slowest: 78, 45, and 6. Note any crash. Sol has run at 60 frames a second on an iPhone. The other six are untested there.
+- **If anything freezes for over 200 ms (my proposed limit), or it runs below 24 frames a second, stop here.** Change the budget or the effects, or leave such devices on the painting.
 
 ## 2. Ship the models
-- Commit the built files (4.8 MB) to `public/stations/`, and make `build.sh` copy them there.
+- Keep one copy of the built files (4.8 MB), committed in `public/stations/`. The Blender scripts write there, and the viewer, `measure.mjs`, and `ids.mjs` read from there, so that rebuilding one station with `one.sh` can't leave the game with an old model. Remove `viewer/data/` and its line in `.gitignore`.
 - Add a test that every station in the game has a model, and that the three shared textures exist.
 
 ## 3. Move the renderer into the game
@@ -30,16 +34,16 @@
 - Always draw the painting first. Swap in the model once it has loaded, its shaders are ready, and it has drawn a frame.
 - Desktop: the sky fills the window behind the panels. Phone: the model stays in the 16:10 frame.
 - Drag sideways to turn, while vertical swipes still scroll. Honor reduced motion, and add dark backing behind headings.
-- Load the renderer with `import()`, and start the download on arrival in the system. Skip it if the browser asks to save data.
+- Load the renderer with `import()`, and start the download on arrival in the system. If the browser asks to save data, wait until the player docks.
 - Stop drawing when the tab, the map, or the code viewer hides the station.
 
 ## 6. Fall back safely
-- Return to the painting on missing WebGL, a lost context, a failed download, or a first frame that takes over 3 seconds. The 3-second rule acts only after a slow start. It can't interrupt a freeze, which is why step 1 comes first.
-- Survive a crash that kills the tab, where no fallback code can run. Store a marker on the device before the renderer starts. Clear it when 3D stops or the page is hidden, and set it again when drawing resumes. If it is still there at the next launch, turn the setting off, show the painting, and tell the player why, in all eight languages. Otherwise, a save made while docked could crash every time the player continues.
-- If frames are slow, step down once each: resolution, glow, edge smoothing, shadows, then the painting.
+- Return to the painting on missing WebGL, a lost context, a failed download, or a rejected shader, including one made after the model is showing. Log which shader failed, and why. A slow start needs no rule, because the painting stays up until the model is ready. Undocking cancels a load in progress.
+- Survive a crash that kills the tab, where no fallback code can run. Store a marker on the device before the renderer starts. Clear it when 3D stops or the page is hidden, and set it again when drawing resumes. While drawing, also hold a browser lock (Web Locks), which the browser releases when the window closes or crashes. If the marker is there at the next launch and no window holds the lock, turn the setting off, show the painting, and tell the player why, in all eight languages. Otherwise, a save made while docked could crash every time the player continues. Web Locks needs HTTPS or `localhost`. Without it, use the marker alone.
+- If frames average below 24 a second over 3 seconds, step down once and measure again. Ignore the first second, and any time the page is hidden. The steps are: resolution, glow, edge smoothing, shadows, then the painting. The next station starts at the level the last one reached, until the game is reloaded. The limit is under 30 because Safari appears to hold iPhones to about 30 in Low Power Mode.
 
 ## 7. Check
-- Write tests first for the setting, fallback, crash marker, step-down, and cleanup. Then run `make all`, compare all 47 stations with the viewer, and repeat step 1 in the game.
+- Write tests first for the setting, fallback, rejected shaders, crash marker with a second window open, step-down, data saver, and cleanup. Then run `make all`, compare all 47 stations with the viewer, and repeat step 1 in the game.
 
 ## Not included
 - Changing the models, replacing the paintings with stills, the colony after the credits, and turning it on by default.

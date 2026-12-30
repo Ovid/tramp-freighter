@@ -1597,3 +1597,17 @@ Guidance for future sessions:
 - Split a long task into its parts before naming its cause or proposing a cure.
 - Before recommending "spread it over frames", measure the smallest piece that can't be split.
 - Before offering "upgrade the library" as the only way to get a feature, check whether the browser feature under it can be reached from the installed version.
+
+## 2026-12-30 — Fallback for a rejected shader in the experimental 3D stations (3D plan pushback, issue 2)
+
+**Verdict:** Premise false (the recommended option loses to one that was dismissed) + Lucky (the rest held, but nobody had broken a shader to see).
+
+**What went wrong:** The review said three.js's own shader check could only log an error. It has a callback, `renderer.debug.onShaderError`, that can cancel the swap to the 3D model. The review recommended reading every shader's link result once, right after `compileAsync`. That misses the shadow and background shaders, which are made in later draws, and the 8 that changing edge smoothing makes again. It also counts sky shaders that the station never draws, so it could reject a good model. The check's cost was left as "not timed". By default it blocks the first draw for about 280 to 420 ms, but run early, before anything draws, it takes about 4 ms.
+
+**Guidance for future sessions:**
+
+- Before saying a library "can only log" something, read its debug and error hooks in the installed source.
+- Before proposing a fallback for a failure, cause that failure once and watch what happens.
+- When a check runs once, list what is created after it: later warm-up draws, changed settings, and the next station.
+- When a check covers "all" of something, ask whether it includes items that aren't in use, and what a failure there would do.
+- Don't reject an option on a cost nobody has measured. Measure it, and try moving the slow call to where nothing is waiting for it.
