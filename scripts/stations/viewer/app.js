@@ -680,7 +680,6 @@ async function load(id) {
             );
       });
       geo.setAttribute('seed', new THREE.InstancedBufferAttribute(seeds, 1));
-      m.frustumCulled = false; // geo keeps no bounds, and nearly all of it is always in view
       const lit = !['window', 'lamp', 'glass', 'sign'].includes(p.mat);
       m.castShadow = lit && p.mat !== 'land' && !s.nocast?.includes(p.name);
       m.receiveShadow = lit && !s.noshadow?.includes(p.name);
