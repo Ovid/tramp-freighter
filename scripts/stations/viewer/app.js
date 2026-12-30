@@ -135,7 +135,8 @@ function buildComposer() {
       samples: opt.msaa,
     })
   );
-  bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.14, 0.45, 1.0);
+  // The glow was tuned at 0.42, but the old three.js multiplied by the strength twice
+  bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.42 ** 2, 0.45, 1.0);
   for (const p of [new RenderPass(scene, camera), bloom, final])
     composer.addPass(p);
 }
