@@ -700,6 +700,7 @@
     }
   },
   "MS_PER_SECOND": 1000,
+  "SECONDS_PER_MINUTE": 60,
   "NARRATIVE_EVENT_CONFIG": {
     "JUMP_SALVAGE_BASE_CHANCE": 0.05,
     "DANGER_PRIORITY_PIRATE": 100,
@@ -1696,6 +1697,7 @@
     },
     "loadSliceMs": 8,
     "fencePollMs": 10,
+    "crashAnswerMs": 250,
     "camera": {
       "fov": 32,
       "near": 1,

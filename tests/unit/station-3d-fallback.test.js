@@ -262,6 +262,16 @@ describe('the crash marker', () => {
     expect(marked()).toBe(true);
   });
 
+  it('means nothing without Web Locks while another window puts it back', async () => {
+    setLocks(undefined);
+    localStorage.setItem(MARKER, 'true');
+    const asked = crashed();
+    await vi.waitFor(() => expect(marked()).toBe(false));
+    localStorage.setItem(MARKER, 'true'); // as a window that is drawing does
+    expect(await asked).toBe(false);
+    expect(marked()).toBe(true);
+  });
+
   it('keeps 3D off for the launch after a crash', async () => {
     localStorage.setItem(MARKER, 'true');
     (await launch())();

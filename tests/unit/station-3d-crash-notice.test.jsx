@@ -53,6 +53,12 @@ async function launch({ on = true, marker = true, locale = 'en' } = {}) {
       </StrictMode>
     );
   });
+  // Without Web Locks, as here, the answer takes a moment
+  const { crashedLastTime } =
+    await import('../../src/features/station-3d/crash-marker.js');
+  await act(async () => {
+    await crashedLastTime();
+  });
   return { setting, i18n };
 }
 

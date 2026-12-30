@@ -4,6 +4,8 @@
  * then.
  */
 
+import { STATION_3D_CONFIG } from '@game/render-config.js';
+
 // The browser lock has the same name
 const MARKER = 'trampFreighterStations3dDrawing';
 
@@ -62,15 +64,24 @@ export function clearMarker() {
 async function findCrash() {
   try {
     if (localStorage.getItem(MARKER) === null) return false;
-    const { held } = (await navigator.locks?.query()) ?? {};
-    // Another window is drawing, and the marker is its own
-    if (held?.some(({ name }) => name === MARKER)) return false;
+    const { locks } = navigator;
+    if (locks) {
+      const { held } = await locks.query();
+      // Another window is drawing, and the marker is its own
+      if (held?.some(({ name }) => name === MARKER)) return false;
+    }
+    removeMarker();
+    if (locks) return true;
+    // Without locks, only a window that is drawing can say so, by putting its
+    // marker back
+    await new Promise((done) => {
+      setTimeout(done, STATION_3D_CONFIG.crashAnswerMs);
+    });
+    return localStorage.getItem(MARKER) === null;
   } catch {
     // Disabled storage has no marker to find
     return false;
   }
-  removeMarker();
-  return true;
 }
 
 // Before this window can leave a marker of its own
