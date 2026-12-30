@@ -59,11 +59,22 @@ const syncForm = () => {
     else el.value = String(opt[el.name]);
 };
 
+// Every color and lamp was chosen with these, three.js's settings when the stations were built: colors as written, and
+// lamps that fade evenly to nothing at their reach
+THREE.ColorManagement.enabled = false;
+THREE.ShaderChunk.lights_pars_begin =
+  THREE.ShaderChunk.lights_pars_begin.replace(
+    /float distanceFalloff = [^]*?return distanceFalloff;/,
+    'return pow(saturate(1. - lightDistance / cutoffDistance), decayExponent);'
+  );
+const LIGHT = Math.PI; // three.js now divides every light by this
+
 const renderer = new THREE.WebGLRenderer({
   canvas: $('view'),
   antialias: false,
   powerPreference: 'high-performance',
 });
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // the last pass converts
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.info.autoReset = false;
@@ -88,7 +99,7 @@ const final = new ShaderPass({
   vertexShader:
     'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }',
   fragmentShader: `uniform sampler2D tDiffuse; varying vec2 v;
-    void main(){ vec3 c = texture2D(tDiffuse, v).rgb * 1.28; c = c * (1. + c / 7.) / (1. + c * .62); c = LinearTosRGB(vec4(c, 1.)).rgb;
+    void main(){ vec3 c = texture2D(tDiffuse, v).rgb * 1.28; c = c * (1. + c / 7.) / (1. + c * .62); c = sRGBTransferOETF(vec4(c, 1.)).rgb;
       float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); gl_FragColor = vec4(c + (n - .5) * .018, 1.); }`,
 });
 let composer, bloom;
@@ -97,22 +108,14 @@ function buildComposer() {
   composer?.renderTarget1.dispose();
   composer?.renderTarget2.dispose();
   bloom?.dispose();
-  // The stencil buffer is on only because three r150 then uses a 24-bit depth buffer. Its default 16 bits flicker
   composer = new EffectComposer(
     renderer,
     new THREE.WebGLRenderTarget(4, 4, {
       type: THREE.HalfFloatType,
       samples: opt.msaa,
-      stencilBuffer: true,
     })
   );
-  bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.42, 0.45, 1.0);
-  for (const t of [
-    bloom.renderTargetBright,
-    ...bloom.renderTargetsHorizontal,
-    ...bloom.renderTargetsVertical,
-  ])
-    t.texture.type = THREE.HalfFloatType; // r150's 8 bits make blocks in dark sky
+  bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.14, 0.45, 1.0);
   for (const p of [new RenderPass(scene, camera), bloom, final])
     composer.addPass(p);
 }
@@ -333,7 +336,7 @@ const tex = async (f, repeat) => {
   });
   t.flipY = false;
   t.anisotropy = 8;
-  t.encoding = THREE.sRGBEncoding;
+  t.colorSpace = THREE.SRGBColorSpace;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 };
@@ -422,15 +425,16 @@ async function surface(kind, st, map) {
           '#include <lights_physical_pars_fragment>',
           k.dusty
             ? PARS.replace(
-                /float dotNL = saturate\( dot\( geometry\.normal, directLight\.direction \) \);/,
+                /float dotNL = saturate\( dot\( geometryNormal, directLight\.direction \) \);/,
                 (m) =>
-                  `${m} dotNL *= 1.5 / (dotNL + saturate(dot(geometry.normal, geometry.viewDir)) + .28);`
+                  `${m} dotNL *= 1.5 / (dotNL + saturate(dot(geometryNormal, geometryViewDir)) + .28);`
               )
             : '#include <lights_physical_pars_fragment>'
         )
         .replace(
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
+        reflectedLight.indirectSpecular = vec3(0.); // the sky's glint, which grays the ground
         ${k.dusty ? 'reflectedLight.directSpecular = vec3(0.);' : 'reflectedLight.directSpecular *= min(1., .35 / max(.001, max(reflectedLight.directSpecular.r, max(reflectedLight.directSpecular.g, reflectedLight.directSpecular.b))));'}`
         ) // a flat that catches the sun must not wash out the picture
         .replace(
@@ -676,7 +680,7 @@ async function load(id) {
             );
       });
       geo.setAttribute('seed', new THREE.InstancedBufferAttribute(seeds, 1));
-      m.frustumCulled = false; // r150 culls by the first copy, not by all of them
+      m.frustumCulled = false; // geo keeps no bounds, and nearly all of it is always in view
       const lit = !['window', 'lamp', 'glass', 'sign'].includes(p.mat);
       m.castShadow = lit && p.mat !== 'land' && !s.nocast?.includes(p.name);
       m.receiveShadow = lit && !s.noshadow?.includes(p.name);
@@ -897,7 +901,8 @@ function pose() {
     : 1 - depth * (0.5 - 0.5 * Math.cos((time * 2 * Math.PI) / period));
   for (const l of pools) {
     const { power, keep, swell } = l.userData;
-    l.intensity = opt.small || keep ? power * (swell ? breath.value : 1) : 0;
+    l.intensity =
+      opt.small || keep ? LIGHT * power * (swell ? breath.value : 1) : 0;
   }
   signTime.value = opt.calm ? 0 : time / 5;
   sunMat.uniforms.time.value = opt.calm ? 0 : time;
@@ -911,7 +916,7 @@ function pose() {
       f = opt.calm ? 0 : s(at, 20, 23) * (1 - s(at, 23, 31));
     sunMat.uniforms.flare.value = f;
     sun.color.set(st.star.light).lerp(new THREE.Color('#bfd4ff'), 0.4 * f);
-    sun.intensity = 1.85 * st.star.power * (1 + 0.5 * f);
+    sun.intensity = LIGHT * 1.85 * st.star.power * (1 + 0.5 * f);
   } else sunMat.uniforms.flare.value = 0;
   if (st?.sway && root)
     for (const g of groups)
@@ -994,7 +999,7 @@ async function show() {
     pools = l.lights;
     scene.add(root);
     sun.color.set(st.star.light);
-    sun.intensity = 1.85 * st.star.power;
+    sun.intensity = LIGHT * 1.85 * st.star.power;
     sunMat.uniforms.color.value.set(st.star.disc);
     sunMat.uniforms.radius.value = 0.5 * (st.star.size ?? 1);
     sunMat.uniforms.spots.value = st.star.spots ?? 0;
@@ -1043,7 +1048,7 @@ async function show() {
         .multiplyScalar(st.belt.power);
       belt.material.uniforms.width.value = st.belt.width;
     }
-    sky.intensity = fill.intensity = 0.35 * (st.fillLight ?? 1);
+    sky.intensity = fill.intensity = LIGHT * 0.35 * (st.fillLight ?? 1);
     lampColor.value.set(st.lamp);
     axisLight.value
       .set(st.axis?.color ?? '#000')
@@ -1080,7 +1085,7 @@ new ResizeObserver(fit).observe($('stage'));
 syncForm();
 if (on('bare')) document.body.classList.add('bare');
 show();
-const clock = new THREE.Clock();
+const clock = new THREE.Timer();
 let due = 0;
 const still = q.has('t');
 const loop = (now) => {
@@ -1088,7 +1093,7 @@ const loop = (now) => {
   if (now < due - 2) return;
   due = Math.max(due + 1000 / opt.fps, now);
   if (opt.fps >= 60) due = 0;
-  const dt = Math.min(clock.getDelta(), 0.1);
+  const dt = Math.min(clock.update(now).getDelta(), 0.1);
   if (!opt.calm && !still) time += dt;
   pose();
   orbit.update();
