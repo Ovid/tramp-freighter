@@ -32,6 +32,8 @@ const ES = {
   'components.errorBoundary.close': 'Cerrar',
   'components.errorBoundary.closeMessage':
     'No se pudo mostrar esta ventana. Ciérrala para seguir jugando.',
+  'components.errorBoundary.mapMessage':
+    'No se puede mostrar el mapa estelar. Necesita WebGL 2. Recarga el juego para volver a intentarlo. Si no funciona, actualiza tu navegador o activa la aceleración por hardware en su configuración. También puedes cerrar este mensaje y jugar sin el mapa.',
   'components.errorBoundary.reload': 'Recargar la aplicación',
   'components.modal.close': 'Cerrar la ventana',
   'components.confirmModal.title': 'Confirmar',

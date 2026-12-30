@@ -31,6 +31,8 @@ const JA = {
   'components.errorBoundary.close': '閉じる',
   'components.errorBoundary.closeMessage':
     'この画面を表示できませんでした。閉じるとゲームを続けられます。',
+  'components.errorBoundary.mapMessage':
+    '星図を表示できません。表示にはWebGL 2が必要です。ゲームを再読み込みして、もう一度お試しください。直らない場合は、ブラウザを更新するか、ブラウザの設定でハードウェアアクセラレーションをオンにしてください。このメッセージを閉じて、星図なしで続けることもできます。',
   'components.errorBoundary.reload': 'アプリケーションを再読み込み',
   'components.modal.close': '画面を閉じる',
   'components.confirmModal.title': '確認',

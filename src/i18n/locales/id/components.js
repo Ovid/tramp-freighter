@@ -31,6 +31,8 @@ const ID = {
   'components.errorBoundary.close': 'Tutup',
   'components.errorBoundary.closeMessage':
     'Jendela ini gagal ditampilkan. Tutup untuk lanjut bermain.',
+  'components.errorBoundary.mapMessage':
+    'Peta bintang tidak bisa ditampilkan. Peta ini membutuhkan WebGL 2. Muat ulang game untuk mencoba lagi. Kalau belum berhasil, perbarui browsermu atau nyalakan akselerasi perangkat keras di pengaturannya. Kamu juga bisa menutup pesan ini dan bermain tanpa peta.',
   'components.errorBoundary.reload': 'Muat Ulang Aplikasi',
   'components.modal.close': 'Tutup jendela',
   'components.confirmModal.title': 'Konfirmasi',

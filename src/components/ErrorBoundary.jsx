@@ -10,6 +10,8 @@ import { useT } from '@hooks/useLocale.js';
 
 import styles from './ErrorBoundary.module.css';
 
+/** @typedef {import('@i18n/index.js').MessageKey} MessageKey */
+
 /**
  * A class component can't call hooks, so the translated fallback lives here.
  *
@@ -18,21 +20,27 @@ import styles from './ErrorBoundary.module.css';
  * @param {React.ErrorInfo|null} props.errorInfo
  * @param {() => void} props.onReload
  * @param {(() => void)|undefined} props.onClose
+ * @param {MessageKey|undefined} props.reloadMessageKey
  */
-function ErrorFallback({ error, errorInfo, onReload, onClose }) {
+function ErrorFallback({
+  error,
+  errorInfo,
+  onReload,
+  onClose,
+  reloadMessageKey,
+}) {
   const t = useT();
+  const messageKey =
+    reloadMessageKey ??
+    (onClose
+      ? 'components.errorBoundary.closeMessage'
+      : 'components.errorBoundary.message');
   return (
     <div className={styles.fallback}>
       <h2 className={styles.heading}>
         {t('components.errorBoundary.heading')}
       </h2>
-      <p className={styles.message}>
-        {t(
-          onClose
-            ? 'components.errorBoundary.closeMessage'
-            : 'components.errorBoundary.message'
-        )}
-      </p>
+      <p className={styles.message}>{t(messageKey)}</p>
       {error && (
         <div className={styles.errorBox}>
           <strong>{t('components.errorBoundary.errorLabel')}</strong>
@@ -49,26 +57,31 @@ function ErrorFallback({ error, errorInfo, onReload, onClose }) {
           )}
         </div>
       )}
-      {/* No arguments: a close handler can read the click event as its own */}
-      {onClose ? (
-        <button onClick={() => onClose()} className={styles.reload}>
-          {t('components.errorBoundary.close')}
-        </button>
-      ) : (
-        <button onClick={onReload} className={styles.reload}>
-          {t('components.errorBoundary.reload')}
-        </button>
-      )}
+      <div className={styles.actions}>
+        {(!onClose || reloadMessageKey) && (
+          <button onClick={onReload} className={styles.button}>
+            {t('components.errorBoundary.reload')}
+          </button>
+        )}
+        {/* No arguments: a close handler can read the click event as its own */}
+        {onClose && (
+          <button onClick={() => onClose()} className={styles.button}>
+            {t('components.errorBoundary.close')}
+          </button>
+        )}
+      </div>
     </div>
   );
 }
 
 export class ErrorBoundary extends React.Component {
   /**
-   * @param {{children?: React.ReactNode, onClose?: () => void, onError?: () => void, resetKey?: unknown}} props
+   * @param {{children?: React.ReactNode, onClose?: () => void, onError?: () => void, resetKey?: unknown, reloadMessageKey?: MessageKey}} props
    *   onClose: offered in place of Reload, for an overlay the player can
    *   close and keep playing without. It must unmount the boundary, which
    *   clears its own error only on a new resetKey.
+   *   reloadMessageKey: replaces the message, for a crash that closing leaves
+   *   unrepaired; Reload is then offered beside Close.
    *   resetKey: a change to it after a crash tries the children again. Unlike a
    *   React key, a change with no crash leaves them mounted.
    */
@@ -126,6 +139,7 @@ export class ErrorBoundary extends React.Component {
           errorInfo={this.state.errorInfo}
           onReload={this.handleReload}
           onClose={this.props.onClose}
+          reloadMessageKey={this.props.reloadMessageKey}
         />
       );
     }

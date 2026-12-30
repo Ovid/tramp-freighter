@@ -437,6 +437,7 @@ export default function App({ devMode = false }) {
                   <ErrorBoundary
                     onError={() => setMapFailed(true)}
                     onClose={() => setMapClosed(true)}
+                    reloadMessageKey={'components.errorBoundary.mapMessage'}
                   >
                     <StarMapCanvas
                       ref={starmapRef}

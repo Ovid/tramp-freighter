@@ -898,18 +898,6 @@ Possible fix: pass the positive number, and check that each language's sentence 
 
 Found during UAT of `ovid/japanese` on 2026-12-28.
 
-## A browser without WebGL 2 gets an error that doesn't help the player
-
-If the browser can't draw the star map, the player sees "Something went wrong", then "This window failed to display. Close it to keep playing." The only clue is a line for developers, "Error: WebGL not supported", which stays in English. Nothing says that updating the browser or turning on hardware acceleration would fix it.
-
-`initScene` in `src/game/engine/scene.js` (around line 35) throws, and the shared `ErrorBoundary` around the map in `src/App.jsx` (around line 585) shows its general message. The screen is older than the three.js upgrade, but the upgrade raised the need from WebGL 1 to WebGL 2, so a few more players with old browsers can meet it.
-
-Possible fix: give the map's error screen its own translated message, which names WebGL 2 and says to update the browser.
-
-Update 2026-12-30: a map that loses its graphics context for more than five seconds now shows this screen too, with "Error: The star map lost its graphics context". Its advice is wrong for the map: "Close it to keep playing" leaves the space blank, through docking and undocking, until the page is reloaded. The map's own message should say to reload, or its Close should build the map again.
-
-Found during UAT of `ovid/three-js-upgrade` on 2026-12-30, and again during UAT of `ovid/architecture` on 2026-12-30.
-
 ## Vite, Vitest, and jsdom are several major versions behind
 
 Found while fixing architecture flaws (2026-12-30). `make audit` still lists

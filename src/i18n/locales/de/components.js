@@ -31,6 +31,8 @@ const DE = {
   'components.errorBoundary.close': 'Schließen',
   'components.errorBoundary.closeMessage':
     'Dieses Fenster konnte nicht angezeigt werden. Schließ es, um weiterzuspielen.',
+  'components.errorBoundary.mapMessage':
+    'Die Sternenkarte lässt sich nicht anzeigen. Sie braucht WebGL 2. Lade das Spiel neu, um es noch einmal zu versuchen. Hilft das nicht, aktualisiere deinen Browser oder schalte in seinen Einstellungen die Hardwarebeschleunigung ein. Du kannst diese Meldung auch schließen und ohne Karte weiterspielen.',
   'components.errorBoundary.reload': 'Neu laden',
   'components.modal.close': 'Fenster schließen',
   'components.confirmModal.title': 'Bestätigen',

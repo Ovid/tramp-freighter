@@ -29,6 +29,8 @@ const ZH_HANS = {
   'components.errorBoundary.componentStack': '组件堆栈',
   'components.errorBoundary.close': '关闭',
   'components.errorBoundary.closeMessage': '此窗口无法显示。关闭后可继续游戏。',
+  'components.errorBoundary.mapMessage':
+    '无法显示星图。星图需要WebGL 2。请重新加载游戏再试一次。如果仍然不行，请更新浏览器，或在浏览器设置中开启硬件加速。你也可以关闭此消息，不用星图继续游戏。',
   'components.errorBoundary.reload': '重新加载程序',
   'components.modal.close': '关闭窗口',
   'components.confirmModal.title': '确认',

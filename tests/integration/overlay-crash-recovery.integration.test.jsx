@@ -171,6 +171,20 @@ describe('a crash in an overlay', () => {
       ).toBeNull();
     });
 
+    it('says what a map needs, and offers Reload beside Close', async () => {
+      await dockedGame();
+      expect(
+        screen.getByText(/WebGL 2.*Reload.*hardware acceleration/)
+      ).toBeVisible();
+      expect(
+        screen.queryByText(t('components.errorBoundary.closeMessage'))
+      ).toBeNull();
+      expect(
+        screen.getByText(t('components.errorBoundary.reload'), BUTTON)
+      ).toBeVisible();
+      expect(closeButtons()).toHaveLength(1);
+    });
+
     // The tutorial's last step and the skip notice name both buttons
     it('leaves achievements and settings, without what only a map can do', async () => {
       await dockedGame();

@@ -360,7 +360,7 @@ describe('the loss screen', () => {
     });
 
     expect(document.getElementById('ship-loss')).toBeNull();
-    expect(screen.getByRole('button', { name: /reload/i })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Reload' })).toHaveFocus();
   });
 
   it('docks the ship on Continue, with the usual fee', async () => {
