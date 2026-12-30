@@ -15,6 +15,7 @@ import {
   STATION_COMPACT_BREAKPOINT_PX,
 } from '@components/ui-config.js';
 
+import { DoubleClickGuard } from './components/DoubleClickGuard';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Modal } from './components/Modal';
 import { NotificationContainer } from './components/NotificationContainer';
@@ -25,7 +26,6 @@ import { StarmapProvider } from './context/StarmapContext';
 import { AchievementToast } from './features/achievements/AchievementToast';
 import { CombatPanel } from './features/danger/CombatPanel';
 import { DistressCallPanel } from './features/danger/DistressCallPanel';
-import { DoubleClickGuard } from './features/danger/DoubleClickGuard';
 import { EncounterErrorBoundary } from './features/danger/EncounterErrorBoundary';
 import { InspectionPanel } from './features/danger/InspectionPanel';
 import { MechanicalFailurePanel } from './features/danger/MechanicalFailurePanel';

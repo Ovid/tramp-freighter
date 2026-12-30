@@ -416,7 +416,9 @@ The second click of a double-click goes to whatever is under the pointer by then
 - a list keyed by index, whose rows reuse one another's buttons: `firstClickOnly`, or `repeatClicks` if the button is meant for quick clicks. Put `data-click-item` on each row, or on the whole list when its contents change together, naming what the buttons act on. React keeps the same button when that changes, so the filter can't see it otherwise
 - a dialog's confirm button, because a second tap can land just beside the button that opened it: `firstClickOnly`
 
-The same file drops every repeat of a held Enter, for the whole app, because a browser presses the focused button for each one. No component needs its own check. Held Escape is not covered.
+A screen that opens by itself, or under the pointer (an encounter, the loss screen, the code viewer), goes inside `DoubleClickGuard` (`src/components/`), which refuses pointer clicks until the player could have read it.
+
+`first-click.js` also drops every repeat of a held Enter, for the whole app, because a browser presses the focused button for each one. No component needs its own check. Held Escape is not covered.
 
 ### Mobile
 
@@ -485,6 +487,7 @@ project-root/
 │   │   ├── ErrorBoundary.jsx / BootFailure.jsx   # A crash in play / a game that can't start
 │   │   ├── Modal.jsx
 │   │   ├── NotificationContainer.jsx / NotificationList.jsx
+│   │   ├── DoubleClickGuard.jsx  # Refuses clicks made before a new screen could be read
 │   │   ├── first-click.js        # Stops a double-click or held Enter pressing an unchosen button
 │   │   ├── message-text.js       # Text for a message held in component state
 │   │   ├── ui-config.js          # UI-only settings (timings, breakpoint, status thresholds)

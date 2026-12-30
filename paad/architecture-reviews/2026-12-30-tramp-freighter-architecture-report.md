@@ -242,6 +242,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** It now protects encounters, the code viewer, and the ship-loss screen. Its header doesn't mention the last of these, and `DEVELOPMENT.md` never names it. Repeat of 2026-12-26 F-9, with a third user since.
 - **Evidence:** `src/App.jsx:843`; `src/features/matrix/MatrixDialog.jsx:19`; `src/features/danger/DoubleClickGuard.jsx:1-4`, excerpt: "Protects encounter choices, and the code viewer, from clicks"
 - **Found by:** Structure & Boundaries, earlier-report checks
+- **Status:** Fixed
+- **Status reason:** `DoubleClickGuard` is in `src/components/`, and `DEVELOPMENT.md` says when a screen needs it.
+- **Status date:** 2026-12-30 17:04 UTC
 
 ### [F-13] No test confirms abandoning a job, or pauses, resumes, or dismisses a notice
 - **Category:** 32 Missing or inadequate test coverage for critical paths

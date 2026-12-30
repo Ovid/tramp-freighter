@@ -749,3 +749,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** the report found two copies of the rule; there were three.
 - **Surprises during the fix:** none.
 - **Outcome:** fixed. One `paidSinceCheckpoint` in `debt.js` decides whether a check-in counts as missed. The check-in, the finance panel's preview, and the rescue bill all call it.
+
+### F-12 — The general `DoubleClickGuard` lives in the danger feature and is missing from the docs
+
+- **Options:** move it (chosen); leave it and only document it (passed over: the code viewer imported from the danger feature).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. `DoubleClickGuard` is in `src/components/`, and `DEVELOPMENT.md` says when a screen needs it.
