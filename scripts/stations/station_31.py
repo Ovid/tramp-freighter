@@ -186,6 +186,11 @@ for s in (-1, 1):  # the two goals
         tint=to(HAZARD, PALE),
     )
     st.lamp(T(0, s * (BALL - 0.25), ZB) @ S(0.4, 0.06, 0.06), tint=(1.6, 1.6, 1.5))
+    # Nothing falls here, but a loose goal would drift off at the first hit
+    for y, z in ((0, 0.62), (0, -0.62), (0.62, 0), (-0.62, 0)):
+        rod(st, (s * (BALL - 0.45), y, ZB + z), (s * (BALL - 0.05), y, ZB + z), 0.03, PALE)
+    for x in (-0.12, 0.12):
+        rod(st, (x, s * (BALL - 0.25), ZB), (x, s * (BALL + 0.012), ZB), 0.02, PALE)
 st.group("drift ball", 0, (-1.7, -0.4, ZB - 0.7), slide=[3.2, 0.5, 1.7], period=34, start=0.35)
 ball = st.part("handball", texel=0.5)
 ball.lathe(
