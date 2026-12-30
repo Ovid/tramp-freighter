@@ -1611,3 +1611,17 @@ Guidance for future sessions:
 - When a check runs once, list what is created after it: later warm-up draws, changed settings, and the next station.
 - When a check covers "all" of something, ask whether it includes items that aren't in use, and what a failure there would do.
 - Don't reject an option on a cost nobody has measured. Measure it, and try moving the slow call to where nothing is waiting for it.
+
+## 2026-12-30 — Moving the 3D station renderer into src (3D plan pushback, issue 3)
+
+**Verdict:** Premise false (the recommended option loses to a corrected form of one it dismissed) + Lucky (the error counts were real, but nobody had looked behind them).
+
+**What went wrong:** The review recommended a lint exemption for the drawing files, because moving 204 numbers to config would mean inventing about 200 names. It never looked at how the game's other three.js code meets the same rule: the code viewer's scene and the star map read grouped objects in `render-config.js`, and no rendering file in `src` is exempt. Of the 204, about 71 are strides, file-format numbers, and random-generator constants, which need a few shared names. About 124 are rendering values, 74 of them distinct. The precedent it cited, `src/game/data/`, holds no drawing code. `src/sound/recipes.js` is the near one. It said that code kept outside `src/` skips the type check, but `tsc` follows the import and reports the same 240 errors. It also missed the coverage floor.
+
+**Guidance for future sessions:**
+
+- Before proposing an exemption from a rule, find the existing files most like the new one and see how they comply.
+- An error count is not a work estimate. Group the errors by cause, and count distinct values, before saying how much a rule costs.
+- Before saying that code outside a folder skips a check, import it from inside the folder and run the check. `tsc` follows imports, while ESLint, knip, jscpd, and coverage go by path.
+- Give a lint exemption its own block that turns off only the one rule. Joining the existing exemption block replaces `no-restricted-syntax`, which drops the UI locks, and no test notices.
+- When code moves into `src/`, include the coverage floors in the cost.

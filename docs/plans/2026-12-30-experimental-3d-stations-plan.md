@@ -24,7 +24,9 @@
 - Make the viewer page use the same code, so there is one renderer and `check.mjs` still tests it.
 - Make the renderer and camera controls through `src/game/engine/three-setup.js`, like the star map. `createRenderer()` needs options first: it turns on edge smoothing, which the viewer leaves to its own passes, and it sorts see-through things for the star map's lanes.
 - The viewer page runs without a build, so it can't yet resolve that file's `@game` and `three/examples/jsm` imports. Add both to the page's import map, and let `cdp.mjs` serve the game files they need.
-- Keep one station in GPU memory at a time. Put numbers in a config module, which needs a lint exception like the others.
+- Keep one station in GPU memory at a time.
+- Put the numbers in one grouped `STATION_3D_CONFIG` in `src/game/render-config.js`, as the star map and code viewer do. That needs no lint exception. Share a few names for the repeated technical numbers, such as `VECTOR3_COMPONENTS`. Numbers inside shader code stay there. Compare pictures from `shots.mjs` before and after, to catch a mistyped number.
+- The moved code must pass the strict type check (240 errors today, from an estimated 40 to 60 causes) and have tests, or `make all` fails on types and coverage. Stub `WebGLRenderer`, as the code viewer's tests do. Leave the viewer's form and screenshot hooks in `scripts/`.
 
 ## 4. Add the setting
 - Store it per device, following `src/sound/sound-settings.js`, so a new game doesn't reset it.
@@ -35,15 +37,15 @@
 - Desktop: the sky fills the window behind the panels. Phone: the model stays in the 16:10 frame.
 - Drag sideways to turn, while vertical swipes still scroll. Honor reduced motion, and add dark backing behind headings.
 - Load the renderer with `import()`, and start the download on arrival in the system. If the browser asks to save data, wait until the player docks.
-- Stop drawing when the tab, the map, or the code viewer hides the station.
+- Stop drawing whenever the station can't be seen: when the tab, the map, the code viewer, or a full-screen panel on a phone hides it, or when it is scrolled out of view (`IntersectionObserver`, which can't detect a panel on top). On desktop it keeps moving around an open panel.
 
 ## 6. Fall back safely
 - Return to the painting on missing WebGL, a lost context, a failed download, or a rejected shader, including one made after the model is showing. Log which shader failed, and why. A slow start needs no rule, because the painting stays up until the model is ready. Undocking cancels a load in progress.
 - Survive a crash that kills the tab, where no fallback code can run. Store a marker on the device before the renderer starts. Clear it when 3D stops or the page is hidden, and set it again when drawing resumes. While drawing, also hold a browser lock (Web Locks), which the browser releases when the window closes or crashes. If the marker is there at the next launch and no window holds the lock, turn the setting off, show the painting, and tell the player why, in all eight languages. Otherwise, a save made while docked could crash every time the player continues. Web Locks needs HTTPS or `localhost`. Without it, use the marker alone.
-- If frames average below 24 a second over 3 seconds, step down once and measure again. Ignore the first second, and any time the page is hidden. The steps are: resolution, glow, edge smoothing, shadows, then the painting. The next station starts at the level the last one reached, until the game is reloaded. The limit is under 30 because Safari appears to hold iPhones to about 30 in Low Power Mode.
+- If frames average below 24 a second over 3 seconds, step down once and measure again. Ignore the first second, and any time drawing is stopped. The steps are: resolution, glow, edge smoothing, shadows, then the painting. Turning shadows off makes three.js rebuild every lit shader, which took 331 to 1,308 ms on a Mac. So for that step, return to the painting, prepare the new shaders as in step 1, then swap the model back in. The next station starts at the level the last one reached, until the game is reloaded. The limit is under 30 because Safari appears to hold iPhones to about 30 in Low Power Mode.
 
 ## 7. Check
-- Write tests first for the setting, fallback, rejected shaders, crash marker with a second window open, step-down, data saver, and cleanup. Then run `make all`, compare all 47 stations with the viewer, and repeat step 1 in the game.
+- Write tests first for the setting, fallback, rejected shaders, crash marker with a second window open, step-down (including the painting shown while shadows turn off), stopping when hidden, data saver, and cleanup. Then run `make all`, compare all 47 stations with the viewer, and repeat step 1 in the game.
 
 ## Not included
 - Changing the models, replacing the paintings with stills, the colony after the credits, and turning it on by default.
