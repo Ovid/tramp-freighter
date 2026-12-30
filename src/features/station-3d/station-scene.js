@@ -292,6 +292,11 @@ export function createStationScene({
     sky.dress(scene, station);
   }
 
+  /** Shows or hides the small things, whose lights pose() turns off. */
+  function showSmall() {
+    for (const thing of model?.small ?? []) thing.visible = settings.small;
+  }
+
   /** Points the camera and the sun for the current shape of frame. */
   function aim() {
     if (!model) return;
@@ -544,6 +549,7 @@ export function createStationScene({
         dropModel();
         model = next;
         scene.add(model.root);
+        showSmall();
         light();
         aim();
         animate();
@@ -583,7 +589,7 @@ export function createStationScene({
         // The passes are kept, or their shaders would compile again
         composer = createComposer();
       }
-      for (const thing of model?.small ?? []) thing.visible = settings.small;
+      showSmall();
       const lit = settings.shadows !== 'off';
       state.shadowsDirty = true;
       if (lit === renderer.shadowMap.enabled || !model) {

@@ -332,6 +332,12 @@ describe('quality', () => {
     expect(small.length).toBeGreaterThan(0);
     expect(small.every((o) => !o.visible)).toBe(true);
   });
+
+  it('hides the small things of a station loaded without them', async () => {
+    create({ quality: { ...FULL_QUALITY, small: false } });
+    await scene.load(0);
+    expect(scene.parts.model.small.every((o) => !o.visible)).toBe(true);
+  });
 });
 
 describe('cleaning up', () => {
