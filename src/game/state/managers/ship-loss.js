@@ -10,6 +10,7 @@ import { ALL_NPCS } from '@game/data/npc-data.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 
 import { BaseManager } from './base-manager.js';
+import { paidSinceCheckpoint } from './debt.js';
 
 /**
  * @typedef {import('@game/state/game-state').ShipLoss} ShipLoss
@@ -227,7 +228,7 @@ function checkIn({ debt, finance }, after) {
     debt > 0 && after.finance.nextCheckpoint !== finance.nextCheckpoint;
   return {
     held,
-    missed: held && finance.totalRepaid <= finance.lastCheckpointRepaid,
+    missed: held && !paidSinceCheckpoint(finance),
     lapsed: held && Boolean(finance.pendingFavor),
   };
 }

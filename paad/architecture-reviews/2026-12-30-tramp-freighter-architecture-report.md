@@ -225,6 +225,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** The time tick discards the check-in's result, so the rescue works it out again by comparing finance records from before and after. A change to what counts as missed needs both files, or the loss screen would misreport it.
 - **Evidence:** `src/game/state/managers/ship-loss.js:230` (`checkIn`), excerpt: "missed: held && finance.totalRepaid <= finance.lastCheckpointRepaid,"; `src/game/state/managers/debt.js:525`, excerpt: "const madePayments = finance.totalRepaid > finance.lastCheckpointRepaid;"
 - **Found by:** Structure & Boundaries
+- **Status:** Fixed
+- **Status reason:** One `paidSinceCheckpoint` in `debt.js` decides whether a check-in counts as missed. The check-in, the finance panel's preview, and the rescue bill all call it.
+- **Status date:** 2026-12-30 17:04 UTC
 
 ### [F-11] App-wide settings live in the star map's controls, with separate desktop and phone markup
 - **Category:** 9 Shotgun surgery

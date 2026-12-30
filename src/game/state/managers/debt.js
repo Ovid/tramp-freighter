@@ -56,6 +56,16 @@ export const COLE_FAVOR_PREVIEW_EVENTS = Object.freeze([
   EVENT_NAMES.DEBT_CHANGED,
 ]);
 
+/**
+ * Whether the player has paid Cole anything since his last check-in, which is
+ * what keeps the next one from counting as missed.
+ *
+ * @param {{totalRepaid: number, lastCheckpointRepaid: number}} finance
+ * @returns {boolean}
+ */
+export const paidSinceCheckpoint = (finance) =>
+  finance.totalRepaid > finance.lastCheckpointRepaid;
+
 /** @extends {BaseManager<DebtCapabilities>} */
 export class DebtManager extends BaseManager {
   /** @returns {import('@game/state/game-state').Finance} */
@@ -522,7 +532,7 @@ export class DebtManager extends BaseManager {
     // Before the heat tier is read, so an ignored favor's heat counts toward it
     this.settlePendingFavor();
 
-    const madePayments = finance.totalRepaid > finance.lastCheckpointRepaid;
+    const madePayments = paidSinceCheckpoint(finance);
 
     if (!madePayments) {
       this.updateHeat(COLE_DEBT_CONFIG.HEAT_MISSED_CHECKPOINT);
@@ -734,7 +744,7 @@ export class DebtManager extends BaseManager {
       nextCheckpoint: finance.nextCheckpoint,
       heat: finance.heat,
       heatTier: this.getHeatTier(),
-      paidSinceCheckpoint: finance.totalRepaid > finance.lastCheckpointRepaid,
+      paidSinceCheckpoint: paidSinceCheckpoint(finance),
       earlyRepaymentFeeRate: this.isEarlyRepayment()
         ? COLE_DEBT_CONFIG.EARLY_REPAYMENT_FEE_RATE
         : 0,

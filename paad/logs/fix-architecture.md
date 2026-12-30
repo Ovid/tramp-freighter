@@ -742,3 +742,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** one test puts a save in storage by hand over an unsaved game. It now saves first.
 - **Outcome:** fixed. `loadGame` writes any unsaved change before it reads the save, so Continue brings back the latest state.
+
+### F-10 — ShipLossManager restates DebtManager's rule for a missed check-in
+
+- **Options:** one shared rule (chosen); passing the check-in's result through the time tick (passed over: every caller of the tick would carry it).
+- **Claims that failed:** the report found two copies of the rule; there were three.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. One `paidSinceCheckpoint` in `debt.js` decides whether a check-in counts as missed. The check-in, the finance panel's preview, and the rescue bill all call it.
