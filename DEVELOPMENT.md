@@ -310,7 +310,7 @@ Combat, inspection, distress, and mechanical-failure paths use `SeededRandom` (`
 
 The Three.js stack lives in `src/game/engine/` (`scene.js`, `stars.js`, `wormholes.js`, `interaction.js`, `game-animation.js`) and is mounted by `src/features/navigation/StarMapCanvas.jsx`. `initScene()` (`scene.js`) is called once per mount, in a `useEffect` whose deps are the game and its star data, which don't change while the map is mounted. It is guarded by `sceneRef.current` so React StrictMode double-mounts don't reinitialize. It returns an object containing `scene`, `camera`, `renderer`, `controls`, `lights`, `stars`, `wormholes`, and `sectorBoundary`, which `StarMapCanvas` stores in `sceneRef` for the lifetime of the component.
 
-**Setup:** the star map and the code viewer make their renderer and camera controls with `three-setup.js`, never directly. It turns three.js's color management off, because every color in the game was chosen without it, and keeps zoom, touch, and the drawing order of see-through things the same when three.js changes its defaults. It overrides private methods of `OrbitControls`, so expect `three-setup.test.js` to fail first in a three.js upgrade.
+**Setup:** the star map, the code viewer, and the 3D stations make their renderer and camera controls with `three-setup.js`, never directly. It turns three.js's color management off, because every color in the game was chosen without it, and keeps zoom, touch, and the drawing order of see-through things the same when three.js changes its defaults. The 3D stations opt out of that drawing order (`sortFarthestFirst: false`), which is for the star map's lanes. It overrides private methods of `OrbitControls`, so expect `three-setup.test.js` to fail first in a three.js upgrade.
 
 **Container handoff:** the renderer's `domElement` is appended to a stable `containerRef` `<div>`. The ref is set once and the renderer never re-attaches.
 
@@ -575,7 +575,7 @@ project-root/
 │       │   └── managers/            # domain managers (see table above)
 │       │
 │       ├── engine/                  # Three.js
-│       │   ├── three-setup.js       # Renderer and camera controls, for the star map and code viewer
+│       │   ├── three-setup.js       # Renderer and camera controls, for the star map, code viewer, and 3D stations
 │       │   ├── scene.js
 │       │   ├── stars.js / star-visuals.js   # The stars / each spectral type's colour and size
 │       │   ├── wormholes.js
