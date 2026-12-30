@@ -3,7 +3,14 @@
  * MobileCameraToolbar.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 import { useGame } from '@context/GameContext';
 import { useMobile } from '@context/MobileContext';
@@ -31,6 +38,11 @@ import toggleStyles from '@components/styles/toggle.module.css';
 import { AchievementsModal } from '@features/achievements/AchievementsModal';
 import { InstructionsModal } from '@features/instructions/InstructionsModal';
 import { SoundModal } from '@features/sound/SoundModal.jsx';
+import {
+  getStations3d,
+  setStations3d,
+  subscribeStations3d,
+} from '@features/station-3d/station-3d-setting.js';
 
 import { MobileCameraToolbar } from './MobileCameraToolbar';
 import { RotationSpeedSlider } from './RotationSpeedSlider';
@@ -87,6 +99,7 @@ export function CameraControls({
 
   const { isMobile } = useMobile();
   const reducedMotion = useReducedMotion();
+  const stations3d = useSyncExternalStore(subscribeStations3d, getStations3d);
   const jumpWarningsEnabled = preferences.jumpWarningsEnabled ?? true;
   const autoRotationSpeed = resolveAutoRotationSpeed(
     preferences.autoRotationSpeed,
@@ -151,6 +164,8 @@ export function CameraControls({
     setAntimatter((prev) => !prev);
   };
 
+  const toggleStations3d = () => setStations3d(!stations3d);
+
   const toggleJumpWarnings = () => {
     game.setPreference('jumpWarningsEnabled', !jumpWarningsEnabled);
   };
@@ -172,6 +187,7 @@ export function CameraControls({
             toggles={{
               showAntimatter: antimatter,
               showJumpWarnings: jumpWarningsEnabled,
+              showStations3d: stations3d,
               ...(cameraState && {
                 showBoundary: cameraState.boundaryVisible,
                 showRegions: cameraState.regionsVisible,
@@ -182,6 +198,7 @@ export function CameraControls({
               const handlers = {
                 showAntimatter: toggleAntimatter,
                 showJumpWarnings: toggleJumpWarnings,
+                showStations3d: toggleStations3d,
                 showBoundary: onToggleBoundary,
                 showRegions: onToggleRegions,
               };
@@ -315,6 +332,20 @@ export function CameraControls({
                 checked={jumpWarningsEnabled}
                 onChange={toggleJumpWarnings}
                 aria-label={t('navigation.cameraControls.jumpWarnings')}
+              />
+              <span className={toggleStyles.toggleSlider} />
+            </label>
+
+            <label className={toggleStyles.toggleRow}>
+              <span className={toggleStyles.toggleLabel}>
+                {t('navigation.cameraControls.stations3d')}
+              </span>
+              <input
+                type="checkbox"
+                className={toggleStyles.toggleInput}
+                checked={stations3d}
+                onChange={toggleStations3d}
+                aria-label={t('navigation.cameraControls.stations3d')}
               />
               <span className={toggleStyles.toggleSlider} />
             </label>

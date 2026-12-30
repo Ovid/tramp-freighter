@@ -10,7 +10,8 @@
       {
         "imports": {
           "three": "/three/build/three.module.js",
-          "three/addons/": "/three/examples/jsm/"
+          "three/examples/jsm/": "/three/examples/jsm/",
+          "@game/": "/game/"
         }
       }
     </script>
@@ -229,6 +230,11 @@
         color: var(--muted);
         pointer-events: none;
       }
+      #stats {
+        width: 100%;
+        text-align: center;
+        font-size: 14px;
+      }
       .controls {
         width: 100%;
         margin-top: 14px;
@@ -379,7 +385,7 @@
         bottom: 3px;
         font-size: 12px;
       }
-      .bare :is(.hud, .menu, .controls, h1, .info, #note) {
+      .bare :is(.hud, .menu, .controls, h1, .info, #note, #stats) {
         visibility: hidden;
       }
     </style>
@@ -410,12 +416,9 @@
           <h1 id="title"></h1>
           <p class="info">Distance from Sol: <b id="dist"></b></p>
           <div class="stage" id="stage">
-            <img id="painting" alt="" hidden /><canvas
-              id="view"
-              role="img"
-              aria-label="3D station. Drag to turn it."
-            ></canvas
-            ><span id="note" role="status">Loading the model…</span>
+            <img id="painting" alt="" hidden /><span id="note" role="status"
+              >Loading the model…</span
+            >
           </div>
           <form class="controls" id="controls" aria-label="Viewer controls">
             <label
@@ -468,6 +471,7 @@
             >
             <label><input type="checkbox" name="painting" /> 7 Painting</label>
           </form>
+          <p id="stats"></p>
         </section>
         <aside class="menu">
           <h2>People</h2>

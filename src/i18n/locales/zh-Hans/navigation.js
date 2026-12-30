@@ -14,6 +14,9 @@ const ZH_HANS = {
   'navigation.cameraControls.regions': '星域',
   'navigation.cameraControls.antimatter': '反物质',
   'navigation.cameraControls.jumpWarnings': '跃迁警告',
+  'navigation.cameraControls.stations3d': '3D空间站（实验性）',
+  'navigation.stations3dCrashed':
+    '游戏在绘制3D空间站时意外关闭，因此已关闭3D空间站。你可以在设置中重新开启。',
   'navigation.cameraControls.findStar': '查找恒星',
   'navigation.cameraControls.findStarSystem': '查找星系',
   'navigation.cameraControls.zoomIn': '放大',

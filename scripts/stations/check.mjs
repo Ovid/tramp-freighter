@@ -78,7 +78,7 @@ for (const id of IDS.map(String)) {
     `it ${turning.length ? 'turns' : 'stands still'}, and the guide's table says ${GUIDE[id] ?? 'nothing'}`
   );
   const wrong = await p.ev(
-    `(() => { const o = []; viewer.scene.traverse((m) => { if (m.isInstancedMesh && m.parent.rpm && (/^(dock|port|berth|tug|barge|boat|launch|lander|freighter|radiator|turret)/.test(m.name) || ['rock', 'dust'].includes(viewer.st.parts.find((q) => q.name === m.name).mat))) o.push(m.name); }); return o; })()`
+    `(() => { const o = []; viewer.scene.traverse((m) => { if (m.isInstancedMesh && viewer.st.groups.find((g) => g.name === m.parent.name)?.rpm && (/^(dock|port|berth|tug|barge|boat|launch|lander|freighter|radiator|turret)/.test(m.name) || ['rock', 'dust'].includes(viewer.st.parts.find((q) => q.name === m.name).mat))) o.push(m.name); }); return o; })()`
   );
   say(
     !wrong.length,
@@ -107,7 +107,7 @@ for (const id of IDS.map(String)) {
     );
     say(
       await p.ev(`(async () => {
-      const ships = async (t) => { await viewer.set({ id: '7', t }); const o = []; viewer.scene.traverse((g) => { if (/^ship \\d+$/.test(g.name)) o.push([g.position.clone(), g.scale.x, g.userData.period]); }); return o; };
+      const ships = async (t) => { await viewer.set({ id: '7', t }); const o = []; viewer.scene.traverse((g) => { if (/^ship \\d+$/.test(g.name)) o.push([g.position.clone(), g.scale.x, viewer.st.groups.find((s) => s.name === g.name).period]); }); return o; };
       const early = await ships(-100);
       for (const [i, [at, size, period]] of early.entries()) { const [q, k] = (await ships(period - 100))[i]; if (q.distanceTo(at) > 1e-6 || Math.abs(k - size) > 1e-6) return false; }
       return early.length > 0;
@@ -439,7 +439,7 @@ say(
 await r.ev('viewer.set({ id: "0", frame: "phone" })');
 say(
   await r.ev(
-    'getComputedStyle(viewer.renderer.domElement).touchAction === "pan-y" && viewer.orbit.minPolarAngle === viewer.orbit.maxPolarAngle'
+    'getComputedStyle(viewer.renderer.domElement).touchAction === "pan-y pinch-zoom" && viewer.orbit.minPolarAngle === viewer.orbit.maxPolarAngle'
   ),
   'phone: dragging turns sideways only, and leaves up and down to the page'
 );
@@ -462,7 +462,7 @@ const shown = (id) =>
     `viewer.set({ id: '${id}', frame: 'desktop' }).then(() => 'loaded', (e) => e.message)`
   );
 await r.ev(
-  `{ const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(v) { src.set.call(this, String(v).replace('data/station_32', 'data/missing')); } }); window.mend = () => Object.defineProperty(HTMLImageElement.prototype, 'src', src); } 1`
+  `{ const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(v) { src.set.call(this, String(v).replace('stations/station_32', 'stations/missing')); } }); window.mend = () => Object.defineProperty(HTMLImageElement.prototype, 'src', src); } 1`
 );
 const lostTexture = await shown(32);
 say(
@@ -500,6 +500,18 @@ say(
 say(
   (await load(0)) === 'loaded' && !(await r.ev(painting)),
   'the next station shows its model again'
+);
+await r.ev(
+  `{ const { scene } = viewer, was = scene.onBeforeRender; scene.onBeforeRender = () => { scene.onBeforeRender = was; throw new Error('made to fail in a frame'); }; } 1`
+);
+await r.wait(500);
+const stopped = await r.ev(painting);
+await load(7);
+const drawnAt = await r.ev('viewer.frames');
+await r.wait(500);
+say(
+  stopped && (await r.ev('viewer.frames')) > drawnAt,
+  'the station after a frame that failed keeps drawing'
 );
 await r.ev('viewer.set({ id: "5" }).catch(() => {}); 1');
 await load(32);
@@ -558,7 +570,7 @@ say(
     (await status('/%2e%2e/check.mjs')) === 404 &&
     (await status('/three/%2e%2e/vite/package.json')) === 404 &&
     (await status('/three/package.json')) === 200,
-  'the server hands out only the viewer, three.js, and the portraits'
+  'the server hands out only the viewer, three.js, the models, and the portraits'
 );
 server.close();
 const errs = [...p.errors, ...q.errors, ...before];

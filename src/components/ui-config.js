@@ -20,6 +20,7 @@ export const NOTIFICATION_CONFIG = {
   RUMOR_ALERT_DURATION: 3000,
   TUTORIAL_SKIPPED_DURATION: 8000, // the only time this text shows
   LANGUAGE_FAILED_DURATION: 8000, // it holds instructions to follow
+  STATIONS_3D_OFF_DURATION: 10000, // two sentences, and shown only once
   ARRIVAL_GIFT_DURATION: 8000, // long enough to read one of Father Okonkwo's lines
 };
 
@@ -66,6 +67,9 @@ export const MOBILE_BREAKPOINT_PX = 600;
 // Up to this width the docked screen has no room for the HUD's column. Must
 // match the queries in the StationMenu, CameraControls, and Tutorial modules
 export const STATION_COMPACT_BREAKPOINT_PX = 1050;
+// Up to this width the docked screen is one column. Must match the queries in
+// the StationMenu, Station3d, and Tutorial modules
+export const STATION_STACKED_BREAKPOINT_PX = 700;
 
 // Narrower than this, the widest station panel leaves no room beside it for
 // the tutorial's box

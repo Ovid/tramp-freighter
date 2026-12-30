@@ -8,8 +8,10 @@ JOBS=${JOBS:-5} # Blenders at once. Each starts a thread for every core, so run(
 # Before the old build is deleted. kit.py looks for cwebp in the same two places
 command -v "$BLENDER" >/dev/null || { echo "Blender is missing: set BLENDER to its path" >&2; exit 1; }
 command -v cwebp >/dev/null || [ -x /opt/homebrew/bin/cwebp ] || { echo "cwebp is missing: brew install webp" >&2; exit 1; }
-rm -rf viewer/data build/*.ppm
-mkdir -p viewer/data build
+# The game ships this folder, so a build that fails leaves git to restore it
+MODELS=../../public/stations
+rm -rf "$MODELS" build/*.ppm
+mkdir -p "$MODELS" build
 
 run() {
   local log="build/$1.log"
@@ -35,6 +37,6 @@ for f in station_*.py; do
 done
 failed=0
 for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
-wc -c viewer/data/* | tail -1
+wc -c "$MODELS"/* | tail -1
 node ids.mjs || failed=1
 exit "$failed"

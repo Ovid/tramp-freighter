@@ -34,11 +34,16 @@ function farthestFirst(a, b) {
   );
 }
 
-/** @returns {WebGLRenderer} */
-export function createRenderer() {
-  const renderer = new WebGLRenderer({ antialias: true });
+/**
+ * @param {import('three').WebGLRendererParameters & {sortFarthestFirst?: boolean}} [options] -
+ *   Three.js's own, and whether see-through things are sorted for the star
+ *   map's lanes
+ * @returns {WebGLRenderer}
+ */
+export function createRenderer({ sortFarthestFirst = true, ...options } = {}) {
+  const renderer = new WebGLRenderer({ antialias: true, ...options });
   renderer.outputColorSpace = LinearSRGBColorSpace;
-  renderer.setTransparentSort(farthestFirst);
+  if (sortFarthestFirst) renderer.setTransparentSort(farthestFirst);
   return renderer;
 }
 

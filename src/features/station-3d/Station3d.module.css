@@ -1,0 +1,74 @@
+/** @fileoverview Where a 3D station goes on the docked screen. */
+
+/* Has the painting's size, which the shot is framed for. It isn't positioned,
+   so that the stage below fills the docked screen */
+.frame {
+  flex-shrink: 0;
+  width: min(100%, 78vh);
+  --fade: 0.6s;
+}
+
+/* The painting is not shown first and then swapped for the model: it fades in
+   only when no model is coming */
+.frame > img {
+  width: 100%;
+  transition:
+    opacity var(--fade),
+    visibility var(--fade);
+}
+
+.frame[data-station-3d='waiting'] > img,
+.frame[data-station-3d='showing'] > img {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* The sky fills the window behind the panels */
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--fade),
+    visibility var(--fade);
+  /* The docked screen turns pointer events off for the boxes in front */
+  pointer-events: auto;
+}
+
+.frame[data-station-3d='showing'] .stage {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame > img,
+  .stage {
+    transition: none;
+  }
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.stage canvas:active {
+  cursor: grabbing;
+}
+
+/* STATION_STACKED_BREAKPOINT_PX. The model stays in the painting's frame */
+@media (max-width: 700px) {
+  .frame {
+    position: relative;
+    width: 100%;
+  }
+
+  .stage {
+    z-index: 0;
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+}

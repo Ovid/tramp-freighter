@@ -1583,3 +1583,45 @@ Guidance for future sessions:
 - Before writing that an event "doesn't raise" a value, list everything else the event sets off, failed jobs and passing days included.
 - When a rule borrows from a precedent, compare the sizes. A rule made for a small fee may not suit a ₡20,000 bill.
 - When an event both adds debt and passes days, say which comes first. It decides whether interest and a check-in apply to the new debt.
+
+## 2026-12-30 — Freeze trial for the experimental 3D stations (pushback issue 2)
+
+**Verdict:** Premise false (the option list was incomplete, and the timings behind it were from a warm cache) + Lucky (shaders were the cause, but nobody had measured that).
+
+**What went wrong:** The review quoted first-visit freezes of 52 to 100 ms. A fresh Chrome profile had not cleared the graphics driver's own shader cache. With shaders the machine had never compiled, the same four stations blocked for 283 to 803 ms. The review also blamed shaders without splitting the time, blamed the station id in the cache key when new shader text is the main cost, and recommended spreading the work one material at a time without trying it. That method leaves blocks of about 160 to 196 ms on a fast Mac, because one shader program can't be split. Waiting for the shaders in the background, through a small patch to three.js 0.150, cut every x1 block to 60 ms or less.
+
+**Guidance for future sessions:**
+
+- When timing shader compilation, add a unique, live constant to every shader. A new browser profile is not a cold start: macOS and the driver keep a cache of their own.
+- Chrome's CPU throttling does not slow shader compilation, so it says nothing about a slow phone's freeze.
+- Split a long task into its parts before naming its cause or proposing a cure.
+- Before recommending "spread it over frames", measure the smallest piece that can't be split.
+- Before offering "upgrade the library" as the only way to get a feature, check whether the browser feature under it can be reached from the installed version.
+
+## 2026-12-30 — Fallback for a rejected shader in the experimental 3D stations (3D plan pushback, issue 2)
+
+**Verdict:** Premise false (the recommended option loses to one that was dismissed) + Lucky (the rest held, but nobody had broken a shader to see).
+
+**What went wrong:** The review said three.js's own shader check could only log an error. It has a callback, `renderer.debug.onShaderError`, that can cancel the swap to the 3D model. The review recommended reading every shader's link result once, right after `compileAsync`. That misses the shadow and background shaders, which are made in later draws, and the 8 that changing edge smoothing makes again. It also counts sky shaders that the station never draws, so it could reject a good model. The check's cost was left as "not timed". By default it blocks the first draw for about 280 to 420 ms, but run early, before anything draws, it takes about 4 ms.
+
+**Guidance for future sessions:**
+
+- Before saying a library "can only log" something, read its debug and error hooks in the installed source.
+- Before proposing a fallback for a failure, cause that failure once and watch what happens.
+- When a check runs once, list what is created after it: later warm-up draws, changed settings, and the next station.
+- When a check covers "all" of something, ask whether it includes items that aren't in use, and what a failure there would do.
+- Don't reject an option on a cost nobody has measured. Measure it, and try moving the slow call to where nothing is waiting for it.
+
+## 2026-12-30 — Moving the 3D station renderer into src (3D plan pushback, issue 3)
+
+**Verdict:** Premise false (the recommended option loses to a corrected form of one it dismissed) + Lucky (the error counts were real, but nobody had looked behind them).
+
+**What went wrong:** The review recommended a lint exemption for the drawing files, because moving 204 numbers to config would mean inventing about 200 names. It never looked at how the game's other three.js code meets the same rule: the code viewer's scene and the star map read grouped objects in `render-config.js`, and no rendering file in `src` is exempt. Of the 204, about 71 are strides, file-format numbers, and random-generator constants, which need a few shared names. About 124 are rendering values, 74 of them distinct. The precedent it cited, `src/game/data/`, holds no drawing code. `src/sound/recipes.js` is the near one. It said that code kept outside `src/` skips the type check, but `tsc` follows the import and reports the same 240 errors. It also missed the coverage floor.
+
+**Guidance for future sessions:**
+
+- Before proposing an exemption from a rule, find the existing files most like the new one and see how they comply.
+- An error count is not a work estimate. Group the errors by cause, and count distinct values, before saying how much a rule costs.
+- Before saying that code outside a folder skips a check, import it from inside the folder and run the check. `tsc` follows imports, while ESLint, knip, jscpd, and coverage go by path.
+- Give a lint exemption its own block that turns off only the one rule. Joining the existing exemption block replaces `no-restricted-syntax`, which drops the UI locks, and no test notices.
+- When code moves into `src/`, include the coverage floors in the cost.

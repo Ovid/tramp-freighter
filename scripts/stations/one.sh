@@ -23,7 +23,7 @@ run() {
   grep -E "^(TILE|STATION|  parts)" "$log"
 }
 for tile in hull rock dust; do
-  [ -f "viewer/data/tile_$tile.webp" ] || { step run tiles kit.py -- tiles; break; }
+  [ -f "../../public/stations/tile_$tile.webp" ] || { step run tiles kit.py -- tiles; break; }
 done
 step run "station_$1" "station_$1.py"
 step node shots.mjs "$2" "$1"

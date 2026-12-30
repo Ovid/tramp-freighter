@@ -1,17 +1,18 @@
 # Station models: notes
 
 All 47 stations, with a shared kit and a local viewer. Stations 0 (Sol), 7 (Sirius), 32 (L 372-58), and 5 (Wolf 359) came first, as pilots. The sections about "the first four" were written then. The other 43 have their own sections at the end.
-The guides are in `docs/stations/`. The game does not use these models yet.
+The guides are in `docs/stations/`. The renderer is in `src/features/station-3d/`, and the viewer here uses that same code. Its page runs without a build, so its import map finds what the renderer imports, and `cdp.mjs` serves those folders. Its numbers are in `STATION_3D_CONFIG`.
 
-Run the commands from `scripts/stations/`. They need macOS, Node 22 or later (the scripts use its built-in `WebSocket`), Blender, Chrome, ImageMagick, and `cwebp`. The built models, pictures, and temporary files are ignored by git: `build.sh` and `shots.mjs` make them again.
+Run the commands from `scripts/stations/`. They need macOS, Node 22 or later (the scripts use its built-in `WebSocket`), Blender, Chrome, ImageMagick, and `cwebp`. The built models are in `public/stations/`, in git, so that deploying the game doesn't need Blender. Commit them after a rebuild. The pictures and temporary files are ignored by git.
 
 ## Commands
 
 | Command                          | What it does                                                                                                                                                                                |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bash build.sh`                  | Deletes `viewer/data`, then rebuilds the three tiles and all 47 stations, five at a time (`JOBS=n` changes that), and compares the ids                                                      |
+| `bash build.sh`                  | Deletes `public/stations`, then rebuilds the three tiles and all 47 stations, five at a time (`JOBS=n` changes that), and compares the ids                                                      |
 | `node ids.mjs`                   | Compares the ids in the style guide's table with the build scripts, the models, the textures, and the viewer's list                                                                         |
 | `node cdp.mjs 8790`              | Serves the viewer at `http://127.0.0.1:8790/?id=0`                                                                                                                                          |
+| `node cdp.mjs 8790 --lan` | The same, for a phone on this network, and prints the address to open. Anyone on the network can open it while it runs |
 | `node measure.mjs`               | Prints the size table, and fails if a download, a triangle count, or a station's texture size is over its limit. `--fps` adds frame times                                                   |
 | `node check.mjs`                 | What turns, flicker, holes, brightness behind the panels, reduced motion, dragging, steps 1, 5, 6, and 7, failed loads, a lost WebGL context, what the server hands out, and console errors |
 | `node switches.mjs`              | Proves that steps 2, 3, and 4 of the dropped effects change the picture                                                                                                                     |
@@ -22,6 +23,16 @@ Run the commands from `scripts/stations/`. They need macOS, Node 22 or later (th
 | `bash all.sh`                    | All of the above, for the final evidence                                                                                                                                                    |
 
 The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` freezes the clock, and `bare=1` hides the panels.
+`fresh=1` puts a new constant in every shader. Browsers and graphics drivers keep the shaders they have seen, so without it only the first visit ever shows a first visit's freeze.
+
+## Opening without a freeze
+
+`src/features/station-3d/prepare.js` compiles the shaders in the background, and nothing is drawn until they are ready. The line under the controls shows the frame rate, the longest freeze since the station was picked, the rejected shaders, and whether the browser can compile in the background at all.
+
+With `fresh=1` on a Mac, the longest freeze is 83 ms at stations 0, 6, 45, and 78. Two things that weren't obvious:
+
+- After each warm-up draw it waits for a GPU fence. Without that, the next question to the graphics process waits for the draw's pipelines, which blocked for 280 to 380 ms.
+- The offscreen target has the real one's format and sample count, because drivers build a pipeline for each kind of target.
 
 ## How to add a station
 
@@ -58,7 +69,7 @@ The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` 
 - **Move a whole storey, not each part by its own height.** Station 5's lean first left the beacon floating beside its mast, and sank windows into walls.
 - **Bend long things to a curved floor with `round_floor()`.** The villa at 32 first stood on one flat slab, and its ends were buried in the ground.
 - **Color settings need `convertSRGBToLinear()`.** The viewer turns three.js's color management off, so a dark pane set as a plain hex color turned every window gray.
-- **After a three.js upgrade, compare pictures from `shots.mjs` with the old ones.** `viewer/app.js` replaces lines inside three.js's own shaders, to keep the lamps' falloff and the ground's look. If three.js rewrites a line that `swap()` replaces, the viewer stops with an error. If it drops an `#include` that `surface()` replaces, nothing happens and no error appears.
+- **After a three.js upgrade, compare pictures from `shots.mjs` with the old ones.** `src/features/station-3d/station-materials.js` replaces lines inside three.js's own shaders, to keep the lamps' falloff and the ground's look. If three.js rewrites a line that `swap()` replaces, the viewer stops with an error. If it drops an `#include` that `surface()` replaces, nothing happens and no error appears.
 - **Walk a lathe profile upward,** or pass `down=True`. Otherwise it is inside out.
 - **Read the bake's count of covered window strips.** All of Sirius's sat just inside its end caps, and no picture showed that they were missing. Station 5 has one, pressed against the module behind it.
 - **The bake stops with a named error when two faces share the same corners.** They would flicker.

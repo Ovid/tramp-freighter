@@ -25,6 +25,28 @@ describe('colours', () => {
   });
 });
 
+describe('renderer options', () => {
+  it('smooths edges and sorts like the star map, unless told otherwise', () => {
+    const renderer = createRenderer();
+    expect(THREE.WebGLRenderer).toHaveBeenLastCalledWith({ antialias: true });
+    expect(renderer.setTransparentSort).toHaveBeenCalledOnce();
+  });
+
+  it('leaves both to a scene that does them itself', () => {
+    const renderer = createRenderer({
+      antialias: false,
+      powerPreference: 'high-performance',
+      sortFarthestFirst: false,
+    });
+    expect(THREE.WebGLRenderer).toHaveBeenLastCalledWith({
+      antialias: false,
+      powerPreference: 'high-performance',
+    });
+    expect(renderer.setTransparentSort).not.toHaveBeenCalled();
+    expect(renderer.outputColorSpace).toBe(THREE.LinearSRGBColorSpace);
+  });
+});
+
 describe('see-through things', () => {
   const camera = new THREE.PerspectiveCamera(60, 1, 1, 10000);
   camera.position.set(0, 0, 100);

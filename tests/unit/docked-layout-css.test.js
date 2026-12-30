@@ -98,6 +98,29 @@ describe('docked screen and its map: nothing covers anything', () => {
     expect(rule(STATION, '.station-nav button')).toMatch(/padding:\s*8px 16px/);
   });
 
+  // The boxes in front of the sky would otherwise take every drag
+  it('a drag on the sky reaches the 3D station', () => {
+    const wide = media(STATION, '(min-width: 701px)');
+    expect(wide).toMatch(/\.place:has\([^{]*\{\s*pointer-events:\s*none/);
+    // Without the pointer it can't scroll, so nothing may be scrolled away
+    expect(wide).toMatch(/pointer-events:\s*none;[^}]*overflow:\s*visible/);
+    expect(
+      rule(read('src/features/station-3d/Station3d.module.css'), '.stage')
+    ).toMatch(/pointer-events:\s*auto/);
+  });
+
+  it('a 3D station fades in with no painting first, unless motion is reduced', () => {
+    const css = read('src/features/station-3d/Station3d.module.css');
+    expect(css).toMatch(
+      /\[data-station-3d='waiting'\] > img,\s*\.frame\[data-station-3d='showing'\] > img \{\s*opacity:\s*0;\s*visibility:\s*hidden;/
+    );
+    expect(rule(css, '.stage')).toMatch(/opacity:\s*0;[^}]*transition:/);
+    expect(rule(css, '.frame > img')).toMatch(/transition:/);
+    expect(media(css, '(prefers-reduced-motion: reduce)')).toMatch(
+      /\.frame > img,\s*\.stage \{\s*transition:\s*none/
+    );
+  });
+
   it('the colony keeps a gap above Return to title', () => {
     expect(rule(COLONY, '.station-actions')).toMatch(/margin-top:\s*20px/);
   });

@@ -128,6 +128,10 @@ export const eslint = new ESLint({
         'src/features/dev-admin/**',
         // Language names are endonyms, the same in every language
         'src/i18n/index.js',
+        // Pieces of source code for the graphics card, and nothing a player
+        // reads
+        'src/features/station-3d/glsl.js',
+        'src/features/station-3d/station-materials.js',
         // Validator reasons go to the console; the title screen shows a
         // translated message instead
         'src/game/state/cargo-stack-check.js',
@@ -166,6 +170,7 @@ export const eslint = new ESLint({
 const NOT_DISPLAY = new Set([
   // Asset paths, media queries, MIME types and canvas contexts
   '.webp`',
+  '.bin`',
   '(max-width:',
   '(max-height:',
   "'text/html'",
@@ -174,6 +179,10 @@ const NOT_DISPLAY = new Set([
   "'--tutorial-height'",
   // Fetched to detect dev mode
   '`.dev?t=',
+  // A CSS value set from code
+  'touchAction = ',
+  // A WebGL extension
+  "extensions.has('KHR_parallel_shader_compile')",
   // Names an animation phase in a console error
   "phase = 'ship travel'",
 ]);

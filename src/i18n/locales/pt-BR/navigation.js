@@ -16,6 +16,9 @@ const PT_BR = {
   'navigation.cameraControls.regions': 'Regiões',
   'navigation.cameraControls.antimatter': 'Antimatéria',
   'navigation.cameraControls.jumpWarnings': 'Avisos de salto',
+  'navigation.cameraControls.stations3d': 'Estações em 3D (experimental)',
+  'navigation.stations3dCrashed':
+    'O jogo fechou inesperadamente enquanto desenhava uma estação em 3D, por isso as estações em 3D foram desativadas. Você pode reativá-las nas configurações.',
   'navigation.cameraControls.findStar': 'Buscar estrela',
   'navigation.cameraControls.findStarSystem': 'Buscar sistema estelar',
   'navigation.cameraControls.zoomIn': 'Aproximar',

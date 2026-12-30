@@ -2120,3 +2120,36 @@ Rejected in part:
 | Logic A, finding 1 | `src/game/engine/three-setup.js:29-36` | Zooming in and looking outward puts Sol behind the camera | The camera always faces the view's center, so that must be moved off Sol first. See S1. |
 | Logic A, finding 2 | `tests/unit/three-setup.test.js:92-107` | A test can expect no error and an unchanged drag | The drag is the same without the override, and `dispatchEvent` doesn't rethrow. The test must listen on `window`. See S2. |
 | Spec Compliance A, finding 2 | `src/game/engine/three-setup.js:69-71` | Drop the `_onPointerUp` override if no visible case exists | One does: a finger lifting from a panel during a mouse drag throws without it. See S2. |
+
+## ovid/new-station-ui at 78e85fd6 — 2026-12-30
+
+Rejected:
+
+| Lens | Location | Claim | Why |
+|---|---|---|---|
+| Error Handling A, finding 1 | `src/features/station-3d/station-scene.js:555-568`, `:592-593` | `resize`, `setShape` and the synchronous branch of `setQuality` call `render()` without the try/catch that `tick()` has, so a throw reaches the error boundary or the ResizeObserver instead of `giveUp` | The asymmetry is real, but no condition was found by reading that makes `composer.render()` throw on these paths. Shader rejection and context loss arrive through callbacks, not throws. Confirming it needs a new test that makes the fake renderer throw. |
+| Spec Compliance A, finding 2 | `src/features/station-3d/station-scene.js:580-594` | The `{ samples: 0 }` step swaps render targets and draws without `warmUp` or `checkAll`, so shaders may compile on a live frame | The passes are kept when the composer is rebuilt (comment at line 583), so their shaders are not made again. Whether the driver prepares again for the new target kind can't be confirmed by reading. The plan names only the shadows step as needing a re-prepare, and the test "changes resolution, glow, and samples without compiling anything" pins the current behaviour. |
+
+## ovid/new-station-ui at 37c2c0f0 — 2026-12-30
+
+Report: `paad/code-reviews/ovid-new-station-ui-2026-12-30-14-24-59-37c2c0f0.md`
+
+Rejected:
+
+| Lens | Location | Claim | Why |
+|---|---|---|---|
+| Logic & Correctness B, finding 1 | `src/features/station-3d/station-show.js:113-115` | `update()` clears the crash marker when the tab is hidden while shaders still compile, so a driver crash during a hidden compile leaves no marker | The code does this, but it is the specified behaviour. Plan step 6 says "Clear it when 3D stops or the page is hidden", and `DEVELOPMENT.md` says closing a laptop's lid must not count as a crash. The proposed fix would make an OS kill of a hidden tab read as a crash. |
+| Error Handling B, finding 2 | `src/features/station-3d/station-show.js:193-195` | `pagehide` clears the marker and nothing listens for `pageshow`, so a page restored from the back/forward cache draws without a marker | The trigger can't be confirmed from the code. It needs a browser that skips `visibilitychange` on navigation and still restores the page from the cache. The browsers known to skip it (Safari before 14.5) have no WebGL2, which the renderer needs. Current browsers fire `visibilitychange` on leaving and on restore, which runs `update()`. |
+
+## ovid/new-station-ui at 939020ef, 2026-12-30
+
+Report: `paad/code-reviews/ovid-new-station-ui-2026-12-30-15-08-44-939020ef.md`
+
+### Rejected in full
+
+- **Spec Compliance**, `src/features/station-3d/station-scene.js:451-462` (`prepare`)
+  - **Claim:** the glow's shaders are compiled and checked even when glow is off, against the plan's rule to leave unused skies out, so a driver that rejects one sends a model that would never glow back to the painting.
+  - **Why rejected:** the plan says to prepare the glow's shaders with no condition, and states the leave-out rule only for skies. Compiling them always is what lets `setQuality({ glow: true })` run without a compile, which a test pins. A driver that rejects only a glow shader can't be confirmed by reading.
+- **Spec Compliance**, `src/App.jsx:662` (the `mapOpen` branch at `:649`)
+  - **Claim:** opening the map unmounts `StationMenu` and disposes the 3D scene where other covers pause it, so each return from the map loads and compiles again.
+  - **Why rejected:** the code does this, but the plan asks only that drawing stop when the map hides the station, and it does. The `mapOpen` branch is older than this branch. It remains a design choice: keep `StationMenu` mounted and pass `mapOpen` into `covered` if the reload is unwanted.

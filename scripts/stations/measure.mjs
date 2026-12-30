@@ -4,7 +4,7 @@ import { gzipSync } from 'node:zlib';
 import { execFileSync, execSync } from 'node:child_process';
 import { open } from './cdp.mjs';
 import { picked } from './ids.mjs';
-const D = `${import.meta.dirname}/viewer/data/`,
+const D = `${import.meta.dirname}/../../public/stations/`,
   size = (f) => statSync(D + f).size,
   dim = (f) =>
     execFileSync('magick', ['identify', '-format', '%wx%h', D + f]).toString(),
@@ -117,7 +117,7 @@ if (process.argv.includes('--fps')) {
       );
       // Full cost of a frame: draw, then read one pixel back so that the GPU has to finish
       const ms = await f.ev(
-        `(() => { const g = viewer.renderer.getContext(), px = new Uint8Array(4), go = () => { viewer.render(); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }; viewer.renderer.setAnimationLoop(null); viewer.opt.shadow = 'live'; for (let i = 0; i < 20; i++) go(); const t = performance.now(); for (let i = 0; i < 150; i++) go(); const d = (performance.now() - t) / 150; viewer.restart(); return d; })()`
+        `(() => { const g = viewer.renderer.getContext(), px = new Uint8Array(4), go = () => { viewer.render(); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }; viewer.renderer.setAnimationLoop(null); for (let i = 0; i < 20; i++) go(); const t = performance.now(); for (let i = 0; i < 150; i++) go(); const d = (performance.now() - t) / 150; viewer.restart(); return d; })()`
       );
       out.push({
         station: id,
