@@ -777,3 +777,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
 - **Outcome:** fixed. The comment asks for a check and a load default, and names `OPTIONAL_SAVE_FIELDS`.
+
+### F-21 — The React types used by the type check are not a declared dependency
+
+- **Options:** none.
+- **Claims that failed:** none.
+- **Surprises during the fix:** npm moved `@types/react` from 18.3.27 to 18.3.33. The type check passes.
+- **Outcome:** fixed. `@types/react` and `@types/react-dom` are declared in devDependencies.

@@ -320,6 +320,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** They are installed only because a test library brings them in. If an upgrade dropped them, `npm run typecheck` would fail across the application code. Repeat of 2026-12-26 F-17.
 - **Evidence:** `npm ls @types/react`: `@testing-library/react@14.3.1` → `@types/react-dom@18.3.7` → `@types/react@18.3.27`; absent from `package.json`
 - **Found by:** Coupling & Dependencies, earlier-report check
+- **Status:** Fixed
+- **Status reason:** `@types/react` and `@types/react-dom` are declared in devDependencies.
+- **Status date:** 2026-12-30 17:04 UTC
 
 ### [F-22] `useClickOutside` names nine parts of the app it must ignore
 - **Category:** 3 Tight coupling
