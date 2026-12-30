@@ -1775,6 +1775,13 @@
         }
       ]
     },
+    "full": {
+      "resolution": 1,
+      "glow": true,
+      "samples": 4,
+      "shadows": "live",
+      "small": true
+    },
     "maxPixels": 8000000,
     "anisotropy": 8,
     "sky": {

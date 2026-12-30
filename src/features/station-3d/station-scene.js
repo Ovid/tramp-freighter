@@ -50,15 +50,12 @@ import { createSky, paintGalaxy, skyDirection } from './station-sky.js';
  * @typedef {{width: number, height: number, square: {left: number, top: number, side: number}}} Layout
  */
 
-/** @type {Readonly<Quality>} */
-export const FULL_QUALITY = Object.freeze({
-  pixelRatio: STATION_3D_CONFIG.maxPixelRatio.desktop,
-  resolution: 1,
-  glow: true,
-  samples: 4,
-  shadows: 'live',
-  small: true,
-});
+export const FULL_QUALITY = Object.freeze(
+  /** @type {Quality} */ ({
+    ...STATION_3D_CONFIG.full,
+    pixelRatio: STATION_3D_CONFIG.maxPixelRatio.desktop,
+  })
+);
 
 const {
   camera: CAMERA,
