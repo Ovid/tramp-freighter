@@ -109,6 +109,18 @@ describe('docked screen and its map: nothing covers anything', () => {
     ).toMatch(/pointer-events:\s*auto/);
   });
 
+  it('a 3D station fades in with no painting first, unless motion is reduced', () => {
+    const css = read('src/features/station-3d/Station3d.module.css');
+    expect(css).toMatch(
+      /\[data-station-3d='waiting'\] > img,\s*\.frame\[data-station-3d='showing'\] > img \{\s*opacity:\s*0;\s*visibility:\s*hidden;/
+    );
+    expect(rule(css, '.stage')).toMatch(/opacity:\s*0;[^}]*transition:/);
+    expect(rule(css, '.frame > img')).toMatch(/transition:/);
+    expect(media(css, '(prefers-reduced-motion: reduce)')).toMatch(
+      /\.frame > img,\s*\.stage \{\s*transition:\s*none/
+    );
+  });
+
   it('the colony keeps a gap above Return to title', () => {
     expect(rule(COLONY, '.station-actions')).toMatch(/margin-top:\s*20px/);
   });

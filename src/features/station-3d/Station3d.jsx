@@ -1,6 +1,6 @@
 /**
- * @fileoverview Puts a station's 3D model where its painting is, once the model
- * is ready. The shell imports this, so it must never import the renderer.
+ * @fileoverview Puts a station's 3D model where its painting goes. The painting
+ * shows only when no model is coming. The shell imports this, so it must never import the renderer.
  */
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -26,6 +26,7 @@ export function Station3d({ systemId, covered, children }) {
   /** @type {import('./station-framing.js').FrameShape} */
   const shape = useMediaQuery(STACKED_QUERY) ? 'phone' : 'desktop';
   const [showing, setShowing] = useState(false);
+  const [goneFor, setGoneFor] = useState(/** @type {number | null} */ (null));
   const [onScreen, setOnScreen] = useState(true);
   const frameRef = useRef(/** @type {HTMLDivElement | null} */ (null));
   const stageRef = useRef(/** @type {HTMLDivElement | null} */ (null));
@@ -47,6 +48,7 @@ export function Station3d({ systemId, covered, children }) {
       shape: latest.current.shape,
       isReducedMotion: () => latest.current.reducedMotion,
       onShowing: setShowing,
+      onGone: () => setGoneFor(systemId),
     });
     showRef.current = show;
     const resized = new ResizeObserver(() => show.resize());
@@ -72,12 +74,11 @@ export function Station3d({ systemId, covered, children }) {
     showRef.current?.setShape(shape);
   }, [shape]);
 
+  let state = goneFor === systemId ? 'gone' : 'waiting';
+  if (showing) state = 'showing';
+
   return (
-    <div
-      ref={frameRef}
-      className={styles.frame}
-      data-station-3d={showing ? 'showing' : 'waiting'}
-    >
+    <div ref={frameRef} className={styles.frame} data-station-3d={state}>
       {children}
       <div ref={stageRef} className={styles.stage} aria-hidden="true" />
     </div>

@@ -94,7 +94,7 @@ describe('the docked screen with 3D stations', () => {
     expect(THREE.WebGLRenderer).not.toHaveBeenCalled();
   });
 
-  it('shows the painting until the model has drawn a frame', async () => {
+  it('shows the model once it has drawn a frame', async () => {
     setStations3d(true);
     dock();
     expect(painting()).toBeTruthy();
@@ -103,6 +103,19 @@ describe('the docked screen with 3D stations', () => {
     expect(renderer().render).toHaveBeenCalled();
     expect(showing().contains(renderer().domElement)).toBe(true);
     expect(renderer().loop()).toBeTypeOf('function');
+  });
+
+  it('says when the painting is all there will be', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    fetch.mockResolvedValue({ ok: false, status: 404 });
+    setStations3d(true);
+    dock();
+    expect(document.querySelector('[data-station-3d="waiting"]')).toBeTruthy();
+    await waitFor(
+      () =>
+        expect(document.querySelector('[data-station-3d="gone"]')).toBeTruthy(),
+      { timeout: 5000 }
+    );
   });
 
   it('follows the setting while docked', async () => {

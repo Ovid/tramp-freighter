@@ -1,7 +1,7 @@
 /**
  * @fileoverview Runs one visit's 3D station: starts it, draws it only while it
- * can be seen, and gives up on it when something goes wrong. The painting
- * shows whenever the model doesn't.
+ * can be seen, and gives up on it when something goes wrong, which leaves the
+ * painting.
  */
 
 import { MS_PER_SECOND } from '@game/constants/game.js';
@@ -79,6 +79,8 @@ function createFrameWatch(onSlow) {
  * @param {() => boolean} options.isReducedMotion
  * @param {(showing: boolean) => void} options.onShowing - The model can be
  *   shown in place of the painting, or can't be any more
+ * @param {() => void} [options.onGone] - No model is coming, so the painting is
+ *   all there is
  */
 export function showStation({
   stage,
@@ -87,6 +89,7 @@ export function showStation({
   shape,
   isReducedMotion,
   onShowing,
+  onGone,
 }) {
   /** @type {import('./station-scene.js').StationScene | null} */
   let scene = null;
@@ -131,11 +134,16 @@ export function showStation({
     scene?.dispose();
   }
 
+  function goWithout() {
+    dispose();
+    onGone?.();
+  }
+
   /** @param {unknown} error */
   function giveUp(error) {
     if (ended) return;
     console.error('The painting is back in place of the 3D station:', error);
-    dispose();
+    goWithout();
   }
 
   function resize() {
@@ -158,7 +166,7 @@ export function showStation({
     stepsTaken += 1;
     if (!step) {
       console.warn('This device is too slow for 3D stations');
-      dispose();
+      goWithout();
       return;
     }
     // Drawing has to stop while every lit shader compiles again
@@ -170,9 +178,9 @@ export function showStation({
   }
 
   async function start() {
-    if (stepsTaken > STEPS.length) return;
+    if (stepsTaken > STEPS.length) return goWithout();
     // A setting that is on in spite of the crash is the player's new choice
-    if ((await crashedLastTime()) && !getStations3d()) return;
+    if ((await crashedLastTime()) && !getStations3d()) return goWithout();
     const { createStationScene, FULL_QUALITY } = await loadRenderer();
     if (ended) return;
     started = true;
