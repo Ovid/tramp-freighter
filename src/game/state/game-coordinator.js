@@ -437,8 +437,8 @@ export class GameCoordinator {
         this.inspectionManager.resolveInspection(choice),
       resolveDistressCall: (call, choice) =>
         this.distressManager.resolveDistressCallEncounter(call, choice),
-      resolveMechanicalFailure: (type, choice) =>
-        this.mechanicalFailureManager.resolveMechanicalFailure(type, choice),
+      resolveMechanicalFailure: (...args) =>
+        this.mechanicalFailureManager.resolveMechanicalFailure(...args),
       applyEncounterOutcome: (outcome) => this.outcomeManager.apply(outcome),
       undoIfThrows: (work) => this._undoIfThrows(work),
       getShipCondition: () => this.shipManager.getShipCondition(),
@@ -571,7 +571,6 @@ export class GameCoordinator {
       getOwnState: () => this.requireState().quests,
       getDaysElapsed: () => this.requireState().player.daysElapsed,
       getGameSeed: () => this.requireState().meta.seed,
-      getCurrentSystem: () => this.requireState().player.currentSystem,
       getCredits: () => this.requireState().player.credits,
       getShipHull: () => this.requireState().ship.hull,
       getShipEngine: () => this.requireState().ship.engine,
@@ -2280,10 +2279,9 @@ export class GameCoordinator {
   }
 
   /** @type {MechanicalFailureManager['validateMechanicalFailureChoice']} */
-  validateMechanicalFailureChoice(failureType, choice) {
+  validateMechanicalFailureChoice(...args) {
     return this.mechanicalFailureManager.validateMechanicalFailureChoice(
-      failureType,
-      choice
+      ...args
     );
   }
 
@@ -2348,8 +2346,8 @@ export class GameCoordinator {
   }
 
   /** @type {MissionManager['getBoardBanDaysRemaining']} */
-  getBoardBanDaysRemaining() {
-    return this.missionManager.getBoardBanDaysRemaining();
+  getBoardBanDaysRemaining(systemId) {
+    return this.missionManager.getBoardBanDaysRemaining(systemId);
   }
 
   /** @type {MissionManager['getCompletableMissions']} */

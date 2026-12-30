@@ -75,6 +75,24 @@ describe('a crash in an overlay', () => {
     expect(screen.queryByText(new RegExp(CRASH))).not.toBeInTheDocument();
   });
 
+  it('of the station itself lets the ship undock, and keeps the game going', async () => {
+    const game = await dockedGame();
+    vi.spyOn(game, 'getNPCsHere').mockImplementation(() => {
+      throw new Error(CRASH);
+    });
+    act(() => {
+      game.undock();
+    });
+    fireEvent.click(screen.getByText('Dock'));
+    const message = screen.getByText(new RegExp(CRASH)).closest('.fallback');
+    expect(screen.getByLabelText('Game HUD')).toBeInTheDocument();
+
+    fireEvent.click(within(message).getByText(CLOSE, BUTTON));
+    expect(game.isDocked()).toBe(false);
+    expect(screen.queryByText(new RegExp(CRASH))).toBeNull();
+    expect(screen.getByText('Dock')).toBeInTheDocument();
+  });
+
   it('does not carry the error to the next panel the player opens', async () => {
     const game = await dockedGame();
     crashTradePanel(game);
@@ -151,6 +169,20 @@ describe('a crash in an overlay', () => {
       expect(
         screen.queryByText(t('components.errorBoundary.heading'))
       ).toBeNull();
+    });
+
+    it('says what a map needs, and offers Reload beside Close', async () => {
+      await dockedGame();
+      expect(
+        screen.getByText(/WebGL 2.*Reload.*hardware acceleration/)
+      ).toBeVisible();
+      expect(
+        screen.queryByText(t('components.errorBoundary.closeMessage'))
+      ).toBeNull();
+      expect(
+        screen.getByText(t('components.errorBoundary.reload'), BUTTON)
+      ).toBeVisible();
+      expect(closeButtons()).toHaveLength(1);
     });
 
     // The tutorial's last step and the skip notice name both buttons

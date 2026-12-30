@@ -5,7 +5,7 @@
 
 export const COLE_DEBT_CONFIG = {
   // _LOW to _CRITICAL are the heat tiers, which the HEAT_TIER_*_MAX values bound
-  INTEREST_RATE: 0.03, // A new finance record's rate, which also prices jobs
+  INTEREST_RATE: 0.03, // Prices jobs; Cole charges the rate for his heat tier
   INTEREST_RATE_LOW: 0.03,
   INTEREST_RATE_MEDIUM: 0.04,
   INTEREST_RATE_HIGH: 0.05,

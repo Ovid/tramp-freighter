@@ -30,6 +30,8 @@ export default {
   'components.errorBoundary.close': 'Close',
   'components.errorBoundary.closeMessage':
     'This window failed to display. Close it to keep playing.',
+  'components.errorBoundary.mapMessage':
+    "The star map can't be drawn. It needs WebGL 2. Reload the game to try again. If that doesn't help, update your browser, or turn on hardware acceleration in its settings. You can also close this message and play without the map.",
   'components.errorBoundary.reload': 'Reload Application',
   'components.modal.close': 'Close modal',
   'components.confirmModal.title': 'Confirm',

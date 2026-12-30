@@ -91,13 +91,13 @@ const DE = {
   'game.ship.failure.restartSuccess':
     'Notstart geglückt! Das Triebwerk läuft wieder, ist aber in schlechterem Zustand.',
   'game.ship.failure.restartFailed':
-    'Notstart gescheitert. Das Triebwerk ist in schlechterem Zustand, und du sitzt weiter fest.',
+    'Notstart gescheitert. Du bist {days, plural, one {# Tag} other {# Tage}} getrieben, bis das Triebwerk wieder lief, in schlechterem Zustand als vorher.',
   'game.ship.failure.callForHelp':
     'Ein Bergungsschlepper hat dein Triebwerk repariert. Das hat Geld und Zeit gekostet.',
   'game.ship.failure.juryRigSuccess':
     'Behelfsreparatur geglückt! Das Triebwerk läuft wieder, irgendwie.',
   'game.ship.failure.juryRigFailed':
-    'Behelfsreparatur gescheitert. Das Triebwerk ist in schlechterem Zustand, und du sitzt weiter fest.',
+    'Behelfsreparatur gescheitert. Erst nach {days, plural, one {# Tag} other {# Tagen}} lief das Triebwerk wieder, in schlechterem Zustand als vorher.',
   'game.ship.failure.lifeSupport':
     'Ausfall der Lebenserhaltung! Die Reservesysteme laufen, aber der Zustand hat sich verschlechtert.',
   'game.ship.effect.fuelConsumption':

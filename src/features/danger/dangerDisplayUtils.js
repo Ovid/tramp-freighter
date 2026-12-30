@@ -92,13 +92,13 @@ export function getReputationTier(reputation = 0, factionType = 'outlaw') {
 }
 
 /**
- * The CSS class a faction reputation is shown in. The panels' stylesheets
- * have no .family rule, so that tier shows in the trusted colour.
+ * The CSS class a faction reputation is shown in: its tier's id.
  *
  * @param {number} reputation
  * @returns {string}
  */
 export function getReputationClass(reputation = 0) {
+  if (reputation >= REPUTATION_BOUNDS.FAMILY_MIN) return 'family';
   if (reputation >= REPUTATION_BOUNDS.TRUSTED_MIN) return 'trusted';
   if (reputation >= REPUTATION_BOUNDS.FRIENDLY_MIN) return 'friendly';
   if (reputation >= REPUTATION_BOUNDS.WARM_MIN) return 'warm';
@@ -118,13 +118,13 @@ export function getThreatLevelColor(threatLevel) {
     case 'weak':
       return 'var(--color-success)';
     case 'moderate':
-      return '#ffaa00';
+      return 'var(--color-warning)';
     case 'strong':
-      return '#ff6b6b';
+      return 'var(--color-danger)';
     case 'dangerous':
-      return '#ff0000';
+      return 'var(--color-critical)';
     default:
-      return '#ffffff';
+      return 'var(--color-white)';
   }
 }
 

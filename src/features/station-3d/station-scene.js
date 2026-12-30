@@ -10,6 +10,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 
+import { rejectIfStalled } from '@/download.js';
 import { MS_PER_SECOND } from '@game/constants/game.js';
 import {
   createOrbitControls,
@@ -67,6 +68,13 @@ const {
 
 /** Thrown inside when the scene was disposed, or asked for another station. */
 class Superseded extends Error {}
+
+/**
+ * @template T
+ * @param {Promise<T>} download
+ */
+const inTime = (download) =>
+  rejectIfStalled(download, STATION_3D_CONFIG.downloadTimeoutMs);
 
 /** A soft shoulder for the highlights, and a little grain. */
 const createFinalPass = () =>
@@ -198,8 +206,9 @@ export function createStationScene({
   };
 
   onRejected(renderer, (name, why) => {
-    console.error(`The graphics driver rejected the shader ${name}: ${why}`);
-    rejection = new Error(`The shader ${name} was rejected`);
+    rejection = new Error(
+      `The graphics driver rejected the shader ${name}: ${why}`
+    );
     // One made late, after the model was showing. Before that, prepare() finds
     // it
     fail(rejection);
@@ -230,10 +239,12 @@ export function createStationScene({
   /** @param {string} file */
   async function loadTexture(file) {
     const url = fileUrl(file);
-    const texture = await new THREE.TextureLoader().loadAsync(url).catch(() => {
-      // Three.js rejects with a bare event, which names nothing
-      throw new Error(`${url} could not load`);
-    });
+    const texture = await inTime(
+      new THREE.TextureLoader().loadAsync(url).catch(() => {
+        // Three.js rejects with a bare event, which names nothing
+        throw new Error(`${url} could not load`);
+      })
+    );
     texture.flipY = false;
     texture.anisotropy = STATION_3D_CONFIG.anisotropy;
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -259,11 +270,13 @@ export function createStationScene({
   /** @param {number} id @param {AbortSignal} signal */
   async function loadModel(id, signal) {
     const [buffer, map] = await Promise.all([
-      fetch(fileUrl(`station_${id}.bin`), { signal }).then((response) => {
-        if (!response.ok)
-          throw new Error(`Station ${id} could not load: ${response.status}`);
-        return response.arrayBuffer();
-      }),
+      inTime(
+        fetch(fileUrl(`station_${id}.bin`), { signal }).then((response) => {
+          if (!response.ok)
+            throw new Error(`Station ${id} could not load: ${response.status}`);
+          return response.arrayBuffer();
+        })
+      ),
       loadTexture(`station_${id}.webp`),
     ]);
     if (signal.aborted) {
@@ -417,7 +430,6 @@ export function createStationScene({
       controls.update();
       render();
     } catch (error) {
-      console.error('The 3D station stopped:', error);
       fail(new Error('A frame could not be drawn', { cause: error }));
       return;
     }
@@ -434,14 +446,25 @@ export function createStationScene({
   /**
    * Compiles what the scene holds now, a task at a time, then draws a frame.
    * @param {AbortSignal} signal
+   * @throws With the graphics driver's reason, when it rejected a shader
    */
   async function prepare(signal) {
+    rejection = null;
+    try {
+      await compileAndDraw(signal);
+    } catch (error) {
+      // What found the rejected shader knows only its name
+      throw lost ?? rejection ?? error;
+    }
+  }
+
+  /** @param {AbortSignal} signal */
+  async function compileAndDraw(signal) {
     const orStop = () => {
       if (signal.aborted) throw new Superseded();
       if (lost) throw lost;
       if (rejection) throw rejection;
     };
-    rejection = null;
     orStop();
     if (!canPrepare(renderer))
       throw new Error('This browser can not compile shaders in the background');

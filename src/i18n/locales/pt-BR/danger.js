@@ -286,8 +286,8 @@ const PT_BR = {
   'danger.failure.engineWearLabel': 'Desgaste do motor:',
   'danger.failure.restartSuccess':
     'O motor volta a funcionar, -{engine}% no estado do motor',
-  'danger.failure.restartFailure':
-    'O motor continua parado, -{engine}% no estado do motor',
+  'danger.failure.repairFailed':
+    'À deriva até o motor funcionar, +{days, plural, one {# dia} other {# dias}} de atraso{passengers, select, yes {, tarifa menor} other {}}, -{engine}% no estado do motor',
   'danger.failure.helpName': 'Pedir ajuda',
   'danger.failure.helpType': 'Reparo profissional',
   'danger.failure.helpDescription':
@@ -300,9 +300,7 @@ const PT_BR = {
   'danger.failure.juryRigDescription':
     'Tente um reparo improvisado com as peças e as ferramentas à mão.',
   'danger.failure.juryRigSuccess':
-    'Motor operante, -{engine}% no estado do motor',
-  'danger.failure.juryRigFailure':
-    'O reparo fracassa, -{engine}% no estado do motor',
+    'Motor operante, +{days, plural, one {# dia} other {# dias}} de atraso{passengers, select, yes {, tarifa menor} other {}}, -{engine}% no estado do motor',
   'danger.failure.breachName': 'Danos do rombo no casco',
   'danger.failure.breachType': 'Automático',
   'danger.failure.breachDescription':
@@ -317,6 +315,7 @@ const PT_BR = {
   'danger.failure.lifeSupportType': 'Crítico',
   'danger.failure.lifeSupportDescription':
     'Os sistemas de suporte de vida estão falhando. Protocolos de emergência ativados.',
+  'danger.failure.lifeSupportEffects': '-{lifeSupport}% de suporte de vida',
   'danger.failure.actionRequiredLabel': 'Ação imediata necessária:',
   'danger.failure.lifeSupportAction':
     'Siga imediatamente para a estação mais próxima e repare o suporte de vida',

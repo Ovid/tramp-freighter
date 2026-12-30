@@ -55,7 +55,13 @@
   color: var(--color-muted);
 }
 
-.reload {
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.button {
   padding: 10px 20px;
   font-size: var(--font-size-xlarge);
   cursor: pointer;

@@ -61,10 +61,7 @@ const CALLS = [
   ['addNPCFlags', (g) => g.addNPCFlags(NPC_ID, ['x'])],
   ['modifyColeRep', (g) => g.modifyColeRep(1)],
   ['modifyRepRaw', (g) => g.modifyRepRaw(NPC_ID, 1, 'test')],
-  [
-    'registerQuest',
-    (g) => g.registerQuest({ id: 'x', stages: [], victoryStage: 1 }),
-  ],
+  ['registerQuest', (g) => g.registerQuest({ id: 'x', stages: [] })],
 ];
 
 const READ_PREFIX = /^(get|is|has|can|count|validate)/;

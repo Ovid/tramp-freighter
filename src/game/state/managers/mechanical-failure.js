@@ -3,11 +3,13 @@
  */
 
 import { FAILURE_CONFIG } from '@game/constants/danger.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import {
   callForHelpCosts,
   emergencyRestartCosts,
   hullBreachCosts,
   juryRigCosts,
+  lifeSupportEmergencyCosts,
 } from '@game/utils/encounter-costs.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
 import { buildEncounterSeed, SeededRandom } from '@game/utils/seeded-random.js';
@@ -37,6 +39,30 @@ import { BaseManager } from './base-manager.js';
  * @property {boolean} [luckyNegated] - The ship's luck undid it
  */
 
+/**
+ * What can break down on a jump, in the order it is checked: the first to fail
+ * is the jump's only breakdown.
+ *
+ * @type {ReadonlyArray<{type: MechanicalFailure['type'], system: 'hull'|'engine'|'lifeSupport', odds: {CONDITION_THRESHOLD: number, CHANCE: number}}>}
+ */
+const FAILURES = [
+  {
+    type: 'hull_breach',
+    system: 'hull',
+    odds: FAILURE_CONFIG.HULL_BREACH,
+  },
+  {
+    type: 'engine_failure',
+    system: 'engine',
+    odds: FAILURE_CONFIG.ENGINE_FAILURE,
+  },
+  {
+    type: 'life_support',
+    system: 'lifeSupport',
+    odds: FAILURE_CONFIG.LIFE_SUPPORT,
+  },
+];
+
 const ENGINE_FAILURE_CHOICES = Object.freeze([
   'emergency_restart',
   'call_for_help',
@@ -62,10 +88,10 @@ export class MechanicalFailureManager extends BaseManager {
         this.capabilities.getGameSeed()
       )
     );
-    const failure = this._rollFailure(rng.next());
+    const failure = this._rollFailure(rng);
     if (!failure) return null;
 
-    // A second draw, not a second seed: two seeds whose types have the same
+    // The next draw, not a second seed: two seeds whose types have the same
     // length give correlated rolls, which could keep luck from ever passing on a
     // day that failed. Drawn after the failure, so luck never shifts which failure
     // was rolled.
@@ -79,39 +105,17 @@ export class MechanicalFailureManager extends BaseManager {
   }
 
   /**
-   * @param {number} seededRng - The failure check's roll
+   * @param {SeededRandom} rng - Drawn from once for each system in danger, so
+   *   one system's bad luck can't hide another's
    * @returns {MechanicalFailure|null}
    */
-  _rollFailure(seededRng) {
+  _rollFailure(rng) {
     const ship = this.capabilities.getShipCondition();
-
-    if (ship.hull < FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD) {
-      if (seededRng < FAILURE_CONFIG.HULL_BREACH.CHANCE) {
-        return {
-          type: 'hull_breach',
-          severity: ship.hull,
-        };
-      }
+    for (const { type, system, odds } of FAILURES) {
+      const severity = ship[system];
+      if (severity >= odds.CONDITION_THRESHOLD) continue;
+      if (rng.next() < odds.CHANCE) return { type, severity };
     }
-
-    if (ship.engine < FAILURE_CONFIG.ENGINE_FAILURE.CONDITION_THRESHOLD) {
-      if (seededRng < FAILURE_CONFIG.ENGINE_FAILURE.CHANCE) {
-        return {
-          type: 'engine_failure',
-          severity: ship.engine,
-        };
-      }
-    }
-
-    if (ship.lifeSupport < FAILURE_CONFIG.LIFE_SUPPORT.CONDITION_THRESHOLD) {
-      if (seededRng < FAILURE_CONFIG.LIFE_SUPPORT.CHANCE) {
-        return {
-          type: 'life_support',
-          severity: ship.lifeSupport,
-        };
-      }
-    }
-
     return null;
   }
 
@@ -122,9 +126,12 @@ export class MechanicalFailureManager extends BaseManager {
    *
    * @param {string} failureType
    * @param {string|null} choice
+   * @param {boolean} [luckyNegated] - What the open failure says. Never rolled
+   *   again: a save from an older version may hold a failure that today's odds
+   *   would not give.
    * @returns {{valid: false, reason: string} | {valid: true, reason: null}}
    */
-  validateMechanicalFailureChoice(failureType, choice) {
+  validateMechanicalFailureChoice(failureType, choice, luckyNegated = false) {
     // The other failures ignore every choice but 'lucky', which is checked next
     if (
       failureType === 'engine_failure' &&
@@ -135,14 +142,8 @@ export class MechanicalFailureManager extends BaseManager {
         ...refusal('game.ship.failure.notAChoice', { choice: String(choice) }),
       };
     }
-    if (choice === 'lucky') {
-      // The check is seeded by day and system, and nothing it reads moves
-      // while the failure is open, so re-rolling gives the failure shown.
-      // Matching the type stops 'lucky' passing for any other failure.
-      const rolled = this.checkMechanicalFailure();
-      if (!rolled?.luckyNegated || rolled.type !== failureType) {
-        return { valid: false, ...refusal('game.ship.failure.luckDidNotUndo') };
-      }
+    if (choice === 'lucky' && !luckyNegated) {
+      return { valid: false, ...refusal('game.ship.failure.luckDidNotUndo') };
     }
     if (
       failureType === 'engine_failure' &&
@@ -167,11 +168,14 @@ export class MechanicalFailureManager extends BaseManager {
    *   'life_support'
    * @param {string|null} choice - Read only for an engine failure, or when it
    *   is 'lucky'
+   * @param {boolean} [luckyNegated] - Whether the ship's luck undid the open
+   *   failure
    */
-  resolveMechanicalFailure(failureType, choice) {
+  resolveMechanicalFailure(failureType, choice, luckyNegated = false) {
     const validation = this.validateMechanicalFailureChoice(
       failureType,
-      choice
+      choice,
+      luckyNegated
     );
     if (!validation.valid) {
       return /** @satisfies {import('@game/state/game-state').RefusedOutcome} */ ({
@@ -240,29 +244,24 @@ export class MechanicalFailureManager extends BaseManager {
   resolveEmergencyRestart(rng) {
     const success =
       rng < FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.CHANCE;
-
-    if (success) {
-      return {
-        success: true,
-        costs: emergencyRestartCosts(),
-        rewards: {},
-        ...outcomeDescription('game.ship.failure.restartSuccess'),
-      };
-    } else {
-      return {
-        success: false,
-        costs: emergencyRestartCosts(),
-        rewards: {},
-        ...outcomeDescription('game.ship.failure.restartFailed'),
-      };
-    }
+    const costs = emergencyRestartCosts(success);
+    return {
+      success,
+      costs,
+      rewards: {},
+      ...(success
+        ? outcomeDescription('game.ship.failure.restartSuccess')
+        : outcomeDescription('game.ship.failure.restartFailed', {
+            days: costs.days,
+          })),
+    };
   }
 
   resolveCallForHelp() {
     return {
       success: true,
       costs: callForHelpCosts(),
-      rewards: {},
+      rewards: { engineMinimum: SHIP_CONFIG.CONDITION_BOUNDS.MAX },
       ...outcomeDescription('game.ship.failure.callForHelp'),
     };
   }
@@ -270,31 +269,23 @@ export class MechanicalFailureManager extends BaseManager {
   /** @param {number} rng - From 0 to 1 */
   resolveJuryRig(rng) {
     const success = rng < FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.CHANCE;
-
-    if (success) {
-      return {
-        success: true,
-        costs: juryRigCosts(),
-        rewards: {},
-        ...outcomeDescription('game.ship.failure.juryRigSuccess'),
-      };
-    } else {
-      return {
-        success: false,
-        costs: juryRigCosts(),
-        rewards: {},
-        ...outcomeDescription('game.ship.failure.juryRigFailed'),
-      };
-    }
+    const costs = juryRigCosts(success);
+    return {
+      success,
+      costs,
+      rewards: {},
+      ...(success
+        ? outcomeDescription('game.ship.failure.juryRigSuccess')
+        : outcomeDescription('game.ship.failure.juryRigFailed', {
+            days: costs.days,
+          })),
+    };
   }
 
   resolveLifeSupportEmergency() {
     return {
       success: false,
-      costs: {
-        lifeSupport: FAILURE_CONFIG.LIFE_SUPPORT.EMERGENCY_COST,
-        survivable: /** @type {const} */ (true),
-      },
+      costs: lifeSupportEmergencyCosts(),
       rewards: {},
       ...outcomeDescription('game.ship.failure.lifeSupport'),
     };

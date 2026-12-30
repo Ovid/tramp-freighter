@@ -72,45 +72,45 @@
 }
 
 .reputation-tier.tier-hostile {
-  background-color: rgba(255, 107, 107, 0.2);
-  border: 1px solid #ff6b6b;
-  color: #ff6b6b;
+  background-color: color-mix(in srgb, var(--rep-hostile) 20%, transparent);
+  border: 1px solid var(--rep-hostile);
+  color: var(--rep-hostile);
 }
 
 .reputation-tier.tier-cold {
-  background-color: rgba(135, 206, 235, 0.2);
-  border: 1px solid #87ceeb;
-  color: #87ceeb;
+  background-color: color-mix(in srgb, var(--rep-cold) 20%, transparent);
+  border: 1px solid var(--rep-cold);
+  color: var(--rep-cold);
 }
 
 .reputation-tier.tier-neutral {
-  background-color: rgba(255, 255, 255, 0.2);
-  border: 1px solid #ffffff;
+  background-color: color-mix(in srgb, var(--rep-neutral) 20%, transparent);
+  border: 1px solid var(--rep-neutral);
   color: var(--color-text);
 }
 
 .reputation-tier.tier-warm {
-  background-color: rgba(255, 255, 0, 0.2);
-  border: 1px solid #ffff00;
-  color: #ffff00;
+  background-color: color-mix(in srgb, var(--rep-warm) 20%, transparent);
+  border: 1px solid var(--rep-warm);
+  color: var(--rep-warm);
 }
 
 .reputation-tier.tier-friendly {
-  background-color: rgba(var(--success-rgb), 0.2);
-  border: 1px solid var(--color-success);
-  color: var(--color-success);
+  background-color: color-mix(in srgb, var(--rep-friendly) 20%, transparent);
+  border: 1px solid var(--rep-friendly);
+  color: var(--rep-friendly);
 }
 
 .reputation-tier.tier-trusted {
-  background-color: rgba(0, 191, 255, 0.2);
-  border: 1px solid #00bfff;
-  color: #00bfff;
+  background-color: color-mix(in srgb, var(--rep-trusted) 20%, transparent);
+  border: 1px solid var(--rep-trusted);
+  color: var(--rep-trusted);
 }
 
 .reputation-tier.tier-family {
-  background-color: rgba(255, 215, 0, 0.2);
-  border: 1px solid #ffd700;
-  color: #ffd700;
+  background-color: color-mix(in srgb, var(--rep-family) 20%, transparent);
+  border: 1px solid var(--rep-family);
+  color: var(--rep-family);
 }
 
 .quest-progress {

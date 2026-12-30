@@ -1,6 +1,6 @@
 /**
- * @fileoverview Protects encounter choices, and the code viewer, from clicks
- * the player made before they could have read them.
+ * @fileoverview Protects a screen that opens by itself, or under the pointer,
+ * from clicks the player made before they could have read it.
  */
 
 import { useLayoutEffect, useRef } from 'react';

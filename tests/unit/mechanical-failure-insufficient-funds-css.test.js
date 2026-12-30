@@ -15,7 +15,9 @@ describe('Mechanical Failure insufficient funds CSS', () => {
   it('draws the warning as a red box', () => {
     const box = rule('insufficient-funds');
     expect(box).toMatch(/padding:\s*6px/);
-    expect(box).toMatch(/background-color:\s*rgba\(255, 0, 0, 0\.2\)/);
+    expect(box).toMatch(
+      /background-color:\s*rgba\(var\(--critical-rgb\), 0\.2\)/
+    );
     expect(box).toMatch(/border-radius:\s*3px/);
   });
 

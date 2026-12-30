@@ -5,7 +5,7 @@ import { STATION_3D_CONFIG } from '../../src/game/render-config.js';
 import { createFakeRenderer, serveStations } from '../fixtures/fake-webgl.js';
 
 // Outside the mock, which is made anew after each vi.resetModules()
-const THREE = vi.hoisted(() => ({ WebGLRenderer: vi.fn() }));
+const THREE = vi.hoisted(() => ({ WebGLRenderer: vi.fn(), picture: null }));
 // jsdom has no WebGL and loads no pictures; everything else is real
 vi.mock('three', async (importOriginal) => {
   const actual = await importOriginal();
@@ -13,7 +13,7 @@ vi.mock('three', async (importOriginal) => {
     ...actual,
     WebGLRenderer: THREE.WebGLRenderer,
     TextureLoader: vi.fn(() => ({
-      loadAsync: vi.fn(async () => new actual.Texture()),
+      loadAsync: async () => (await THREE.picture) ?? new actual.Texture(),
     })),
   };
 });
@@ -87,6 +87,7 @@ const measured = slow.ignoreMs + slow.measureMs + 200;
 beforeEach(() => {
   clock = 0;
   shows = [];
+  THREE.picture = null;
   shown = vi.fn();
   renderer = createFakeRenderer();
   THREE.WebGLRenderer.mockReset().mockImplementation(() => renderer);
@@ -136,6 +137,28 @@ describe('the painting comes back', () => {
     gone();
   });
 
+  it.each([
+    ['the model', () => fetch.mockReturnValue(new Promise(() => {}))],
+    ['the picture', () => (THREE.picture = new Promise(() => {}))],
+  ])('when the download of %s stalls', async (_what, stall) => {
+    stall();
+    const start = await launch();
+    // Loading the code takes real time, which the fake clock doesn't pass
+    await import('../../src/features/station-3d/station-scene.js');
+    const { downloadTimeoutMs } = STATION_3D_CONFIG;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      start();
+      await vi.advanceTimersByTimeAsync(downloadTimeoutMs - 1000);
+      expect(errors).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(logged()).toMatch(/timed out/);
+    } finally {
+      vi.useRealTimers();
+    }
+    gone();
+  });
+
   it('when the browser can not compile in the background', async () => {
     renderer.extensions.has.mockReturnValue(false);
     (await launch())();
@@ -159,6 +182,7 @@ describe('the painting comes back', () => {
     await vi.waitFor(gone);
     expect(shown).not.toHaveBeenCalledWith(true);
     expect(logged()).toMatch(/rock.*made to fail/);
+    expect(errors).toHaveBeenCalledOnce();
   });
 
   it('when a shader is rejected after the model shows', async () => {
@@ -167,6 +191,19 @@ describe('the painting comes back', () => {
     renderer.rejectShader('hull');
     gone();
     expect(logged()).toMatch(/hull.*made to fail/);
+    expect(errors).toHaveBeenCalledOnce();
+  });
+
+  it('when a frame can not be drawn, and says why once', async () => {
+    (await launch())();
+    await untilShown();
+    renderer.render.mockImplementationOnce(() => {
+      throw new Error('bad frame');
+    });
+    renderer.loop()(0);
+    gone();
+    expect(errors).toHaveBeenCalledOnce();
+    expect(errors.mock.calls[0][1].cause.message).toBe('bad frame');
   });
 });
 

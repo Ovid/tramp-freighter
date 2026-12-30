@@ -4,6 +4,7 @@
  * painting.
  */
 
+import { rejectIfStalled } from '@/download.js';
 import { MS_PER_SECOND } from '@game/constants/game.js';
 import { STATION_3D_CONFIG } from '@game/render-config.js';
 
@@ -181,7 +182,10 @@ export function showStation({
     if (stepsTaken > STEPS.length) return goWithout();
     // A setting that is on in spite of the crash is the player's new choice
     if ((await crashedLastTime()) && !getStations3d()) return goWithout();
-    const { createStationScene, FULL_QUALITY } = await loadRenderer();
+    const { createStationScene, FULL_QUALITY } = await rejectIfStalled(
+      loadRenderer(),
+      STATION_3D_CONFIG.downloadTimeoutMs
+    );
     if (ended) return;
     started = true;
     update();

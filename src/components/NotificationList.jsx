@@ -35,7 +35,7 @@ export function NotificationList({
     <div
       className={styles.notificationContainer}
       aria-live="polite"
-      data-notifications
+      data-beside-panels
     >
       {notifications.map((notification) => (
         <div

@@ -142,7 +142,7 @@
 
 .info-broker-btn:hover:not(:disabled) {
   background-color: var(--fill-hover);
-  color: #000000;
+  color: var(--color-black);
 }
 
 .info-broker-btn:disabled {

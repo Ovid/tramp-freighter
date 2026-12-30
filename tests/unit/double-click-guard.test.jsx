@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DOUBLE_CLICK_MS } from '@components/ui-config.js';
-import { DoubleClickGuard } from '@features/danger/DoubleClickGuard.jsx';
+import { DoubleClickGuard } from '@components/DoubleClickGuard.jsx';
 
 // jsdom takes timeStamp from Date.now(), far past the guard's start, so a
 // click that doesn't set its own always gets through

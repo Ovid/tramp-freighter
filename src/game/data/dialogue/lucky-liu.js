@@ -4,14 +4,12 @@
  * gambling metaphors.
  */
 
-import {
-  NPC_BENEFITS_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants/npcs.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { pluralizeDays } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
 
+import { buildLoanDialogue } from './loan-dialogue.js';
 import { buildStorageDialogue } from './storage-dialogue.js';
 
 const STORAGE = buildStorageDialogue({
@@ -22,6 +20,19 @@ const STORAGE = buildStorageDialogue({
   retrieveTextKey: 'dialogue.liu_wolf359.retrieve_cargo',
   retrieveFlag: 'liu_cargo_retrieved',
   retrieveDeclineKey: 'dialogue.liu_wolf359.retrieve_cargo.decline',
+});
+
+const LOAN = buildLoanDialogue({
+  askKey: 'dialogue.liu_wolf359.greeting.requestLoan',
+  requestTextKey: 'dialogue.liu_wolf359.request_loan',
+  requestFlag: 'liu_loan_discussed',
+  acceptKey: 'dialogue.liu_wolf359.request_loan.accept',
+  declineKey: 'dialogue.liu_wolf359.request_loan.thinkOdds',
+  repayAskKey: 'dialogue.liu_wolf359.greeting.repayLoan',
+  repayTextKey: 'dialogue.liu_wolf359.repay_loan',
+  repayFlag: 'liu_loan_repaid',
+  payKey: 'dialogue.liu_wolf359.repay_loan.pay',
+  laterKey: 'dialogue.liu_wolf359.repay_loan.later',
 });
 
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
@@ -74,23 +85,9 @@ export const LUCKY_LIU_DIALOGUE = {
           return context.canGetTip.available;
         },
       },
-      {
-        textKey: 'dialogue.liu_wolf359.greeting.requestLoan',
-        next: 'request_loan',
-        condition: (rep, context) => {
-          if (rep < REPUTATION_BOUNDS.TRUSTED_MIN) return false;
-          return context.canRequestLoan.available;
-        },
-      },
+      LOAN.requestGreetingChoice,
       STORAGE.storeGreetingChoice,
-      {
-        textKey: 'dialogue.liu_wolf359.greeting.repayLoan',
-        next: 'repay_loan',
-        condition: (_rep, context) => {
-          const npcState = context.npcState;
-          return Boolean(npcState.loanAmount && npcState.loanAmount > 0);
-        },
-      },
+      LOAN.repayGreetingChoice,
       STORAGE.retrieveGreetingChoice,
       {
         textKey: 'dialogue.region.ask',
@@ -223,50 +220,6 @@ export const LUCKY_LIU_DIALOGUE = {
     ],
   },
 
-  request_loan: {
-    text: () =>
-      t('dialogue.liu_wolf359.request_loan', {
-        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
-        days: NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE,
-      }),
-    flags: ['liu_loan_discussed'],
-    choices: [
-      {
-        textKey: 'dialogue.liu_wolf359.request_loan.accept',
-        next: 'greeting',
-        repGain: 3,
-        action: (context) => {
-          return context.requestLoan();
-        },
-      },
-      {
-        textKey: 'dialogue.liu_wolf359.request_loan.thinkOdds',
-        next: 'greeting',
-      },
-    ],
-  },
-
-  repay_loan: {
-    text: () =>
-      t('dialogue.liu_wolf359.repay_loan', {
-        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
-      }),
-    flags: ['liu_loan_repaid'],
-    choices: [
-      {
-        textKey: 'dialogue.liu_wolf359.repay_loan.pay',
-        next: 'greeting',
-        repGain: 2,
-        action: (context) => {
-          return context.repayLoan();
-        },
-      },
-      {
-        textKey: 'dialogue.liu_wolf359.repay_loan.later',
-        next: 'greeting',
-      },
-    ],
-  },
-
+  ...LOAN.nodes,
   ...STORAGE.nodes,
 };

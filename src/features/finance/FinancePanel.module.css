@@ -102,17 +102,17 @@
 }
 
 .finance-warning {
-  color: #ff6b6b;
+  color: var(--color-danger);
   font-size: var(--font-size-small);
   margin-bottom: 10px;
   font-style: italic;
 }
 
 .borrow-btn {
-  border-color: #ff6b6b !important;
-  color: #ff6b6b !important;
+  border-color: var(--color-danger) !important;
+  color: var(--color-danger) !important;
 }
 
 .borrow-btn:hover {
-  background-color: rgba(255, 107, 107, 0.2) !important;
+  background-color: rgba(var(--danger-rgb), 0.2) !important;
 }

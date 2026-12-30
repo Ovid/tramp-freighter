@@ -292,13 +292,6 @@
   "DEFAULT_SUBCLASS": 5,
   "DISTRESS_CONFIG": {
     "CHANCE": 0.1,
-    "SEVERITY_COLORS": {
-      "routine": "var(--color-success)",
-      "moderate": "#ffaa00",
-      "urgent": "#ff6b6b",
-      "critical": "#ff0000",
-      "unknown": "#ffffff"
-    },
     "RESPOND": {
       "DAYS_COST": 2,
       "FUEL_COST": 15,
@@ -469,6 +462,7 @@
     "ENGINE_FAILURE": {
       "CONDITION_THRESHOLD": 30,
       "CHANCE": 0.15,
+      "ADRIFT_DAYS": 2,
       "EMERGENCY_RESTART": {
         "CHANCE": 0.5,
         "ENGINE_COST": 10
@@ -479,7 +473,8 @@
       },
       "JURY_RIG": {
         "CHANCE": 0.75,
-        "ENGINE_COST": 5
+        "ENGINE_COST": 5,
+        "DAYS_COST": 1
       }
     },
     "LIFE_SUPPORT": {
@@ -1512,6 +1507,7 @@
     "sell",
     "wrap_up"
   ],
+  "MAX_SAVED_DAY": 1000000,
   "UI_CONFIG": {
     "REPAIR_AMOUNTS": [10, 25, 50, "full"],
     "MARK_DIRTY_DEBOUNCE_MS": 500,
@@ -1576,6 +1572,7 @@
     "cameraFov": 60,
     "cameraNear": 1,
     "cameraFar": 10000,
+    "contextLostSeconds": 5,
     "zoomStepRatio": 0.1,
     "zoomMinStep": 10,
     "sectorBoundaryRadius": 300,
@@ -1707,6 +1704,7 @@
     },
     "loadSliceMs": 8,
     "fencePollMs": 10,
+    "downloadTimeoutMs": 20000,
     "crashAnswerMs": 1000,
     "camera": {
       "fov": 32,

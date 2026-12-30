@@ -3,8 +3,6 @@
  * settings, and turns sound off if the browser fails.
  */
 
-import { devLog } from '@game/utils/dev-logger.js';
-
 import { BACKGROUND_PREVIEW_MS, VOLUME_PREVIEW_DELAY } from './recipes.js';
 import { createSoundEngine } from './sound-engine.js';
 import {
@@ -44,12 +42,12 @@ let previewTimer; // set only while a background preview runs
 function fail(error) {
   if (failed) return;
   failed = true;
-  devLog('Sound is off after an error', error);
+  console.warn('Sound is off after an error', error);
   clearTimeout(previewTimer);
   try {
     engine.close();
   } catch (closeError) {
-    devLog('Sound did not close', closeError);
+    console.warn('Sound did not close', closeError);
   }
 }
 

@@ -1,8 +1,15 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { StationMenu } from '@features/station/StationMenu.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
+
+// As failing the job does, beside queueing its notice
+const banBoard = (game, systemId) => {
+  game.state.missions.boardBans[systemId] =
+    game.state.player.daysElapsed + MISSION_CONFIG.BOARD_BAN_DAYS;
+};
 
 // A missed deadline is reported only here, so this is where the player
 // learns which job board the failure closed
@@ -14,9 +21,12 @@ describe('Job Failed notice and the board ban', () => {
   /**
    * @param {number|null|undefined} bannedFrom
    * @param {number} [fee]
+   * @param {number} [daysSince] - Between the failure and docking
    */
-  const renderNotice = (bannedFrom, fee) => {
+  const renderNotice = (bannedFrom, fee, daysSince = 0) => {
     const game = createRealGame();
+    if (typeof bannedFrom === 'number') banBoard(game, bannedFrom);
+    game.state.player.daysElapsed += daysSince;
     game.state.missions.pendingFailureNotices.push({
       id: 'late_001',
       type: 'delivery',
@@ -37,6 +47,21 @@ describe('Job Failed notice and the board ban', () => {
       screen.getByText("Alpha Centauri won't offer you work for 30 days.")
     ).toBeInTheDocument();
     expect(screen.queryByText(/won't be working with you/)).toBeNull();
+  });
+
+  it('counts the days left on the day it is read', () => {
+    renderNotice(1, 0, 18);
+
+    expect(
+      screen.getByText("Alpha Centauri won't offer you work for 12 days.")
+    ).toBeInTheDocument();
+  });
+
+  it('says nothing of a ban that is already over', () => {
+    renderNotice(1, 0, MISSION_CONFIG.BOARD_BAN_DAYS);
+
+    expect(screen.getByText('Job Failed')).toBeInTheDocument();
+    expect(screen.queryByText(/offer you work/)).toBeNull();
   });
 
   it('names the fee the missed deadline charged', () => {
@@ -104,6 +129,7 @@ describe('Job Failed notice for a kidnapped passenger', () => {
       bannedFrom: 1,
       kidnapped: true,
     });
+    banBoard(game, 1);
     render(<StationMenu onOpenPanel={() => {}} onUndock={() => {}} />, {
       wrapper: createWrapper(game),
     });

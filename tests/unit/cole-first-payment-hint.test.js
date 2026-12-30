@@ -13,8 +13,6 @@ describe('Cole first payment hint', () => {
       finance: {
         totalRepaid: 0,
         heat: 50,
-        lienRate: 0.05,
-        interestRate: 0.03,
         gracePeriod: 30,
       },
     };
@@ -46,8 +44,6 @@ describe('Cole first payment hint', () => {
       finance: {
         totalRepaid: 500,
         heat: 45,
-        lienRate: 0.05,
-        interestRate: 0.03,
         gracePeriod: 30,
       },
     };

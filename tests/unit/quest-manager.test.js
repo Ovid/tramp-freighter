@@ -90,7 +90,6 @@ describe('QuestManager', () => {
         id: 'test_quest',
         name: 'Test Quest',
         stages: [{ stage: 1, name: 'Step 1' }],
-        victoryStage: 2,
       };
       manager.registerQuest(questDef);
       expect(manager.getQuestState('test_quest')).toBeDefined();
@@ -105,7 +104,7 @@ describe('QuestManager', () => {
     });
 
     it('initializes quest state on first access for registered quest', () => {
-      manager.registerQuest({ id: 'q1', stages: [], victoryStage: 1 });
+      manager.registerQuest({ id: 'q1', stages: [] });
       const state = manager.getQuestState('q1');
       expect(state.stage).toBe(0);
       expect(state.data).toEqual({});
@@ -119,7 +118,6 @@ describe('QuestManager', () => {
       manager.registerQuest({
         id: 'q1',
         stages: [{ stage: 1, name: 'S1', rewards: { credits: 1000 } }],
-        victoryStage: 2,
       });
       const startingCredits = manager.state.player.credits;
       manager.advanceQuest('q1');
@@ -131,7 +129,6 @@ describe('QuestManager', () => {
       manager.registerQuest({
         id: 'q1',
         stages: [{ stage: 1, name: 'S1', rewards: {} }],
-        victoryStage: 2,
       });
       manager.state.player.daysElapsed = 42;
       manager.advanceQuest('q1');
@@ -145,7 +142,6 @@ describe('QuestManager', () => {
         stages: [
           { stage: 1, name: 'S1', rewards: { rep: { chen_barnards: 15 } } },
         ],
-        victoryStage: 2,
       });
       manager.getNPCState('chen_barnards');
       const startRep = manager.getNPCState('chen_barnards').rep;
@@ -186,7 +182,6 @@ describe('QuestManager', () => {
       manager.registerQuest({
         id: 'q1',
         stages: [{ stage: 1, name: 'S1', rewards: {} }],
-        victoryStage: 2,
       });
       expect(manager.advanceQuest('q1').success).toBe(true);
       expect(manager.advanceQuest('q1').success).toBe(false);
@@ -207,7 +202,6 @@ describe('QuestManager', () => {
             rewards: { credits: 1000 },
           },
         ],
-        victoryStage: 2,
       });
       manager.advanceQuest('q1');
       manager.updateQuestData('q1', 'jumpsCompleted', 2);
@@ -228,7 +222,6 @@ describe('QuestManager', () => {
             rewards: { rep: { chen_barnards: 15 } },
           },
         ],
-        victoryStage: 2,
       });
       manager.getNPCState('chen_barnards');
       const startRep = manager.getNPCState('chen_barnards').rep;
@@ -264,7 +257,6 @@ describe('QuestManager', () => {
             rewards: { credits: 1000 },
           },
         ],
-        victoryStage: 2,
       });
       manager.advanceQuest('q1');
       manager.updateQuestData('q1', 'jumpsCompleted', 1);
@@ -285,7 +277,6 @@ describe('QuestManager', () => {
             rewards: { credits: 1000 },
           },
         ],
-        victoryStage: 2,
       });
       manager.advanceQuest('q1');
       const startCredits = manager.state.player.credits;
@@ -310,7 +301,6 @@ describe('QuestManager', () => {
         stages: [
           { stage: 1, name: 'S1', objectives: {}, rewards: { credits: 500 } },
         ],
-        victoryStage: 2,
       });
       manager.advanceQuest('q1');
       expect(manager.hasClaimedStageRewards('q1')).toBe(false);
@@ -322,7 +312,6 @@ describe('QuestManager', () => {
         stages: [
           { stage: 1, name: 'S1', objectives: {}, rewards: { credits: 500 } },
         ],
-        victoryStage: 2,
       });
       manager.advanceQuest('q1');
       manager.claimStageRewards('q1');
@@ -336,7 +325,6 @@ describe('QuestManager', () => {
           { stage: 1, name: 'S1', objectives: {}, rewards: { credits: 500 } },
           { stage: 2, name: 'S2', objectives: {}, rewards: { credits: 800 } },
         ],
-        victoryStage: 3,
       });
       manager.advanceQuest('q1');
       manager.claimStageRewards('q1');
@@ -348,7 +336,7 @@ describe('QuestManager', () => {
 
   describe('updateQuestData', () => {
     it('updates a counter in quest data', () => {
-      manager.registerQuest({ id: 'q1', stages: [], victoryStage: 1 });
+      manager.registerQuest({ id: 'q1', stages: [] });
       manager.updateQuestData('q1', 'jumpsCompleted', 3);
       expect(manager.getQuestState('q1').data.jumpsCompleted).toBe(3);
     });
@@ -390,7 +378,6 @@ describe('Quest event hooks', () => {
           rewards: { credits: 100 },
         },
       ],
-      victoryStage: 2,
     });
   });
 
@@ -654,10 +641,6 @@ describe('Tanaka quest definition', () => {
 
   it('starts at stage 0', () => {
     expect(manager.getQuestStage('tanaka')).toBe(0);
-  });
-
-  it('victory stage is 6', () => {
-    expect(TANAKA_QUEST.victoryStage).toBe(6);
   });
 
   it('all stages have requirements', () => {

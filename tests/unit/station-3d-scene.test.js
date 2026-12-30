@@ -242,9 +242,9 @@ describe('a rejected shader', () => {
     renderer().compileAsync.mockImplementation(async () =>
       renderer().rejectShader('hull')
     );
-    await expect(scene.load(0)).rejects.toThrow('hull');
-    expect(errors.mock.calls[0][0]).toMatch(/hull.*made to fail/);
-    // The load has told the caller already
+    await expect(scene.load(0)).rejects.toThrow(/hull.*made to fail/);
+    // The load has told the caller already, which logs it
+    expect(errors).not.toHaveBeenCalled();
     expect(onFailed).not.toHaveBeenCalled();
   });
 
@@ -283,7 +283,7 @@ describe('a rejected shader', () => {
       programs.push(failed);
       renderer().rejectShader('belt');
     });
-    await expect(scene.load(13)).rejects.toThrow('belt');
+    await expect(scene.load(13)).rejects.toThrow(/belt.*made to fail/);
     expect(belt.parent).toBe(scene.parts.scene);
     expect(await scene.load(0)).toBe(true);
     expect(belt.parent).toBeNull();

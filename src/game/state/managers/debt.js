@@ -56,6 +56,16 @@ export const COLE_FAVOR_PREVIEW_EVENTS = Object.freeze([
   EVENT_NAMES.DEBT_CHANGED,
 ]);
 
+/**
+ * Whether the player has paid Cole anything since his last check-in, which is
+ * what keeps the next one from counting as missed.
+ *
+ * @param {{totalRepaid: number, lastCheckpointRepaid: number}} finance
+ * @returns {boolean}
+ */
+export const paidSinceCheckpoint = (finance) =>
+  finance.totalRepaid > finance.lastCheckpointRepaid;
+
 /** @extends {BaseManager<DebtCapabilities>} */
 export class DebtManager extends BaseManager {
   /** @returns {import('@game/state/game-state').Finance} */
@@ -141,16 +151,14 @@ export class DebtManager extends BaseManager {
   }
 
   /**
-   * Adds `delta` to heat, within its bounds, and resets the lien and interest
-   * rates to match. The caller announces and saves the change.
+   * Adds `delta` to heat, within its bounds. The caller announces and saves the
+   * change.
    *
    * @param {number} delta
    */
   updateHeat(delta) {
     const finance = this.getFinance();
     finance.heat = this.clampHeat(finance.heat + delta);
-    finance.lienRate = this.getLienRate();
-    finance.interestRate = this.getInterestRate();
   }
 
   // Interest builds wherever the player is, so Cole's goodwill isn't tied
@@ -407,8 +415,6 @@ export class DebtManager extends BaseManager {
     if (this.getDebt() === 0) {
       finance.heat = 0;
       finance.pendingFavor = null;
-      finance.lienRate = 0;
-      finance.interestRate = 0;
       if (!finance.debtClearedBonusGiven) {
         finance.debtClearedBonusGiven = true;
         this.modifyColeRep(COLE_DEBT_CONFIG.REP_DEBT_CLEARED_BONUS);
@@ -522,7 +528,7 @@ export class DebtManager extends BaseManager {
     // Before the heat tier is read, so an ignored favor's heat counts toward it
     this.settlePendingFavor();
 
-    const madePayments = finance.totalRepaid > finance.lastCheckpointRepaid;
+    const madePayments = paidSinceCheckpoint(finance);
 
     if (!madePayments) {
       this.updateHeat(COLE_DEBT_CONFIG.HEAT_MISSED_CHECKPOINT);
@@ -734,7 +740,7 @@ export class DebtManager extends BaseManager {
       nextCheckpoint: finance.nextCheckpoint,
       heat: finance.heat,
       heatTier: this.getHeatTier(),
-      paidSinceCheckpoint: finance.totalRepaid > finance.lastCheckpointRepaid,
+      paidSinceCheckpoint: paidSinceCheckpoint(finance),
       earlyRepaymentFeeRate: this.isEarlyRepayment()
         ? COLE_DEBT_CONFIG.EARLY_REPAYMENT_FEE_RATE
         : 0,

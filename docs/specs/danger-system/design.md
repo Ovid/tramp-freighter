@@ -314,7 +314,7 @@ their markup are configured in `BLACK_MARKET_CONFIG`; see
 
 ### Property 10: Engine Failure Repair Options
 
-*For any* engine failure, the repair options SHALL have correct mechanics: emergency restart has 50% success with -10% engine cost; call for help costs ₡10,000 and +2 days; jury-rig has 75% success with -5% engine cost.
+*For any* engine failure, the repair options SHALL have correct mechanics: emergency restart has 50% success with -10% engine cost, and +2 days if it fails; call for help costs ₡10,000 and +2 days; jury-rig has 75% success with -5% engine cost and +1 day, or +3 days if it fails.
 
 **Validates: Requirements 6.7, 6.8, 6.9**
 

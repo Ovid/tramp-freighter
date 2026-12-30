@@ -15,8 +15,8 @@ import {
 } from '@hooks/useFocusTrap';
 import { useT } from '@hooks/useLocale.js';
 
+import { DoubleClickGuard } from '@components/DoubleClickGuard';
 import { ErrorBoundary } from '@components/ErrorBoundary';
-import { DoubleClickGuard } from '@features/danger/DoubleClickGuard';
 
 import { loadViewer } from './load-viewer.js';
 import { levelOf, navigate, regionKey, TOP } from './matrix-navigation.js';

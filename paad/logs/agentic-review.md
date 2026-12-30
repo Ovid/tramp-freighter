@@ -2163,3 +2163,17 @@ Rejected:
 | Lens | Location | Claim | Why |
 |---|---|---|---|
 | Spec Compliance, finding 2 | `src/game/render-config.js:408` (`arcPull: 0.8`), `src/features/matrix/matrix-beams.js:186-198` | Raising `arcPull` from 0.35 makes the beams nearly straight, losing what tells them apart from wormholes, and the spec does not list the change | The beams are still curved, so the spec's "One curved beam" is met, and the change is a deliberate edit in the commit that quietens the sphere. Whether they now look like wormholes can't be confirmed by reading; nobody viewed them. |
+
+## ovid/architecture at a9c32e7f, 2026-12-30
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-30-18-48-28-a9c32e7f.md`
+
+Rejected: none. The verifier confirmed all nine findings.
+
+## ovid/architecture at 9ebb3782, 2026-12-30
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-30-19-39-16-9ebb3782.md`
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec Compliance, noted as below the bar | `src/features/dialogue/DialoguePanel.module.css:89`, `src/features/station/StationPeople.module.css:121` | Commit 7b194e54 says each reputation level has one color on every screen, but neutral text is `--color-text` here and `--rep-neutral` in the encounter panels | Both are near-white and no other level is, so no player can misread a level. The dialogue's text color is older than the commit. Only the commit message is slightly too broad. |

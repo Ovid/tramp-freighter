@@ -8,30 +8,40 @@
      success, so a theme can move one without the other */
   --chrome-rgb: 236, 229, 211;
   --success-rgb: 158, 194, 124;
+  /* The amber of story and side features, which is not a warning */
+  --secondary-rgb: 255, 170, 0;
+  /* Each severity's color is made from these, so that its tints follow it */
+  --info-rgb: 136, 255, 0;
+  --warning-rgb: 255, 170, 0;
+  --danger-rgb: 255, 107, 107;
+  --serious-rgb: 255, 68, 68;
+  --critical-rgb: 255, 0, 0;
+  --info-accent-rgb: 102, 204, 255;
   /* The palette is taken from the painted art: night sky, stone, lamp light */
-  --color-text: #ece5d3;
+  --color-text: rgb(var(--chrome-rgb));
   --color-muted: #a39c88;
   /* Mainly hover, focus, and selection; a healthy gauge is never amber, which
      already means warning */
   --color-accent: #e9a23b;
   --color-line: rgba(var(--chrome-rgb), 0.16);
   --color-primary: var(--color-text);
-  --color-secondary: #ffaa00;
-  --color-danger: #ff6b6b;
-  --color-critical: #ff0000;
-  --color-warning: #ffaa00;
-  --color-success: #9ec27c;
-  --color-info: #88ff00;
+  --color-secondary: rgb(var(--secondary-rgb));
+  --color-danger: rgb(var(--danger-rgb));
+  --color-serious: rgb(var(--serious-rgb));
+  --color-critical: rgb(var(--critical-rgb));
+  --color-warning: rgb(var(--warning-rgb));
+  --color-success: rgb(var(--success-rgb));
+  --color-info: rgb(var(--info-rgb));
   --color-white: #ffffff;
   --color-black: #000000;
 
   --bg-page: #0a0e0b;
   --bg-surface: #141912;
   --bg-panel: #141912;
-  --bg-section-primary: rgba(255, 0, 0, 0.05);
-  --bg-section-secondary: rgba(255, 170, 0, 0.05);
+  --bg-section-primary: rgba(var(--critical-rgb), 0.05);
+  --bg-section-secondary: rgba(var(--secondary-rgb), 0.05);
   --bg-section-success: rgba(var(--success-rgb), 0.05);
-  --bg-section-danger: rgba(255, 107, 107, 0.05);
+  --bg-section-danger: rgba(var(--danger-rgb), 0.05);
   --bg-overlay: rgba(0, 0, 0, 0.3);
   --bg-overlay-light: rgba(0, 0, 0, 0.2);
   --bg-overlay-dark: rgba(0, 0, 0, 0.4);
@@ -46,10 +56,10 @@
      second for things hovered or switched on */
   --fill-primary: var(--color-text);
   --fill-hover: var(--color-accent);
-  --border-secondary: #ffaa00;
-  --border-danger: #ff6b6b;
-  --border-critical: #ff0000;
-  --border-warning: #ffaa00;
+  --border-secondary: var(--color-secondary);
+  --border-danger: var(--color-danger);
+  --border-critical: var(--color-critical);
+  --border-warning: var(--color-warning);
   --border-light: rgba(255, 255, 255, 0.2);
   --border-medium: rgba(255, 255, 255, 0.4);
 
@@ -134,38 +144,39 @@
   --shadow-text-critical: none;
 
   --condition-good: var(--color-success);
-  --condition-fair: #ffaa00;
-  --condition-poor: #ff6b6b;
-  --condition-critical: #ff0000;
+  --condition-fair: var(--color-warning);
+  --condition-poor: var(--color-danger);
+  --condition-critical: var(--color-critical);
 
   --threat-weak: var(--color-success);
-  --threat-moderate: #ffaa00;
-  --threat-strong: #ff6b6b;
-  --threat-dangerous: #ff0000;
+  --threat-moderate: var(--color-warning);
+  --threat-strong: var(--color-danger);
+  --threat-dangerous: var(--color-critical);
 
   --intensity-light: var(--color-success);
-  --intensity-moderate: #ffaa00;
-  --intensity-heavy: #ff6b6b;
-  --intensity-intense: #ff0000;
+  --intensity-moderate: var(--color-warning);
+  --intensity-heavy: var(--color-danger);
+  --intensity-intense: var(--color-critical);
 
   --risk-minimal: var(--color-success);
-  --risk-low: #88ff00;
-  --risk-moderate: #ffaa00;
-  --risk-high: #ff6b6b;
+  --risk-low: var(--color-info);
+  --risk-moderate: var(--color-warning);
+  --risk-high: var(--color-danger);
 
   --zone-safe: var(--color-success);
-  --zone-contested: #ffaa00;
-  --zone-dangerous: #ff6b6b;
+  --zone-contested: var(--color-warning);
+  --zone-dangerous: var(--color-danger);
 
-  --rep-trusted: var(--color-success);
-  --rep-friendly: #88ff00;
-  --rep-warm: #ffaa00;
-  --rep-neutral: #ffffff;
-  --rep-cold: #ff6b6b;
-  --rep-hostile: #ff0000;
+  --rep-family: #ffd700;
+  --rep-trusted: #00bfff;
+  --rep-friendly: var(--color-success);
+  --rep-warm: #ffff00;
+  --rep-neutral: var(--color-white);
+  --rep-cold: #87ceeb;
+  --rep-hostile: var(--color-danger);
 
   --color-karma: #9966ff;
-  --color-info-accent: #66ccff;
+  --color-info-accent: rgb(var(--info-accent-rgb));
   --color-cyan: #00ffff;
 
   --close-button-size: 24px;

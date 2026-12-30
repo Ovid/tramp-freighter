@@ -269,8 +269,8 @@ const JA = {
     '緊急手順でエンジンの再始動を試みます。危険ですが、早く済みます。',
   'danger.failure.engineWearLabel': 'エンジンの消耗：',
   'danger.failure.restartSuccess': 'エンジン再始動、エンジンの状態-{engine}%',
-  'danger.failure.restartFailure':
-    'エンジンは停止したまま、エンジンの状態-{engine}%',
+  'danger.failure.repairFailed':
+    'エンジンが動くまで漂流、{days, plural, other {#日}}の遅延{passengers, select, yes {、運賃低下} other {}}、エンジンの状態-{engine}%',
   'danger.failure.helpName': '救助を呼ぶ',
   'danger.failure.helpType': '専門家による修理',
   'danger.failure.helpDescription':
@@ -282,8 +282,8 @@ const JA = {
   'danger.failure.juryRigType': '現場修理',
   'danger.failure.juryRigDescription':
     '手元の部品と工具で、その場しのぎの修理を試みます。',
-  'danger.failure.juryRigSuccess': 'エンジン稼働、エンジンの状態-{engine}%',
-  'danger.failure.juryRigFailure': '修理失敗、エンジンの状態-{engine}%',
+  'danger.failure.juryRigSuccess':
+    'エンジン稼働、{days, plural, other {#日}}の遅延{passengers, select, yes {、運賃低下} other {}}、エンジンの状態-{engine}%',
   'danger.failure.breachName': '船体亀裂による損傷',
   'danger.failure.breachType': '自動',
   'danger.failure.breachDescription':
@@ -298,6 +298,7 @@ const JA = {
   'danger.failure.lifeSupportType': '危機的',
   'danger.failure.lifeSupportDescription':
     '生命維持が機能を失いつつあります。緊急プロトコルが作動しました。',
+  'danger.failure.lifeSupportEffects': '生命維持-{lifeSupport}%',
   'danger.failure.actionRequiredLabel': '至急の対応：',
   'danger.failure.lifeSupportAction':
     'ただちに最寄りのステーションへ向かい、生命維持を修理してください',

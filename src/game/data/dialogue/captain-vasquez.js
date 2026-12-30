@@ -7,10 +7,7 @@
 import { DANGER_CONFIG } from '@game/constants/danger.js';
 import { TANAKA_SUPPLY_CONFIG } from '@game/constants/missions.js';
 import { ENDGAME_CONFIG } from '@game/constants/narrative.js';
-import {
-  NPC_BENEFITS_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants/npcs.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
 import { joinSentences, t } from '@i18n/index.js';
@@ -22,6 +19,7 @@ import {
   hasGoodKarma,
   isFriendToCivilians,
 } from './faction-karma-conditions.js';
+import { buildLoanDialogue } from './loan-dialogue.js';
 import { buildStorageDialogue } from './storage-dialogue.js';
 
 const STORAGE = buildStorageDialogue({
@@ -32,6 +30,19 @@ const STORAGE = buildStorageDialogue({
   retrieveTextKey: 'dialogue.vasquez_epsilon.retrieve_cargo',
   retrieveFlag: 'vasquez_cargo_retrieved',
   retrieveDeclineKey: 'dialogue.vasquez_epsilon.retrieve_cargo.decline',
+});
+
+const LOAN = buildLoanDialogue({
+  askKey: 'dialogue.vasquez_epsilon.greeting.askLoan',
+  requestTextKey: 'dialogue.vasquez_epsilon.request_loan',
+  requestFlag: 'vasquez_loan_discussed',
+  acceptKey: 'dialogue.vasquez_epsilon.request_loan.accept',
+  declineKey: 'dialogue.vasquez_epsilon.request_loan.think',
+  repayAskKey: 'dialogue.vasquez_epsilon.greeting.repayLoan',
+  repayTextKey: 'dialogue.vasquez_epsilon.repay_loan',
+  repayFlag: 'vasquez_loan_repaid',
+  payKey: 'dialogue.vasquez_epsilon.repay_loan.pay',
+  laterKey: 'dialogue.vasquez_epsilon.repay_loan.moreTime',
 });
 
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
@@ -139,23 +150,9 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
         next: 'backstory',
         condition: (rep) => rep >= REPUTATION_BOUNDS.FRIENDLY_MIN,
       },
-      {
-        textKey: 'dialogue.vasquez_epsilon.greeting.askLoan',
-        next: 'request_loan',
-        condition: (rep, context) => {
-          if (rep < REPUTATION_BOUNDS.TRUSTED_MIN) return false;
-          return context.canRequestLoan.available;
-        },
-      },
+      LOAN.requestGreetingChoice,
       STORAGE.storeGreetingChoice,
-      {
-        textKey: 'dialogue.vasquez_epsilon.greeting.repayLoan',
-        next: 'repay_loan',
-        condition: (_rep, context) => {
-          const npcState = context.npcState;
-          return Boolean(npcState.loanAmount && npcState.loanAmount > 0);
-        },
-      },
+      LOAN.repayGreetingChoice,
       STORAGE.retrieveGreetingChoice,
       {
         textKey: 'dialogue.vasquez_epsilon.greeting.yukiMessage',
@@ -454,51 +451,6 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
     ],
   },
 
-  request_loan: {
-    text: () =>
-      t('dialogue.vasquez_epsilon.request_loan', {
-        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
-        days: NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE,
-      }),
-    flags: ['vasquez_loan_discussed'],
-    choices: [
-      {
-        textKey: 'dialogue.vasquez_epsilon.request_loan.accept',
-        next: 'greeting',
-        repGain: 3,
-        action: (context) => {
-          return context.requestLoan();
-        },
-      },
-      {
-        textKey: 'dialogue.vasquez_epsilon.request_loan.think',
-        next: 'greeting',
-      },
-    ],
-  },
-
-  repay_loan: {
-    text: () =>
-      t('dialogue.vasquez_epsilon.repay_loan', {
-        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
-      }),
-    flags: ['vasquez_loan_repaid'],
-    choices: [
-      {
-        textKey: 'dialogue.vasquez_epsilon.repay_loan.pay',
-        next: 'greeting',
-        repGain: 2,
-        action: (context) => {
-          return context.repayLoan();
-        },
-      },
-      {
-        textKey: 'dialogue.vasquez_epsilon.repay_loan.moreTime',
-        next: 'greeting',
-      },
-    ],
-  },
-
   good_karma_discussion: {
     textKey: 'dialogue.vasquez_epsilon.good_karma_discussion',
     flags: ['vasquez_good_karma_discussion'],
@@ -677,5 +629,6 @@ export const CAPTAIN_VASQUEZ_DIALOGUE = {
     ],
   },
 
+  ...LOAN.nodes,
   ...STORAGE.nodes,
 };

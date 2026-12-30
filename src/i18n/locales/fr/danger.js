@@ -292,8 +292,8 @@ const FR = {
   'danger.failure.engineWearLabel': 'Usure du moteur :',
   'danger.failure.restartSuccess':
     'Moteur redémarré, -{engine} % d’état du moteur',
-  'danger.failure.restartFailure':
-    'Moteur toujours en panne, -{engine} % d’état du moteur',
+  'danger.failure.repairFailed':
+    'À la dérive jusqu’au redémarrage du moteur, +{days, plural, one {# jour} other {# jours}} de retard{passengers, select, yes {, tarif réduit} other {}}, -{engine} % d’état du moteur',
   'danger.failure.helpName': 'Appeler à l’aide',
   'danger.failure.helpType': 'Réparation professionnelle',
   'danger.failure.helpDescription':
@@ -306,9 +306,7 @@ const FR = {
   'danger.failure.juryRigDescription':
     'Tenter une réparation de fortune avec les pièces et outils disponibles.',
   'danger.failure.juryRigSuccess':
-    'Moteur opérationnel, -{engine} % d’état du moteur',
-  'danger.failure.juryRigFailure':
-    'Réparation ratée, -{engine} % d’état du moteur',
+    'Moteur opérationnel, +{days, plural, one {# jour} other {# jours}} de retard{passengers, select, yes {, tarif réduit} other {}}, -{engine} % d’état du moteur',
   'danger.failure.breachName': 'Dégâts de la brèche',
   'danger.failure.breachType': 'Automatique',
   'danger.failure.breachDescription':
@@ -323,6 +321,7 @@ const FR = {
   'danger.failure.lifeSupportType': 'Critique',
   'danger.failure.lifeSupportDescription':
     'Le support vital est défaillant. Protocoles d’urgence activés.',
+  'danger.failure.lifeSupportEffects': '-{lifeSupport} % de support vital',
   'danger.failure.actionRequiredLabel': 'Action immédiate requise :',
   'danger.failure.lifeSupportAction':
     'Rejoignez immédiatement la station la plus proche pour réparer le support vital',

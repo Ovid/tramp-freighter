@@ -15,6 +15,7 @@ import {
   emergencyRestartCosts,
   hullBreachCosts,
   juryRigCosts,
+  lifeSupportEmergencyCosts,
 } from '@game/utils/encounter-costs.js';
 import { formatCredits, toPercent } from '@game/utils/string-utils.js';
 import { useGameEvents, useInGameEvent } from '@hooks/useGameEvent';
@@ -46,7 +47,7 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
   );
   const credits = useInGameEvent(EVENT_NAMES.CREDITS_CHANGED);
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
-  // Waiting for help lowers passenger satisfaction, and with it their fare
+  // A delay lowers passenger satisfaction, and with it their fare
   const passengersAboard = missions.active.some(
     (job) => job.type === 'passenger'
   );
@@ -56,9 +57,14 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
   useGameEvents(COLE_FAVOR_PREVIEW_EVENTS);
   useGameEvents(TAKEN_COSTS_EVENTS);
   // Each line shows what it would take from what the ship has left
-  const restartWear = game.previewTakenCosts(emergencyRestartCosts()).engine;
-  const juryRigWear = game.previewTakenCosts(juryRigCosts()).engine;
+  const restartFailedCosts = emergencyRestartCosts(false);
+  const restartWear = game.previewTakenCosts(restartFailedCosts).engine;
+  const juryRigWear = game.previewTakenCosts(juryRigCosts(false)).engine;
+  const passengers = passengersAboard ? 'yes' : 'no';
   const breachDamage = game.previewTakenCosts(hullBreachCosts()).hull;
+  const emergencyDrain = game.previewTakenCosts(
+    lifeSupportEmergencyCosts()
+  ).lifeSupport;
   // A hull breach empties the hold
   const jobsLostToBreach = failedJobsPreview(
     jobsFailedByPercentLoss(
@@ -234,7 +240,9 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         kind={cardStyles.failure}
                         label={t('danger.combat.failureLabel')}
                       >
-                        {t('danger.failure.restartFailure', {
+                        {t('danger.failure.repairFailed', {
+                          days: restartFailedCosts.days,
+                          passengers,
                           engine: restartWear,
                         })}
                       </OutcomeLine>
@@ -357,6 +365,8 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         label={t('danger.combat.successLabel')}
                       >
                         {t('danger.failure.juryRigSuccess', {
+                          days: juryRigCosts(true).days,
+                          passengers,
                           engine: juryRigWear,
                         })}
                       </OutcomeLine>
@@ -364,7 +374,9 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                         kind={cardStyles.failure}
                         label={t('danger.combat.failureLabel')}
                       >
-                        {t('danger.failure.juryRigFailure', {
+                        {t('danger.failure.repairFailed', {
+                          days: juryRigCosts(false).days,
+                          passengers,
                           engine: juryRigWear,
                         })}
                       </OutcomeLine>
@@ -423,6 +435,14 @@ export function MechanicalFailurePanel({ failure, onChoice }) {
                     {t('danger.failure.lifeSupportDescription')}
                   </div>
                   <div className={cardStyles.optionOutcomes}>
+                    <OutcomeLine
+                      kind={cardStyles.damage}
+                      label={t('danger.failure.immediateEffectsLabel')}
+                    >
+                      {t('danger.failure.lifeSupportEffects', {
+                        lifeSupport: emergencyDrain,
+                      })}
+                    </OutcomeLine>
                     <OutcomeLine
                       kind={cardStyles.critical}
                       label={t('danger.failure.actionRequiredLabel')}
@@ -491,16 +511,16 @@ function getFailureSeverity(failureType) {
 function getFailureSeverityColor(severity) {
   switch (severity) {
     case 'minor':
-      return '#ffaa00';
+      return 'var(--color-warning)';
     case 'moderate':
-      return '#ff6b6b';
+      return 'var(--color-danger)';
     case 'serious':
-      return '#ff4444';
+      return 'var(--color-serious)';
     case 'critical':
-      return '#ff0000';
+      return 'var(--color-critical)';
     case 'emergency':
-      return '#ff0000';
+      return 'var(--color-critical)';
     default:
-      return '#ffffff';
+      return 'var(--color-white)';
   }
 }

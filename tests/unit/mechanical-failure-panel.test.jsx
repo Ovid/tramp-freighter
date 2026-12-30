@@ -227,6 +227,24 @@ describe('MechanicalFailurePanel', () => {
     expect(screen.getByText('Environment stable')).toBeTruthy();
   });
 
+  it.each([
+    [90, FAILURE_CONFIG.LIFE_SUPPORT.EMERGENCY_COST],
+    // Survivable damage leaves 1%
+    [3, 2],
+  ])(
+    'names what a life support failure takes from a ship at %i%%',
+    (lifeSupport, taken) => {
+      game.state.ship.lifeSupport = lifeSupport;
+      render(
+        <MechanicalFailurePanel
+          failure={makeFailure('life_support')}
+          onChoice={onChoice}
+        />
+      );
+      expect(screen.getByText(`-${taken}% life support`)).toBeInTheDocument();
+    }
+  );
+
   it('severity color mapping works for each failure type', () => {
     const { unmount: u1 } = render(
       <MechanicalFailurePanel
@@ -235,7 +253,7 @@ describe('MechanicalFailurePanel', () => {
       />
     );
     const engineSeverity = screen.getByText('Critical');
-    expect(engineSeverity.style.color).toBe('rgb(255, 0, 0)');
+    expect(engineSeverity.style.color).toBe('var(--color-critical)');
     u1();
 
     const { unmount: u2 } = render(
@@ -245,7 +263,7 @@ describe('MechanicalFailurePanel', () => {
       />
     );
     const hullSeverity = screen.getByText('Serious');
-    expect(hullSeverity.style.color).toBe('rgb(255, 68, 68)');
+    expect(hullSeverity.style.color).toBe('var(--color-serious)');
     u2();
 
     render(
@@ -255,7 +273,7 @@ describe('MechanicalFailurePanel', () => {
       />
     );
     const lifeSeverity = screen.getByText('Emergency');
-    expect(lifeSeverity.style.color).toBe('rgb(255, 0, 0)');
+    expect(lifeSeverity.style.color).toBe('var(--color-critical)');
   });
 
   it('engine failure options display correct cost and chance values from constants', () => {
@@ -300,6 +318,33 @@ describe('MechanicalFailurePanel', () => {
       screen.getAllByText(new RegExp(`${helpDelay}\\s*days`)).length
     ).toBeGreaterThan(0);
   });
+
+  it.each([
+    [false, ''],
+    [true, ', lower fare'],
+  ])(
+    'the repair cards name the days each result takes (passengers: %s)',
+    (passengers, fare) => {
+      if (passengers) {
+        game.state.missions.active = [{ id: 'p-1', type: 'passenger' }];
+      }
+      render(
+        <MechanicalFailurePanel
+          failure={makeFailure('engine_failure')}
+          onChoice={onChoice}
+        />
+      );
+
+      for (const line of [
+        'Engine restarted, -10% engine condition',
+        `Adrift before the engine runs, +2 days delay${fare}, -10% engine condition`,
+        `Engine operational, +1 day delay${fare}, -5% engine condition`,
+        `Adrift before the engine runs, +3 days delay${fare}, -5% engine condition`,
+      ]) {
+        expect(screen.getByText(line)).toBeInTheDocument();
+      }
+    }
+  );
 
   it('clicking Jury-Rig Repair calls onChoice with jury_rig', () => {
     render(

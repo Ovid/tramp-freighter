@@ -10,6 +10,7 @@ import { refuseUnloadableStacks } from '@game/state/cargo-stack-check.js';
 import {
   holdUsed,
   passengerCargoUsed,
+  sameStack,
   totalUnits,
 } from '@game/utils/cargo-space.js';
 import { reasonOf, refusal } from '@game/utils/refusal.js';
@@ -665,8 +666,7 @@ export class ShipManager extends BaseManager {
   }
 
   /**
-   * Adds `qty` units to `cargoArray`, joining a stack from the same good, price,
-   * mission, and origin.
+   * Adds `qty` units to `cargoArray`, joining a stack that sameStack allows.
    *
    * Edits cargoArray and its stacks in place, so pass a copy of a hold, never
    * the hold in state: subscribers keep the hold they were announced.
@@ -676,15 +676,7 @@ export class ShipManager extends BaseManager {
    * @param {number} qty
    */
   addToCargoArray(cargoArray, sourceStack, qty) {
-    // Match buySystem too, so goods bought at a trade NPC's station can't
-    // join an imported stack and earn the import bonus
-    const existing = cargoArray.find(
-      (stack) =>
-        stack.good === sourceStack.good &&
-        stack.buyPrice === sourceStack.buyPrice &&
-        stack.missionId === sourceStack.missionId &&
-        stack.buySystem === sourceStack.buySystem
-    );
+    const existing = cargoArray.find((stack) => sameStack(stack, sourceStack));
 
     if (existing) {
       existing.qty += qty;

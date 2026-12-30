@@ -177,6 +177,30 @@ describe('Endgame Flow Integration', () => {
     ).toBe(0);
   });
 
+  // The ending covers the HUD, whose Dock button would undock out of it unseen
+  it('keeps the keyboard inside the ending', async () => {
+    render(
+      <GameProvider game={game}>
+        <App devMode={true} />
+      </GameProvider>
+    );
+    await navigateToOrbit();
+
+    const tabFromHud = () => {
+      screen.getByText('Dock', BUTTON).focus();
+      fireEvent.keyDown(document.activeElement, { key: 'Tab' });
+      return document.activeElement.textContent;
+    };
+
+    game.startPavonisRun();
+    await waitFor(() => expect(pavonisRun()).toBeInTheDocument());
+    expect(tabFromHud()).toBe("YES, I'M READY");
+
+    await completeRun();
+    await waitFor(() => expect(epilogue()).toBeInTheDocument());
+    expect(tabFromHud()).toBe('Continue');
+  });
+
   // The gear sits over the credits' Skip button
   it('hides the dev admin gear during the credits', async () => {
     render(

@@ -212,6 +212,8 @@ const LOCKS = [
         "import { t } from '@/i18n/index.js';\nt('a');\n",
       ],
       ['src/App.jsx', "import { t } from './i18n/index.js';\nt('a');\n"],
+      ['src/i18n/x.jsx', "import { t } from '@i18n/index.js';\nt('a');\n"],
+      ['src/i18n/x.jsx', "import { t } from './index.js';\nt('a');\n"],
     ],
     pass: [
       [
@@ -302,6 +304,7 @@ describe('layer import locks', () => {
     ['src/App.jsx', './game/game-npcs'],
     ['src/hooks/useX.js', '@features/x/y'],
     ['src/hooks/useX.js', '@/features/x/y'],
+    ['src/hooks/useX.jsx', '@features/x/y'],
     ['src/game/x.js', '@components/ui-config.js'],
     ['src/game/x.js', '@/components/ui-config.js'],
     ['src/game/x.js', '@/hooks/useX'],
@@ -309,6 +312,9 @@ describe('layer import locks', () => {
     ['src/game/x.js', '@/features/x/y'],
     ['src/game/state/x.js', '@game/render-config.js'],
     ['src/game/state/x.js', '@/game/render-config'],
+    ['src/i18n/x.js', '@components/ui-config.js'],
+    ['src/i18n/x.jsx', '@/hooks/useX'],
+    ['src/i18n/x.js', '@game/constants/game.js'],
   ])('%s may not import %s', async (filePath, source) => {
     expect(await importErrors(filePath, source)).not.toEqual([]);
   });
@@ -318,6 +324,7 @@ describe('layer import locks', () => {
     ['src/hooks/useX.js', '@components/ui-config.js'],
     ['src/game/x.js', '@game/render-config.js'],
     ['src/main.jsx', './game/data/star-data'],
+    ['src/i18n/x.js', '@/download.js'],
   ])('%s may import %s', async (filePath, source) => {
     expect(await importErrors(filePath, source)).toEqual([]);
   });

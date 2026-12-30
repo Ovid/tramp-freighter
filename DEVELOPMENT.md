@@ -22,7 +22,7 @@ When orienting yourself in the codebase, follow this trail:
 3. **`src/hooks/useGameEvent.js`** — Bridge Pattern read hooks. Writes call the coordinator's methods on `useGame()` directly.
 4. **`src/game/state/game-coordinator.js`** — the singleton facade, mostly delegation
 5. **One manager** in `src/game/state/managers/` (e.g. `refuel.js`) to see the pattern in practice. Its `*Capabilities` typedef, at the top of the file, says what it can read and write
-6. **`src/game/constants/`** — the game's rules and tuning numbers, one file per domain (`economy`, `ship`, `navigation`, `missions`, `npcs`, `danger`, `narrative`); `game.js` holds ids, start and defaults that belong to no one domain. Rendering, save-format and UI-only settings live in `render-config.js`, `save-format.js` and `src/components/ui-config.js`; sound numbers in `src/sound/recipes.js`; event names in `event-names.js`
+6. **`src/game/constants/`** — the game's rules and tuning numbers, one file per domain (`economy`, `ship`, `navigation`, `missions`, `npcs`, `danger`, `narrative`); `game.js` holds ids, start and defaults that belong to no one domain. Rendering, save-format and UI-only settings live in `render-config.js`, `save-format.js` and `src/components/ui-config.js`; sound numbers in `src/sound/recipes.js`; language settings in `src/i18n/i18n-config.js`; event names in `event-names.js`
 
 ## Commands
 
@@ -45,6 +45,7 @@ npm run typecheck        # tsc type check over jsconfig.json
 npm run dup              # jscpd: fail if duplication in src rises above today's level
 npm run all              # clean + typecheck + test + knip + dup (no CSS lints, no build, no coverage floors)
 make all                 # everything above plus the CSS lints, the build and the coverage floors: run once the work is finished, and it must pass before the work is done
+make audit               # List known advisories for the installed packages. Needs the network, so not in make all; fails while any are open
 make deploy              # Check that the commit is on GitHub, run the tests with coverage, build, and copy to DEPLOY_DIR (see Code viewer)
 npm run balance          # Balance bots play 30 careers each (tests/balance/); fails on a missed band. Slow, so not in make all (also: make balance)
 
@@ -416,7 +417,9 @@ The second click of a double-click goes to whatever is under the pointer by then
 - a list keyed by index, whose rows reuse one another's buttons: `firstClickOnly`, or `repeatClicks` if the button is meant for quick clicks. Put `data-click-item` on each row, or on the whole list when its contents change together, naming what the buttons act on. React keeps the same button when that changes, so the filter can't see it otherwise
 - a dialog's confirm button, because a second tap can land just beside the button that opened it: `firstClickOnly`
 
-The same file drops every repeat of a held Enter, for the whole app, because a browser presses the focused button for each one. No component needs its own check. Held Escape is not covered.
+A screen that opens by itself, or under the pointer (an encounter, the loss screen, the code viewer), goes inside `DoubleClickGuard` (`src/components/`), which refuses pointer clicks until the player could have read it.
+
+`first-click.js` also drops every repeat of a held Enter, for the whole app, because a browser presses the focused button for each one. No component needs its own check. Held Escape is not covered.
 
 ### Mobile
 
@@ -485,6 +488,7 @@ project-root/
 │   │   ├── ErrorBoundary.jsx / BootFailure.jsx   # A crash in play / a game that can't start
 │   │   ├── Modal.jsx
 │   │   ├── NotificationContainer.jsx / NotificationList.jsx
+│   │   ├── DoubleClickGuard.jsx  # Refuses clicks made before a new screen could be read
 │   │   ├── first-click.js        # Stops a double-click or held Enter pressing an unchosen button
 │   │   ├── message-text.js       # Text for a message held in component state
 │   │   ├── ui-config.js          # UI-only settings (timings, breakpoint, status thresholds)
@@ -504,6 +508,8 @@ project-root/
 │   │   ├── encounter-outcome-display.js   # Turns a resolved outcome into outcome-screen text
 │   │   ├── useDangerZone.js / useJumpValidation.js
 │   │   ├── useDialogue.js / useStarData.js
+│   │   ├── useGameNotices.js     # Notices for what the game reports by event alone
+│   │   ├── usePageForView.js     # Focus, page title, and language for the current screen
 │   │   ├── useGameSound.js       # Sounds for clicks, docking, and screens
 │   │   ├── useLocale.js          # useT(): the active language's translator
 │   │   ├── useFocusTrap.js       # Keyboard focus for dialogs
@@ -538,6 +544,8 @@ project-root/
 │   │   ├── tutorial/             # First-run tutorial box and its text
 │   │   └── upgrades/             # Upgrades panel
 │   │
+│   ├── download.js               # Gives up on a stalled download; below every layer
+│   │
 │   ├── sound/                    # Synthesized sound (see Sound above)
 │   │   ├── index.js              # What the rest of the app calls
 │   │   ├── recipes.js            # Config module: defaults, numbers, and recipes
@@ -546,6 +554,7 @@ project-root/
 │   ├── i18n/                     # Player-facing text (see docs/adding-a-language.md)
 │   │   ├── index.js              # t(), the active language, and the message keys
 │   │   ├── catalog-loaders.js    # Downloads the translations
+│   │   ├── i18n-config.js        # Config module: how long a language may take to download
 │   │   ├── keyed-text.js         # Text held as a key and parameters, translated when drawn
 │   │   ├── with-elements.jsx     # React elements inside a translated sentence
 │   │   └── locales/              # One catalog folder per language

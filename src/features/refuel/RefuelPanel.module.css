@@ -118,7 +118,7 @@
 
 .refuel-preset-btn:hover {
   background-color: var(--fill-hover);
-  color: #000000;
+  color: var(--color-black);
 }
 
 .refuel-preset-btn:disabled {

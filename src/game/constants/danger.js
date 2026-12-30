@@ -212,9 +212,8 @@ export const INSPECTION_CONFIG = {
   },
 };
 
-// Each jump makes one roll and checks it against the failures in this order,
-// skipping a system at or above its CONDITION_THRESHOLD. One that isn't skipped
-// therefore hides any later failure with an equal or lower CHANCE.
+// Each jump rolls once for every system below its CONDITION_THRESHOLD, in this
+// order, and stops at the first that fails.
 export const FAILURE_CONFIG = {
   DAMAGE_AMOUNTS: {
     TOTAL_CARGO_LOSS_PERCENT: 100, // A hull breach or a failed Return Fire empties the hold
@@ -229,6 +228,8 @@ export const FAILURE_CONFIG = {
   ENGINE_FAILURE: {
     CONDITION_THRESHOLD: 30,
     CHANCE: 0.15,
+    // Added to a repair that fails, before the engine runs again
+    ADRIFT_DAYS: 2,
     // An ENGINE_COST is condition lost, whether or not the attempt works
     EMERGENCY_RESTART: {
       CHANCE: 0.5,
@@ -241,6 +242,7 @@ export const FAILURE_CONFIG = {
     JURY_RIG: {
       CHANCE: 0.75,
       ENGINE_COST: 5,
+      DAYS_COST: 1, // Whether or not it works
     },
   },
 
@@ -253,14 +255,6 @@ export const FAILURE_CONFIG = {
 
 export const DISTRESS_CONFIG = {
   CHANCE: 0.1, // Per jump
-
-  SEVERITY_COLORS: {
-    routine: 'var(--color-success)',
-    moderate: '#ffaa00',
-    urgent: '#ff6b6b',
-    critical: '#ff0000',
-    unknown: '#ffffff',
-  },
 
   RESPOND: {
     DAYS_COST: 2,

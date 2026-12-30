@@ -6,6 +6,12 @@ import {
   NotificationProvider,
   useNotificationContext,
 } from '../../src/context/NotificationContext.jsx';
+import { CameraControls } from '../../src/features/navigation/CameraControls.jsx';
+import { HUD } from '../../src/features/hud/HUD.jsx';
+import { Tutorial } from '../../src/features/tutorial/Tutorial.jsx';
+import { StarmapProvider } from '../../src/context/StarmapContext.jsx';
+import { createWrapper, noopStarmap } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 import { NotificationContainer } from '../../src/components/NotificationContainer.jsx';
 
 function TestPanel({ onClose, enabled = true }) {
@@ -64,63 +70,48 @@ describe('useClickOutside hook', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('does not call onClose when mousedown fires inside #game-hud', () => {
+  it('does not call onClose when mousedown lands on what works beside a panel', () => {
     const onClose = vi.fn();
     render(
       <div>
-        <div id="game-hud">
-          <button data-testid="hud-btn">HUD Button</button>
+        <div data-beside-panels>
+          <button data-testid="beside">Fuel</button>
         </div>
         <TestPanel onClose={onClose} />
       </div>
     );
 
-    fireEvent.mouseDown(document.querySelector('[data-testid="hud-btn"]'));
+    fireEvent.mouseDown(screen.getByTestId('beside'));
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('does not call onClose when mousedown fires inside #camera-controls', () => {
+  it.each([
+    ['the HUD', false, <HUD key="hud" />, '#game-hud'],
+    ['the phone HUD', true, <HUD key="hud" />, '[data-mobile-hud]'],
+    [
+      'the tutorial',
+      false,
+      <Tutorial key="tutorial" viewingSystemId={null} />,
+      '[data-tutorial]',
+    ],
+    [
+      'the settings menu',
+      false,
+      <CameraControls key="controls" />,
+      '#camera-controls',
+    ],
+  ])('leaves a panel open for a click on %s', (_name, isMobile, ui, at) => {
     const onClose = vi.fn();
+    const game = createRealGame();
+    game.startTutorial();
     render(
-      <div>
-        <div id="camera-controls">
-          <button data-testid="cam-btn">Settings</button>
-        </div>
+      <StarmapProvider value={noopStarmap}>
+        {ui}
         <TestPanel onClose={onClose} />
-      </div>
+      </StarmapProvider>,
+      { wrapper: createWrapper(game, { isMobile }) }
     );
-
-    fireEvent.mouseDown(document.querySelector('[data-testid="cam-btn"]'));
-    expect(onClose).not.toHaveBeenCalled();
-  });
-
-  it('does not call onClose when mousedown fires on #dev-admin-btn', () => {
-    const onClose = vi.fn();
-    render(
-      <div>
-        <button id="dev-admin-btn" data-testid="dev-btn">
-          Dev
-        </button>
-        <TestPanel onClose={onClose} />
-      </div>
-    );
-
-    fireEvent.mouseDown(document.querySelector('[data-testid="dev-btn"]'));
-    expect(onClose).not.toHaveBeenCalled();
-  });
-
-  it('does not call onClose when mousedown lands in the mobile HUD', () => {
-    const onClose = vi.fn();
-    render(
-      <div>
-        <div data-mobile-hud data-testid="hud">
-          HUD
-        </div>
-        <TestPanel onClose={onClose} />
-      </div>
-    );
-
-    fireEvent.mouseDown(document.querySelector('[data-testid="hud"]'));
+    fireEvent.mouseDown(document.querySelector(at));
     expect(onClose).not.toHaveBeenCalled();
   });
 

@@ -36,10 +36,6 @@ export interface CargoStack {
 
 export interface Finance {
   heat: number;
-  /** Follows heat, but play reads DebtManager.getLienRate instead */
-  lienRate: number;
-  /** Follows heat, but play reads DebtManager.getInterestRate instead */
-  interestRate: number;
   lastInterestDay: number;
   /** The day it falls due */
   nextCheckpoint: number;
@@ -216,7 +212,7 @@ export interface RescueBill {
 
 export interface NPCState {
   rep: number;
-  /** The day of it */
+  /** The day of it. Play never reads it; kept because a lost date can't be recovered. */
   lastInteraction: number;
   /** Set by dialogue nodes, and separate from NarrativeEventsState.flags */
   flags: string[];
@@ -446,6 +442,7 @@ export interface QuestState {
   /** 0 until the quest starts */
   stage: number;
   data: QuestData;
+  /** Play never reads it; kept because a lost date can't be recovered */
   startedDay: number | null;
   /** Only older saves set it, and it closes the quest */
   completedDay: number | null;
@@ -837,6 +834,8 @@ export interface OutcomeRewards {
   credits?: number;
   /** Fuel is raised to this if lower; it must fit the tank */
   fuelMinimum?: number;
+  /** Engine condition is raised to this if lower */
+  engineMinimum?: number;
   /** Negative for a loss, as in factionRep: OutcomeCosts has neither */
   karma?: number;
   factionRep?: Record<string, number>;
@@ -1008,21 +1007,12 @@ export interface QuestStage {
   /** Counter name in QuestData to the value that completes the stage */
   objectives?: Record<string, number>;
   rewards?: QuestRewards;
-  /** Where Tanaka's offer is; nothing reads it */
-  dialogueNode?: string;
 }
 
 export interface QuestDefinition {
   id: string;
   npcId: string;
-  /** Unread: the tanaka_intro event sets what opens the quest */
-  unlockConditions?: { systemsVisited: number; system: number };
   stages: QuestStage[];
-  /**
-   * One past the last stage. Unread, and the quest never reaches it: winning is
-   * GameState's meta.victory.
-   */
-  victoryStage: number;
 }
 
 /** What abandoning a job would change; standing changes stop at bounds. */

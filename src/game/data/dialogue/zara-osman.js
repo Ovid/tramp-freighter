@@ -8,14 +8,12 @@ import {
   ECONOMY_CONFIG,
   INTELLIGENCE_CONFIG,
 } from '@game/constants/economy.js';
-import {
-  NPC_BENEFITS_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants/npcs.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { pluralizeDays, toPercent } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
 
+import { buildLoanDialogue } from './loan-dialogue.js';
 import { buildStorageDialogue } from './storage-dialogue.js';
 
 const STORAGE = buildStorageDialogue({
@@ -26,6 +24,19 @@ const STORAGE = buildStorageDialogue({
   retrieveTextKey: 'dialogue.osman_luyten.retrieve_cargo',
   retrieveFlag: 'osman_cargo_retrieved',
   retrieveDeclineKey: 'dialogue.osman_luyten.retrieve_cargo.decline',
+});
+
+const LOAN = buildLoanDialogue({
+  askKey: 'dialogue.osman_luyten.greeting.requestLoan',
+  requestTextKey: 'dialogue.osman_luyten.request_loan',
+  requestFlag: 'osman_loan_discussed',
+  acceptKey: 'dialogue.osman_luyten.request_loan.accept',
+  declineKey: 'dialogue.osman_luyten.request_loan.decline',
+  repayAskKey: 'dialogue.osman_luyten.greeting.repayLoan',
+  repayTextKey: 'dialogue.osman_luyten.repay_loan',
+  repayFlag: 'osman_loan_repaid',
+  payKey: 'dialogue.osman_luyten.repay_loan.pay',
+  laterKey: 'dialogue.osman_luyten.repay_loan.later',
 });
 
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
@@ -78,23 +89,9 @@ export const ZARA_OSMAN_DIALOGUE = {
           return context.canGetTip.available;
         },
       },
-      {
-        textKey: 'dialogue.osman_luyten.greeting.requestLoan',
-        next: 'request_loan',
-        condition: (rep, context) => {
-          if (rep < REPUTATION_BOUNDS.TRUSTED_MIN) return false;
-          return context.canRequestLoan.available;
-        },
-      },
+      LOAN.requestGreetingChoice,
       STORAGE.storeGreetingChoice,
-      {
-        textKey: 'dialogue.osman_luyten.greeting.repayLoan',
-        next: 'repay_loan',
-        condition: (_rep, context) => {
-          const npcState = context.npcState;
-          return Boolean(npcState.loanAmount && npcState.loanAmount > 0);
-        },
-      },
+      LOAN.repayGreetingChoice,
       STORAGE.retrieveGreetingChoice,
       {
         textKey: 'dialogue.region.ask',
@@ -233,50 +230,6 @@ export const ZARA_OSMAN_DIALOGUE = {
     ],
   },
 
-  request_loan: {
-    text: () =>
-      t('dialogue.osman_luyten.request_loan', {
-        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
-        days: NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE,
-      }),
-    flags: ['osman_loan_discussed'],
-    choices: [
-      {
-        textKey: 'dialogue.osman_luyten.request_loan.accept',
-        next: 'greeting',
-        repGain: 3,
-        action: (context) => {
-          return context.requestLoan();
-        },
-      },
-      {
-        textKey: 'dialogue.osman_luyten.request_loan.decline',
-        next: 'greeting',
-      },
-    ],
-  },
-
-  repay_loan: {
-    text: () =>
-      t('dialogue.osman_luyten.repay_loan', {
-        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
-      }),
-    flags: ['osman_loan_repaid'],
-    choices: [
-      {
-        textKey: 'dialogue.osman_luyten.repay_loan.pay',
-        next: 'greeting',
-        repGain: 2,
-        action: (context) => {
-          return context.repayLoan();
-        },
-      },
-      {
-        textKey: 'dialogue.osman_luyten.repay_loan.later',
-        next: 'greeting',
-      },
-    ],
-  },
-
+  ...LOAN.nodes,
   ...STORAGE.nodes,
 };

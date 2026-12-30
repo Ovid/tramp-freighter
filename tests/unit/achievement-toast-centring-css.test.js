@@ -4,7 +4,7 @@ import { resolve } from 'path';
 
 // The toast is centred with translateX(-50%); a keyframe that animates
 // transform replaces it, so every frame must keep the horizontal shift.
-describe('Achievement toast centring CSS', () => {
+describe('Achievement toast CSS', () => {
   const css = readFileSync(
     resolve('src/features/achievements/AchievementToast.module.css'),
     'utf-8'
@@ -30,5 +30,11 @@ describe('Achievement toast centring CSS', () => {
     const toast = css.match(/\n\.achievement-toast\s*\{([^}]*)\}/)?.[1];
     expect(toast).toMatch(/\n\s*width:\s*max-content;/);
     expect(toast).toMatch(/max-width:\s*90%;/);
+  });
+
+  // The ending's screens are at --z-modal, and hid the toast for the last jump
+  it('stays visible over a dialog', () => {
+    const toast = css.match(/\n\.achievement-toast\s*\{([^}]*)\}/)?.[1];
+    expect(toast).toMatch(/z-index:\s*var\(--z-notification\);/);
   });
 });

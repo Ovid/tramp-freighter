@@ -32,7 +32,8 @@ export function LanguageSelect() {
   const handleChange = async (next) => {
     try {
       await setLocale(next);
-    } catch {
+    } catch (error) {
+      console.warn(`${next} could not load:`, error);
       notifications?.showError(
         t('components.languageSelect.failed', {
           language: LOCALES[/** @type {keyof typeof LOCALES} */ (next)],

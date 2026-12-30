@@ -6,9 +6,10 @@
 
 /**
  * Drives save migration and compatibility checks, so bump it only when old saves
- * must be transformed; a new field needs just a default in addStateDefaults. The
- * version players see comes from package.json plus the
- * commit count (shared-config.js).
+ * must be transformed. A new field needs only a check and a load default, which
+ * for a plain one is a row in OPTIONAL_SAVE_FIELDS (save-structure.js). The
+ * version players see comes from package.json plus the commit count
+ * (shared-config.js).
  *
  * Version history:
  * - 1.0.0: Initial release with basic trading
@@ -32,5 +33,9 @@ export const SAVE_KEY = 'trampFreighterSave';
 // A save the game refused is copied here, so New Game's first write over
 // SAVE_KEY doesn't destroy it. Only the latest refused save is kept.
 export const REJECTED_SAVE_KEY = 'trampFreighterSave.rejected';
+
+// The last day a save may hold: far past any play, and within the years the
+// calendar writes with four digits
+export const MAX_SAVED_DAY = 1000000;
 
 export const MARK_DIRTY_DEBOUNCE_MS = 500;

@@ -199,6 +199,13 @@ describe('a saved stack quantity must be a whole number of units', () => {
 });
 
 describe('a saved stack holds a good the game can name', () => {
+  it('rejects a good in a list, which reads as its name in a message key', () => {
+    const state = validSave();
+    state.ship.cargo[0].good = [state.ship.cargo[0].good];
+
+    expect(findStructureProblem(state)).toMatch(/^ship\.cargo\[0\]\.good /);
+  });
+
   it('rejects an unknown good', () => {
     const state = validSave();
     state.ship.cargo[0].good = 'moon_cheese';

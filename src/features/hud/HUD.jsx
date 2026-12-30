@@ -37,7 +37,7 @@ export function HUD({ onDock, onSystemInfo, panelActive, compact = false }) {
   }
 
   return (
-    <div id="game-hud" className={styles.hud}>
+    <div id="game-hud" className={styles.hud} data-beside-panels>
       <ResourceBar />
       <DateDisplay />
       <ShipStatus />

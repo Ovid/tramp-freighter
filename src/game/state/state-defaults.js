@@ -32,8 +32,6 @@ export function createDefaultMissionState() {
 export function createDefaultFinance(day) {
   return {
     heat: COLE_DEBT_CONFIG.STARTING_HEAT,
-    lienRate: COLE_DEBT_CONFIG.STARTING_LIEN_RATE,
-    interestRate: COLE_DEBT_CONFIG.INTEREST_RATE,
     lastInterestDay: day,
     nextCheckpoint: day + COLE_DEBT_CONFIG.STARTING_CHECKPOINT_DAY,
     totalBorrowed: 0,

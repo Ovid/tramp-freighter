@@ -46,8 +46,13 @@ describe('starmap UI in French', () => {
         onZoomIn={() => {}}
         onZoomOut={() => {}}
         onFindStar={() => {}}
-        toggles={{ showAntimatter: false }}
-        onToggle={() => {}}
+        toggles={[
+          {
+            labelKey: 'navigation.cameraControls.antimatter',
+            checked: false,
+            onToggle: () => {},
+          },
+        ]}
         rotationSpeed={0}
         onRotationSpeedChange={() => {}}
       />

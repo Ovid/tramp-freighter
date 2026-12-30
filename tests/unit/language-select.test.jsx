@@ -91,8 +91,7 @@ describe('LanguageSelect', () => {
           onZoomOut={vi.fn()}
           onFindStar={vi.fn()}
           starOptions={[]}
-          toggles={{}}
-          onToggle={vi.fn()}
+          toggles={[]}
         />
       );
       fireEvent.click(screen.getByLabelText('Settings'));
@@ -116,6 +115,7 @@ describe('LanguageSelect', () => {
       const { LanguageSelect: FreshSelect } =
         await import('@components/LanguageSelect.jsx');
       vi.spyOn(CATALOG_LOADERS, 'es').mockRejectedValue(new Error('offline'));
+      const warned = vi.spyOn(console, 'warn').mockImplementation(() => {});
       vi.useFakeTimers();
       const view = rtl.render(
         <NotificationProvider>
@@ -130,6 +130,8 @@ describe('LanguageSelect', () => {
       });
 
       expect(view.getByText(/Couldn't load Español/)).toBeInTheDocument();
+      expect(warned).toHaveBeenCalledOnce();
+      expect(warned.mock.calls[0].at(-1).message).toBe('offline');
       expect(
         view.getByRole('combobox', { name: 'Language' })
       ).toHaveTextContent('English');

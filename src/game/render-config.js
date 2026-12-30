@@ -133,6 +133,9 @@ export const VISUAL_CONFIG = {
   cameraFov: 60, // degrees
   cameraNear: 1,
   cameraFar: 10000, // beyond the starfield shell, so nothing clips
+  // How long a map on screen waits for the browser to give back a lost graphics
+  // context before it counts as failed
+  contextLostSeconds: 5,
   zoomStepRatio: 0.1, // each zoom click moves this share of the current distance
   zoomMinStep: 10, // but never less than this, so close-in zoom still moves
   sectorBoundaryRadius: 300,
@@ -490,6 +493,9 @@ export const STATION_3D_CONFIG = {
   seed: { step: 7919, offset: 13, count: 1009 },
   loadSliceMs: 8, // how long building a model may hold up the page at a time
   fencePollMs: 10,
+  // A download that takes longer than this counts as failed. Each is under
+  // 100 KB.
+  downloadTimeoutMs: 20000,
   // How long a launch that finds a crash marker, in a browser without Web
   // Locks, waits for another window to say that it is drawing. That window
   // can't answer while it is busy, and it is busiest as a station starts.

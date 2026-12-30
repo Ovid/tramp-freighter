@@ -32,6 +32,8 @@ const FR = {
   'components.errorBoundary.close': 'Fermer',
   'components.errorBoundary.closeMessage':
     'Cette fenêtre n’a pas pu s’afficher. Fermez-la pour continuer à jouer.',
+  'components.errorBoundary.mapMessage':
+    'La carte stellaire ne peut pas s’afficher. Elle a besoin de WebGL 2. Rechargez le jeu pour réessayer. Si cela ne suffit pas, mettez votre navigateur à jour ou activez l’accélération matérielle dans ses paramètres. Vous pouvez aussi fermer ce message et jouer sans la carte.',
   'components.errorBoundary.reload': 'Recharger l’application',
   'components.modal.close': 'Fermer la fenêtre',
   'components.confirmModal.title': 'Confirmer',

@@ -59,10 +59,11 @@ describe('Lucky Ship and mechanical failures', () => {
     });
   });
 
-  it('resolves the lucky failure it rolled with no cost', () => {
+  it('resolves a failure luck undid with no cost', () => {
     const result = manager(day, ['lucky_ship']).resolveMechanicalFailure(
       'hull_breach',
-      'lucky'
+      'lucky',
+      true
     );
     expect(result).toEqual({
       success: true,
@@ -73,12 +74,13 @@ describe('Lucky Ship and mechanical failures', () => {
     });
   });
 
-  it.each(['engine_failure', 'life_support'])(
-    'refuses lucky for a %s when luck undid a different failure',
+  it.each(['hull_breach', 'engine_failure', 'life_support'])(
+    'refuses lucky for a %s that luck did not undo',
     (type) => {
       const result = manager(day, ['lucky_ship']).resolveMechanicalFailure(
         type,
-        'lucky'
+        'lucky',
+        false
       );
       expect(result).toEqual({
         refused: true,
@@ -105,16 +107,30 @@ describe('Lucky Ship and mechanical failures', () => {
     expect(data.encounter.luckyNegated).toBe(true);
   });
 
-  it('refuses lucky for a failure luck did not undo', () => {
-    const result = manager(day, []).resolveMechanicalFailure(
-      'hull_breach',
-      'lucky'
-    );
-    expect(result).toEqual({
-      refused: true,
-      reason: expect.any(String),
-      reasonKey: 'game.ship.failure.luckDidNotUndo',
-      reasonParams: {},
-    });
-  });
+  // A save made before an update keeps its failure, while the same day may
+  // roll another one in the new version
+  it.each([
+    [true, 'resolved'],
+    [false, undefined],
+  ])(
+    'goes by the open failure, not by a new roll: undone %s',
+    (luckyNegated, kind) => {
+      const game = createRealGame({ seed: 'lucky' });
+      expect(game.mechanicalFailureManager.checkMechanicalFailure()).toBeNull();
+      game.startEncounter({
+        type: 'mechanical_failure',
+        encounter: {
+          id: 'f',
+          type: 'engine_failure',
+          systemId: 0,
+          severity: 20,
+          luckyNegated,
+        },
+      });
+      const result = game.chooseEncounterOption('lucky');
+      expect(result.kind).toBe(kind);
+      expect(Boolean(result.refused)).toBe(!luckyNegated);
+      expect(game.getOpenEncounter() === null).toBe(luckyNegated);
+    }
+  );
 });

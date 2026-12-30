@@ -11,7 +11,7 @@
   width: 480px;
   max-height: 85vh;
   background: var(--bg-panel);
-  border: 2px solid rgba(255, 0, 0, 0.5);
+  border: 2px solid rgba(var(--critical-rgb), 0.5);
   border-radius: var(--panel-border-radius);
   padding: var(--panel-padding);
   color: var(--color-text);
@@ -35,7 +35,7 @@
 
 .dev-admin-panel h2 {
   margin: 0;
-  color: #ff4444;
+  color: var(--color-serious);
   font-size: var(--font-size-title);
   text-align: center;
 }
@@ -314,11 +314,11 @@
 }
 
 .dev-admin-state-row .zone-contested {
-  color: #ffaa00;
+  color: var(--zone-contested);
 }
 
 .dev-admin-state-row .zone-dangerous {
-  color: #ff4444;
+  color: var(--color-serious);
 }
 
 .dev-admin-flags {
@@ -332,12 +332,12 @@
 .dev-admin-warning {
   margin-top: 16px;
   padding: 8px;
-  background: rgba(255, 200, 0, 0.2);
-  border: 1px solid rgba(255, 200, 0, 0.5);
+  background: rgba(var(--warning-rgb), 0.2);
+  border: 1px solid rgba(var(--warning-rgb), 0.5);
   border-radius: 4px;
   font-size: var(--font-size-small);
   text-align: center;
-  color: #ffcc00;
+  color: var(--color-warning);
 }
 
 /* The shared rule adds the phone touch target */
@@ -348,7 +348,7 @@
   right: 10px;
   width: 28px;
   height: 28px;
-  background: rgba(255, 0, 0, 0.6);
+  background: rgba(var(--critical-rgb), 0.6);
   border: none;
   border-radius: 50%;
   color: white;
@@ -361,5 +361,5 @@
 }
 
 .close-btn:hover {
-  background: rgba(255, 0, 0, 0.9);
+  background: rgba(var(--critical-rgb), 0.9);
 }

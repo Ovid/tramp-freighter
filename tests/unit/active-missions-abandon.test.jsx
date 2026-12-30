@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import {
+  render,
+  screen,
+  cleanup,
+  fireEvent,
+  within,
+} from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext.jsx';
 import { setLocale } from '@i18n/index.js';
 import { ActiveMissions } from '../../src/features/hud/ActiveMissions.jsx';
@@ -70,6 +76,55 @@ describe('ActiveMissions abandon button', () => {
         'Abandon "Cargo Run: Registered Freight to Wolf 359"? You\'ll pay a ₡320 contract-breaking fee, and Sol won\'t offer you work for 30 days.'
       )
     ).toBeInTheDocument();
+  });
+
+  describe('the dialog', () => {
+    const openDialog = () => {
+      vi.spyOn(console, 'log').mockImplementation(() => {});
+      const game = createRealGame({ seed: 'hud-abandon' });
+      const deadlineDay = game.state.player.daysElapsed + 5;
+      game.state.missions.active = ['m1', 'm2'].map((id, i) => ({
+        id,
+        type: 'delivery',
+        missionCargo: { good: 'registered_freight', quantity: 5 },
+        requirements: { destination: 5 },
+        giverSystem: i,
+        rewards: { credits: 3200 },
+        deadlineDay,
+      }));
+      render(
+        <GameProvider game={game}>
+          <ActiveMissions />
+        </GameProvider>
+      );
+      fireEvent.click(screen.getAllByRole('button', { name: 'Abandon' })[0]);
+      return {
+        game,
+        credits: game.state.player.credits,
+        dialog: within(screen.getByRole('dialog')),
+      };
+    };
+
+    it('abandons that job, and charges the fee it quoted, on Abandon', () => {
+      const { game, credits, dialog } = openDialog();
+      fireEvent.click(dialog.getByRole('button', { name: 'Abandon' }));
+
+      expect(game.state.missions.active.map(({ id }) => id)).toEqual(['m2']);
+      expect(game.state.player.credits).toBe(credits - 320);
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.getAllByRole('button', { name: 'Abandon' })).toHaveLength(
+        1
+      );
+    });
+
+    it('changes nothing on Keep', () => {
+      const { game, credits, dialog } = openDialog();
+      fireEvent.click(dialog.getByRole('button', { name: /keep/i }));
+
+      expect(game.state.missions.active).toHaveLength(2);
+      expect(game.state.player.credits).toBe(credits);
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
   });
 
   it('quotes only what the player can pay when the fee is more', () => {

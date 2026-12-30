@@ -4,14 +4,12 @@
  * simple, and direct.
  */
 
-import {
-  NPC_BENEFITS_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants/npcs.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { pluralizeDays } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
 
+import { buildLoanDialogue } from './loan-dialogue.js';
 import { buildStorageDialogue } from './storage-dialogue.js';
 
 const STORAGE = buildStorageDialogue({
@@ -22,6 +20,19 @@ const STORAGE = buildStorageDialogue({
   retrieveTextKey: 'dialogue.kowalski_alpha_centauri.retrieve_cargo',
   retrieveFlag: 'kowalski_cargo_retrieved',
   retrieveDeclineKey: 'dialogue.kowalski_alpha_centauri.retrieve_cargo.decline',
+});
+
+const LOAN = buildLoanDialogue({
+  askKey: 'dialogue.kowalski_alpha_centauri.greeting.requestLoan',
+  requestTextKey: 'dialogue.kowalski_alpha_centauri.request_loan',
+  requestFlag: 'kowalski_loan_discussed',
+  acceptKey: 'dialogue.kowalski_alpha_centauri.request_loan.accept',
+  declineKey: 'dialogue.kowalski_alpha_centauri.request_loan.consider',
+  repayAskKey: 'dialogue.kowalski_alpha_centauri.greeting.repayLoan',
+  repayTextKey: 'dialogue.kowalski_alpha_centauri.repay_loan',
+  repayFlag: 'kowalski_loan_repaid',
+  payKey: 'dialogue.kowalski_alpha_centauri.repay_loan.pay',
+  laterKey: 'dialogue.kowalski_alpha_centauri.repay_loan.later',
 });
 
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
@@ -83,23 +94,9 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
           return context.canGetTip.available;
         },
       },
-      {
-        textKey: 'dialogue.kowalski_alpha_centauri.greeting.requestLoan',
-        next: 'request_loan',
-        condition: (rep, context) => {
-          if (rep < REPUTATION_BOUNDS.TRUSTED_MIN) return false;
-          return context.canRequestLoan.available;
-        },
-      },
+      LOAN.requestGreetingChoice,
       STORAGE.storeGreetingChoice,
-      {
-        textKey: 'dialogue.kowalski_alpha_centauri.greeting.repayLoan',
-        next: 'repay_loan',
-        condition: (_rep, context) => {
-          const npcState = context.npcState;
-          return Boolean(npcState.loanAmount && npcState.loanAmount > 0);
-        },
-      },
+      LOAN.repayGreetingChoice,
       STORAGE.retrieveGreetingChoice,
       {
         textKey: 'dialogue.region.ask',
@@ -221,50 +218,6 @@ export const STATION_MASTER_KOWALSKI_DIALOGUE = {
     ],
   },
 
-  request_loan: {
-    text: () =>
-      t('dialogue.kowalski_alpha_centauri.request_loan', {
-        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
-        days: NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE,
-      }),
-    flags: ['kowalski_loan_discussed'],
-    choices: [
-      {
-        textKey: 'dialogue.kowalski_alpha_centauri.request_loan.accept',
-        next: 'greeting',
-        repGain: 3,
-        action: (context) => {
-          return context.requestLoan();
-        },
-      },
-      {
-        textKey: 'dialogue.kowalski_alpha_centauri.request_loan.consider',
-        next: 'greeting',
-      },
-    ],
-  },
-
-  repay_loan: {
-    text: () =>
-      t('dialogue.kowalski_alpha_centauri.repay_loan', {
-        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
-      }),
-    flags: ['kowalski_loan_repaid'],
-    choices: [
-      {
-        textKey: 'dialogue.kowalski_alpha_centauri.repay_loan.pay',
-        next: 'greeting',
-        repGain: 2,
-        action: (context) => {
-          return context.repayLoan();
-        },
-      },
-      {
-        textKey: 'dialogue.kowalski_alpha_centauri.repay_loan.later',
-        next: 'greeting',
-      },
-    ],
-  },
-
+  ...LOAN.nodes,
   ...STORAGE.nodes,
 };

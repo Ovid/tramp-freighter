@@ -25,6 +25,11 @@ import { LOCALES, translatorFor } from '../../src/i18n/index.js';
 const shownText = (item) =>
   item.textKey ? translatorFor('en')(item.textKey) : item.text(0);
 
+/** What canRequestFavor would say of a loan at this standing */
+const loanAt = (rep) => ({
+  canRequestLoan: { available: rep >= REPUTATION_BOUNDS.TRUSTED_MIN },
+});
+
 describe('Dialogue Tree Structure', () => {
   describe('Wei Chen Dialogue Tree', () => {
     it('should have greeting node with expected behavior', () => {
@@ -372,11 +377,12 @@ describe('Dialogue Tree Structure', () => {
         factionReps: { authorities: 0, outlaws: 0, civilians: 0 },
       };
 
-      // The Friendly tier gate for storage lives in canRequestFavor, so the
-      // context has to reflect it for each rep level
+      // The gates for loans and storage live in canRequestFavor, so the context
+      // has to reflect them for each rep level
       const choicesAt = (rep) => {
         const ctx = {
           ...mockContext,
+          ...loanAt(rep),
           canRequestStorage: {
             available: rep >= REPUTATION_BOUNDS.FRIENDLY_MIN,
           },
@@ -452,9 +458,15 @@ describe('Dialogue Tree Structure', () => {
       };
 
       // The gate is TRUSTED_MIN
-      expect(loanChoice.condition(59, mockContext)).toBe(false);
-      expect(loanChoice.condition(60, mockContext)).toBe(true);
-      expect(loanChoice.condition(70, mockContext)).toBe(true);
+      expect(loanChoice.condition(59, { ...mockContext, ...loanAt(59) })).toBe(
+        false
+      );
+      expect(loanChoice.condition(60, { ...mockContext, ...loanAt(60) })).toBe(
+        true
+      );
+      expect(loanChoice.condition(70, { ...mockContext, ...loanAt(70) })).toBe(
+        true
+      );
     });
 
     it('should have storage choice gated on canRequestStorage', () => {
@@ -608,18 +620,26 @@ describe('Dialogue Tree Structure', () => {
 
       const neutralRepChoices =
         CAPTAIN_VASQUEZ_DIALOGUE.greeting.choices.filter(
-          (choice) => !choice.condition || choice.condition(0, mockContext)
+          (choice) =>
+            !choice.condition ||
+            choice.condition(0, { ...mockContext, ...loanAt(0) })
         );
       const warmRepChoices = CAPTAIN_VASQUEZ_DIALOGUE.greeting.choices.filter(
-        (choice) => !choice.condition || choice.condition(15, mockContext)
+        (choice) =>
+          !choice.condition ||
+          choice.condition(15, { ...mockContext, ...loanAt(15) })
       );
       const friendlyRepChoices =
         CAPTAIN_VASQUEZ_DIALOGUE.greeting.choices.filter(
-          (choice) => !choice.condition || choice.condition(35, mockContext)
+          (choice) =>
+            !choice.condition ||
+            choice.condition(35, { ...mockContext, ...loanAt(35) })
         );
       const trustedRepChoices =
         CAPTAIN_VASQUEZ_DIALOGUE.greeting.choices.filter(
-          (choice) => !choice.condition || choice.condition(65, mockContext)
+          (choice) =>
+            !choice.condition ||
+            choice.condition(65, { ...mockContext, ...loanAt(65) })
         );
 
       expect(trustedRepChoices.length).toBeGreaterThan(
@@ -766,10 +786,16 @@ describe('Dialogue Tree Structure', () => {
       expect(loanChoice.condition).toBeDefined();
       expect(typeof loanChoice.condition).toBe('function');
       expect(
-        loanChoice.condition(REPUTATION_BOUNDS.TRUSTED_MIN, mockContext)
+        loanChoice.condition(REPUTATION_BOUNDS.TRUSTED_MIN, {
+          ...mockContext,
+          ...loanAt(REPUTATION_BOUNDS.TRUSTED_MIN),
+        })
       ).toBe(true);
       expect(
-        loanChoice.condition(REPUTATION_BOUNDS.FRIENDLY_MIN, mockContext)
+        loanChoice.condition(REPUTATION_BOUNDS.FRIENDLY_MIN, {
+          ...mockContext,
+          ...loanAt(REPUTATION_BOUNDS.FRIENDLY_MIN),
+        })
       ).toBe(false);
 
       const storageChoice = choices.find((choice) =>
@@ -905,10 +931,16 @@ describe('Dialogue Tree Structure', () => {
       expect(loanChoice.condition).toBeDefined();
       expect(typeof loanChoice.condition).toBe('function');
       expect(
-        loanChoice.condition(REPUTATION_BOUNDS.TRUSTED_MIN, mockContext)
+        loanChoice.condition(REPUTATION_BOUNDS.TRUSTED_MIN, {
+          ...mockContext,
+          ...loanAt(REPUTATION_BOUNDS.TRUSTED_MIN),
+        })
       ).toBe(true);
       expect(
-        loanChoice.condition(REPUTATION_BOUNDS.FRIENDLY_MIN, mockContext)
+        loanChoice.condition(REPUTATION_BOUNDS.FRIENDLY_MIN, {
+          ...mockContext,
+          ...loanAt(REPUTATION_BOUNDS.FRIENDLY_MIN),
+        })
       ).toBe(false);
 
       const storageChoice = choices.find((choice) =>

@@ -668,3 +668,201 @@ Guidance for this config:
 - When a probe checks that something is shown, compare its id. "Some story showed" was reported as "the story showed" (F-2).
 - After a red run, read the assertion message. F-5's first red failed in the test's setup.
 - Splitting the Vitest suite into shards on this machine saves no time (138 s and 140 s, against 128 s whole). `make all`'s other checks can run beside the coverage run.
+
+## 2026-12-30 — `2026-12-30-tramp-freighter-architecture-report.md`, branch `ovid/architecture`, commit 582e7d3e
+
+Batch: every open flaw. The user set the session to run without questions, so the agent chose each option; "chosen" below never means that the user chose. The safety net came first (832dd9a4): `notification-timing.test.jsx`, `npc-loan-conversation.test.js`, and cases in `active-missions-abandon.test.jsx`.
+
+### F-1 — The Job Failed notice always says 30 days, however late it is read
+
+- **Options:** pass the station to `getBoardBanDaysRemaining` (chosen); store the lift day on each notice (passed over: a second copy of `boardBans`).
+- **Claims that failed:** none.
+- **Surprises during the fix:** the notice tests set no ban, so their fixtures now record one, as failing a job does.
+- **Outcome:** fixed. The notice asks the game for the days left at the station that closed its board, so it always agrees with the job board, and says nothing about a ban that is over.
+
+### F-2 — One roll decides all three breakdowns, so damage to one system hides another's failure
+
+- **Options:** one draw per failing system from the same generator (chosen); one roll over a combined chance table (passed over: a second place that restates the odds).
+- **Claims that failed:** none.
+- **Surprises during the fix:** the property test pinned the shared roll, so its case for all three systems was replaced by measured odds for every combination. A lucky near miss saved open under the old odds, on a ship with several worn systems, re-rolls differently and may refuse its only button; that needs a save made mid-encounter across the update, and was left.
+- **Outcome:** fixed. Each jump draws a separate roll for every system below its threshold and stops at the first that fails, so each has the chance `FAILURE_CONFIG` gives it. A ship neglected all round now breaks down on about 27% of jumps instead of 15%. A ship with one worn system rolls exactly as before.
+
+### F-5 — The life support failure card doesn't mention the 5 points it costs
+
+- **Options:** a shared cost function and a line on the card (chosen); text without a number (passed over: the hull card shows its number).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. The card has an Immediate Effects line with what the failure takes, in all eight languages. The card and the resolver read the cost from one `lifeSupportEmergencyCosts` in `encounter-costs.js`, as the other failures do.
+
+### F-9 — Severity colors are copied, and some of the CSS copies can never apply
+
+- **Options:** keep one mechanism per value and draw every color from the tokens (chosen); one shared CSS module of severity classes (passed over: `dangerous` is one color for a crew and another for a zone).
+- **Claims that failed:** the report named two panels with dead rules. There were four: the inspection and warning dialogs' stylesheets also set a color that an inline style overrode, though with the same value.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. The danger panels name design tokens from `css/variables.css`, in their components and, since the code review of the branch, in their stylesheets too. A test checks both, and allows only shades of black and white. The rules that an inline style always overrode are gone, the warning dialog's zone color now comes from its stylesheet alone, and the distress palette is out of the game constants. No color on screen changed.
+
+### F-16 — The translation layer imports UI configuration, so game code depends on the UI indirectly
+
+- **Options:** a config module in `src/i18n` with a lint lock (chosen); moving the constant to `src/game/constants` (passed over: the text layer would then depend on the game that depends on it).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. The language timeout is in `src/i18n/i18n-config.js`, and lint now stops `src/i18n` from importing the UI or the game. The stall check itself moved to `src/download.js`, below every layer, for F-3 to use.
+
+### F-3 — A stalled 3D station download leaves the station's picture blank
+
+- **Options:** a timeout on each download (chosen); one on the whole start (passed over: compiling pauses in a hidden tab, so it would give up on a good model).
+- **Claims that failed:** none.
+- **Surprises during the fix:** a stalled picture hung in the same way, not only for the model the report names.
+- **Outcome:** fixed. The model, its pictures, and the renderer each count as failed after 20 seconds, which brings the painting back and logs why. They share the language loader's check, `rejectIfStalled`.
+
+### F-4 — Three places break the logging policy
+
+- **Options:** log where the failure is handled (chosen); log where it is found and stay quiet later (passed over: a failed download is only known to `giveUp`).
+- **Claims that failed:** none.
+- **Surprises during the fix:** sound had been failing silently in 16 tests, because jsdom has no Web Audio. `tests/setup.js` now stands in for it.
+- **Outcome:** fixed. Sound failures and failed language switches now warn in every build, with the error. A 3D frame that throws or a rejected shader is logged once, by `giveUp`, with its cause and the driver's reason.
+
+### F-6 — A crash in the rescue screen or the docked screen offers only Reload, which shows the same screen again
+
+- **Options:** a boundary around each, whose Close leaves the screen (chosen); clearing the saved state on a crash (passed over: it would throw away the rescue).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. Closing a crashed station undocks (or, after the credits, returns to the title). Closing a crashed loss screen docks the rescued captain, or returns a dead one to the title.
+
+### F-7 — The star map says nothing when the browser drops its graphics context
+
+- **Options:** listen on the canvas and count time in the frame loop (chosen); fail at once, as the 3D station does (passed over: Three.js recovers a restored context by itself).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. A map on screen that stays without its graphics context for five seconds shows the error message, whose Close leaves the game playable without the map. A context the browser restores in that time carries on as before.
+
+### F-8 — Loading a game doesn't cancel the save already scheduled
+
+- **Options:** write the pending change first (chosen); drop it (passed over: the report's scenario is that change being lost).
+- **Claims that failed:** none.
+- **Surprises during the fix:** one test puts a save in storage by hand over an unsaved game. It now saves first.
+- **Outcome:** fixed. `loadGame` writes any unsaved change before it reads the save, so Continue brings back the latest state. The code review of the branch found that a failed write still lost the change; `loadGame` now keeps the game being played then.
+
+### F-10 — ShipLossManager restates DebtManager's rule for a missed check-in
+
+- **Options:** one shared rule (chosen); passing the check-in's result through the time tick (passed over: every caller of the tick would carry it).
+- **Claims that failed:** the report found two copies of the rule; there were three.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. One `paidSinceCheckpoint` in `debt.js` decides whether a check-in counts as missed. The check-in, the finance panel's preview, and the rescue bill all call it.
+
+### F-12 — The general `DoubleClickGuard` lives in the danger feature and is missing from the docs
+
+- **Options:** move it (chosen); leave it and only document it (passed over: the code viewer imported from the danger feature).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. `DoubleClickGuard` is in `src/components/`, and `DEVELOPMENT.md` says when a screen needs it.
+
+### F-15 — A purchase joins a cargo stack without checking whether it belongs to a job
+
+- **Options:** one shared rule (chosen); adding the missing check to the purchase (passed over: three copies would remain).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. One `sameStack` in `cargo-space.js` decides whether units may join a stack. Purchases, moves between holds, and salvage all use it, so none can join a job's cargo.
+
+### F-19 — The `giveArrivalGift` comment names the wrong manager
+
+- **Options:** none.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. The comment names `NPCFavorsManager`.
+
+### F-20 — The save-format comment gives half the recipe for a new field
+
+- **Options:** none.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. The comment asks for a check and a load default, and names `OPTIONAL_SAVE_FIELDS`.
+
+### F-21 — The React types used by the type check are not a declared dependency
+
+- **Options:** none.
+- **Claims that failed:** none.
+- **Surprises during the fix:** npm moved `@types/react` from 18.3.27 to 18.3.33. The type check passes.
+- **Outcome:** fixed. `@types/react` and `@types/react-dom` are declared in devDependencies.
+
+### F-13 — No test confirms abandoning a job, or pauses, resumes, or dismisses a notice
+
+- **Options:** none.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. Tests now cover confirming and canceling an abandoned job, and a notice's pause, resume, and dismissal: `active-missions-abandon.test.jsx` and `notification-timing.test.jsx`.
+
+### F-22 — `useClickOutside` names nine parts of the app it must ignore
+
+- **Options:** one marker attribute (chosen); marking them all `data-panel` (passed over: Escape would stop closing the panel beside them).
+- **Claims that failed:** none.
+- **Surprises during the fix:** Escape still names the settings menu, which is a panel for a click but must not stop Escape.
+- **Outcome:** fixed. Whatever works beside a panel says so with `data-beside-panels`, and the hook names no part of the app for clicks. Tests click the real HUD, phone HUD, tutorial, settings menu, and notices.
+
+### F-11 — App-wide settings live in the star map's controls, with separate desktop and phone markup
+
+- **Options:** one list for both menus (chosen); moving the app-wide settings out of the navigation feature (passed over: they share the menu's button, popover, and layout on both screens, so the move would split one menu across two features).
+- **Claims that failed:** none.
+- **Surprises during the fix:** the phone menu now lists Boundary and Regions first, as the desktop one does.
+- **Outcome:** fixed. Both menus draw their switches from one list in `CameraControls`, which holds each one's label, state, and handler. A new switch is one entry. The app-wide settings stay in the map's controls, which already work without a map.
+
+### F-14 — The loan conversation is copied into seven dialogue files
+
+- **Options:** a builder like the one for storage (chosen); also sharing the greeting's loan reminder (passed over: the lenders' message keys and parameters differ, so it would need new messages in eight languages for no change in play).
+- **Claims that failed:** none.
+- **Surprises during the fix:** the seven copies were compared by script before they were replaced, and had the same structure.
+- **Outcome:** fixed. `buildLoanDialogue` in `loan-dialogue.js` holds the loan's conversation, and each lender's file supplies only its lines and flags. Standing is checked by `canRequestFavor` alone.
+
+### F-18 — Nothing reads some stored data, or one capability
+
+- **Options:** remove what can be worked out again, keep the dates (chosen); remove the dates too (passed over: a later feature could not get them back, and the loader requires `lastInteraction`).
+- **Claims that failed:** none.
+- **Surprises during the fix:** an old save that still holds the two rates loads, and nothing reads them.
+- **Outcome:** fixed. Gone: `unlockConditions`, `dialogueNode`, `victoryStage`, the two finance rates, and `QuestManager`'s `getCurrentSystem`. `startedDay` and `lastInteraction` stay, and their types say why: they record dates that nothing else in the save holds.
+
+### F-17 — `App.jsx` keeps gaining responsibilities
+
+- **Options:** move out what isn't about which screen shows (chosen); also move panel state to a hook (passed over: every handler left in `App.jsx` reads and writes it, so the hook would be `App.jsx` under another name).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. Notices (`useGameNotices`), focus, title, and language (`usePageForView`), and the choice of encounter panel (`EncounterScreen`) moved out. `App.jsx` went from 878 lines to 681, and its effects from 9 to 3. What is left is one job, deciding which screen, panel, and overlay shows, and it still holds 14 `useState` calls for that. Panels are still reset by hand in `resetPanels`.
+
+### F-23 — Four managers have wide capability lists
+
+- **Options:** split the managers by step (passed over); group capabilities into bundles (passed over: it hides the breadth without reducing it).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** won't fix. Checked by script: all 108 capabilities in the four lists are used, so none can be dropped. The lists are wide because a jump, a job, or an encounter touches fuel, credits, time, cargo, and standing. Splitting a manager would pass the same capabilities through one more layer, and the type check already catches a missing one.
+
+### Security flaws
+
+- S:F-1 fixed and S:F-2 partly fixed. Options, claims, and reasons are in the ignored file under `paad/security/`.
+
+### End of session
+
+- Every option above was chosen by the agent under the user's goal, without asking. The user approved none of them.
+- Each flaw's commit is in the report's Status commit field.
+- **Mistake:** a62b4246 (F-14) was committed with six tests failing, one of them from 9d994bed (F-22), because the command that ran the tests didn't stop when they failed. cbd9bf43 fixed them. Four of the six were fakes that offered a loan at any standing.
+- `make all` passed at the end, on the updated development packages. Nothing was checked in a browser.
+
+Guidance for this config:
+- Commit only in a command that stops when a test fails.
+- After changing what a condition reads, run every test that calls it with a made-up context.
+
+## 2026-12-30 — `2026-12-30-22-17-32-tramp-freighter-architecture-report.md`, branch `ovid/architecture`, commit 9c446959
+
+Batch: F-1, the report's only flaw. Run in the session that wrote the report, at the user's request. The safety net came first (67f9c96a): `engine-repair-outcomes.test.js`.
+
+### F-1 — A failed engine repair does exactly what a successful one does
+
+- **Options:** a failure costs days adrift, and a Jury-Rig always takes a day (chosen by the user); the breakdown stays open until a repair works (passed over: the roll is seeded by day and system, so it needs a saved attempt count); only correct the text (passed over: the chances would still decide nothing).
+- **Claims that failed:** none.
+- **Surprises during the fix:** a property test pinned a successful Jury-Rig at no days, and `encounter-preview-taken.test.jsx` quoted the old card lines; both were updated to the chosen rule. The two failure lines became the same sentence, so they share one message.
+- **Outcome:** fixed in 2d604739. `npm run balance` met all its bands.
+
+### End of session
+
+- Every part of `make all` passed, run as separate commands. Nothing was checked in a browser.
+
+Guidance for this config:
+- Don't run ESLint while Vitest starts: it can crash on Vitest's temporary config file.

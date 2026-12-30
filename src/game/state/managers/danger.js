@@ -601,7 +601,11 @@ export class DangerManager extends BaseManager {
         return this._finish(
           data,
           choice,
-          caps.resolveMechanicalFailure(data.encounter.type, choice)
+          caps.resolveMechanicalFailure(
+            data.encounter.type,
+            choice,
+            data.encounter.luckyNegated
+          )
         );
       case 'distress_call':
         return this._finish(

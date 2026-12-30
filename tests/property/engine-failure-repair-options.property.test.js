@@ -154,7 +154,9 @@ describe('Property 10: Engine Failure Repair Options', () => {
               FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST
             );
             expect(result.costs.credits).toBeUndefined();
-            expect(result.costs.days).toBeUndefined();
+            expect(result.costs.days).toBe(
+              FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.DAYS_COST
+            );
           } else {
             expect(result.success).toBe(false);
             expect(result.costs.engine).toBe(

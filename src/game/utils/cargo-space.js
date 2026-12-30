@@ -1,8 +1,28 @@
 /**
- * @fileoverview Hold-space rule shared by the game and the cargo displays, so
- * the HUD, the manifest, and the trade limits can never count the hold
+ * @fileoverview Rules for what fills the hold, shared by the game and the cargo
+ * displays, so the HUD, the manifest, and the trade limits can never count it
  * differently.
  */
+
+/** @typedef {import('@game/state/game-state').CargoStack} CargoStack */
+
+/**
+ * Whether units of `b` may join stack `a`. A job's cargo joins only that job's,
+ * and goods from two stations stay apart, or some would earn a trade NPC's
+ * import bonus they aren't due.
+ *
+ * @param {CargoStack} a
+ * @param {Omit<CargoStack, 'qty'>} b
+ * @returns {boolean}
+ */
+export function sameStack(a, b) {
+  return (
+    a.good === b.good &&
+    a.buyPrice === b.buyPrice &&
+    a.buySystem === b.buySystem &&
+    a.missionId === b.missionId
+  );
+}
 
 /**
  * @param {ReadonlyArray<{qty: number}>|null|undefined} cargo - Any stacks: a

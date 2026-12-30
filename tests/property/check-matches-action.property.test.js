@@ -295,10 +295,12 @@ describe('Property: check matches action', () => {
           'emergency_restart',
           'call_for_help',
           'jury_rig',
-          'acknowledge'
+          'acknowledge',
+          'lucky'
         ),
+        fc.boolean(),
       ],
-      (credits, choice) => {
+      (credits, choice, luckyNegated) => {
         const game = createTestGame();
         game.state.player.credits = credits;
         game.startEncounter({
@@ -308,11 +310,15 @@ describe('Property: check matches action', () => {
             type: 'engine_failure',
             systemId: 0,
             severity: 10,
-            luckyNegated: false,
+            luckyNegated,
           },
         });
         return {
-          check: game.validateMechanicalFailureChoice('engine_failure', choice),
+          check: game.validateMechanicalFailureChoice(
+            'engine_failure',
+            choice,
+            luckyNegated
+          ),
           result: asAction(game.chooseEncounterOption(choice)),
         };
       }

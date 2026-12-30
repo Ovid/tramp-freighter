@@ -227,10 +227,16 @@ export class SaveLoadManager extends BaseManager {
    * Returns the stored save, restored as the current game, or null when there
    * is none or it can't be restored; getLoadError then says why. Emits
    * LOAD_FAILED whenever it returns null, even when there was no save.
+   * Writes any unsaved change first, or the load would lose it. If that write
+   * fails, the game being played is newer than the save, so it is returned as
+   * it is.
    *
    * @returns {import("@game/state/game-state").GameState|null}
    */
   loadGame() {
+    this.flushSave();
+    // Only a failed write leaves it dirty
+    if (this._isDirty) return this.capabilities.getState();
     try {
       this._loadError = null;
       this._loadErrorKind = null;

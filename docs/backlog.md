@@ -98,6 +98,8 @@ the donation still takes 5 goods and gives nothing, with no warning. The Stage 2
 
 Update: same on 2026-12-06 (`ovid/timeouts`). The Stage 2 reward is now ₡30,000 and Advanced Sensors (×10 economy), and it is still stated only after accepting. The choice "I brought supplies for your research." still doesn't say which goods it takes, how many, or that nothing is paid. The goods leave the hold only on the follow-up "Glad to help."
 
+Update: partly fixed. Her low-trust line now names the goods, the amount, and the wait ("5 units of either lasts me 7 days"). Still open: the number of systems (10), that the goods are unpaid, and the Stage 2 reward, stated only after accepting. Found during UAT of `ovid/architecture` on 2026-12-30.
+
 ## Station sub-panels clip a wrapped station title
 
 When a long station name wraps ("Barnard's Star Station"), Trade, the dialogue
@@ -610,12 +612,6 @@ Possible fix: dispose the clone in `deselectStar` before restoring the original.
 
 Found during the same rethink (2026-12-23). Production builds drop `DevAdminPanel.jsx` and `panelPreviewData.js`, because `App.jsx` renders the panel only in development, so neither file is in the maps. The decision still stands; only the statement in its Context section is wrong.
 
-## Life support can't fail while the hull or engine is also failing
-
-Found while checking the source comments (2026-12-24), and reproduced. `_rollFailure` (`src/game/state/managers/mechanical-failure.js`) makes one roll per jump and checks it against the hull, then the engine, then life support. Any roll low enough for life support (5%) is already low enough for a hull breach (10%) or an engine failure (15%), so whichever of those is below its threshold takes it. With the hull below 50% the engine also fails 5% of the time instead of 15%. A badly damaged ship is therefore safer than the odds in `FAILURE_CONFIG` suggest, and the player who neglects everything never sees a life support emergency.
-
-Possible fix: draw a separate roll for each failing system. That makes failures more common on a neglected ship, so check the balance. The comment on `FAILURE_CONFIG` describes the shared roll and changes with it.
-
 ## Father Okonkwo's tips and discount never reach the player
 
 Found while checking the source comments (2026-12-24). He has three tips in every catalog, and the game would give them, but `father-okonkwo.js` has no `ask_tip` node, so no conversation offers one. His `discountService` is `'medical'`, and no service asks for a medical discount, so raising his reputation lowers no price.
@@ -904,12 +900,13 @@ Possible fix: pass the positive number, and check that each language's sentence 
 
 Found during UAT of `ovid/japanese` on 2026-12-28.
 
-## A browser without WebGL 2 gets an error that doesn't help the player
+## Vite, Vitest, and jsdom are several major versions behind
 
-If the browser can't draw the star map, the player sees "Something went wrong", then "This window failed to display. Close it to keep playing." The only clue is a line for developers, "Error: WebGL not supported", which stays in English. Nothing says that updating the browser or turning on hardware acceleration would fix it.
+Found while fixing architecture flaws (2026-12-30). `make audit` still lists
+advisories that only new major versions of these development tools fix. None
+are in what players download.
 
-`initScene` in `src/game/engine/scene.js` (around line 35) throws, and the shared `ErrorBoundary` around the map in `src/App.jsx` (around line 585) shows its general message. The screen is older than the three.js upgrade, but the upgrade raised the need from WebGL 1 to WebGL 2, so a few more players with old browsers can meet it.
-
-Possible fix: give the map's error screen its own translated message, which names WebGL 2 and says to update the browser.
-
-Found during UAT of `ovid/three-js-upgrade` on 2026-12-30.
+Possible fix: upgrade Vite with its React plugin first, then Vitest with its
+coverage plugin, then jsdom, running `make all` after each. The mocks in
+`tests/setup.js` and the coverage floors in `vitest.config.js` are the likeliest
+to need changes.

@@ -108,36 +108,36 @@
 }
 
 .npc-tier.tier-hostile {
-  color: #ff4444;
-  background-color: rgba(255, 68, 68, 0.3);
+  color: var(--rep-hostile);
+  background-color: color-mix(in srgb, var(--rep-hostile) 30%, transparent);
 }
 
 .npc-tier.tier-cold {
-  color: #6699ff;
-  background-color: rgba(102, 153, 255, 0.3);
+  color: var(--rep-cold);
+  background-color: color-mix(in srgb, var(--rep-cold) 30%, transparent);
 }
 
 .npc-tier.tier-neutral {
-  color: var(--color-muted);
-  background-color: rgba(136, 136, 136, 0.3);
+  color: var(--color-text);
+  background-color: color-mix(in srgb, var(--rep-neutral) 30%, transparent);
 }
 
 .npc-tier.tier-warm {
-  color: #ffcc00;
-  background-color: rgba(255, 204, 0, 0.3);
+  color: var(--rep-warm);
+  background-color: color-mix(in srgb, var(--rep-warm) 30%, transparent);
 }
 
 .npc-tier.tier-friendly {
-  color: #88ff00;
-  background-color: rgba(136, 255, 0, 0.3);
+  color: var(--rep-friendly);
+  background-color: color-mix(in srgb, var(--rep-friendly) 30%, transparent);
 }
 
 .npc-tier.tier-trusted {
-  color: var(--color-success);
-  background-color: rgba(var(--success-rgb), 0.3);
+  color: var(--rep-trusted);
+  background-color: color-mix(in srgb, var(--rep-trusted) 30%, transparent);
 }
 
 .npc-tier.tier-family {
-  color: #ff88ff;
-  background-color: rgba(255, 136, 255, 0.3);
+  color: var(--rep-family);
+  background-color: color-mix(in srgb, var(--rep-family) 30%, transparent);
 }

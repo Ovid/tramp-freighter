@@ -127,7 +127,7 @@ export function PirateEncounterPanel({
                   {t('danger.combat.threatLabel')}
                 </span>
                 <span
-                  className={`${styles.threatValue} ${styles[threatLevel]}`}
+                  className={styles.threatValue}
                   style={{ color: threatColor }}
                 >
                   {t('danger.threatLevel', { level: threatLevel })}

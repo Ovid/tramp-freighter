@@ -83,13 +83,13 @@ export default {
   'game.ship.failure.restartSuccess':
     'Emergency restart successful! Engine is running again, but condition has deteriorated.',
   'game.ship.failure.restartFailed':
-    'Emergency restart failed. Engine condition worsened and you remain stranded.',
+    'Emergency restart failed. You drifted for {days, plural, one {# day} other {# days}} before the engine ran again, in worse condition.',
   'game.ship.failure.callForHelp':
     'Rescue tug arrived and repaired your engine. Service fee charged and time lost.',
   'game.ship.failure.juryRigSuccess':
     'Jury-rig repair successful! Makeshift fix got the engine running again.',
   'game.ship.failure.juryRigFailed':
-    'Jury-rig repair failed. Engine condition worsened and you remain stranded.',
+    'Jury-rig repair failed. It took {days, plural, one {# day} other {# days}} to get the engine running again, in worse condition.',
   'game.ship.failure.lifeSupport':
     'Life support emergency! Backup systems engaged, but overall condition has deteriorated.',
   'game.ship.effect.fuelConsumption':

@@ -24,7 +24,6 @@ import { BaseManager } from './base-manager.js';
  *
  * @property {function(): number} getDaysElapsed
  * @property {function(): string} getGameSeed
- * @property {function(): number} getCurrentSystem
  * @property {function(): number} getCredits
  * @property {function(): number} getShipHull
  * @property {function(): number} getShipEngine

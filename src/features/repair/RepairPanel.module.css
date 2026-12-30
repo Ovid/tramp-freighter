@@ -145,7 +145,7 @@
 
 .repair-btn:hover:not(:disabled) {
   background-color: var(--fill-hover);
-  color: #000000;
+  color: var(--color-black);
 }
 
 .repair-btn:disabled {
@@ -164,7 +164,7 @@
   width: 100%;
   padding: 15px;
   background-color: var(--fill-primary);
-  color: #000000;
+  color: var(--color-black);
   border: 2px solid var(--border-primary);
   border-radius: 5px;
   font-size: var(--font-size-large);
@@ -234,7 +234,7 @@
 }
 
 .free-repair-details .limitation-info {
-  color: #ffaa00;
+  color: var(--color-warning);
   font-style: italic;
 }
 
@@ -249,7 +249,7 @@
 .free-repair-btn {
   padding: 12px 20px;
   background-color: var(--color-success);
-  color: #000000;
+  color: var(--color-black);
   border: 2px solid var(--color-success);
   border-radius: 5px;
   font-size: var(--font-size-medium);
@@ -275,8 +275,8 @@
 
 .free-repair-unavailable {
   padding: 15px;
-  background-color: rgba(255, 170, 0, 0.1);
-  border: 1px solid rgba(255, 170, 0, 0.3);
+  background-color: rgba(var(--warning-rgb), 0.1);
+  border: 1px solid rgba(var(--warning-rgb), 0.3);
   border-radius: 5px;
 }
 
@@ -291,7 +291,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 8px 0;
-  border-bottom: 1px solid rgba(255, 170, 0, 0.2);
+  border-bottom: 1px solid rgba(var(--warning-rgb), 0.2);
 }
 
 .npc-status-item:last-child {
@@ -304,7 +304,7 @@
 }
 
 .status-message {
-  color: #ffaa00;
+  color: var(--color-warning);
   font-size: var(--font-size-small);
   font-style: italic;
   text-align: right;
@@ -313,12 +313,12 @@
 
 .tier-requirements {
   padding-top: 10px;
-  border-top: 1px solid rgba(255, 170, 0, 0.3);
+  border-top: 1px solid rgba(var(--warning-rgb), 0.3);
 }
 
 .tier-requirements p {
   margin-bottom: 8px;
-  color: #ffaa00;
+  color: var(--color-warning);
   font-size: var(--font-size-normal);
   font-weight: bold;
 }
@@ -369,7 +369,7 @@
 .cannibalize-target {
   padding: var(--section-padding);
   background-color: rgba(0, 0, 0, 0.2);
-  border: var(--section-border-width) solid rgba(255, 170, 0, 0.2);
+  border: var(--section-border-width) solid rgba(var(--warning-rgb), 0.2);
   border-radius: var(--section-border-radius);
   margin-bottom: var(--grid-gap-medium);
 }

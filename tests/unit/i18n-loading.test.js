@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ES from '@i18n/locales/es/index.js';
 import FR from '@i18n/locales/fr/index.js';
 
-import { LANGUAGE_TIMEOUT_MS } from '@components/ui-config.js';
+import { LANGUAGE_TIMEOUT_MS } from '@i18n/i18n-config.js';
 
 const STORED = 'trampFreighterLocale';
 

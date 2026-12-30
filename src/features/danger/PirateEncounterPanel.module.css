@@ -23,7 +23,7 @@
   margin-bottom: var(--grid-gap-medium);
   color: var(--color-danger);
   font-size: var(--font-size-xlarge);
-  border-bottom: var(--section-border-width) solid rgba(255, 107, 107, 0.3);
+  border-bottom: var(--section-border-width) solid rgba(var(--danger-rgb), 0.3);
   padding-bottom: 5px;
 }
 
@@ -42,14 +42,14 @@
 
 .encounter-section {
   background-color: var(--bg-section-danger);
-  border: var(--section-border-width) solid rgba(255, 107, 107, 0.2);
+  border: var(--section-border-width) solid rgba(var(--danger-rgb), 0.2);
   border-radius: var(--section-border-radius);
   padding: var(--section-padding);
 }
 
 .threat-assessment {
-  background-color: rgba(255, 107, 107, 0.1);
-  border-color: rgba(255, 107, 107, 0.4);
+  background-color: rgba(var(--danger-rgb), 0.1);
+  border-color: rgba(var(--danger-rgb), 0.4);
 }
 
 .threat-info {
@@ -75,28 +75,12 @@
   text-transform: uppercase;
 }
 
-.threat-value.weak {
-  color: var(--color-success);
-}
-
-.threat-value.moderate {
-  color: #ffaa00;
-}
-
-.threat-value.strong {
-  color: #ff6b6b;
-}
-
-.threat-value.dangerous {
-  color: #ff0000;
-}
-
 .pirate-description {
   color: var(--color-text);
   font-style: italic;
   padding: 10px;
   background-color: rgba(0, 0, 0, 0.3);
-  border: 1px solid #ff6b6b;
+  border: 1px solid var(--color-danger);
   border-radius: 3px;
 }
 
@@ -140,15 +124,15 @@
 }
 
 .status-value.fair {
-  color: #ffaa00;
+  color: var(--color-warning);
 }
 
 .status-value.poor {
-  color: #ff6b6b;
+  color: var(--color-danger);
 }
 
 .status-value.critical {
-  color: #ff0000;
+  color: var(--color-critical);
 }
 
 .active-modifiers {
@@ -176,9 +160,9 @@
 }
 
 .modifier.quirk {
-  background-color: rgba(255, 170, 0, 0.2);
-  color: #ffaa00;
-  border: 1px solid #ffaa00;
+  background-color: rgba(var(--warning-rgb), 0.2);
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning);
 }
 
 .tactical-options {
@@ -261,20 +245,20 @@
 }
 
 .consequence.failure {
-  background-color: rgba(255, 107, 107, 0.1);
-  border-color: #ff6b6b;
+  background-color: rgba(var(--danger-rgb), 0.1);
+  border-color: var(--color-danger);
   color: rgba(255, 255, 255, 0.9);
 }
 
 .consequence.guaranteed {
-  background-color: rgba(255, 170, 0, 0.1);
-  border-color: #ffaa00;
+  background-color: rgba(var(--warning-rgb), 0.1);
+  border-color: var(--color-warning);
   color: rgba(255, 255, 255, 0.9);
 }
 
 .option-disabled-reason {
   margin-top: 10px;
-  color: #ff6b6b;
+  color: var(--color-danger);
   font-weight: bold;
   text-align: center;
 }
