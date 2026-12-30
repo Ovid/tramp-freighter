@@ -36,6 +36,8 @@ import { createSky, paintGalaxy, skyDirection } from './station-sky.js';
 /**
  * @typedef {object} Quality
  * @property {number} pixelRatio - At most this many pixels to a CSS pixel
+ * @property {number} resolution - Share of the pixels that would otherwise be
+ *   drawn, along each side
  * @property {boolean} glow
  * @property {number} samples - Edge smoothing; 0 for none
  * @property {'live' | 'slow' | 'once' | 'off'} shadows
@@ -51,6 +53,7 @@ import { createSky, paintGalaxy, skyDirection } from './station-sky.js';
 /** @type {Readonly<Quality>} */
 export const FULL_QUALITY = Object.freeze({
   pixelRatio: STATION_3D_CONFIG.maxPixelRatio.desktop,
+  resolution: 1,
   glow: true,
   samples: 4,
   shadows: 'live',
@@ -148,6 +151,7 @@ export function createStationScene({
     GLOW.radius,
     GLOW.threshold
   );
+  bloom.enabled = quality.glow;
   const finalPass = createFinalPass();
   const renderPass = new RenderPass(scene, camera);
   const targetOptions = () => ({
@@ -349,12 +353,14 @@ export function createStationScene({
     if (!layout || !model || !shot) return;
     const { width, height, square } = layout;
     if (!width || !height || !square.side) return;
-    const ratio = Math.min(
-      window.devicePixelRatio,
-      settings.pixelRatio,
-      STATION_3D_CONFIG.maxPixelRatio[state.shape],
-      Math.sqrt(STATION_3D_CONFIG.maxPixels / (width * height))
-    );
+    const ratio =
+      settings.resolution *
+      Math.min(
+        window.devicePixelRatio,
+        settings.pixelRatio,
+        STATION_3D_CONFIG.maxPixelRatio[state.shape],
+        Math.sqrt(STATION_3D_CONFIG.maxPixels / (width * height))
+      );
     shared.dpr.value = ratio;
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);

@@ -16,6 +16,8 @@ const ID = {
   'navigation.cameraControls.antimatter': 'Antimateri',
   'navigation.cameraControls.jumpWarnings': 'Peringatan Lompatan',
   'navigation.cameraControls.stations3d': 'Stasiun 3D (eksperimental)',
+  'navigation.stations3dCrashed':
+    'Permainan tertutup tiba-tiba saat menggambar stasiun 3D, jadi stasiun 3D sekarang dimatikan. Kamu bisa menyalakannya lagi di pengaturan.',
   'navigation.cameraControls.findStar': 'Cari Bintang',
   'navigation.cameraControls.findStarSystem': 'Cari sistem bintang',
   'navigation.cameraControls.zoomIn': 'Perbesar',

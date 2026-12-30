@@ -4,7 +4,52 @@
  * shows whenever the model doesn't.
  */
 
+import { MS_PER_SECOND } from '@game/constants/game.js';
+import { STATION_3D_CONFIG } from '@game/render-config.js';
+
+import { clearMarker, crashedLastTime, setMarker } from './crash-marker.js';
 import { loadRenderer, stationFileUrl } from './station-files.js';
+
+const { slow: SLOW } = STATION_3D_CONFIG;
+const STEPS = /** @type {Partial<import('./station-scene.js').Quality>[]} */ (
+  SLOW.steps
+);
+
+// How many of the steps this device has needed, until the game is reloaded.
+// One more than there are means that it can't draw the models.
+let stepsTaken = 0;
+
+/**
+ * Tells when frames have come too slowly for a while.
+ * @param {() => void} onSlow
+ */
+function createFrameWatch(onSlow) {
+  /** @type {number | null} */
+  let from = null;
+  let frames = 0;
+  return {
+    /** For a pause in the drawing, which is not a slow frame */
+    reset() {
+      from = null;
+    },
+
+    /** @param {number} now */
+    frame(now) {
+      from ??= now + SLOW.ignoreMs;
+      if (now < from) {
+        frames = 0;
+        return;
+      }
+      frames += 1;
+      const elapsed = now - from;
+      if (elapsed < SLOW.measureMs) return;
+      const fps = (frames * MS_PER_SECOND) / elapsed;
+      from = now;
+      frames = 0;
+      if (fps < SLOW.minFps) onSlow();
+    },
+  };
+}
 
 /**
  * @param {object} options
@@ -31,14 +76,25 @@ export function showStation({
   let ended = false;
   let visible = true;
   let drawing = false;
+  // From here on, the graphics driver can take the tab down with it
+  let started = false;
   let currentShape = shape;
+
+  const watch = createFrameWatch(() => {
+    stepDown().catch(giveUp);
+  });
 
   function update() {
     const draw = ready && visible && !document.hidden;
     if (draw !== drawing) {
       drawing = draw;
+      watch.reset();
       scene?.setDrawing(draw);
     }
+    // Compiling is work for the graphics card, too
+    const working = started && !ended && !document.hidden && !ready;
+    if (draw || working) setMarker();
+    else clearMarker();
   }
 
   /** @param {boolean} next */
@@ -53,6 +109,7 @@ export function showStation({
     ended = true;
     setReady(false);
     document.removeEventListener('visibilitychange', update);
+    window.removeEventListener('pagehide', clearMarker);
     scene?.dispose();
   }
 
@@ -77,13 +134,35 @@ export function showStation({
     });
   }
 
+  /** Gives up the next thing that costs a lot to draw. */
+  async function stepDown() {
+    const step = STEPS[stepsTaken];
+    stepsTaken += 1;
+    if (!step) {
+      console.warn('This device is too slow for 3D stations');
+      dispose();
+      return;
+    }
+    // Drawing has to stop while every lit shader compiles again
+    const compiles = 'shadows' in step;
+    if (compiles) setReady(false);
+    const done = await scene?.setQuality(step);
+    if (compiles && done) setReady(true);
+    watch.reset();
+  }
+
   async function start() {
-    const { createStationScene } = await loadRenderer();
+    if (stepsTaken > STEPS.length || (await crashedLastTime())) return;
+    const { createStationScene, FULL_QUALITY } = await loadRenderer();
     if (ended) return;
+    started = true;
+    update();
     scene = createStationScene({
       fileUrl: stationFileUrl,
       isReducedMotion,
       onFailed: giveUp,
+      onFrame: watch.frame,
+      quality: Object.assign({}, FULL_QUALITY, ...STEPS.slice(0, stepsTaken)),
       shape: currentShape,
     });
     stage.append(scene.canvas);
@@ -92,6 +171,8 @@ export function showStation({
   }
 
   document.addEventListener('visibilitychange', update);
+  // Not every browser hides a page before it closes it
+  window.addEventListener('pagehide', clearMarker);
   start().catch(giveUp);
 
   return {

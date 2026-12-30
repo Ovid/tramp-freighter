@@ -17,6 +17,8 @@ const DE = {
   'navigation.cameraControls.antimatter': 'Antimaterie',
   'navigation.cameraControls.jumpWarnings': 'Sprungwarnungen',
   'navigation.cameraControls.stations3d': '3D-Stationen (experimentell)',
+  'navigation.stations3dCrashed':
+    'Das Spiel wurde unerwartet beendet, während es eine 3D-Station gezeichnet hat. Deshalb sind die 3D-Stationen jetzt ausgeschaltet. Du kannst sie in den Einstellungen wieder einschalten.',
   'navigation.cameraControls.findStar': 'Stern suchen',
   'navigation.cameraControls.findStarSystem': 'Sternsystem suchen',
   'navigation.cameraControls.zoomIn': 'Vergrößern',

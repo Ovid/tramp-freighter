@@ -18,6 +18,8 @@ export default {
   'navigation.cameraControls.antimatter': 'Antimatter',
   'navigation.cameraControls.jumpWarnings': 'Jump Warnings',
   'navigation.cameraControls.stations3d': '3D stations (experimental)',
+  'navigation.stations3dCrashed':
+    'The game closed unexpectedly while it was drawing a 3D station, so 3D stations are now off. You can turn them back on in the settings.',
   'navigation.cameraControls.findStar': 'Find Star',
   'navigation.cameraControls.findStarSystem': 'Find star system',
   'navigation.cameraControls.zoomIn': 'Zoom In',

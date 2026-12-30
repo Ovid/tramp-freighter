@@ -319,6 +319,11 @@ describe('quality', () => {
     expect(renderer().shadowMap.needsUpdate).toBe(true);
   });
 
+  it('can start without glow', () => {
+    create({ quality: { ...FULL_QUALITY, glow: false } });
+    expect(scene.parts.bloom.enabled).toBe(false);
+  });
+
   it('hides the small things', async () => {
     create();
     await scene.load(0);

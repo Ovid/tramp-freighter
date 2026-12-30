@@ -16,6 +16,8 @@ const FR = {
   'navigation.cameraControls.antimatter': 'Antimatière',
   'navigation.cameraControls.jumpWarnings': 'Alertes de saut',
   'navigation.cameraControls.stations3d': 'Stations en 3D (expérimental)',
+  'navigation.stations3dCrashed':
+    'Le jeu s’est fermé de façon inattendue pendant l’affichage d’une station en 3D. Les stations en 3D sont donc désactivées. Vous pouvez les réactiver dans les réglages.',
   'navigation.cameraControls.findStar': 'Trouver une étoile',
   'navigation.cameraControls.findStarSystem': 'Trouver un système stellaire',
   'navigation.cameraControls.zoomIn': 'Zoom avant',

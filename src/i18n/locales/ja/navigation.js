@@ -16,6 +16,8 @@ const JA = {
   'navigation.cameraControls.antimatter': '反物質',
   'navigation.cameraControls.jumpWarnings': 'ジャンプ警告',
   'navigation.cameraControls.stations3d': '3Dステーション（試験機能）',
+  'navigation.stations3dCrashed':
+    '3Dステーションの描画中にゲームが予期せず終了したため、3Dステーションをオフにしました。設定でもう一度オンにできます。',
   'navigation.cameraControls.findStar': '星を検索',
   'navigation.cameraControls.findStarSystem': '星系を検索',
   'navigation.cameraControls.zoomIn': '拡大',

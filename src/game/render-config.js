@@ -533,6 +533,20 @@ export const STATION_3D_CONFIG = {
     firstSize: 4, // until the first resize
   },
   maxPixelRatio: { desktop: 2, phone: 1.5 },
+  // Below this rate, a station gives up the next of the steps, and after the
+  // last one, the model. Under 30, because an iPhone seems to hold itself to
+  // about that in Low Power Mode.
+  slow: {
+    minFps: 24,
+    ignoreMs: 1000, // the first frames of a new model are slow anywhere
+    measureMs: 3000,
+    steps: [
+      { resolution: 0.7 }, // half the pixels
+      { glow: false },
+      { samples: 0 },
+      { shadows: 'off' },
+    ],
+  },
   maxPixels: 8e6,
   anisotropy: 8,
   sky: {

@@ -20,6 +20,7 @@ export const NOTIFICATION_CONFIG = {
   RUMOR_ALERT_DURATION: 3000,
   TUTORIAL_SKIPPED_DURATION: 8000, // the only time this text shows
   LANGUAGE_FAILED_DURATION: 8000, // it holds instructions to follow
+  STATIONS_3D_OFF_DURATION: 10000, // two sentences, and shown only once
   ARRIVAL_GIFT_DURATION: 8000, // long enough to read one of Father Okonkwo's lines
 };
 

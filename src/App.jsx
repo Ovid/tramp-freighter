@@ -48,6 +48,7 @@ import { ShipLossScreen } from './features/ship-loss/ShipLossScreen';
 import { describeArrival } from './features/station/arrivalUtils';
 import { PanelContainer } from './features/station/PanelContainer';
 import { StationMenu } from './features/station/StationMenu';
+import { useStationCrashNotice } from './features/station-3d/useStationCrashNotice.js';
 import { useStationPreload } from './features/station-3d/useStationPreload.js';
 import { ShipNamingDialog } from './features/title-screen/ShipNamingDialog';
 import { TitleScreen } from './features/title-screen/TitleScreen';
@@ -191,6 +192,7 @@ export default function App({ devMode = false }) {
     };
   }, [game, showError, t]);
 
+  useStationCrashNotice();
   const inOrbit = viewMode === VIEW_MODES.ORBIT;
   useStationPreload(
     inOrbit && (game.getCurrentSystem()?.st ?? 0) > 0 ? currentSystemId : null
