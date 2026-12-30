@@ -735,3 +735,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
 - **Outcome:** fixed. A map on screen that stays without its graphics context for five seconds shows the error message, whose Close leaves the game playable without the map. A context the browser restores in that time carries on as before.
+
+### F-8 — Loading a game doesn't cancel the save already scheduled
+
+- **Options:** write the pending change first (chosen); drop it (passed over: the report's scenario is that change being lost).
+- **Claims that failed:** none.
+- **Surprises during the fix:** one test puts a save in storage by hand over an unsaved game. It now saves first.
+- **Outcome:** fixed. `loadGame` writes any unsaved change before it reads the save, so Continue brings back the latest state.

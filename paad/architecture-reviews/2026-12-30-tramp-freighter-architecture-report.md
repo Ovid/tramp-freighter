@@ -204,6 +204,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Failure scenario:** Pressing Continue on the title screen within 500 ms of a change, or after a failed write, loses that change. Two agents reproduced it in the game layer. In play it needs a return to the title after the credits.
 - **Evidence:** `src/game/state/managers/save-load.js:233` (`loadGame`); compare `:64` (`endCareer`), which calls `_dropPendingSave()`
 - **Found by:** Integration & Data, earlier-report check
+- **Status:** Fixed
+- **Status reason:** `loadGame` writes any unsaved change before it reads the save, so Continue brings back the latest state.
+- **Status date:** 2026-12-30 17:01 UTC
 
 ### [F-9] Severity colors are copied, and some of the CSS copies can never apply
 - **Category:** 9 Shotgun surgery (also 31)

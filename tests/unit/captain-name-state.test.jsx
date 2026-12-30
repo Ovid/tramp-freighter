@@ -84,6 +84,8 @@ describe('the captain’s name in the game', () => {
     expect(t(FRIENDLY)).not.toContain('Reyes');
 
     game.updateCaptainName('Okoro');
+    // Or the load would write it over the save put there by hand
+    game.saveGame();
     localStorage.setItem(SAVE_KEY, reyes);
     game.loadGame();
     expect(t(FRIENDLY)).toContain('Reyes');
