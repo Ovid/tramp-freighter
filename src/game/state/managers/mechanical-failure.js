@@ -125,9 +125,12 @@ export class MechanicalFailureManager extends BaseManager {
    *
    * @param {string} failureType
    * @param {string|null} choice
+   * @param {boolean} [luckyNegated] - What the open failure says. Never rolled
+   *   again: a save from an older version may hold a failure that today's odds
+   *   would not give.
    * @returns {{valid: false, reason: string} | {valid: true, reason: null}}
    */
-  validateMechanicalFailureChoice(failureType, choice) {
+  validateMechanicalFailureChoice(failureType, choice, luckyNegated = false) {
     // The other failures ignore every choice but 'lucky', which is checked next
     if (
       failureType === 'engine_failure' &&
@@ -138,14 +141,8 @@ export class MechanicalFailureManager extends BaseManager {
         ...refusal('game.ship.failure.notAChoice', { choice: String(choice) }),
       };
     }
-    if (choice === 'lucky') {
-      // The check is seeded by day and system, and nothing it reads moves
-      // while the failure is open, so re-rolling gives the failure shown.
-      // Matching the type stops 'lucky' passing for any other failure.
-      const rolled = this.checkMechanicalFailure();
-      if (!rolled?.luckyNegated || rolled.type !== failureType) {
-        return { valid: false, ...refusal('game.ship.failure.luckDidNotUndo') };
-      }
+    if (choice === 'lucky' && !luckyNegated) {
+      return { valid: false, ...refusal('game.ship.failure.luckDidNotUndo') };
     }
     if (
       failureType === 'engine_failure' &&
@@ -170,11 +167,14 @@ export class MechanicalFailureManager extends BaseManager {
    *   'life_support'
    * @param {string|null} choice - Read only for an engine failure, or when it
    *   is 'lucky'
+   * @param {boolean} [luckyNegated] - Whether the ship's luck undid the open
+   *   failure
    */
-  resolveMechanicalFailure(failureType, choice) {
+  resolveMechanicalFailure(failureType, choice, luckyNegated = false) {
     const validation = this.validateMechanicalFailureChoice(
       failureType,
-      choice
+      choice,
+      luckyNegated
     );
     if (!validation.valid) {
       return /** @satisfies {import('@game/state/game-state').RefusedOutcome} */ ({

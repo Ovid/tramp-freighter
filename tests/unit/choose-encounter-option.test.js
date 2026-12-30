@@ -225,7 +225,11 @@ describe('chooseEncounterOption', () => {
     expect(game.chooseEncounterOption('acknowledge')).toMatchObject({
       kind: 'resolved',
     });
-    expect(resolve).toHaveBeenCalledWith('engine_failure', 'acknowledge');
+    expect(resolve).toHaveBeenCalledWith(
+      'engine_failure',
+      'acknowledge',
+      false
+    );
     expect(game.getOpenEncounter()).toBeNull();
   });
 

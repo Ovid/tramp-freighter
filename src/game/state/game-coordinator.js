@@ -437,8 +437,8 @@ export class GameCoordinator {
         this.inspectionManager.resolveInspection(choice),
       resolveDistressCall: (call, choice) =>
         this.distressManager.resolveDistressCallEncounter(call, choice),
-      resolveMechanicalFailure: (type, choice) =>
-        this.mechanicalFailureManager.resolveMechanicalFailure(type, choice),
+      resolveMechanicalFailure: (...args) =>
+        this.mechanicalFailureManager.resolveMechanicalFailure(...args),
       applyEncounterOutcome: (outcome) => this.outcomeManager.apply(outcome),
       undoIfThrows: (work) => this._undoIfThrows(work),
       getShipCondition: () => this.shipManager.getShipCondition(),
@@ -2279,10 +2279,9 @@ export class GameCoordinator {
   }
 
   /** @type {MechanicalFailureManager['validateMechanicalFailureChoice']} */
-  validateMechanicalFailureChoice(failureType, choice) {
+  validateMechanicalFailureChoice(...args) {
     return this.mechanicalFailureManager.validateMechanicalFailureChoice(
-      failureType,
-      choice
+      ...args
     );
   }
 
