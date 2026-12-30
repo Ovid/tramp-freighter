@@ -118,6 +118,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 
 - **Evidence:** `src/features/station/StationMenu.jsx:218-225` (`StationMenu`), excerpt: "days: MISSION_CONFIG.BOARD_BAN_DAYS,"; compare `src/game/state/managers/mission.js:689` and `:765` (`getBoardBanDaysRemaining`)
 - **Found by:** Error Handling & Observability
+- **Status:** Fixed
+- **Status reason:** The notice asks the game for the days left at the station that closed its board, so it always agrees with the job board, and says nothing about a ban that is over.
+- **Status date:** 2026-12-30 16:37 UTC
 
 ### [F-2] One roll decides all three breakdowns, so damage to one system hides another's failure
 - **Category:** 3 Tight coupling (three separate rules share one draw and depend on the order they are checked)

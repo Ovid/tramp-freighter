@@ -668,3 +668,14 @@ Guidance for this config:
 - When a probe checks that something is shown, compare its id. "Some story showed" was reported as "the story showed" (F-2).
 - After a red run, read the assertion message. F-5's first red failed in the test's setup.
 - Splitting the Vitest suite into shards on this machine saves no time (138 s and 140 s, against 128 s whole). `make all`'s other checks can run beside the coverage run.
+
+## 2026-12-30 — `2026-12-30-tramp-freighter-architecture-report.md`, branch `ovid/architecture`, commit 582e7d3e
+
+Batch: every open flaw. The user set the session to run without questions, so the agent chose each option; "chosen" below never means that the user chose. The safety net came first (832dd9a4): `notification-timing.test.jsx`, `npc-loan-conversation.test.js`, and cases in `active-missions-abandon.test.jsx`.
+
+### F-1 — The Job Failed notice always says 30 days, however late it is read
+
+- **Options:** pass the station to `getBoardBanDaysRemaining` (chosen); store the lift day on each notice (passed over: a second copy of `boardBans`).
+- **Claims that failed:** none.
+- **Surprises during the fix:** the notice tests set no ban, so their fixtures now record one, as failing a job does.
+- **Outcome:** fixed. The notice asks the game for the days left at the station that closed its board, so it always agrees with the job board, and says nothing about a ban that is over.

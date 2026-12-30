@@ -761,12 +761,12 @@ export class MissionManager extends BaseManager {
     this.capabilities.markDirty();
   }
 
-  /** @returns {number} Days until this station's board opens; 0 if open */
-  getBoardBanDaysRemaining() {
-    const liftsOn =
-      this.capabilities.getOwnState().boardBans[
-        this.capabilities.getCurrentSystem()
-      ];
+  /**
+   * @param {number} [systemId] - Defaults to the current system
+   * @returns {number} Days until that station's board opens; 0 if open
+   */
+  getBoardBanDaysRemaining(systemId = this.capabilities.getCurrentSystem()) {
+    const liftsOn = this.capabilities.getOwnState().boardBans[systemId];
     const today = Math.floor(this.capabilities.getDaysElapsed());
     return liftsOn === undefined ? 0 : Math.max(0, liftsOn - today);
   }

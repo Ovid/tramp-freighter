@@ -6,9 +6,9 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 import { useGame } from '@context/GameContext.jsx';
-import { MISSION_CONFIG } from '@game/constants/missions.js';
 import { EVENT_NAMES } from '@game/event-names.js';
 import { missionText } from '@game/mission-text.js';
+import { MISSION_BOARD_EVENTS } from '@game/state/managers/mission.js';
 import { NPC_DISPLAY_EVENTS } from '@game/state/managers/npc.js';
 import { starName } from '@game/utils/display-names.js';
 import { calculateDistanceFromSol } from '@game/utils/navigation-formulas.js';
@@ -102,10 +102,15 @@ export function StationMenu({ onOpenPanel, onUndock, covered = false }) {
   const starData = useStarData();
   const missions = useInGameEvent(EVENT_NAMES.MISSIONS_CHANGED);
   useGameEvents(NPC_DISPLAY_EVENTS);
+  useGameEvents(MISSION_BOARD_EVENTS);
   const pendingNotices = missions.pendingFailureNotices;
   const currentNotice = pendingNotices[0] ?? null;
   const bannedSystem = starData.find((s) => s.id === currentNotice?.bannedFrom);
   const bannedStation = bannedSystem && starName(bannedSystem.id);
+  // The notice waits for the ship to dock, and the ban runs meanwhile
+  const banDays = bannedSystem
+    ? game.getBoardBanDaysRemaining(bannedSystem.id)
+    : 0;
 
   const noticeRef = useRef(/** @type {HTMLParagraphElement|null} */ (null));
   // Runs after the Modal's focus trap has focused the close button, where a
@@ -215,11 +220,11 @@ export function StationMenu({ onOpenPanel, onUndock, covered = false }) {
             })}
           </p>
         ) : null}
-        {bannedStation && (
+        {bannedStation && banDays > 0 && (
           <p>
             {t('station.jobFailed.ban', {
               station: bannedStation,
-              days: MISSION_CONFIG.BOARD_BAN_DAYS,
+              days: banDays,
             })}
           </p>
         )}

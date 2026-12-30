@@ -2348,8 +2348,8 @@ export class GameCoordinator {
   }
 
   /** @type {MissionManager['getBoardBanDaysRemaining']} */
-  getBoardBanDaysRemaining() {
-    return this.missionManager.getBoardBanDaysRemaining();
+  getBoardBanDaysRemaining(systemId) {
+    return this.missionManager.getBoardBanDaysRemaining(systemId);
   }
 
   /** @type {MissionManager['getCompletableMissions']} */
