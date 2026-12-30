@@ -1583,3 +1583,17 @@ Guidance for future sessions:
 - Before writing that an event "doesn't raise" a value, list everything else the event sets off, failed jobs and passing days included.
 - When a rule borrows from a precedent, compare the sizes. A rule made for a small fee may not suit a ₡20,000 bill.
 - When an event both adds debt and passes days, say which comes first. It decides whether interest and a check-in apply to the new debt.
+
+## 2026-12-30 — Freeze trial for the experimental 3D stations (pushback issue 2)
+
+**Verdict:** Premise false (the option list was incomplete, and the timings behind it were from a warm cache) + Lucky (shaders were the cause, but nobody had measured that).
+
+**What went wrong:** The review quoted first-visit freezes of 52 to 100 ms. A fresh Chrome profile had not cleared the graphics driver's own shader cache. With shaders the machine had never compiled, the same four stations blocked for 283 to 803 ms. The review also blamed shaders without splitting the time, blamed the station id in the cache key when new shader text is the main cost, and recommended spreading the work one material at a time without trying it. That method leaves blocks of about 160 to 196 ms on a fast Mac, because one shader program can't be split. Waiting for the shaders in the background, through a small patch to three.js 0.150, cut every x1 block to 60 ms or less.
+
+**Guidance for future sessions:**
+
+- When timing shader compilation, add a unique, live constant to every shader. A new browser profile is not a cold start: macOS and the driver keep a cache of their own.
+- Chrome's CPU throttling does not slow shader compilation, so it says nothing about a slow phone's freeze.
+- Split a long task into its parts before naming its cause or proposing a cure.
+- Before recommending "spread it over frames", measure the smallest piece that can't be split.
+- Before offering "upgrade the library" as the only way to get a feature, check whether the browser feature under it can be reached from the installed version.
