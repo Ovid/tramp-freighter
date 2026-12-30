@@ -96,7 +96,18 @@ export function onRejected(renderer, tell) {
  * @param {Camera} camera
  */
 export async function compile(renderer, scene, camera) {
-  await renderer.compileAsync(scene, camera);
+  const canvas = renderer.domElement;
+  let stop = () => {};
+  // compileAsync() waits for ever for the shaders of a lost context
+  const lost = new Promise((_, reject) => {
+    stop = () => reject(new Error('The browser lost the WebGL context'));
+  });
+  canvas.addEventListener('webglcontextlost', stop);
+  try {
+    await Promise.race([renderer.compileAsync(scene, camera), lost]);
+  } finally {
+    canvas.removeEventListener('webglcontextlost', stop);
+  }
   checkAll(renderer);
   await breathe();
 }

@@ -206,6 +206,16 @@ describe('a lost context', () => {
     await expect(loading).rejects.toThrow('context');
     expect(onFailed).not.toHaveBeenCalled();
   });
+
+  it('fails a load whose shaders were still compiling', async () => {
+    create();
+    // Three.js waits for ever for a lost context's shaders
+    renderer().compileAsync.mockImplementation(() => new Promise(() => {}));
+    const loading = scene.load(0);
+    await vi.waitFor(() => expect(renderer().compileAsync).toHaveBeenCalled());
+    renderer().loseContext();
+    await expect(loading).rejects.toThrow('context');
+  });
 });
 
 describe('drawing', () => {
