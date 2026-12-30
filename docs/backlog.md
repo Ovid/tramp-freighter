@@ -98,6 +98,8 @@ the donation still takes 5 goods and gives nothing, with no warning. The Stage 2
 
 Update: same on 2026-12-06 (`ovid/timeouts`). The Stage 2 reward is now ₡30,000 and Advanced Sensors (×10 economy), and it is still stated only after accepting. The choice "I brought supplies for your research." still doesn't say which goods it takes, how many, or that nothing is paid. The goods leave the hold only on the follow-up "Glad to help."
 
+Update: partly fixed. Her low-trust line now names the goods, the amount, and the wait ("5 units of either lasts me 7 days"). Still open: the number of systems (10), that the goods are unpaid, and the Stage 2 reward, stated only after accepting. Found during UAT of `ovid/architecture` on 2026-12-30.
+
 ## Station sub-panels clip a wrapped station title
 
 When a long station name wraps ("Barnard's Star Station"), Trade, the dialogue

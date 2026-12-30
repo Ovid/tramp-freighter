@@ -186,3 +186,6 @@
 - **Losing the graphics context:** `ctx = document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context')`, then `ctx.loseContext()`. Call `ctx.restoreContext()` within five seconds and nothing shows; wait longer and the map's error screen appears. The map returns only after a reload.
 - **Stalling a 3D station download:** wrap `window.fetch` to return `new Promise(() => {})` for `station_*.bin`, then teleport to a station not visited since the page loaded and Dock. The painting returns after 20 seconds.
 - **An open dialogue's standing badge doesn't follow `setNpcRep`:** it redraws when the conversation moves on. Close and reopen the dialogue for each level.
+- **Telling panels apart in a script:** don't detect the Trade panel by the text "Market Goods", because the Job Board's "Black Market Goods" matches it. Look for the title that starts with "Trade -", and make the buy and sell helpers throw when they fail.
+- **Docked map:** after opening Routes at a station, press "Back to station" before opening a panel.
+- **Continue starts in orbit:** a game saved while docked resumes undocked, so a script has to dock again.
