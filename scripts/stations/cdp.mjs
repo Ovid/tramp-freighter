@@ -21,6 +21,7 @@ const ROOT = join(HERE, '../..'),
     // The renderer itself, which the game uses too
     'station-3d': 'src/features/station-3d',
     game: 'src/game',
+    src: 'src',
   };
 const fileFor = (p) => {
   const [, first, ...rest] = p.split('/'),
