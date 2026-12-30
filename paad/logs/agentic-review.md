@@ -2177,3 +2177,12 @@ Report: `paad/code-reviews/ovid-architecture-2026-12-30-19-39-16-9ebb3782.md`
 | Lens | Location | Claim | Why rejected |
 |---|---|---|---|
 | Spec Compliance, noted as below the bar | `src/features/dialogue/DialoguePanel.module.css:89`, `src/features/station/StationPeople.module.css:121` | Commit 7b194e54 says each reputation level has one color on every screen, but neutral text is `--color-text` here and `--rep-neutral` in the encounter panels | Both are near-white and no other level is, so no player can misread a level. The dialogue's text color is older than the commit. Only the commit message is slightly too broad. |
+
+## ovid/russian at e462268b, 2026-12-31
+
+Report: `paad/code-reviews/ovid-russian-2026-12-31-00-54-18-e462268b.md`
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec Compliance | `src/i18n/locales/ru/danger.js:125`, `danger.risk.destroys` | «Может погубить ваш корабль» contradicts commit e462268b, which says «корабль потерян» throughout | The translation is correct. English makes the same distinction: this label says "Could destroy your ship", and the messages that commit changed say the ship is lost. Six other languages also say "destroy" here. |
+| Language (ru) | `src/i18n/locales/ru/dialogue-cole.js:200`, `dialogue.vasquez_epsilon.greeting.civilianFriend` | The «там» in «ты помогаешь там людям» copies "out there" and points nowhere | It is correct, colloquial Russian. Vasquez is on a station, speaking to someone who still flies, so «там» means out on the routes, as in Vasquez's other lines. The alternatives are a preference. |
