@@ -508,7 +508,7 @@ look for:
 - **Hyphenation.** `hyphens: auto` works only in languages the browser has a
   dictionary for. Where it doesn't, long words need another way to wrap.
 - **Direction.** The layout is left to right. A right-to-left language needs
-  `dir` set beside `lang` in `src/App.jsx`, logical CSS properties, and a check
+  `dir` set beside `lang` in `src/hooks/usePageForView.js`, logical CSS properties, and a check
   of the canvas labels.
 
 ## 6. Tests
