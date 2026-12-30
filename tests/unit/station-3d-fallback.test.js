@@ -300,6 +300,14 @@ describe('a slow device', () => {
     expect(renderer.setPixelRatio).not.toHaveBeenCalled();
   });
 
+  it('counts frames that keep coming that far apart', async () => {
+    (await launch())();
+    await untilShown();
+    const full = ratio();
+    draw(1000 / (slow.measureMs + 1000), 3 * (slow.measureMs + 1000));
+    expect(ratio()).toBeCloseTo(full * slow.steps[0].resolution);
+  });
+
   it('gives up one thing at a time, then the model', async () => {
     const open = await launch();
     open();

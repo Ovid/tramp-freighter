@@ -27,19 +27,32 @@ let stepsTaken = 0;
 function createFrameWatch(onSlow) {
   /** @type {number | null} */
   let from = null;
-  let last = 0;
+  /** @type {number | null} */
+  let last = null;
+  let lastGapLong = false;
   let frames = 0;
   return {
     /** For a pause in the drawing, which is not a slow frame */
     reset() {
       from = null;
+      last = null;
+      lastGapLong = false;
     },
 
     /** @param {number} now */
     frame(now) {
-      // The computer slept, which doesn't always hide the page first
-      if (now - last > SLOW.measureMs) from = null;
+      const long = last !== null && now - last > SLOW.measureMs;
       last = now;
+      if (long) {
+        // Once, the computer slept, which doesn't always hide the page first.
+        // Twice running, the device is that slow, and no measurement would
+        // ever finish.
+        from = null;
+        if (lastGapLong) onSlow();
+        lastGapLong = !lastGapLong;
+        return;
+      }
+      lastGapLong = false;
       from ??= now + SLOW.ignoreMs;
       if (now < from) {
         frames = 0;
