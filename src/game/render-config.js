@@ -372,37 +372,51 @@ export const MATRIX_CONFIG = {
   // most files at one size, and size is how a star shows a file's length.
   minStarSizePx: 5,
   dimmed: 0.22, // brightness of a star that isn't part of the current level
-  // By region id from scripts/code-map-regions.js; a region missing here gets
+  // Tighter and less boosted than the star map's, whose wide halos make this
+  // many stars garish and busy
+  /** @type {Array<[number, string]>} */
+  starStops: [
+    [0, 'rgba(255, 255, 255, 1.0)'],
+    [0.14, 'rgba(235, 235, 235, 1.0)'],
+    [0.2, 'rgba(100, 100, 100, 1.0)'],
+    [0.28, 'rgba(34, 34, 34, 1.0)'],
+    [0.45, 'rgba(9, 9, 9, 1.0)'],
+    [1, 'rgba(0, 0, 0, 1.0)'],
+  ],
+  starGain: 0.85,
+  // Muted, so that green is left to the code and the lanes. By region id from scripts/code-map-regions.js; a region missing here gets
   // VISUAL_CONFIG.defaultStarColor
   /** @type {Record<string, number>} */
   regionColors: {
-    encounters: 0xff6a4a,
-    people: 0xffb060,
-    travel: 0x8fb4ff,
-    trade: 0xffd9a0,
-    language: 0xc79bff,
-    state: 0x9ee6c0,
-    rules: 0xf2f3ff,
-    screens: 0x6fd0f0,
+    encounters: 0xd9786a,
+    people: 0xd9a56c,
+    travel: 0x8fa6d9,
+    trade: 0xd9c79a,
+    language: 0xae93d1,
+    state: 0x8cc7a8,
+    rules: 0xc4c9d1,
+    screens: 0x74b4c4,
   },
   // The two colours of old terminals
   laneColors: { uses: 0x2bff6a, usedBy: 0xffa630 },
   laneOpacity: 0.2, // faint, so that the code running along it stands out
+  restingBeamOpacity: 0.06, // between regions, until one is pointed at
   laneSides: 8,
-  laneMinRadius: 0.6,
-  laneMaxRadius: 3.5,
+  laneMinRadius: 0.4,
+  laneMaxRadius: 1.5,
   fileLaneRadius: 1,
   // How far out a beam between regions bends: 1 is a straight line, less
   // bends it toward the centre, and more bends it out over the stars
-  arcPull: 0.35,
+  arcPull: 0.8,
   arcSegments: 48,
-  // The code that runs along every beam, in the rain's glyphs
+  // The code, in the rain's glyphs, that runs along the lanes of the file, or
+  // the beams of the region, pointed at
   code: {
     color: 0x2bff6a, // the rain's green, deeper: these are small and overlap
     minSize: 11, // glyph height on the thinnest beam
-    maxSize: 20, // and on the thickest
-    fileSize: 13,
-    spacing: 0.72, // from one glyph to the next, as a share of its height
+    maxSize: 15, // and on the thickest
+    fileSize: 11,
+    spacing: 1.1, // from one glyph to the next, as a share of its height
     // The sheet the glyphs are drawn on once is square
     sheetColumns: 8,
     cellPx: 64,

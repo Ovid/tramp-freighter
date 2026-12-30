@@ -9,7 +9,7 @@ People who play the game, or hear how it was built, may want to know how the cod
 - A visitor can go from the whole codebase to a region, a file, and its source, and back up again, without getting lost.
 - A visitor can judge quality from real figures, including the weak spots.
 - The way back to the game is always on screen.
-- It feels like part of this game: the starmap's look, with a Matrix entrance and the same green code running along the beams.
+- It feels like part of this game: the starmap's look, with a Matrix entrance and the same green code on the links the visitor points at.
 
 ## Non-goals
 
@@ -42,7 +42,16 @@ So the sphere is for exploring, and the panel beside it answers precise question
 
 Drawing every file and link at once was rejected: it would have about 18 times the starmap's lanes.
 
-Ovid also chose the look, from a clickable mockup: **the starmap's colours with a Matrix entrance**. The green code on the beams was added while building, and runs for the whole visit. The settings label is **Enter the Matrix**.
+Ovid also chose the look, from a clickable mockup: **the starmap's colours with a Matrix entrance**. The green code on the beams was added while building.
+
+After seeing it built, Ovid found it garish and too busy, and it was quietened:
+
+- **Code runs only on what is pointed at.** Running on every beam and lane at once, it left the eye nowhere to start.
+- **The region colours are muted,** so that green is left to the code and the lanes. One green for every star was tried and rejected: all the files then competed equally.
+- **The stars have their own, tighter glow,** fainter than the starmap's.
+- **Touch screens have no pointer,** so they see the code rain but no code on the links.
+
+The settings label is **Enter the Matrix**.
 
 ## What the visitor sees
 
@@ -65,9 +74,9 @@ Ovid also chose the look, from a clickable mockup: **the starmap's colours with 
 
 | Level | Sphere | Panel |
 |---|---|---|
-| Whole codebase | Every file as a star, clustered by region. Star size follows line count. One curved beam per linked pair of regions, thicker for more links, fading from one region's colour to the other's, with the entrance's green code running along it | What the stars and beams mean, headline figures, weak spots, design decisions, and the list of regions |
+| Whole codebase | Every file as a star, clustered by region. Star size follows line count. One curved beam per linked pair of regions, thicker for more links, fading from one region's colour to the other's. Beams are very faint until a region, or one of its stars, is pointed at: then the other regions' stars dim, and its beams brighten, with the entrance's green code running along them | What the stars and beams mean, headline figures, weak spots, design decisions, and the list of regions |
 | Region | That region's files spread over the sphere; the rest recede | What the region does, its files, largest first, and the regions it is linked to, with the number of links |
-| File | Lanes to the files it uses and the files that use it, wherever they are | Overview, figures, both lists of links, and the tests that import it |
+| File | Lanes to the files it uses and the files that use it, wherever they are. Code runs along a lane only while the file at its other end is pointed at | Overview, figures, both lists of links, and the tests that import it |
 | Source | As for the file | The whole file, as text, with comments, keywords, strings, numbers, and tags in colour. A separator changes its width, from 20% to 80% of the view |
 
 Every star and lane that can be followed on the sphere is also a button in the panel. Choosing a linked file in another region moves to that region.
@@ -130,7 +139,7 @@ Several files share a name, such as `danger.js`. Those labels add the folder: `d
   - Uses and used-by are told apart by their lists, not only by lane colour.
   - The colours in the source are decoration: the text is complete without them.
   - The separator beside the source can be moved with the left and right arrow keys, and has a name and a value for screen readers.
-  - With reduced motion there is no rain, no idle rotation, and no camera travel, and the code on the beams holds still.
+  - With reduced motion there is no rain, no idle rotation, and no camera travel, and the code on a pointed-at link holds still.
 - **Phones.** The sphere takes the top part of the screen and the panel the rest. Source fills the screen under the trail and buttons, so there is no separator.
 - **Languages.** All interface text, including region names and descriptions, is in the three catalogs. The label is "Entrar en Matrix" in Spanish and "Entrer dans la Matrice" in French. File names, overview comments, source, and design decision titles stay in English, and `docs/adding-a-language.md` says so.
 - The built page's security policy allows only same-origin loading, with no inline scripts or `data:` URLs.

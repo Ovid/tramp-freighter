@@ -29,7 +29,6 @@ import {
 import {
   LABEL_CONFIG,
   MATRIX_CONFIG,
-  STAR_TEXTURE_CONFIG,
   STARMAP_CONFIG,
   VISUAL_CONFIG,
 } from '@game/render-config.js';
@@ -326,7 +325,7 @@ export function createMatrixScene(
     const colorOf = (region) =>
       MATRIX_CONFIG.regionColors[region] ?? VISUAL_CONFIG.defaultStarColor;
 
-    const texture = own(createStarTexture(STAR_TEXTURE_CONFIG.starStops));
+    const texture = own(createStarTexture(MATRIX_CONFIG.starStops));
     /** @type {Map<string, {bright: THREE.SpriteMaterial, dim: THREE.SpriteMaterial}>} */
     const materials = new Map();
     for (const { id } of map.regions) {
@@ -342,7 +341,7 @@ export function createMatrixScene(
           })
         );
       materials.set(id, {
-        bright: material(VISUAL_CONFIG.starGlowGain),
+        bright: material(MATRIX_CONFIG.starGain),
         dim: material(MATRIX_CONFIG.dimmed),
       });
     }
@@ -465,7 +464,7 @@ export function createMatrixScene(
           )
         )
       );
-      mesh.userData = { kind: 'lane' };
+      mesh.userData = { kind: 'lane', ends: [from, to] };
       return [mesh];
     });
 
@@ -500,6 +499,7 @@ export function createMatrixScene(
         ),
         material.code
       );
+      code.visible = false;
       mesh.add(code);
       scene.add(mesh);
       lanes.push({ mesh, code, from, to, radius });
@@ -561,6 +561,30 @@ export function createMatrixScene(
         sprite.material =
           !lit || lit.has(path) ? material.bright : material.dim;
       }
+    };
+
+    /** @type {string | null} */
+    let pointed = null;
+    /**
+     * At the top, lights one region: its stars, its beams, and the code on
+     * them. With none, every star is lit and the beams rest, because all of
+     * them at once leave the eye nowhere to start.
+     * @param {string | null} region
+     */
+    const point = (region) => {
+      pointed = region;
+      for (const beam of regionBeams) {
+        const lit = beam.userData.ends.includes(region);
+        const { opacity } = beam.material.uniforms;
+        if (opacity) {
+          opacity.value = lit
+            ? MATRIX_CONFIG.laneOpacity
+            : MATRIX_CONFIG.restingBeamOpacity;
+        }
+        for (const run of beam.children) run.visible = lit;
+      }
+      const paths = map.regions.find(({ id }) => id === region)?.files;
+      lightStars(paths ? new Set(paths) : null);
     };
 
     const ring = new THREE.Sprite(
@@ -703,7 +727,7 @@ export function createMatrixScene(
           pinned.push(middle);
         }
         pickable.push(...stars.values());
-        lightStars(null);
+        point(null);
       }
 
       // A name fades in again next time, unless it is still here
@@ -778,7 +802,15 @@ export function createMatrixScene(
         isReducedMotion() ? Infinity : seconds
       );
       // Each frame, because the sphere turns under a pointer that stays still
-      canvas.style.cursor = hovering && findTarget(undefined) ? 'pointer' : '';
+      const target = hovering ? findTarget(undefined) : null;
+      canvas.style.cursor = target ? 'pointer' : '';
+      const region = target?.region ?? null;
+      // Below the top, the level decides what is lit
+      if (!shown?.region && region !== pointed) point(region);
+      // A file can have many lanes, and they meet at it
+      for (const { code, from, to } of lanes) {
+        code.visible = from === target || to === target;
+      }
       renderer.render(scene, camera);
     };
 

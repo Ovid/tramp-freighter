@@ -2153,3 +2153,13 @@ Report: `paad/code-reviews/ovid-new-station-ui-2026-12-30-15-08-44-939020ef.md`
 - **Spec Compliance**, `src/App.jsx:662` (the `mapOpen` branch at `:649`)
   - **Claim:** opening the map unmounts `StationMenu` and disposes the 3D scene where other covers pause it, so each return from the map loads and compiles again.
   - **Why rejected:** the code does this, but the plan asks only that drawing stop when the map hides the station, and it does. The `mapOpen` branch is older than this branch. It remains a design choice: keep `StationMenu` mounted and pass `mapOpen` into `covered` if the reload is unwanted.
+
+## ovid/matrix at 8bfba490, 2026-12-30
+
+Report: `paad/code-reviews/ovid-matrix-2026-12-30-17-01-08-8bfba490.md`
+
+Rejected:
+
+| Lens | Location | Claim | Why |
+|---|---|---|---|
+| Spec Compliance, finding 2 | `src/game/render-config.js:408` (`arcPull: 0.8`), `src/features/matrix/matrix-beams.js:186-198` | Raising `arcPull` from 0.35 makes the beams nearly straight, losing what tells them apart from wormholes, and the spec does not list the change | The beams are still curved, so the spec's "One curved beam" is met, and the change is a deliberate edit in the commit that quietens the sphere. Whether they now look like wormholes can't be confirmed by reading; nobody viewed them. |

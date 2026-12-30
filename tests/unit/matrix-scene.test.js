@@ -370,6 +370,55 @@ describe('the code sphere at each level', () => {
     expect(style.cursor).toBe('');
   });
 
+  it('keeps the top quiet until a region is pointed at, then lights it', () => {
+    const running = () =>
+      drawn()
+        .of('lane')
+        .filter((lane) => lane.children[0].visible).length;
+    const bright = () =>
+      drawn()
+        .of('lane')
+        .filter(
+          (lane) =>
+            lane.material.uniforms.opacity.value === MATRIX_CONFIG.laneOpacity
+        ).length;
+    const starColor = (path) =>
+      drawn()
+        .of('star')
+        .find((o) => o.userData.path === path)
+        .material.color.getHex();
+    const before = starColor('e');
+    expect([running(), bright()]).toEqual([0, 0]);
+
+    send('pointermove', middleOfName('region state'));
+    refresh();
+    expect([running(), bright()]).toEqual([1, 1]);
+    expect(starColor('e')).not.toBe(before);
+
+    send('pointermove', { clientX: 0, clientY: 0 });
+    refresh();
+    expect([running(), bright()]).toEqual([0, 0]);
+    expect(starColor('e')).toBe(before);
+  });
+
+  it('runs the code on a file lane only while its other end is pointed at', () => {
+    scene.show({ ...TOP, region: 'trade', file: 'a' });
+    refresh();
+    const running = () =>
+      drawn()
+        .of('lane')
+        .filter((lane) => lane.children[0].visible).length;
+    expect(running()).toBe(0);
+
+    send('pointermove', middleOfName('c'));
+    refresh();
+    expect(running()).toBe(1);
+
+    send('pointermove', { clientX: 0, clientY: 0 });
+    refresh();
+    expect(running()).toBe(0);
+  });
+
   it('shows no pointer during a drag, or once the pointer has left', () => {
     const { style } = renderer().domElement;
     const over = middleOfName('region state');
@@ -434,6 +483,19 @@ describe('the code sphere at each level', () => {
     expect(drawn().root.children).toHaveLength(before);
     expect(drawn().of('label')[0].material.map).toBe(labelTexture);
   });
+});
+
+it("draws its stars with its own glow, not the star map's", () => {
+  const context = document.createElement('canvas').getContext('2d');
+  const addColorStop = vi.fn();
+  vi.spyOn(
+    Object.getPrototypeOf(context),
+    'createRadialGradient'
+  ).mockReturnValue({ addColorStop });
+  create();
+  expect(addColorStop.mock.calls).toEqual(
+    expect.arrayContaining(MATRIX_CONFIG.starStops)
+  );
 });
 
 describe("the code sphere's size and end", () => {
