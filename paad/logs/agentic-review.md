@@ -2129,3 +2129,14 @@ Rejected:
 |---|---|---|---|
 | Error Handling A, finding 1 | `src/features/station-3d/station-scene.js:555-568`, `:592-593` | `resize`, `setShape` and the synchronous branch of `setQuality` call `render()` without the try/catch that `tick()` has, so a throw reaches the error boundary or the ResizeObserver instead of `giveUp` | The asymmetry is real, but no condition was found by reading that makes `composer.render()` throw on these paths. Shader rejection and context loss arrive through callbacks, not throws. Confirming it needs a new test that makes the fake renderer throw. |
 | Spec Compliance A, finding 2 | `src/features/station-3d/station-scene.js:580-594` | The `{ samples: 0 }` step swaps render targets and draws without `warmUp` or `checkAll`, so shaders may compile on a live frame | The passes are kept when the composer is rebuilt (comment at line 583), so their shaders are not made again. Whether the driver prepares again for the new target kind can't be confirmed by reading. The plan names only the shadows step as needing a re-prepare, and the test "changes resolution, glow, and samples without compiling anything" pins the current behaviour. |
+
+## ovid/new-station-ui at 37c2c0f0 — 2026-12-30
+
+Report: `paad/code-reviews/ovid-new-station-ui-2026-12-30-14-24-59-37c2c0f0.md`
+
+Rejected:
+
+| Lens | Location | Claim | Why |
+|---|---|---|---|
+| Logic & Correctness B, finding 1 | `src/features/station-3d/station-show.js:113-115` | `update()` clears the crash marker when the tab is hidden while shaders still compile, so a driver crash during a hidden compile leaves no marker | The code does this, but it is the specified behaviour. Plan step 6 says "Clear it when 3D stops or the page is hidden", and `DEVELOPMENT.md` says closing a laptop's lid must not count as a crash. The proposed fix would make an OS kill of a hidden tab read as a crash. |
+| Error Handling B, finding 2 | `src/features/station-3d/station-show.js:193-195` | `pagehide` clears the marker and nothing listens for `pageshow`, so a page restored from the back/forward cache draws without a marker | The trigger can't be confirmed from the code. It needs a browser that skips `visibilitychange` on navigation and still restores the page from the cache. The browsers known to skip it (Safari before 14.5) have no WebGL2, which the renderer needs. Current browsers fire `visibilitychange` on leaving and on restore, which runs `update()`. |
