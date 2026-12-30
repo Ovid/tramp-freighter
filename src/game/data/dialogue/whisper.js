@@ -5,10 +5,7 @@
  */
 
 import { DANGER_CONFIG } from '@game/constants/danger.js';
-import {
-  NPC_BENEFITS_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants/npcs.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { formatCredits } from '@game/utils/string-utils.js';
 import { joinSentences, t } from '@i18n/index.js';
@@ -21,6 +18,7 @@ import {
   isTrustedByAuthorities,
   isWantedByAuthorities,
 } from './faction-karma-conditions.js';
+import { buildLoanDialogue } from './loan-dialogue.js';
 import { buildStorageDialogue } from './storage-dialogue.js';
 
 const STORAGE = buildStorageDialogue({
@@ -31,6 +29,19 @@ const STORAGE = buildStorageDialogue({
   retrieveTextKey: 'dialogue.whisper_sirius.retrieve_cargo',
   retrieveFlag: 'whisper_cargo_retrieved',
   retrieveDeclineKey: 'dialogue.whisper_sirius.retrieve_cargo.decline',
+});
+
+const LOAN = buildLoanDialogue({
+  askKey: 'dialogue.whisper_sirius.greeting.requestLoan',
+  requestTextKey: 'dialogue.whisper_sirius.request_loan',
+  requestFlag: 'whisper_loan_discussed',
+  acceptKey: 'dialogue.whisper_sirius.request_loan.accept',
+  declineKey: 'dialogue.whisper_sirius.request_loan.think',
+  repayAskKey: 'dialogue.whisper_sirius.greeting.repayLoan',
+  repayTextKey: 'dialogue.whisper_sirius.repay_loan',
+  repayFlag: 'whisper_loan_repaid',
+  payKey: 'dialogue.whisper_sirius.repay_loan.pay',
+  laterKey: 'dialogue.whisper_sirius.repay_loan.moreTime',
 });
 
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
@@ -121,23 +132,9 @@ export const WHISPER_DIALOGUE = {
           return context.canGetTip.available;
         },
       },
-      {
-        textKey: 'dialogue.whisper_sirius.greeting.requestLoan',
-        next: 'request_loan',
-        condition: (rep, context) => {
-          if (rep < REPUTATION_BOUNDS.TRUSTED_MIN) return false;
-          return context.canRequestLoan.available;
-        },
-      },
+      LOAN.requestGreetingChoice,
       STORAGE.storeGreetingChoice,
-      {
-        textKey: 'dialogue.whisper_sirius.greeting.repayLoan',
-        next: 'repay_loan',
-        condition: (_rep, context) => {
-          const npcState = context.npcState;
-          return Boolean(npcState.loanAmount && npcState.loanAmount > 0);
-        },
-      },
+      LOAN.repayGreetingChoice,
       STORAGE.retrieveGreetingChoice,
       {
         textKey: 'dialogue.whisper_sirius.greeting.patrols',
@@ -274,51 +271,6 @@ export const WHISPER_DIALOGUE = {
     ],
   },
 
-  request_loan: {
-    text: () =>
-      t('dialogue.whisper_sirius.request_loan', {
-        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
-        days: NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE,
-      }),
-    flags: ['whisper_loan_discussed'],
-    choices: [
-      {
-        textKey: 'dialogue.whisper_sirius.request_loan.accept',
-        next: 'greeting',
-        repGain: 3,
-        action: (context) => {
-          return context.requestLoan();
-        },
-      },
-      {
-        textKey: 'dialogue.whisper_sirius.request_loan.think',
-        next: 'greeting',
-      },
-    ],
-  },
-
-  repay_loan: {
-    text: () =>
-      t('dialogue.whisper_sirius.repay_loan', {
-        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
-      }),
-    flags: ['whisper_loan_repaid'],
-    choices: [
-      {
-        textKey: 'dialogue.whisper_sirius.repay_loan.pay',
-        next: 'greeting',
-        repGain: 2,
-        action: (context) => {
-          return context.repayLoan();
-        },
-      },
-      {
-        textKey: 'dialogue.whisper_sirius.repay_loan.moreTime',
-        next: 'greeting',
-      },
-    ],
-  },
-
   authority_intel: {
     textKey: 'dialogue.whisper_sirius.authority_intel',
     flags: ['whisper_authority_intel'],
@@ -409,5 +361,6 @@ export const WHISPER_DIALOGUE = {
     ],
   },
 
+  ...LOAN.nodes,
   ...STORAGE.nodes,
 };

@@ -5,13 +5,11 @@
  */
 
 import { FAILURE_CONFIG } from '@game/constants/danger.js';
-import {
-  NPC_BENEFITS_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants/npcs.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { t } from '@i18n/index.js';
 
+import { buildLoanDialogue } from './loan-dialogue.js';
 import { buildStorageDialogue } from './storage-dialogue.js';
 
 const STORAGE = buildStorageDialogue({
@@ -22,6 +20,19 @@ const STORAGE = buildStorageDialogue({
   retrieveTextKey: 'dialogue.rodriguez_procyon.retrieve_cargo',
   retrieveFlag: 'rusty_cargo_retrieved',
   retrieveDeclineKey: 'dialogue.rodriguez_procyon.retrieve_cargo.decline',
+});
+
+const LOAN = buildLoanDialogue({
+  askKey: 'dialogue.rodriguez_procyon.greeting.requestLoan',
+  requestTextKey: 'dialogue.rodriguez_procyon.request_loan',
+  requestFlag: 'rusty_loan_discussed',
+  acceptKey: 'dialogue.rodriguez_procyon.request_loan.accept',
+  declineKey: 'dialogue.rodriguez_procyon.request_loan.think',
+  repayAskKey: 'dialogue.rodriguez_procyon.greeting.repayLoan',
+  repayTextKey: 'dialogue.rodriguez_procyon.repay_loan',
+  repayFlag: 'rusty_loan_repaid',
+  payKey: 'dialogue.rodriguez_procyon.repay_loan.pay',
+  laterKey: 'dialogue.rodriguez_procyon.repay_loan.moreTime',
 });
 
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
@@ -70,23 +81,9 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
           return context.canGetTip.available;
         },
       },
-      {
-        textKey: 'dialogue.rodriguez_procyon.greeting.requestLoan',
-        next: 'request_loan',
-        condition: (rep, context) => {
-          if (rep < REPUTATION_BOUNDS.TRUSTED_MIN) return false;
-          return context.canRequestLoan.available;
-        },
-      },
+      LOAN.requestGreetingChoice,
       STORAGE.storeGreetingChoice,
-      {
-        textKey: 'dialogue.rodriguez_procyon.greeting.repayLoan',
-        next: 'repay_loan',
-        condition: (_rep, context) => {
-          const npcState = context.npcState;
-          return Boolean(npcState.loanAmount && npcState.loanAmount > 0);
-        },
-      },
+      LOAN.repayGreetingChoice,
       STORAGE.retrieveGreetingChoice,
       {
         textKey: 'dialogue.region.ask',
@@ -215,50 +212,6 @@ export const RUSTY_RODRIGUEZ_DIALOGUE = {
     ],
   },
 
-  request_loan: {
-    text: () =>
-      t('dialogue.rodriguez_procyon.request_loan', {
-        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
-        days: NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE,
-      }),
-    flags: ['rusty_loan_discussed'],
-    choices: [
-      {
-        textKey: 'dialogue.rodriguez_procyon.request_loan.accept',
-        next: 'greeting',
-        repGain: 3,
-        action: (context) => {
-          return context.requestLoan();
-        },
-      },
-      {
-        textKey: 'dialogue.rodriguez_procyon.request_loan.think',
-        next: 'greeting',
-      },
-    ],
-  },
-
-  repay_loan: {
-    text: () =>
-      t('dialogue.rodriguez_procyon.repay_loan', {
-        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
-      }),
-    flags: ['rusty_loan_repaid'],
-    choices: [
-      {
-        textKey: 'dialogue.rodriguez_procyon.repay_loan.pay',
-        next: 'greeting',
-        repGain: 2,
-        action: (context) => {
-          return context.repayLoan();
-        },
-      },
-      {
-        textKey: 'dialogue.rodriguez_procyon.repay_loan.moreTime',
-        next: 'greeting',
-      },
-    ],
-  },
-
+  ...LOAN.nodes,
   ...STORAGE.nodes,
 };

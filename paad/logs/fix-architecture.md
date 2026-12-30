@@ -805,3 +805,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** the phone menu now lists Boundary and Regions first, as the desktop one does.
 - **Outcome:** fixed. Both menus draw their switches from one list in `CameraControls`, which holds each one's label, state, and handler. A new switch is one entry. The app-wide settings stay in the map's controls, which already work without a map.
+
+### F-14 — The loan conversation is copied into seven dialogue files
+
+- **Options:** a builder like the one for storage (chosen); also sharing the greeting's loan reminder (passed over: the lenders' message keys and parameters differ, so it would need new messages in eight languages for no change in play).
+- **Claims that failed:** none.
+- **Surprises during the fix:** the seven copies were compared by script before they were replaced, and had the same structure.
+- **Outcome:** fixed. `buildLoanDialogue` in `loan-dialogue.js` holds the loan's conversation, and each lender's file supplies only its lines and flags. Standing is checked by `canRequestFavor` alone.

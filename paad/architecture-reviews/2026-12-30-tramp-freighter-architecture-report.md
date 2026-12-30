@@ -265,6 +265,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** Each file repeats the loan offer, the repay step, and a trust check that `canRequestFavor` already makes. Repeat of 2026-12-26 F-7.
 - **Evidence:** in all seven, excerpt: "if (rep < REPUTATION_BOUNDS.TRUSTED_MIN) return false;". Under `src/game/data/dialogue/`: `captain-vasquez.js:146`, `dr-sarah-kim.js:85`, `station-master-kowalski.js:90`, `rusty-rodriguez.js:77`, `whisper.js:128`, `zara-osman.js:85`, `lucky-liu.js:81`. Rule owner: `src/game/state/managers/npc-favors.js:173` (`canRequestFavor`)
 - **Found by:** Structure & Boundaries, earlier-report check
+- **Status:** Fixed
+- **Status reason:** `buildLoanDialogue` in `loan-dialogue.js` holds the loan's conversation, and each lender's file supplies only its lines and flags. Standing is checked by `canRequestFavor` alone.
+- **Status date:** 2026-12-30 17:09 UTC
 
 ### [F-15] A purchase joins a cargo stack without checking whether it belongs to a job
 - **Category:** 9 Shotgun surgery

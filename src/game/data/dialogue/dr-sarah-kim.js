@@ -4,14 +4,12 @@
  * regulations.
  */
 
-import {
-  NPC_BENEFITS_CONFIG,
-  REPUTATION_BOUNDS,
-} from '@game/constants/npcs.js';
+import { REPUTATION_BOUNDS } from '@game/constants/npcs.js';
 import { getLoanStatus } from '@game/utils/npc-loans.js';
 import { formatCredits, pluralizeDays } from '@game/utils/string-utils.js';
 import { t } from '@i18n/index.js';
 
+import { buildLoanDialogue } from './loan-dialogue.js';
 import { buildStorageDialogue } from './storage-dialogue.js';
 
 const STORAGE = buildStorageDialogue({
@@ -22,6 +20,19 @@ const STORAGE = buildStorageDialogue({
   retrieveTextKey: 'dialogue.kim_tau_ceti.retrieve_cargo',
   retrieveFlag: 'kim_cargo_retrieved',
   retrieveDeclineKey: 'dialogue.kim_tau_ceti.retrieve_cargo.decline',
+});
+
+const LOAN = buildLoanDialogue({
+  askKey: 'dialogue.kim_tau_ceti.greeting.requestLoan',
+  requestTextKey: 'dialogue.kim_tau_ceti.request_loan',
+  requestFlag: 'kim_loan_discussed',
+  acceptKey: 'dialogue.kim_tau_ceti.request_loan.accept',
+  declineKey: 'dialogue.kim_tau_ceti.request_loan.review',
+  repayAskKey: 'dialogue.kim_tau_ceti.greeting.repayLoan',
+  repayTextKey: 'dialogue.kim_tau_ceti.repay_loan',
+  repayFlag: 'kim_loan_repaid',
+  payKey: 'dialogue.kim_tau_ceti.repay_loan.pay',
+  laterKey: 'dialogue.kim_tau_ceti.repay_loan.later',
 });
 
 /** @type {Record<string, import('@game/game-dialogue.js').DialogueNode>} */
@@ -78,23 +89,9 @@ export const DR_SARAH_KIM_DIALOGUE = {
           return context.canGetTip.available;
         },
       },
-      {
-        textKey: 'dialogue.kim_tau_ceti.greeting.requestLoan',
-        next: 'request_loan',
-        condition: (rep, context) => {
-          if (rep < REPUTATION_BOUNDS.TRUSTED_MIN) return false;
-          return context.canRequestLoan.available;
-        },
-      },
+      LOAN.requestGreetingChoice,
       STORAGE.storeGreetingChoice,
-      {
-        textKey: 'dialogue.kim_tau_ceti.greeting.repayLoan',
-        next: 'repay_loan',
-        condition: (_rep, context) => {
-          const npcState = context.npcState;
-          return Boolean(npcState.loanAmount && npcState.loanAmount > 0);
-        },
-      },
+      LOAN.repayGreetingChoice,
       STORAGE.retrieveGreetingChoice,
       {
         textKey: 'dialogue.region.ask',
@@ -207,50 +204,6 @@ export const DR_SARAH_KIM_DIALOGUE = {
     ],
   },
 
-  request_loan: {
-    text: () =>
-      t('dialogue.kim_tau_ceti.request_loan', {
-        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
-        days: NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE,
-      }),
-    flags: ['kim_loan_discussed'],
-    choices: [
-      {
-        textKey: 'dialogue.kim_tau_ceti.request_loan.accept',
-        next: 'greeting',
-        repGain: 3,
-        action: (context) => {
-          return context.requestLoan();
-        },
-      },
-      {
-        textKey: 'dialogue.kim_tau_ceti.request_loan.review',
-        next: 'greeting',
-      },
-    ],
-  },
-
-  repay_loan: {
-    text: () =>
-      t('dialogue.kim_tau_ceti.repay_loan', {
-        amount: NPC_BENEFITS_CONFIG.EMERGENCY_LOAN_AMOUNT,
-      }),
-    flags: ['kim_loan_repaid'],
-    choices: [
-      {
-        textKey: 'dialogue.kim_tau_ceti.repay_loan.pay',
-        next: 'greeting',
-        repGain: 2,
-        action: (context) => {
-          return context.repayLoan();
-        },
-      },
-      {
-        textKey: 'dialogue.kim_tau_ceti.repay_loan.later',
-        next: 'greeting',
-      },
-    ],
-  },
-
+  ...LOAN.nodes,
   ...STORAGE.nodes,
 };
