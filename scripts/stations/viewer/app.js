@@ -59,13 +59,33 @@ const syncForm = () => {
     else el.value = String(opt[el.name]);
 };
 
+// Changes a line of three.js's own shaders, and stops if a new version has rewritten it
+const swap = (shader, from, to) => {
+  const swapped = shader.replace(from, to);
+  if (swapped === shader) throw new Error(`three.js no longer has: ${from}`);
+  return swapped;
+};
 // Every color and lamp was chosen with these, three.js's settings when the stations were built: colors as written, and
 // lamps that fade evenly to nothing at their reach
 THREE.ColorManagement.enabled = false;
-THREE.ShaderChunk.lights_pars_begin =
-  THREE.ShaderChunk.lights_pars_begin.replace(
-    /float distanceFalloff = [^]*?return distanceFalloff;/,
-    'return pow(saturate(1. - lightDistance / cutoffDistance), decayExponent);'
+THREE.ShaderChunk.lights_pars_begin = swap(
+  THREE.ShaderChunk.lights_pars_begin,
+  /float distanceFalloff = [^]*?return distanceFalloff;/,
+  'return pow(saturate(1. - lightDistance / cutoffDistance), decayExponent);'
+);
+// three.js now takes the light that a surface reflects as shine out of its own color. surface() removes most of the
+// shine, so that light would be lost, and the ground would turn dark and gray
+for (const [lit, less] of [
+  ['irradiance * diffuseBRDF', ' * ( 1.0 - F )'],
+  [
+    'irradiance * BRDF_Lambert( material.diffuseContribution )',
+    ' * ( 1.0 - singleScattering - multiScattering )',
+  ],
+])
+  THREE.ShaderChunk.lights_physical_pars_fragment = swap(
+    THREE.ShaderChunk.lights_physical_pars_fragment,
+    lit + less,
+    lit
   );
 const LIGHT = Math.PI; // three.js now divides every light by this
 
@@ -424,7 +444,8 @@ async function surface(kind, st, map) {
         .replace(
           '#include <lights_physical_pars_fragment>',
           k.dusty
-            ? PARS.replace(
+            ? swap(
+                PARS,
                 /float dotNL = saturate\( dot\( geometryNormal, directLight\.direction \) \);/,
                 (m) =>
                   `${m} dotNL *= 1.5 / (dotNL + saturate(dot(geometryNormal, geometryViewDir)) + .28);`

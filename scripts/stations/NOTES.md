@@ -58,7 +58,7 @@ The viewer reads its address too: `?id=32&frame=phone&turn=180&t=3&calm=1`. `t` 
 - **Move a whole storey, not each part by its own height.** Station 5's lean first left the beacon floating beside its mast, and sank windows into walls.
 - **Bend long things to a curved floor with `round_floor()`.** The villa at 32 first stood on one flat slab, and its ends were buried in the ground.
 - **Color settings need `convertSRGBToLinear()`.** The viewer turns three.js's color management off, so a dark pane set as a plain hex color turned every window gray.
-- **After a three.js upgrade, compare pictures from `shots.mjs` with the old ones.** `viewer/app.js` replaces lines inside three.js's own shaders, to keep the lamps' falloff and the ground's look. If three.js rewrites such a line, the replacement does nothing and no error appears.
+- **After a three.js upgrade, compare pictures from `shots.mjs` with the old ones.** `viewer/app.js` replaces lines inside three.js's own shaders, to keep the lamps' falloff and the ground's look. If three.js rewrites a line that `swap()` replaces, the viewer stops with an error. If it drops an `#include` that `surface()` replaces, nothing happens and no error appears.
 - **Walk a lathe profile upward,** or pass `down=True`. Otherwise it is inside out.
 - **Read the bake's count of covered window strips.** All of Sirius's sat just inside its end caps, and no picture showed that they were missing. Station 5 has one, pressed against the module behind it.
 - **The bake stops with a named error when two faces share the same corners.** They would flicker.
