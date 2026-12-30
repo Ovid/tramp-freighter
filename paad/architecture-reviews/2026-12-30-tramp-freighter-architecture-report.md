@@ -212,7 +212,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Evidence:** `src/game/state/managers/save-load.js:233` (`loadGame`); compare `:64` (`endCareer`), which calls `_dropPendingSave()`
 - **Found by:** Integration & Data, earlier-report check
 - **Status:** Fixed
-- **Status reason:** `loadGame` writes any unsaved change before it reads the save, so Continue brings back the latest state.
+- **Status reason:** `loadGame` writes any unsaved change before it reads the save, so Continue brings back the latest state. If that write fails, it keeps the game being played.
 - **Status date:** 2026-12-30 17:01 UTC
 - **Status commit:** a9b2ae30
 
@@ -224,7 +224,7 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Evidence:** `src/features/danger/MechanicalFailurePanel.jsx:112-113`, excerpt: "style={{ color: severityColor }}"; `src/features/danger/MechanicalFailurePanel.module.css:97-116`; `src/features/danger/PirateEncounterPanel.jsx:130-131`
 - **Found by:** Security & Code Quality, earlier-report check
 - **Status:** Fixed
-- **Status reason:** The danger panels name design tokens from `css/variables.css` and hold no color of their own, which a test checks. The rules that an inline style always overrode are gone, the warning dialog's zone color now comes from its stylesheet alone, and the distress palette is out of the game constants. No color on screen changed.
+- **Status reason:** The danger panels name design tokens from `css/variables.css`, in their components and, since the code review of the branch, in their stylesheets too. A test checks both, and allows only shades of black and white. The rules that an inline style always overrode are gone, the warning dialog's zone color now comes from its stylesheet alone, and the distress palette is out of the game constants. No color on screen changed.
 - **Status date:** 2026-12-30 16:42 UTC
 - **Status commit:** 01b1108a
 

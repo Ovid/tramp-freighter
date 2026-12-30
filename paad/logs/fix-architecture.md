@@ -699,7 +699,7 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Options:** keep one mechanism per value and draw every color from the tokens (chosen); one shared CSS module of severity classes (passed over: `dangerous` is one color for a crew and another for a zone).
 - **Claims that failed:** the report named two panels with dead rules. There were four: the inspection and warning dialogs' stylesheets also set a color that an inline style overrode, though with the same value.
 - **Surprises during the fix:** none.
-- **Outcome:** fixed. The danger panels name design tokens from `css/variables.css` and hold no color of their own, which a test checks. The rules that an inline style always overrode are gone, the warning dialog's zone color now comes from its stylesheet alone, and the distress palette is out of the game constants. No color on screen changed.
+- **Outcome:** fixed. The danger panels name design tokens from `css/variables.css`, in their components and, since the code review of the branch, in their stylesheets too. A test checks both, and allows only shades of black and white. The rules that an inline style always overrode are gone, the warning dialog's zone color now comes from its stylesheet alone, and the distress palette is out of the game constants. No color on screen changed.
 
 ### F-16 — The translation layer imports UI configuration, so game code depends on the UI indirectly
 
@@ -741,7 +741,7 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Options:** write the pending change first (chosen); drop it (passed over: the report's scenario is that change being lost).
 - **Claims that failed:** none.
 - **Surprises during the fix:** one test puts a save in storage by hand over an unsaved game. It now saves first.
-- **Outcome:** fixed. `loadGame` writes any unsaved change before it reads the save, so Continue brings back the latest state.
+- **Outcome:** fixed. `loadGame` writes any unsaved change before it reads the save, so Continue brings back the latest state. The code review of the branch found that a failed write still lost the change; `loadGame` now keeps the game being played then.
 
 ### F-10 — ShipLossManager restates DebtManager's rule for a missed check-in
 
