@@ -144,8 +144,8 @@ it starts in it.
    and validation all read `LOCALES`.
 3. **Add its download to `CATALOG_LOADERS`** in `src/i18n/catalog-loaders.js`:
    `ka: () => import('./locales/ka/index.js')`. `tsc` fails until it is there.
-   The build needs no change: each language gets its own file, 240 to 360 kB
-   (75 to 95 kB gzipped).
+   The build needs no change: each language gets its own file, 240 to 400 kB
+   (75 to 100 kB gzipped).
 
 ### Prepare the code and tests
 
@@ -440,7 +440,7 @@ fails if this table and the code disagree.
 
 | File | What it does | Check for a new language |
 |---|---|---|
-| `src/i18n/index.js` | `LOCALES`, browser detection, `unitList()` | Register it. `unitList()` joins short items with `Intl.ListFormat` type `unit`, which puts only a space between them in Japanese and Russian, and nothing in Chinese, so all three use type `conjunction` (A、B、C, "A, B и C", and A、B和C). Add any other language with no comma there to `WITHOUT_UNIT_COMMAS`. `joinSentences()` puts a space between whole sentences, and nothing in those two, except a full-width space after ！ or ？ in Japanese. Add any other language that has no space there to `WITHOUT_SPACES`. |
+| `src/i18n/index.js` | `LOCALES`, browser detection, `unitList()` | Register it. `unitList()` joins short items with `Intl.ListFormat` type `unit`, which puts only a space between them in Japanese and Russian, and nothing in Chinese, so all three use type `conjunction` (A、B、C, "A, B и C", and A、B和C). Add any other language with no comma there to `WITHOUT_UNIT_COMMAS`. `joinSentences()` puts a space between whole sentences, but nothing in Japanese and Chinese, except a full-width space after ！ or ？ in Japanese. Add any other language that has no space there to `WITHOUT_SPACES`. |
 | `src/i18n/catalog-loaders.js` | `CATALOG_LOADERS`, the download of each language | Register it |
 | `css/variables.css` | `--font-family-mono`, the font for almost all text | Does it have the letters? The Chinese fonts are listed after the Latin ones, so Latin letters don't change. Without them, Windows draws Chinese in a thin serif font. Japanese shares character codes with Chinese but draws some differently, so `:root:lang(ja)` names its own fonts. |
 | `css/base.css` | With `:lang()`: turns off faked italics in Chinese and Japanese, sets how Japanese wraps, and leaves Chinese buttons out of the capitals | Does the script have italics, spaces between words, and capitals? See **Slanted text** and **Line breaks** below |
