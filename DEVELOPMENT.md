@@ -324,7 +324,7 @@ The Three.js stack lives in `src/game/engine/` (`scene.js`, `stars.js`, `wormhol
 
 ### Save System
 
-The save system is the only place game progress is kept. Treat it as load-bearing. The language, form of address, and sound choices belong to the browser, not to a game, so each has its own `localStorage` key (`trampFreighterLocale`, `trampFreighterAddressForms`, and `trampFreighterSound`) outside the save. The captain's name belongs to the game, so it is saved, as `player.captainName`; a save from before names loads with none.
+The save system is the only place game progress is kept. Treat it as load-bearing. The language, form of address, sound, and 3D stations choices belong to the browser, not to a game, so each has its own `localStorage` key (`trampFreighterLocale`, `trampFreighterAddressForms`, `trampFreighterSound`, and `trampFreighterStations3d`) outside the save. The captain's name belongs to the game, so it is saved, as `player.captainName`; a save from before names loads with none.
 
 **Backend:** `localStorage`, key `'trampFreighterSave'` (`SAVE_KEY` in `src/game/save-format.js`). A second key, `'trampFreighterSave.rejected'` (`REJECTED_SAVE_KEY`), holds a copy of the last save a load refused (see Error handling). No remote sync, no IndexedDB. The only file export is the download of that refused copy. Private browsing breaks saves.
 
@@ -386,6 +386,17 @@ Tests stand in `tests/fake-audio-context.js` for the browser's `AudioContext`. I
 - **Two parts.** The shell (`MatrixDialog.jsx`, `matrix-navigation.js`, `load-viewer.js`) ships with the game, so keep it small. Everything else in `src/features/matrix/` downloads when the viewer is opened, and each source file when it is read.
 - **Its own scene.** `matrix-scene.js` must not call the star map's scene, star, or lane builders, which share module-level state with the live map. The star map stops drawing while the viewer is open. Closing the viewer releases its WebGL context, because a browser drops the oldest once there are too many.
 - **The panel holds everything the sphere shows,** so the viewer works without WebGL and for screen readers. Anything new goes in the panel first.
+
+### 3D stations
+
+**3D stations (experimental)**, in the settings menus and off by default, replaces the docked screen's painting with a 3D model of the station. The models are built with Blender: see `scripts/stations/NOTES.md`. The built files are in `public/stations/`.
+
+- **One renderer.** `station-scene.js` knows nothing of React or the game, because the viewer in `scripts/stations` draws with it too. `scripts/stations/check.mjs` tests it in a real browser. The tests here use a stand-in for WebGL, so look at a change before calling it done.
+- **Two parts.** The shell (`Station3d.jsx`, `station-show.js`, `station-files.js`, `station-3d-setting.js`, `crash-marker.js`, and the two hooks) ships with the game, so it must never import three.js or the renderer except through `loadRenderer()`. With the setting off, nothing else downloads.
+- **The painting always comes first.** The model takes its place only once its shaders are compiled and it has drawn a frame. Any failure brings the painting back until the next dock.
+- **Compile before drawing.** A shader that is first compiled by a draw freezes the page for a second or more. Anything new in the scene has to go through `prepare.js`. Measure a first visit with the viewer's `?fresh=1`, because browsers remember shaders.
+- **A crash turns the setting off.** While a station is loading or drawn, a marker in `localStorage` (`trampFreighterStations3dDrawing`) and a browser lock say so. A marker that is still there at the next launch, with no window holding the lock, means that the tab went down. Closing a laptop's lid is fine, but a force quit counts as a crash.
+- **A slow device gives up one thing at a time:** the steps in `STATION_3D_CONFIG.slow`, then the model, until the game is reloaded.
 
 ### Styling
 

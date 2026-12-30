@@ -748,7 +748,8 @@
     "RUMOR_ALERT_DURATION": 3000,
     "TUTORIAL_SKIPPED_DURATION": 8000,
     "LANGUAGE_FAILED_DURATION": 8000,
-    "ARRIVAL_GIFT_DURATION": 8000
+    "ARRIVAL_GIFT_DURATION": 8000,
+    "STATIONS_3D_OFF_DURATION": 10000
   },
   "NPC_BENEFITS_CONFIG": {
     "TIP_COOLDOWN_DAYS": 7,
@@ -830,7 +831,10 @@
     }
   },
   "PASSENGER_CONFIG": {
-    "SATISFACTION_BOUNDS": { "MIN": 0, "MAX": 100 },
+    "SATISFACTION_BOUNDS": {
+      "MIN": 0,
+      "MAX": 100
+    },
     "INITIAL_SATISFACTION": 50,
     "WEALTHY_TIP_FARE_SHARE": 0.5,
     "WEALTHY_TIP_MAX_CHANCE": 0.5,
@@ -1663,5 +1667,288 @@
     }
   },
   "WEAK_SPOT_COUNT": 5,
-  "ZOOM_STEP": 0.95
+  "ZOOM_STEP": 0.95,
+  "STATION_3D_CONFIG": {
+    "file": {
+      "headerStart": 4,
+      "positionUnit": 32767,
+      "normalUnit": 127,
+      "uvUnit": 65535,
+      "tintUnit": 128,
+      "copyStride": 10,
+      "copyTurn": 3,
+      "copyScale": 7,
+      "tintStride": 4,
+      "tintGroup": 3,
+      "groupMask": 127,
+      "smallBit": 128
+    },
+    "shape": {
+      "weldSteps": 4000,
+      "creaseDeg": 33,
+      "softCreaseDeg": 75,
+      "fitStride": 9
+    },
+    "seed": {
+      "step": 7919,
+      "offset": 13,
+      "count": 1009
+    },
+    "loadSliceMs": 8,
+    "fencePollMs": 10,
+    "camera": {
+      "fov": 32,
+      "near": 1,
+      "far": 400,
+      "minNear": 0.5,
+      "nearMargin": 1.5,
+      "groundNear": 3,
+      "groundFar": 700
+    },
+    "framing": {
+      "elevationDeg": 10,
+      "groundElevationDeg": 5,
+      "phoneLoweredDeg": 8,
+      "minDistance": 5,
+      "maxDistance": 300,
+      "searchSteps": 24,
+      "phoneCrop": 0.1875,
+      "minDepth": 0.1,
+      "tiltDeg": [25, 155],
+      "groundTiltDeg": [60, 85]
+    },
+    "light": {
+      "scale": 3.141592653589793,
+      "sun": 1.85,
+      "skyColor": 10336420,
+      "groundColor": 2765606,
+      "fillColor": 8366226,
+      "fill": 0.35,
+      "fillPosition": [10, 5, 12],
+      "poolDecay": 1.6
+    },
+    "shadow": {
+      "size": {
+        "desktop": 4096,
+        "phone": 2048
+      },
+      "margin": 1.04,
+      "sunDistance": 1.2,
+      "groundSunDistance": 2.5,
+      "near": 0.1,
+      "far": 2.5,
+      "groundFar": 6,
+      "bias": -0.0004,
+      "normalBias": 4.4,
+      "softness": 1.6,
+      "airSoftness": 4,
+      "slowSeconds": 1
+    },
+    "glow": {
+      "strength": 0.17639999999999997,
+      "radius": 0.45,
+      "threshold": 1,
+      "firstSize": 4
+    },
+    "maxPixelRatio": {
+      "desktop": 2,
+      "phone": 1.5
+    },
+    "slow": {
+      "minFps": 24,
+      "ignoreMs": 1000,
+      "measureMs": 3000,
+      "steps": [
+        {
+          "resolution": 0.7
+        },
+        {
+          "glow": false
+        },
+        {
+          "samples": 0
+        },
+        {
+          "shadows": "off"
+        }
+      ]
+    },
+    "maxPixels": 8000000,
+    "anisotropy": 8,
+    "sky": {
+      "distance": 150,
+      "sunQuad": 24,
+      "sunScale": 3.260869565217391,
+      "sunRadius": 0.5,
+      "ball": {
+        "widthSegments": 32,
+        "heightSegments": 24
+      },
+      "beltWidth": 0.05,
+      "companions": 3,
+      "companionColor": "#f6f8ff",
+      "companionSize": 9,
+      "galaxyPole": [0.75, 0.48, -0.46],
+      "galaxyPixels": 512,
+      "galaxyBox": 10,
+      "galaxyNear": 0.1,
+      "galaxyFar": 50,
+      "stars": {
+        "count": 4200,
+        "seed": 11,
+        "multiplier": 16807,
+        "modulus": 2147483647,
+        "minLength": 0.1,
+        "sparse": 0.3,
+        "dense": 0.7,
+        "bandSharpness": 14,
+        "magnitudePower": 7,
+        "dimmest": 0.2,
+        "brightness": 0.75,
+        "minSize": 1.6,
+        "size": 2.2,
+        "tints": [
+          {
+            "color": 13293567,
+            "upTo": 0.18
+          },
+          {
+            "color": 15922175,
+            "upTo": 0.4
+          },
+          {
+            "color": 16773592,
+            "upTo": 0.62
+          },
+          {
+            "color": 16767392,
+            "upTo": 0.84
+          },
+          {
+            "color": 16752720,
+            "upTo": 1
+          }
+        ]
+      }
+    },
+    "materials": {
+      "base": {
+        "bump": 1,
+        "tile": "hull",
+        "scale": 1,
+        "relief": 0.035,
+        "tileMix": 1
+      },
+      "kinds": {
+        "hull": {
+          "rough": 0.85,
+          "metal": 0.08
+        },
+        "steel": {
+          "rough": 0.75,
+          "metal": 0.25
+        },
+        "dark": {
+          "rough": 0.8,
+          "metal": 0.3
+        },
+        "brass": {
+          "rough": 0.55,
+          "metal": 0.6
+        },
+        "mirror": {
+          "rough": 0.42,
+          "metal": 0.35,
+          "bump": 0
+        },
+        "frost": {
+          "rough": 0.9,
+          "metal": 0,
+          "bump": 0
+        },
+        "rock": {
+          "rough": 1,
+          "metal": 0,
+          "tile": "rock",
+          "dusty": true,
+          "tileMix": 0.6
+        },
+        "dust": {
+          "rough": 1,
+          "metal": 0,
+          "tile": "dust",
+          "dusty": true
+        },
+        "fabric": {
+          "rough": 0.95,
+          "metal": 0,
+          "tileMix": 0.35
+        },
+        "tank": {
+          "rough": 0.9,
+          "metal": 0,
+          "tileMix": 0.45
+        },
+        "ice": {
+          "rough": 0.8,
+          "metal": 0,
+          "tile": "rock",
+          "dusty": true,
+          "tileMix": 0.45
+        },
+        "grow": {
+          "rough": 0.9,
+          "metal": 0,
+          "bump": 0,
+          "tileMix": 0.3,
+          "emit": 1
+        },
+        "garden": {
+          "rough": 1,
+          "metal": 0,
+          "lit": "axle",
+          "bump": 0
+        },
+        "land": {
+          "rough": 1,
+          "metal": 0,
+          "lit": "axle",
+          "bump": 0
+        }
+      },
+      "glassTint": 10464927,
+      "glassOrder": 2,
+      "windowBack": "#1c1c1a"
+    },
+    "motion": {
+      "maxStepSeconds": 0.1,
+      "driftSeconds": 17,
+      "queueMoving": 0.15,
+      "growth": 12,
+      "minScale": 0.001,
+      "beacon": {
+        "base": 0.55,
+        "swing": 0.45,
+        "seconds": 1.6
+      },
+      "signSeconds": 5,
+      "flare": {
+        "everySeconds": 60,
+        "start": 20,
+        "peak": 23,
+        "end": 31,
+        "color": "#bfd4ff",
+        "tint": 0.4,
+        "boost": 0.5,
+        "steady": 0.5
+      },
+      "sway": {
+        "deg": 7,
+        "seconds": 24,
+        "from": 0.35,
+        "to": 0.65
+      }
+    }
+  },
+  "STATION_STACKED_BREAKPOINT_PX": 700
 }

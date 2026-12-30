@@ -80,7 +80,7 @@ describe('Property: Settings Panel', () => {
 
     const toggleRows = settingsPanel.querySelectorAll('.toggle-row');
     const actionBtns = settingsPanel.querySelectorAll('.settings-action-btn');
-    expect(toggleRows.length).toBe(5);
+    expect(toggleRows.length).toBe(6);
     expect(actionBtns.length).toBe(5);
 
     fireEvent.click(toggleButton);
@@ -261,7 +261,7 @@ describe('Property: Settings Panel', () => {
     });
 
     const toggleRows = container.querySelectorAll('.toggle-row');
-    expect(toggleRows.length).toBe(5);
+    expect(toggleRows.length).toBe(6);
 
     const actionBtns = container.querySelectorAll('.settings-action-btn');
     expect(actionBtns.length).toBe(5);

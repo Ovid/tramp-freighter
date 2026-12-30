@@ -127,6 +127,7 @@ const valueAt = (values, i) => /** @type {number} */ (values[i]);
 /**
  * @param {ArrayBuffer} buffer
  * @returns {{station: StationHeader, body: ArrayBuffer}}
+ * @internal
  */
 export function readModelFile(buffer) {
   const length = new DataView(buffer).getUint32(0, true);
@@ -143,6 +144,7 @@ export function readModelFile(buffer) {
  * @param {Float32Array} corners
  * @param {Uint16Array} indices
  * @param {number} creaseDeg
+ * @internal
  */
 export function creased(corners, indices, creaseDeg) {
   const count = indices.length;
