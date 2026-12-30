@@ -66,9 +66,12 @@ async function findCrash() {
     if (localStorage.getItem(MARKER) === null) return false;
     const { locks } = navigator;
     if (locks) {
-      const { held } = await locks.query();
-      // Another window is drawing, and the marker is its own
-      if (held?.some(({ name }) => name === MARKER)) return false;
+      const { held = [], pending = [] } = await locks.query();
+      // Another window is drawing, or about to, and the marker is its own
+      if ([...held, ...pending].some(({ name }) => name === MARKER))
+        return false;
+      // Another window stopped drawing during the query, and freed its lock
+      if (localStorage.getItem(MARKER) === null) return false;
     }
     removeMarker();
     if (locks) return true;

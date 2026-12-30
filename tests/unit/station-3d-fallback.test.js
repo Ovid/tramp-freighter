@@ -254,6 +254,22 @@ describe('the crash marker', () => {
     expect(marked()).toBe(true);
   });
 
+  it('means nothing while another window waits for the lock', async () => {
+    localStorage.setItem(MARKER, 'true');
+    locks.query = async () => ({ held: [], pending: [{ name: MARKER }] });
+    expect(await crashed()).toBe(false);
+    expect(marked()).toBe(true);
+  });
+
+  it('means nothing when another window stops drawing during the check', async () => {
+    localStorage.setItem(MARKER, 'true');
+    locks.query = async () => {
+      localStorage.removeItem(MARKER); // as a window that stops does
+      return { held: [], pending: [] };
+    };
+    expect(await crashed()).toBe(false);
+  });
+
   it('is enough by itself without Web Locks', async () => {
     setLocks(undefined);
     localStorage.setItem(MARKER, 'true');
