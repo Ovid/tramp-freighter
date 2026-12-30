@@ -212,8 +212,8 @@ export function Tutorial({
         .filter(Boolean)
         .join(' ')}
       aria-label={t('tutorial.title')}
-      // Not data-panel, which would stop Escape from closing the other panels
       data-tutorial
+      data-beside-panels
     >
       <button
         className={styles.shrinkBtn}

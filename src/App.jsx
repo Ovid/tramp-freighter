@@ -697,6 +697,7 @@ export default function App({ devMode = false }) {
                     viewMode !== VIEW_MODES.EPILOGUE && (
                       <button
                         id="dev-admin-btn"
+                        data-beside-panels
                         className={styles.devAdminBtn}
                         onClick={handleOpenDevAdmin}
                         style={{ display: 'flex' }}

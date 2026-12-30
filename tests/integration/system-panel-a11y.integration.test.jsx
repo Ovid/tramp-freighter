@@ -201,9 +201,9 @@ describe('Integration: SystemPanel accessibility', () => {
     game.state.ship.fuel = 0;
     fireEvent.click(screen.getByRole('button', { name: /jump to system/i }));
     await waitFor(() =>
-      expect(document.querySelector('[data-notifications]')).toHaveTextContent(
-        'Insufficient fuel'
-      )
+      expect(
+        document.querySelector('.notification-container')
+      ).toHaveTextContent('Insufficient fuel')
     );
   });
 

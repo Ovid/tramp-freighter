@@ -5,11 +5,16 @@
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
+// Unlike data-panel, data-beside-panels doesn't stop Escape from closing the
+// other panels
+const WORKS_BESIDE =
+  '[data-panel], [data-beside-panels], [data-modal-overlay], [aria-modal="true"]';
+
 /**
  * Calls `onClose` on Escape, and on a mousedown outside `ref` that isn't on
- * another panel, the HUD, the camera controls, the tutorial, the dev panel
- * button, a dialog, or a notice. Escape does nothing while a modal dialog is
- * open; with several panels open, it closes only the one holding focus.
+ * another panel, a dialog, or an element marked `data-beside-panels`. Escape
+ * does nothing while a modal dialog is open; with several panels open, it
+ * closes only the one holding focus.
  *
  * @param {{current: HTMLElement | null}} ref - The panel that clicks must land outside
  * @param {() => void} onClose
@@ -31,20 +36,7 @@ export function useClickOutside(ref, onClose, enabled = true) {
       const target = /** @type {Element} */ (e.target);
       if (ref.current?.contains(target)) return;
 
-      if (target.closest('[data-panel]')) return;
-      if (target.closest('#game-hud')) return;
-      if (target.closest('[data-mobile-hud]')) return;
-      if (target.closest('#camera-controls')) return;
-      if (target.closest('#dev-admin-btn')) return;
-      if (target.closest('[data-modal-overlay]')) return;
-      // The tutorial explains the panel it sits beside
-      if (target.closest('[data-tutorial]')) return;
-      // Dismissing a toast shouldn't close the panel it floats over
-      if (target.closest('[data-notifications]')) return;
-      // The dev panel's preview is portaled outside it with no overlay or
-      // [data-panel], so closing the panel on mousedown would unmount the
-      // preview before its button's click
-      if (target.closest('[aria-modal="true"]')) return;
+      if (target.closest(WORKS_BESIDE)) return;
 
       onCloseRef.current();
     };

@@ -333,6 +333,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** A new surface that works beside a panel has to be added here, or clicking it closes the panel. Repeat of 2026-12-26 F-18.
 - **Evidence:** `src/hooks/useClickOutside.js:34-50`, excerpt: "if (target.closest('[data-panel]')) return;"
 - **Found by:** Coupling & Dependencies, earlier-report check
+- **Status:** Fixed
+- **Status reason:** Whatever works beside a panel says so with `data-beside-panels`, and the hook names no part of the app for clicks. Tests click the real HUD, phone HUD, tutorial, settings menu, and notices.
+- **Status date:** 2026-12-30 17:06 UTC
 
 ### [F-23] Four managers have wide capability lists
 - **Category:** 23 Dependency injection misuse

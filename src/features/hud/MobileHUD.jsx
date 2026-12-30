@@ -75,6 +75,7 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
     <>
       <button
         data-mobile-hud
+        data-beside-panels
         className={`${styles.mobileHudBar}${!expanded && panelActive ? ` ${styles.disabled}` : ''}`}
         onClick={() => {
           if (!expanded && panelActive) return;
@@ -106,6 +107,7 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
           <div
             className={styles.mobileHudBackdrop}
             data-mobile-hud
+            data-beside-panels
             data-testid="hud-backdrop"
             onClick={() => setExpanded(false)}
             aria-hidden="true"
@@ -113,6 +115,7 @@ export function MobileHUD({ onDock, onSystemInfo, panelActive }) {
           <div
             className={styles.mobileHudExpanded}
             data-mobile-hud
+            data-beside-panels
             role="region"
             aria-label={t('hud.mobile.details')}
           >

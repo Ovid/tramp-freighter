@@ -791,3 +791,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
 - **Outcome:** fixed. Tests now cover confirming and canceling an abandoned job, and a notice's pause, resume, and dismissal: `active-missions-abandon.test.jsx` and `notification-timing.test.jsx`.
+
+### F-22 — `useClickOutside` names nine parts of the app it must ignore
+
+- **Options:** one marker attribute (chosen); marking them all `data-panel` (passed over: Escape would stop closing the panel beside them).
+- **Claims that failed:** none.
+- **Surprises during the fix:** Escape still names the settings menu, which is a panel for a click but must not stop Escape.
+- **Outcome:** fixed. Whatever works beside a panel says so with `data-beside-panels`, and the hook names no part of the app for clicks. Tests click the real HUD, phone HUD, tutorial, settings menu, and notices.
