@@ -2,6 +2,10 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { NEW_GAME_DEFAULTS } from '@game/constants/game.js';
 import { t } from '@i18n/index.js';
+import {
+  getStations3d,
+  setStations3d,
+} from '../../src/features/station-3d/station-3d-setting.js';
 import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDialog.jsx';
 
 const field = (name) => screen.getByRole('textbox', { name });
@@ -157,5 +161,17 @@ describe('ShipNamingDialog', () => {
     expect(
       screen.getByRole('dialog').querySelector('.modal-content').scrollTop
     ).toBe(0);
+  });
+
+  it('offers the experimental 3D stations, off until chosen', () => {
+    setStations3d(false);
+    render(<ShipNamingDialog onSubmit={vi.fn()} />);
+    const box = screen.getByRole('checkbox', {
+      name: '3D stations (experimental)',
+    });
+    expect(box).not.toBeChecked();
+    fireEvent.click(box);
+    expect(box).toBeChecked();
+    expect(getStations3d()).toBe(true);
   });
 });

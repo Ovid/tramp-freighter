@@ -1,10 +1,17 @@
 /**
  * @fileoverview The dialog where a new game gets its mode, its ship gets its
- * name, and its captain may get one. The form of address and sound settings are here too, to
- * keep them off the title screen. A ship left unnamed gets the default name.
+ * name, and its captain may get one. The form of address, 3D stations, and
+ * sound settings are here too, to keep them off the title screen. A ship left
+ * unnamed gets the default name.
  */
 
-import { useEffect, useId, useRef, useState } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 import { GAME_MODES, NEW_GAME_DEFAULTS } from '@game/constants/game.js';
 import { SHIP_CONFIG } from '@game/constants/ship.js';
@@ -19,6 +26,11 @@ import { isLaterClick } from '@components/first-click.js';
 import { NameField } from '@components/NameField.jsx';
 import modalStyles from '@components/styles/modal.module.css';
 import { SoundModal } from '@features/sound/SoundModal.jsx';
+import {
+  getStations3d,
+  setStations3d,
+  subscribeStations3d,
+} from '@features/station-3d/station-3d-setting.js';
 
 import styles from './ShipNamingDialog.module.css';
 
@@ -38,6 +50,7 @@ export function ShipNamingDialog({ onSubmit }) {
     /** @type {import('@game/state/game-state').GameMode} */ ('normal')
   );
   const modeId = useId();
+  const stations3d = useSyncExternalStore(subscribeStations3d, getStations3d);
   const [captainProblem, setCaptainProblem] = useState(
     /** @type {import('@components/message-text.js').StoredMessage} */ (null)
   );
@@ -149,6 +162,16 @@ export function ShipNamingDialog({ onSubmit }) {
           />
 
           <CaptainFormSelect />
+          <div className={`${styles.modes} ${styles.mode}`}>
+            <label>
+              <input
+                type="checkbox"
+                checked={stations3d}
+                onChange={() => setStations3d(!stations3d)}
+              />
+              {t('navigation.cameraControls.stations3d')}
+            </label>
+          </div>
           <button
             type="button"
             className={styles.soundButton}

@@ -389,7 +389,7 @@ Tests stand in `tests/fake-audio-context.js` for the browser's `AudioContext`. I
 
 ### 3D stations
 
-**3D stations (experimental)**, in the settings menus and off by default, replaces the docked screen's painting with a 3D model of the station. The models are built with Blender: see `scripts/stations/NOTES.md`. The built files are in `public/stations/`.
+**3D stations (experimental)**, in the settings menus and on the new-game screen, off by default, replaces the docked screen's painting with a 3D model of the station. The models are built with Blender: see `scripts/stations/NOTES.md`. The built files are in `public/stations/`.
 
 - **One renderer.** `station-scene.js` knows nothing of React or the game, because the viewer in `scripts/stations` draws with it too. `scripts/stations/check.mjs` tests it in a real browser. The tests here use a stand-in for WebGL, so look at a change before calling it done.
 - **Two parts.** The shell (`Station3d.jsx`, `station-show.js`, `station-files.js`, `station-3d-setting.js`, `crash-marker.js`, and the two hooks) ships with the game, so it must never import three.js or the renderer except through `loadRenderer()`. With the setting off, nothing else downloads.
