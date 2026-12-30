@@ -98,6 +98,9 @@ describe('3D stations in the game', () => {
     expect(asked()).toEqual([
       '/stations/station_0.bin',
       '/stations/station_0.webp',
+      '/stations/tile_dust.webp',
+      '/stations/tile_hull.webp',
+      '/stations/tile_rock.webp',
     ]);
     expect(THREE.WebGLRenderer).not.toHaveBeenCalled();
   });

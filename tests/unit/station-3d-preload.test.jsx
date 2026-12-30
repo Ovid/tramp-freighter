@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
+import { readdirSync } from 'fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setStations3d } from '../../src/features/station-3d/station-3d-setting.js';
 import { useStationPreload } from '../../src/features/station-3d/useStationPreload.js';
 
+const TILES = readdirSync('public/stations')
+  .filter((file) => file.startsWith('tile_'))
+  .sort();
 const asked = () => fetch.mock.calls.map(([url]) => url);
 const saveData = (on) =>
   Object.defineProperty(navigator, 'connection', {
@@ -41,13 +45,14 @@ describe('downloading a station before the ship docks', () => {
     expect(asked()).toEqual([
       '/stations/station_7.bin',
       '/stations/station_7.webp',
+      ...TILES.map((file) => `/stations/${file}`),
     ]);
   });
 
   it('starts when the player turns the setting on', () => {
     renderHook(() => useStationPreload(7));
     act(() => setStations3d(true));
-    expect(asked()).toHaveLength(2);
+    expect(asked()).toContain('/stations/station_7.bin');
   });
 
   it('waits for the dock when the browser asks to save data', () => {
