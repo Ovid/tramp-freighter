@@ -784,3 +784,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** npm moved `@types/react` from 18.3.27 to 18.3.33. The type check passes.
 - **Outcome:** fixed. `@types/react` and `@types/react-dom` are declared in devDependencies.
+
+### F-13 — No test confirms abandoning a job, or pauses, resumes, or dismisses a notice
+
+- **Options:** none.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. Tests now cover confirming and canceling an abandoned job, and a notice's pause, resume, and dismissal: `active-missions-abandon.test.jsx` and `notification-timing.test.jsx`.

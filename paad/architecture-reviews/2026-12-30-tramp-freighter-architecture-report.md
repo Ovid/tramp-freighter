@@ -252,6 +252,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** The tests open the Abandon dialog but never press Confirm. The coverage data of 2026-12-30 shows 0 calls for these functions. Repeat of 2026-12-26 F-13.
 - **Evidence:** `src/features/hud/ActiveMissions.jsx:68` (`handleAbandonConfirm`); `src/hooks/useNotification.js:148-202`; `src/components/NotificationList.jsx:50-53, 61`
 - **Found by:** Security & Code Quality, earlier-report check
+- **Status:** Fixed
+- **Status reason:** Tests now cover confirming and canceling an abandoned job, and a notice's pause, resume, and dismissal: `active-missions-abandon.test.jsx` and `notification-timing.test.jsx`.
+- **Status date:** 2026-12-30 17:04 UTC
 
 ### [F-14] The loan conversation is copied into seven dialogue files
 - **Category:** 9 Shotgun surgery
