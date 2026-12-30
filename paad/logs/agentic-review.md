@@ -2120,3 +2120,12 @@ Rejected in part:
 | Logic A, finding 1 | `src/game/engine/three-setup.js:29-36` | Zooming in and looking outward puts Sol behind the camera | The camera always faces the view's center, so that must be moved off Sol first. See S1. |
 | Logic A, finding 2 | `tests/unit/three-setup.test.js:92-107` | A test can expect no error and an unchanged drag | The drag is the same without the override, and `dispatchEvent` doesn't rethrow. The test must listen on `window`. See S2. |
 | Spec Compliance A, finding 2 | `src/game/engine/three-setup.js:69-71` | Drop the `_onPointerUp` override if no visible case exists | One does: a finger lifting from a panel during a mouse drag throws without it. See S2. |
+
+## ovid/new-station-ui at 78e85fd6 — 2026-12-30
+
+Rejected:
+
+| Lens | Location | Claim | Why |
+|---|---|---|---|
+| Error Handling A, finding 1 | `src/features/station-3d/station-scene.js:555-568`, `:592-593` | `resize`, `setShape` and the synchronous branch of `setQuality` call `render()` without the try/catch that `tick()` has, so a throw reaches the error boundary or the ResizeObserver instead of `giveUp` | The asymmetry is real, but no condition was found by reading that makes `composer.render()` throw on these paths. Shader rejection and context loss arrive through callbacks, not throws. Confirming it needs a new test that makes the fake renderer throw. |
+| Spec Compliance A, finding 2 | `src/features/station-3d/station-scene.js:580-594` | The `{ samples: 0 }` step swaps render targets and draws without `warmUp` or `checkAll`, so shaders may compile on a live frame | The passes are kept when the composer is rebuilt (comment at line 583), so their shaders are not made again. Whether the driver prepares again for the new target kind can't be confirmed by reading. The plan names only the shadows step as needing a re-prepare, and the test "changes resolution, glow, and samples without compiling anything" pins the current behaviour. |
