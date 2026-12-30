@@ -189,6 +189,19 @@ describe('a rejected shader', () => {
     await expect(scene.load(0)).rejects.toThrow('belt');
     expect(await scene.load(7)).toBe(true);
   });
+
+  it('spoils the next station if it is one that outlives the first', async () => {
+    create();
+    // As Three.js leaves a program that failed, which it reports only once
+    const final = { getUniforms: vi.fn(), name: 'final' };
+    renderer().info.programs.push(final);
+    renderer().compileAsync.mockImplementationOnce(async () => {
+      final.diagnostics = { runnable: false };
+      renderer().rejectShader('final');
+    });
+    await expect(scene.load(0)).rejects.toThrow('final');
+    await expect(scene.load(7)).rejects.toThrow('final');
+  });
 });
 
 describe('a lost context', () => {

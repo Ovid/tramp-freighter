@@ -53,9 +53,20 @@ export async function settled(renderer) {
  * Has Three.js check for errors now, while nothing waits for it. Left until the
  * first draw, it blocks for 300 to 400 ms.
  * @param {WebGLRenderer} renderer
+ * @throws When a shader was rejected, now or for an earlier station. Three.js
+ *   reports it only once, and the shaders of the passes and the sky outlive
+ *   the station.
  */
 function checkAll(renderer) {
-  for (const program of renderer.info.programs ?? []) program.getUniforms();
+  for (const program of renderer.info.programs ?? []) {
+    program.getUniforms();
+    // The types leave out what Three.js keeps of a program that failed
+    const { diagnostics } = /** @type {{diagnostics?: {runnable: boolean}}} */ (
+      program
+    );
+    if (diagnostics?.runnable === false)
+      throw new Error(`The shader ${program.name} was rejected`);
+  }
 }
 
 /**
