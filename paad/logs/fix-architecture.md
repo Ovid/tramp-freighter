@@ -826,3 +826,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
 - **Outcome:** fixed. Notices (`useGameNotices`), focus, title, and language (`usePageForView`), and the choice of encounter panel (`EncounterScreen`) moved out. `App.jsx` went from 878 lines to 681, and its effects from 9 to 3. What is left is one job, deciding which screen, panel, and overlay shows, and it still holds 14 `useState` calls for that. Panels are still reset by hand in `resetPanels`.
+
+### F-23 — Four managers have wide capability lists
+
+- **Options:** split the managers by step (passed over); group capabilities into bundles (passed over: it hides the breadth without reducing it).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** won't fix. Checked by script: all 108 capabilities in the four lists are used, so none can be dropped. The lists are wide because a jump, a job, or an encounter touches fuel, credits, time, cargo, and standing. Splitting a manager would pass the same capabilities through one more layer, and the type check already catches a missing one.

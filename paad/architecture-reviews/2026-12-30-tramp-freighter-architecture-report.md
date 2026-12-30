@@ -355,6 +355,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** Navigation is given 32 capabilities, mission 30, danger 25, and outcome 21. The largest was about 25 in May. The lists are type-checked, so the cost is breadth: these managers depend on much of the game. Repeat of 2026-05-03-16-34-16 F-9 and 2026-05-03-19-19-05 F-13.
 - **Evidence:** `src/game/state/managers/navigation.js:20` (`NavigationCapabilities`), `mission.js:27`, `danger.js:39`, `outcome.js:19`
 - **Found by:** Earlier-report check (March and May)
+- **Status:** Won't fix
+- **Status reason:** Checked by script: all 108 capabilities in the four lists are used, so none can be dropped. The lists are wide because a jump, a job, or an encounter touches fuel, credits, time, cargo, and standing. Splitting a manager would pass the same capabilities through one more layer, and the type check already catches a missing one.
+- **Status date:** 2026-12-30 17:21 UTC
 
 2 security finding(s) written to paad/security/agentic-architecture-2026-12-30-tramp-freighter.md
 
