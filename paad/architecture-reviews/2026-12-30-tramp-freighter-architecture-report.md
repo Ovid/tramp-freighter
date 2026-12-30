@@ -266,6 +266,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** The rule for joining stacks is written three times, and this copy leaves out the job. Repeat of 2026-12-26 F-8.
 - **Evidence:** `src/game/game-trading.js:394-399` (`recordCargoPurchase`); compare `src/game/state/managers/ship.js:685` (`addToCargoArray`), excerpt: "stack.missionId === sourceStack.missionId &&"
 - **Found by:** Structure & Boundaries, earlier-report check
+- **Status:** Fixed
+- **Status reason:** One `sameStack` in `cargo-space.js` decides whether units may join a stack. Purchases, moves between holds, and salvage all use it, so none can join a job's cargo.
+- **Status date:** 2026-12-30 17:04 UTC
 
 ### [F-16] The translation layer imports UI configuration, so game code depends on the UI indirectly
 - **Category:** 13 Inconsistent boundaries

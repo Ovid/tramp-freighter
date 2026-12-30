@@ -188,6 +188,21 @@ describe('TradingSystem.recordCargoPurchase', () => {
     expect(cargo).toHaveLength(1);
     expect(cargo[0].qty).toBe(5);
   });
+
+  it('never joins a stack that belongs to a job', () => {
+    const cargo = [
+      { good: 'ore', qty: 5, buyPrice: 100, buySystem: 5, missionId: 'job' },
+    ];
+    const result = TradingSystem.recordCargoPurchase(
+      cargo,
+      'ore',
+      3,
+      100,
+      5,
+      5
+    );
+    expect(result.map(({ qty }) => qty)).toEqual([5, 3]);
+  });
 });
 
 describe('TradingSystem.calculatePrice', () => {

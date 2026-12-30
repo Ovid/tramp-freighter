@@ -756,3 +756,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
 - **Outcome:** fixed. `DoubleClickGuard` is in `src/components/`, and `DEVELOPMENT.md` says when a screen needs it.
+
+### F-15 — A purchase joins a cargo stack without checking whether it belongs to a job
+
+- **Options:** one shared rule (chosen); adding the missing check to the purchase (passed over: three copies would remain).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. One `sameStack` in `cargo-space.js` decides whether units may join a stack. Purchases, moves between holds, and salvage all use it, so none can join a job's cargo.

@@ -3,6 +3,7 @@
  * and sold. TradingManager carries out the trades.
  */
 
+import { sameStack } from '@game/utils/cargo-space.js';
 import { ceilCredits } from '@game/utils/credits.js';
 import { refusal } from '@game/utils/refusal.js';
 import { getRegion } from '@game/utils/regions.js';
@@ -377,11 +378,8 @@ export class TradingSystem {
   }
 
   /**
-   * Returns a new hold with the purchase added. It joins a stack of the same
-   * good, price, and buy system, which keeps its first buy date; otherwise it
-   * is a new stack. The system must match so goods bought here never join a
-   * stack imported from elsewhere, which would earn them a trade NPC's import
-   * bonus.
+   * Returns a new hold with the purchase added. A stack it joins (sameStack)
+   * keeps its first buy date.
    *
    * @param {import('@game/state/game-state').CargoStack[]} cargo
    * @param {import('@game/state/game-state').GoodId} goodType
@@ -392,11 +390,15 @@ export class TradingSystem {
    * @returns {import('@game/state/game-state').CargoStack[]}
    */
   static recordCargoPurchase(cargo, goodType, quantity, price, systemId, day) {
-    const existingStackIndex = cargo.findIndex(
-      (stack) =>
-        stack.good === goodType &&
-        stack.buyPrice === price &&
-        stack.buySystem === systemId
+    const newStack = {
+      good: goodType,
+      qty: quantity,
+      buyPrice: price,
+      buySystem: systemId,
+      buyDate: day,
+    };
+    const existingStackIndex = cargo.findIndex((stack) =>
+      sameStack(stack, newStack)
     );
     const existing = cargo[existingStackIndex];
 
@@ -408,14 +410,6 @@ export class TradingSystem {
       };
       return updatedCargo;
     }
-
-    const newStack = {
-      good: goodType,
-      qty: quantity,
-      buyPrice: price,
-      buySystem: systemId,
-      buyDate: day,
-    };
 
     return [...cargo, newStack];
   }

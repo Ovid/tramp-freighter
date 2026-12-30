@@ -6,6 +6,7 @@ import { refuseUnloadableStacks } from '@game/state/cargo-stack-check.js';
 import {
   holdUsed,
   percentLossUnits,
+  sameStack,
   totalUnits,
 } from '@game/utils/cargo-space.js';
 import { partitionExpiredMissions } from '@game/utils/mission-deadlines.js';
@@ -439,27 +440,20 @@ export class OutcomeManager extends BaseManager {
         );
       }
 
-      // Never into a mission stack: salvage there would be unsellable and
-      // removed with the mission. Never across buy systems (ADR 0005)
-      const index = cargo.findIndex(
-        (item) =>
-          item.good === reward.good &&
-          item.buyPrice === reward.buyPrice &&
-          item.buySystem === state.player.currentSystem &&
-          !item.missionId
-      );
+      const salvage = {
+        good: reward.good,
+        qty: qtyToAdd,
+        buyPrice: reward.buyPrice,
+        buySystem: state.player.currentSystem,
+        salvaged: /** @type {const} */ (true),
+        buyDate: state.player.daysElapsed,
+      };
+      const index = cargo.findIndex((item) => sameStack(item, salvage));
       const existing = cargo[index];
       if (existing) {
         cargo[index] = { ...existing, qty: existing.qty + qtyToAdd };
       } else {
-        cargo.push({
-          good: reward.good,
-          qty: qtyToAdd,
-          buyPrice: reward.buyPrice,
-          buySystem: state.player.currentSystem,
-          salvaged: true,
-          buyDate: state.player.daysElapsed,
-        });
+        cargo.push(salvage);
       }
 
       availableSpace -= qtyToAdd;
