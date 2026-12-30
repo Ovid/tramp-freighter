@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import RU from '@i18n/locales/ru/index.js';
 
 import { CAPTAINS, catalogFor } from '../captain-forms.js';
-import { shownTexts } from '../message-texts.js';
+import {
+  shownTexts,
+  RUSSIAN_PAST_WITHOUT_L as WITHOUT_L,
+} from '../message-texts.js';
 import { isVasquezLine, playerLineKeys } from '../player-lines.js';
 
 /**
@@ -16,7 +19,7 @@ import { isVasquezLine, playerLineKeys } from '../player-lines.js';
  */
 
 // A singular past tense, a short adjective or participle, or a pronoun
-const PAST = String.raw`\p{L}*(?:[аеёиоуыя]л|ш[её]л|(?:[аеёиоуыя]|ш)л(?:а|ась)|[аеёиоуыя]лся)`;
+const PAST = String.raw`\p{L}*(?:[аеёиоуыя]л|ш[её]л|(?:[аеёиоуыя]|ш)л(?:а|ась)|[аеёиоуыя]лся|${WITHOUT_L.masculine}|${WITHOUT_L.feminine})`;
 const SHORT = String.raw`(?:готов|должен|должн|уверен|рад|прав|свободен|свободн|здоров|жив|знаком|нужен|нужн|способен|способн|согласен|согласн|счастлив|хорош|похож|занят|осторожен|осторожн|болен|больн|виноват|благодарен|благодарн|сам|один|одн|мёртв|мертв|ранен|\p{L}{3,}(?:ан|ян|ен|ён))а?`;
 // The other verbs and particles that may stand between
 const BETWEEN = String.raw`(?: (?!и |а |но |что |как |если |он |она |кто )\p{L}+){0,3}?`;
@@ -103,7 +106,7 @@ function genderOf(phrase) {
       word !== 'моя' &&
       (/^(?:дочь|мэм)$/u.test(word) ||
         new RegExp(
-          String.raw`^(?:\p{L}*(?:[аеёиоуыя]|ш)л(?:а|ась)|${SHORT}а|подруга|подружка|девочка|девушка|сестра|сестрица|сестрёнка|дочка|мадам|госпожа)$`,
+          String.raw`^(?:\p{L}*(?:[аеёиоуыя]|ш)л(?:а|ась)|\p{L}*${WITHOUT_L.feminine}|${SHORT}а|подруга|подружка|девочка|девушка|сестра|сестрица|сестрёнка|дочка|мадам|госпожа)$`,
           'u'
         ).test(word))
   )
@@ -121,6 +124,8 @@ describe('Russian never gives the player a gender', () => {
     const player = (text) => playerGenderProblems(text, true);
     expect(npc('Ты вернулся.')).toEqual(['Ты вернулся']);
     expect(npc('Ты уже всё решила?')).toEqual(['Ты уже всё решила']);
+    expect(npc('Ты помог мне.')).toEqual(['Ты помог']);
+    expect(npc('Ты спасла их.')).toEqual(['Ты спасла']);
     expect(npc('Ты готов?')).toEqual(['Ты готов']);
     expect(npc('Готова ты?')).toEqual(['Готова ты']);
     expect(npc('Вы уверена?')).toEqual(['Вы уверена']);
@@ -181,6 +186,8 @@ describe('Russian never gives the player a gender', () => {
     ['Ты готов', 'masculine'],
     ['Ты готова', 'feminine'],
     ['я пришла', 'feminine'],
+    ['Ты привёз', 'masculine'],
+    ['Ты привезла', 'feminine'],
     [', сэр', 'masculine'],
     [', мэм', 'feminine'],
     ['дочь моя', 'feminine'],

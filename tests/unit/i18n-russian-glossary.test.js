@@ -5,7 +5,10 @@ import { translatorFor } from '@i18n/index.js';
 import EN from '@i18n/locales/en/index.js';
 import RU from '@i18n/locales/ru/index.js';
 
-import { shownTexts } from '../message-texts.js';
+import {
+  RUSSIAN_PAST_WITHOUT_L as WITHOUT_L,
+  shownTexts,
+} from '../message-texts.js';
 
 /**
  * One game term, one Russian word, so the player recognises in dialogue what
@@ -82,8 +85,10 @@ const COUNTED_GOOD =
 
 // An oblique case would show Vasquez's gender: a man's surname declines, a
 // woman's doesn't. So would the past tense.
-const VASQUEZ_GENDER =
-  /Васкес(?:а|у|ом|е|ы)(?!\p{L})|(?:от|к|у|с|для|о|про|через|за) (?:капитан\p{L}* )?Васкес|Васкес (?:(?:не|уже|всё|ещё|тоже|давно|медленно|тихо) )*\p{L}+(?:[аеёиоуыя]л(?:а|ся|ась)?|шёл|шла)(?!\p{L})/iu;
+const VASQUEZ_GENDER = new RegExp(
+  String.raw`Васкес(?:а|у|ом|е|ы)(?!\p{L})|(?:от|к|у|с|для|о|про|через|за) (?:капитан\p{L}* )?Васкес|Васкес (?:(?:не|уже|всё|ещё|тоже|давно|медленно|тихо) )*\p{L}*(?:[аеёиоуыя]л(?:а|ся|ась)?|шёл|шла|${WITHOUT_L.masculine}|${WITHOUT_L.feminine})(?!\p{L})`,
+  'iu'
+);
 
 const keysMatching = (pattern) =>
   Object.keys(RU).filter((key) => pattern.test(RU[key]));
@@ -107,7 +112,13 @@ describe('Russian wording', () => {
   });
 
   it('gives Vasquez no gender', () => {
-    for (const wrong of ['письмо Васкеса', 'от Васкес', 'Васкес улыбнулась']) {
+    for (const wrong of [
+      'письмо Васкеса',
+      'от Васкес',
+      'Васкес улыбнулась',
+      'Васкес помог',
+      'Васкес помогла',
+    ]) {
       expect(VASQUEZ_GENDER.test(wrong), wrong).toBe(true);
     }
     expect(VASQUEZ_GENDER.test('Васкес улыбается')).toBe(false);
