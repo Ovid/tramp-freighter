@@ -700,3 +700,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** the report named two panels with dead rules. There were four: the inspection and warning dialogs' stylesheets also set a color that an inline style overrode, though with the same value.
 - **Surprises during the fix:** none.
 - **Outcome:** fixed. The danger panels name design tokens from `css/variables.css` and hold no color of their own, which a test checks. The rules that an inline style always overrode are gone, the warning dialog's zone color now comes from its stylesheet alone, and the distress palette is out of the game constants. No color on screen changed.
+
+### F-16 — The translation layer imports UI configuration, so game code depends on the UI indirectly
+
+- **Options:** a config module in `src/i18n` with a lint lock (chosen); moving the constant to `src/game/constants` (passed over: the text layer would then depend on the game that depends on it).
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. The language timeout is in `src/i18n/i18n-config.js`, and lint now stops `src/i18n` from importing the UI or the game. The stall check itself moved to `src/download.js`, below every layer, for F-3 to use.

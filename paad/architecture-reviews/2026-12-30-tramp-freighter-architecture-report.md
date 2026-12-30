@@ -252,6 +252,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** Lint bans `src/game` from importing components, but it checks only direct imports. `src/game` imports `src/i18n`, which imports a components file.
 - **Evidence:** `src/i18n/index.js:9`, excerpt: "import { LANGUAGE_TIMEOUT_MS } from '@components/ui-config.js';"; `eslint.config.mjs:87` (`UI_IN_GAME`)
 - **Found by:** Structure & Boundaries, Coupling & Dependencies
+- **Status:** Fixed
+- **Status reason:** The language timeout is in `src/i18n/i18n-config.js`, and lint now stops `src/i18n` from importing the UI or the game. The stall check itself moved to `src/download.js`, below every layer, for F-3 to use.
+- **Status date:** 2026-12-30 16:44 UTC
 
 ### [F-17] `App.jsx` keeps gaining responsibilities
 - **Category:** 11 Low cohesion

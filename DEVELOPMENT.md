@@ -22,7 +22,7 @@ When orienting yourself in the codebase, follow this trail:
 3. **`src/hooks/useGameEvent.js`** — Bridge Pattern read hooks. Writes call the coordinator's methods on `useGame()` directly.
 4. **`src/game/state/game-coordinator.js`** — the singleton facade, mostly delegation
 5. **One manager** in `src/game/state/managers/` (e.g. `refuel.js`) to see the pattern in practice. Its `*Capabilities` typedef, at the top of the file, says what it can read and write
-6. **`src/game/constants/`** — the game's rules and tuning numbers, one file per domain (`economy`, `ship`, `navigation`, `missions`, `npcs`, `danger`, `narrative`); `game.js` holds ids, start and defaults that belong to no one domain. Rendering, save-format and UI-only settings live in `render-config.js`, `save-format.js` and `src/components/ui-config.js`; sound numbers in `src/sound/recipes.js`; event names in `event-names.js`
+6. **`src/game/constants/`** — the game's rules and tuning numbers, one file per domain (`economy`, `ship`, `navigation`, `missions`, `npcs`, `danger`, `narrative`); `game.js` holds ids, start and defaults that belong to no one domain. Rendering, save-format and UI-only settings live in `render-config.js`, `save-format.js` and `src/components/ui-config.js`; sound numbers in `src/sound/recipes.js`; language settings in `src/i18n/i18n-config.js`; event names in `event-names.js`
 
 ## Commands
 
@@ -538,6 +538,8 @@ project-root/
 │   │   ├── tutorial/             # First-run tutorial box and its text
 │   │   └── upgrades/             # Upgrades panel
 │   │
+│   ├── download.js               # Gives up on a stalled download; below every layer
+│   │
 │   ├── sound/                    # Synthesized sound (see Sound above)
 │   │   ├── index.js              # What the rest of the app calls
 │   │   ├── recipes.js            # Config module: defaults, numbers, and recipes
@@ -546,6 +548,7 @@ project-root/
 │   ├── i18n/                     # Player-facing text (see docs/adding-a-language.md)
 │   │   ├── index.js              # t(), the active language, and the message keys
 │   │   ├── catalog-loaders.js    # Downloads the translations
+│   │   ├── i18n-config.js        # Config module: how long a language may take to download
 │   │   ├── keyed-text.js         # Text held as a key and parameters, translated when drawn
 │   │   ├── with-elements.jsx     # React elements inside a translated sentence
 │   │   └── locales/              # One catalog folder per language

@@ -89,6 +89,11 @@ const UI_IN_GAME = {
   message:
     'Game code sits below the UI; UI-only settings and helpers stay in the UI layers.',
 };
+const APP_IN_I18N = {
+  regex: '^@/?(game|components|features|hooks|context)/',
+  message:
+    'Every layer reads its text from src/i18n, so it depends on none of them.',
+};
 const RENDER_IN_STATE = {
   regex: '^@/?game/render-config(\\.js)?$',
   message: 'Game state does not depend on how the map is drawn.',
@@ -110,7 +115,7 @@ const T_AT_MODULE_SCOPE = {
     't() at module scope runs once, at import, in whatever language is active then. Call it where the text is read.',
 };
 const NUMERIC_HOME =
-  'Numeric values belong in a config module: src/game/constants/<domain>.js for game rules, render-config.js, save-format.js or src/components/ui-config.js for their layers; src/sound/recipes.js for sound.';
+  'Numeric values belong in a config module: src/game/constants/<domain>.js for game rules, render-config.js, save-format.js or src/components/ui-config.js for their layers; src/sound/recipes.js for sound; src/i18n/i18n-config.js for languages.';
 const SRC_SYNTAX = [
   PARENT_DYNAMIC_IMPORT,
   EVENT_NAME_LITERAL,
@@ -484,6 +489,15 @@ export default [
     },
   },
   {
+    files: ['src/i18n/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [PARENT_IMPORT, APP_IN_I18N] },
+      ],
+    },
+  },
+  {
     files: ['src/game/engine/scene.js'],
     rules: { 'no-restricted-properties': ['error', DATE_NOW] },
   },
@@ -495,6 +509,7 @@ export default [
       'src/components/ui-config.js',
       'src/game/data/**',
       'src/sound/recipes.js',
+      'src/i18n/i18n-config.js',
     ],
     rules: {
       'no-magic-numbers': 'off',

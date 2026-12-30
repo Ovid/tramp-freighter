@@ -13,6 +13,7 @@ import { STAR_KINDS, starKind } from '../../src/game/utils/star-systems.js';
 import * as saveFormat from '../../src/game/save-format.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 import * as uiConfig from '../../src/components/ui-config.js';
+import * as i18nConfig from '../../src/i18n/i18n-config.js';
 import { ECONOMIC_EVENTS } from '../../src/game/data/economic-events.js';
 import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import { getConditionClass } from '../../src/components/condition-class.js';
@@ -49,6 +50,7 @@ function reassembleFrozenShape() {
       ...saveFormat,
       EVENT_NAMES,
       ...uiConfig,
+      ...i18nConfig,
     })
   );
   const take = (key) => {

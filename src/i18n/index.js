@@ -6,9 +6,10 @@
 
 import { IntlMessageFormat } from 'intl-messageformat';
 
-import { LANGUAGE_TIMEOUT_MS } from '@components/ui-config.js';
+import { rejectIfStalled } from '@/download.js';
 
 import { CATALOG_LOADERS } from './catalog-loaders.js';
+import { LANGUAGE_TIMEOUT_MS } from './i18n-config.js';
 import EN from './locales/en/index.js';
 
 /** @typedef {import('./locales/en/index.js').MessageKey} MessageKey */
@@ -178,20 +179,7 @@ async function load(lang) {
   const arrived = CATALOG_LOADERS[lang]().then((module) => {
     CATALOGS[lang] = module.default;
   });
-  /** @type {ReturnType<typeof setTimeout> | undefined} */
-  let timer;
-  // A stalled download never rejects by itself
-  const stalled = new Promise((_, reject) => {
-    timer = setTimeout(
-      () => reject(new Error('Download timed out')),
-      LANGUAGE_TIMEOUT_MS
-    );
-  });
-  try {
-    await Promise.race([arrived, stalled]);
-  } finally {
-    clearTimeout(timer);
-  }
+  await rejectIfStalled(arrived, LANGUAGE_TIMEOUT_MS);
 }
 
 /**

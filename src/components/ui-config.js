@@ -24,10 +24,6 @@ export const NOTIFICATION_CONFIG = {
   ARRIVAL_GIFT_DURATION: 8000, // long enough to read one of Father Okonkwo's lines
 };
 
-// A language download that takes longer than this counts as failed: long enough
-// for a slow connection, short enough not to look broken
-export const LANGUAGE_TIMEOUT_MS = 5000;
-
 // The key code browsers give every key an input method is handling
 export const IME_KEY_CODE = 229;
 
