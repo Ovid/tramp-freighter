@@ -167,12 +167,13 @@
   --zone-contested: var(--color-warning);
   --zone-dangerous: var(--color-danger);
 
-  --rep-trusted: var(--color-success);
-  --rep-friendly: var(--color-info);
-  --rep-warm: var(--color-warning);
+  --rep-family: #ffd700;
+  --rep-trusted: #00bfff;
+  --rep-friendly: var(--color-success);
+  --rep-warm: #ffff00;
   --rep-neutral: var(--color-white);
-  --rep-cold: var(--color-danger);
-  --rep-hostile: var(--color-critical);
+  --rep-cold: #87ceeb;
+  --rep-hostile: var(--color-danger);
 
   --color-karma: #9966ff;
   --color-info-accent: rgb(var(--info-accent-rgb));

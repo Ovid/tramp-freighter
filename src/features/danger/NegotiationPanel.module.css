@@ -154,6 +154,10 @@
   color: var(--color-danger);
 }
 
+.status-value.family {
+  color: var(--rep-family);
+}
+
 .status-value.trusted {
   color: var(--rep-trusted);
 }

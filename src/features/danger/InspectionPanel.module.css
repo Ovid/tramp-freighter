@@ -292,6 +292,10 @@
   color: var(--color-success);
 }
 
+.summary-value.family {
+  color: var(--rep-family);
+}
+
 .summary-value.trusted {
   color: var(--rep-trusted);
 }

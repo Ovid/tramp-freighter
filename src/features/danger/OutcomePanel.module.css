@@ -278,6 +278,11 @@
   border: 1px solid var(--color-danger);
 }
 
+.family {
+  color: var(--rep-family);
+  border: 1px solid var(--rep-family);
+}
+
 .trusted {
   color: var(--rep-trusted);
   border: 1px solid var(--rep-trusted);

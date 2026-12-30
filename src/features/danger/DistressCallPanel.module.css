@@ -286,6 +286,10 @@
   font-weight: bold;
 }
 
+.rep-value.family {
+  color: var(--rep-family);
+}
+
 .rep-value.trusted {
   color: var(--rep-trusted);
 }
