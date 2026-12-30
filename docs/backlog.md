@@ -913,11 +913,3 @@ If the browser can't draw the star map, the player sees "Something went wrong", 
 Possible fix: give the map's error screen its own translated message, which names WebGL 2 and says to update the browser.
 
 Found during UAT of `ovid/three-js-upgrade` on 2026-12-30.
-
-## The docs describe the star map's scene effect wrongly
-
-`DEVELOPMENT.md` (lines 311 and 772) and `CLAUDE.md` (line 64) say that the Three.js scene is built in a `useEffect` with empty deps. The deps are `[game, starData]` in `src/features/navigation/StarMapCanvas.jsx`, and `[map, failed]` in `src/features/matrix/MatrixSphere.jsx`. `DEVELOPMENT.md` (line 317) also says that the animation loop never sets React state, but it calls `setFrameError` so that a failed frame reaches the `ErrorBoundary`. Someone following the docs could remove that call, and errors in the loop would go unseen.
-
-Possible fix: say that the deps are the game and its star data, which don't change during a mount, and that the loop sets state only to report a failed frame.
-
-Found by the agentic review of `ovid/three-js-upgrade` on 2026-12-30 (`cad75316` in `paad/code-reviews/backlog.md`).
