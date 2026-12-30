@@ -763,3 +763,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
 - **Outcome:** fixed. One `sameStack` in `cargo-space.js` decides whether units may join a stack. Purchases, moves between holds, and salvage all use it, so none can join a job's cargo.
+
+### F-19 — The `giveArrivalGift` comment names the wrong manager
+
+- **Options:** none.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. The comment names `NPCFavorsManager`.

@@ -34,7 +34,7 @@ import { BaseManager } from './base-manager.js';
  * @property {function(number): {paid: number, addedToDebt: number}} chargeStationFee
  *   Delegates to DebtManager; a shortfall goes to debt
  * @property {function(number): ({qty: number, line: string}|null)} giveArrivalGift
- *   Delegates to NPCManager: Father Okonkwo's medicine at Ross 154
+ *   Delegates to NPCFavorsManager: Father Okonkwo's medicine at Ross 154
  * @property {(prices: Record<string, number>) => void} setCurrentSystemPrices
  *   Delegates to TradingManager
  * @property {function(): number} getDaysElapsed

@@ -300,6 +300,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** The gift belongs to `NPCFavorsManager`, but the capability's description sends the reader to `NPCManager`. Repeat of 2026-12-26 F-16.
 - **Evidence:** `src/game/state/managers/navigation.js:37`, excerpt: "Delegates to NPCManager: Father Okonkwo's medicine at Ross 154"; `src/game/state/game-coordinator.js:230`, excerpt: "this.npcFavorsManager.giveOkonkwoGift(systemId),"
 - **Found by:** Structure & Boundaries, earlier-report check
+- **Status:** Fixed
+- **Status reason:** The comment names `NPCFavorsManager`.
+- **Status date:** 2026-12-30 17:04 UTC
 
 ### [F-20] The save-format comment gives half the recipe for a new field
 - **Category:** 24 Inconsistent API contracts
