@@ -1,4 +1,4 @@
-.PHONY: all build test balance cover lint lint-css format typecheck dup clean open dev preview knip deploy loc help
+.PHONY: all build test balance cover lint lint-css format typecheck dup audit clean open dev preview knip deploy loc help
 
 all: lint format typecheck knip dup ## Lint, format, typecheck, knip, dup check, test with coverage floors, and build
 	@# In this order, so the code viewer shows the figures the tests just measured
@@ -49,6 +49,12 @@ typecheck: ## Type-check JS via tsc (jsconfig.json)
 
 dup: ## Fail on duplicated code above the jscpd threshold
 	npm run dup
+
+audit: ## List known advisories for the installed packages; needs the network, so not in make all
+	@echo "In the packages players download:"
+	npm audit --omit=dev
+	@echo "In every package, build and test tools included:"
+	npm audit
 
 deploy: ## Test, build and deploy to a static site directory; the commit must be on GitHub
 ifndef DEPLOY_DIR

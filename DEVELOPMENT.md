@@ -45,6 +45,7 @@ npm run typecheck        # tsc type check over jsconfig.json
 npm run dup              # jscpd: fail if duplication in src rises above today's level
 npm run all              # clean + typecheck + test + knip + dup (no CSS lints, no build, no coverage floors)
 make all                 # everything above plus the CSS lints, the build and the coverage floors: run once the work is finished, and it must pass before the work is done
+make audit               # List known advisories for the installed packages. Needs the network, so not in make all; fails while any are open
 make deploy              # Check that the commit is on GitHub, run the tests with coverage, build, and copy to DEPLOY_DIR (see Code viewer)
 npm run balance          # Balance bots play 30 careers each (tests/balance/); fails on a missed band. Slow, so not in make all (also: make balance)
 

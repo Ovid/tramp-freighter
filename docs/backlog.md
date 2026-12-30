@@ -907,3 +907,14 @@ If the browser can't draw the star map, the player sees "Something went wrong", 
 Possible fix: give the map's error screen its own translated message, which names WebGL 2 and says to update the browser.
 
 Found during UAT of `ovid/three-js-upgrade` on 2026-12-30.
+
+## Vite, Vitest, and jsdom are several major versions behind
+
+Found while fixing architecture flaws (2026-12-30). `make audit` still lists
+advisories that only new major versions of these development tools fix. None
+are in what players download.
+
+Possible fix: upgrade Vite with its React plugin first, then Vitest with its
+coverage plugin, then jsdom, running `make all` after each. The mocks in
+`tests/setup.js` and the coverage floors in `vitest.config.js` are the likeliest
+to need changes.
