@@ -2169,3 +2169,11 @@ Rejected:
 Report: `paad/code-reviews/ovid-architecture-2026-12-30-18-48-28-a9c32e7f.md`
 
 Rejected: none. The verifier confirmed all nine findings.
+
+## ovid/architecture at 9ebb3782, 2026-12-30
+
+Report: `paad/code-reviews/ovid-architecture-2026-12-30-19-39-16-9ebb3782.md`
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec Compliance, noted as below the bar | `src/features/dialogue/DialoguePanel.module.css:89`, `src/features/station/StationPeople.module.css:121` | Commit 7b194e54 says each reputation level has one color on every screen, but neutral text is `--color-text` here and `--rep-neutral` in the encounter panels | Both are near-white and no other level is, so no player can misread a level. The dialogue's text color is older than the commit. Only the commit message is slightly too broad. |
