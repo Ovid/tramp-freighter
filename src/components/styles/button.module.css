@@ -18,7 +18,7 @@
 
 :where(.station-btn):hover {
   background-color: var(--fill-hover);
-  color: #000000;
+  color: var(--color-black);
 }
 
 :where(.station-btn):active {
@@ -86,7 +86,7 @@
 
 :where(.menu-btn):hover {
   background-color: var(--fill-hover);
-  color: #000000;
+  color: var(--color-black);
   transform: scale(1.02);
 }
 

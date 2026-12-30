@@ -14,9 +14,9 @@
 
 :where(.validation-message.error) {
   display: block;
-  background-color: rgba(255, 107, 107, 0.2);
-  border: 1px solid #ff6b6b;
-  color: #ff6b6b;
+  background-color: rgba(var(--danger-rgb), 0.2);
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
 }
 
 :where(.validation-message.info) {

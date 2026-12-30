@@ -30,7 +30,7 @@
 }
 
 .name-field input[aria-invalid='true'] {
-  border-color: #ff6b6b;
+  border-color: var(--color-danger);
 }
 
 .name-field input::placeholder {

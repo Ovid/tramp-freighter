@@ -109,7 +109,7 @@
 
 .npc-tier.tier-hostile {
   color: var(--color-serious);
-  background-color: rgba(255, 68, 68, 0.3);
+  background-color: rgba(var(--serious-rgb), 0.3);
 }
 
 .npc-tier.tier-cold {
@@ -128,8 +128,8 @@
 }
 
 .npc-tier.tier-friendly {
-  color: #88ff00;
-  background-color: rgba(136, 255, 0, 0.3);
+  color: var(--color-info);
+  background-color: rgba(var(--info-rgb), 0.3);
 }
 
 .npc-tier.tier-trusted {
