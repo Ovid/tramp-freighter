@@ -78,7 +78,7 @@ for (const id of IDS.map(String)) {
     `it ${turning.length ? 'turns' : 'stands still'}, and the guide's table says ${GUIDE[id] ?? 'nothing'}`
   );
   const wrong = await p.ev(
-    `(() => { const o = []; viewer.scene.traverse((m) => { if (m.isInstancedMesh && m.parent.rpm && (/^(dock|port|berth|tug|barge|boat|launch|lander|freighter|radiator|turret)/.test(m.name) || ['rock', 'dust'].includes(viewer.st.parts.find((q) => q.name === m.name).mat))) o.push(m.name); }); return o; })()`
+    `(() => { const o = []; viewer.scene.traverse((m) => { if (m.isInstancedMesh && viewer.st.groups.find((g) => g.name === m.parent.name)?.rpm && (/^(dock|port|berth|tug|barge|boat|launch|lander|freighter|radiator|turret)/.test(m.name) || ['rock', 'dust'].includes(viewer.st.parts.find((q) => q.name === m.name).mat))) o.push(m.name); }); return o; })()`
   );
   say(
     !wrong.length,
@@ -107,7 +107,7 @@ for (const id of IDS.map(String)) {
     );
     say(
       await p.ev(`(async () => {
-      const ships = async (t) => { await viewer.set({ id: '7', t }); const o = []; viewer.scene.traverse((g) => { if (/^ship \\d+$/.test(g.name)) o.push([g.position.clone(), g.scale.x, g.userData.period]); }); return o; };
+      const ships = async (t) => { await viewer.set({ id: '7', t }); const o = []; viewer.scene.traverse((g) => { if (/^ship \\d+$/.test(g.name)) o.push([g.position.clone(), g.scale.x, viewer.st.groups.find((s) => s.name === g.name).period]); }); return o; };
       const early = await ships(-100);
       for (const [i, [at, size, period]] of early.entries()) { const [q, k] = (await ships(period - 100))[i]; if (q.distanceTo(at) > 1e-6 || Math.abs(k - size) > 1e-6) return false; }
       return early.length > 0;

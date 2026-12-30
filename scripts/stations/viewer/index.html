@@ -10,7 +10,8 @@
       {
         "imports": {
           "three": "/three/build/three.module.js",
-          "three/addons/": "/three/examples/jsm/"
+          "three/examples/jsm/": "/three/examples/jsm/",
+          "@game/": "/game/"
         }
       }
     </script>
@@ -415,12 +416,9 @@
           <h1 id="title"></h1>
           <p class="info">Distance from Sol: <b id="dist"></b></p>
           <div class="stage" id="stage">
-            <img id="painting" alt="" hidden /><canvas
-              id="view"
-              role="img"
-              aria-label="3D station. Drag to turn it."
-            ></canvas
-            ><span id="note" role="status">Loading the model…</span>
+            <img id="painting" alt="" hidden /><span id="note" role="status"
+              >Loading the model…</span
+            >
           </div>
           <form class="controls" id="controls" aria-label="Viewer controls">
             <label

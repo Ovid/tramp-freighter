@@ -439,3 +439,187 @@ export const MATRIX_CONFIG = {
     maxFall: 2.5,
   },
 };
+
+const STATION_SKY_DISTANCE = 150;
+
+/**
+ * The docked screen's 3D stations. Every value was tuned by eye against the
+ * paintings, together with the shaders in features/station-3d. What belongs to
+ * one station is in its model file, not here.
+ */
+export const STATION_3D_CONFIG = {
+  // How scripts/stations/kit.py packs a model. Change both together.
+  file: {
+    headerStart: 4, // after the header's length
+    positionUnit: 32767,
+    normalUnit: 127,
+    uvUnit: 65535,
+    tintUnit: 128, // a tint of 128 leaves the texture as it is
+    // Each copy of a part: position, then quaternion, then scale
+    copyStride: 10,
+    copyTurn: 3,
+    copyScale: 7,
+    // Each copy's red, green, and blue, then its group. The top bit marks a
+    // small thing.
+    tintStride: 4,
+    tintGroup: 3,
+    groupMask: 127,
+    smallBit: 128,
+  },
+  shape: {
+    weldSteps: 4000, // corners this close, per unit, are one corner
+    creaseDeg: 33, // faces that meet at less than this are smoothed
+    softCreaseDeg: 75, // the same, for rock and dust
+    fitStride: 9, // the framing reads one corner of each face
+  },
+  // Spreads the copies' random seeds, so that neighbours don't match
+  seed: { step: 7919, offset: 13, count: 1009 },
+  loadSliceMs: 8, // how long building a model may hold up the page at a time
+  fencePollMs: 10,
+  camera: {
+    fov: 32,
+    near: 1,
+    far: 400,
+    minNear: 0.5,
+    nearMargin: 1.5,
+    groundNear: 3,
+    groundFar: 700,
+  },
+  framing: {
+    elevationDeg: 10, // how far the camera sits above the station
+    groundElevationDeg: 5,
+    // The phone's crop cuts off a sun seen from higher up, and no sideways
+    // drag can reach it, so its camera sits this much lower
+    phoneLoweredDeg: 8,
+    minDistance: 5,
+    maxDistance: 300,
+    searchSteps: 24,
+    phoneCrop: 0.1875, // share of the square cut off above and below: 16:10
+    minDepth: 0.1,
+    // How far up and down a drag can go
+    tiltDeg: [25, 155],
+    groundTiltDeg: [60, 85],
+  },
+  light: {
+    // Three.js now divides every light by pi, and these were tuned before that
+    scale: Math.PI,
+    sun: 1.85,
+    skyColor: 0x9db8a4,
+    groundColor: 0x2a3326,
+    fillColor: 0x7fa892,
+    fill: 0.35,
+    fillPosition: [10, 5, 12],
+    poolDecay: 1.6,
+  },
+  shadow: {
+    size: { desktop: 4096, phone: 2048 },
+    margin: 1.04, // over the station's own radius
+    sunDistance: 1.2, // in shadow radii
+    groundSunDistance: 2.5,
+    near: 0.1,
+    far: 2.5,
+    groundFar: 6,
+    bias: -0.0004,
+    normalBias: 4.4,
+    softness: 1.6,
+    airSoftness: 4,
+    slowSeconds: 1,
+  },
+  glow: {
+    // Tuned at 0.42, but the old three.js multiplied by the strength twice
+    strength: 0.42 ** 2,
+    radius: 0.45,
+    threshold: 1,
+    firstSize: 4, // until the first resize
+  },
+  maxPixelRatio: { desktop: 2, phone: 1.5 },
+  maxPixels: 8e6,
+  anisotropy: 8,
+  sky: {
+    distance: STATION_SKY_DISTANCE,
+    sunQuad: 24,
+    sunScale: STATION_SKY_DISTANCE / 46,
+    sunRadius: 0.5,
+    ball: { widthSegments: 32, heightSegments: 24 },
+    beltWidth: 0.05,
+    companions: 3, // the most that any system has
+    companionColor: '#f6f8ff',
+    companionSize: 9,
+    galaxyPole: [0.75, 0.48, -0.46],
+    galaxyPixels: 512,
+    galaxyBox: 10,
+    galaxyNear: 0.1,
+    galaxyFar: 50,
+    stars: {
+      count: 4200,
+      // The Park-Miller generator, so that the sky is the same on every visit
+      seed: 11,
+      multiplier: 16807,
+      modulus: 2147483647,
+      minLength: 0.1,
+      // How thickly stars gather along the galaxy
+      sparse: 0.3,
+      dense: 0.7,
+      bandSharpness: 14,
+      magnitudePower: 7,
+      dimmest: 0.2,
+      brightness: 0.75,
+      minSize: 1.6,
+      size: 2.2,
+      // Each color, and the share of stars up to and including it
+      tints: [
+        { color: 0xcad7ff, upTo: 0.18 },
+        { color: 0xf2f3ff, upTo: 0.4 },
+        { color: 0xfff1d8, upTo: 0.62 },
+        { color: 0xffd9a0, upTo: 0.84 },
+        { color: 0xffa050, upTo: 1 },
+      ],
+    },
+  },
+  // What each part is made of. `tile` is its shared texture, `tileMix` how much
+  // of that shows, and `emit` how much it glows by itself.
+  materials: {
+    base: { bump: 1, tile: 'hull', scale: 1, relief: 0.035, tileMix: 1 },
+    kinds: {
+      hull: { rough: 0.85, metal: 0.08 },
+      steel: { rough: 0.75, metal: 0.25 },
+      dark: { rough: 0.8, metal: 0.3 },
+      brass: { rough: 0.55, metal: 0.6 },
+      mirror: { rough: 0.42, metal: 0.35, bump: 0 },
+      frost: { rough: 0.9, metal: 0, bump: 0 },
+      rock: { rough: 1, metal: 0, tile: 'rock', dusty: true, tileMix: 0.6 },
+      dust: { rough: 1, metal: 0, tile: 'dust', dusty: true },
+      fabric: { rough: 0.95, metal: 0, tileMix: 0.35 },
+      tank: { rough: 0.9, metal: 0, tileMix: 0.45 },
+      ice: { rough: 0.8, metal: 0, tile: 'rock', dusty: true, tileMix: 0.45 },
+      // Frosted glass with lamps and crops behind it
+      grow: { rough: 0.9, metal: 0, bump: 0, tileMix: 0.3, emit: 1 },
+      garden: { rough: 1, metal: 0, lit: 'axle', bump: 0 },
+      land: { rough: 1, metal: 0, lit: 'axle', bump: 0 },
+    },
+    glassTint: 0x9fae9f,
+    glassOrder: 2, // drawn after the rest
+    windowBack: '#1c1c1a',
+  },
+  motion: {
+    maxStepSeconds: 0.1, // after a pause, so that nothing leaps
+    driftSeconds: 17,
+    queueMoving: 0.15, // the share of each wait that a queue spends moving
+    growth: 12,
+    minScale: 0.001,
+    beacon: { base: 0.55, swing: 0.45, seconds: 1.6 },
+    signSeconds: 5,
+    // Once a minute: brighter over three seconds, and gone eight seconds later
+    flare: {
+      everySeconds: 60,
+      start: 20,
+      peak: 23,
+      end: 31,
+      color: '#bfd4ff',
+      tint: 0.4,
+      boost: 0.5,
+      steady: 0.5,
+    },
+    sway: { deg: 7, seconds: 24, from: 0.35, to: 0.65 },
+  },
+};

@@ -18,6 +18,9 @@ const ROOT = join(HERE, '../..'),
     three: 'node_modules/three',
     portraits: 'public/portraits',
     stations: 'public/stations',
+    // The renderer itself, which the game uses too
+    'station-3d': 'src/features/station-3d',
+    game: 'src/game',
   };
 const fileFor = (p) => {
   const [, first, ...rest] = p.split('/'),
