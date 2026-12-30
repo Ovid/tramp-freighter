@@ -3,6 +3,7 @@
  */
 
 import { FAILURE_CONFIG } from '@game/constants/danger.js';
+import { SHIP_CONFIG } from '@game/constants/ship.js';
 import {
   callForHelpCosts,
   emergencyRestartCosts,
@@ -265,7 +266,7 @@ export class MechanicalFailureManager extends BaseManager {
     return {
       success: true,
       costs: callForHelpCosts(),
-      rewards: {},
+      rewards: { engineMinimum: SHIP_CONFIG.CONDITION_BOUNDS.MAX },
       ...outcomeDescription('game.ship.failure.callForHelp'),
     };
   }

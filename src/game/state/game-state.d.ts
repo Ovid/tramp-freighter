@@ -834,6 +834,8 @@ export interface OutcomeRewards {
   credits?: number;
   /** Fuel is raised to this if lower; it must fit the tank */
   fuelMinimum?: number;
+  /** Engine condition is raised to this if lower */
+  engineMinimum?: number;
   /** Negative for a loss, as in factionRep: OutcomeCosts has neither */
   karma?: number;
   factionRep?: Record<string, number>;

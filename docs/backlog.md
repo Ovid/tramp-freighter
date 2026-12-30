@@ -920,22 +920,3 @@ Possible fix: upgrade Vite with its React plugin first, then Vitest with its
 coverage plugin, then jsdom, running `make all` after each. The mocks in
 `tests/setup.js` and the coverage floors in `vitest.config.js` are the likeliest
 to need changes.
-
-## Call for Help says it repairs the engine, but repairs nothing
-
-After an engine failure, the "Call for Help" card promises "Engine fully
-repaired, +2 days delay, -₡10,000", and the outcome says "Rescue tug arrived
-and repaired your engine." The engine keeps the condition it had: 25% before,
-25% after. The player pays ₡10,000 and two days to avoid the 5% or 10% engine
-wear of the other two choices, and will probably fail again on the next jump.
-
-`callForHelpCosts` (`src/game/utils/encounter-costs.js`, around line 74) and
-`resolveCallForHelp` (`src/game/state/managers/mechanical-failure.js`, around
-line 265) set no engine reward.
-
-Possible fix: restore the engine to 100% in `resolveCallForHelp`, or change the
-card and outcome text in every language to promise only a restart. A free full
-repair may be worth more than ₡10,000, so compare it with the repair price
-first.
-
-Found during UAT of `ovid/architecture` on 2026-12-30.

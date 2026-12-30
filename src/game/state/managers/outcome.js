@@ -151,6 +151,15 @@ export class OutcomeManager extends BaseManager {
         caps.updateFuel(Math.max(state.ship.fuel, rewards.fuelMinimum));
       }
 
+      if (rewards.engineMinimum) {
+        const { hull, engine, lifeSupport } = state.ship;
+        caps.updateShipCondition(
+          hull,
+          Math.max(engine, rewards.engineMinimum),
+          lifeSupport
+        );
+      }
+
       if (rewards.karma) {
         karmaApplied += caps.modifyKarma(rewards.karma, 'encounter_resolution');
       }

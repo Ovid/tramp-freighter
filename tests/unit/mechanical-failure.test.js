@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { MechanicalFailureManager } from '../../src/game/state/managers/mechanical-failure.js';
 import { FAILURE_CONFIG } from '../../src/game/constants/danger.js';
+import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { outcomeText } from '../test-utils.js';
 
 describe('MechanicalFailureManager', () => {
@@ -190,7 +191,7 @@ describe('MechanicalFailureManager', () => {
           days: FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.DAYS_DELAY,
           survivable: true,
         },
-        rewards: {},
+        rewards: { engineMinimum: SHIP_CONFIG.CONDITION_BOUNDS.MAX },
         descriptionKey: 'game.ship.failure.callForHelp',
         descriptionParams: {},
       });

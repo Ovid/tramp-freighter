@@ -60,6 +60,19 @@ describe('chooseEncounterOption', () => {
     expect(result.reason).toMatch(/no encounter/i);
   });
 
+  it('calling for help repairs the engine, as its card promises', () => {
+    const game = createTestGame();
+    game.updateCredits(20000);
+    game.updateShipCondition(80, 25, 70);
+    game.startEncounter(FAILURE);
+
+    game.chooseEncounterOption('call_for_help');
+
+    const { engine, hull } = game.getShip();
+    expect(engine).toBe(100);
+    expect(hull).toBe(80);
+  });
+
   it('fight in the initial phase enters combat and costs nothing', () => {
     const game = gameWith();
     const hull = game.getShip().hull;
