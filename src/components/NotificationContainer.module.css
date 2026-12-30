@@ -8,6 +8,9 @@
   top: 80px;
   left: 50%;
   transform: translateX(-50%);
+  /* left: 50% would otherwise cap a toast at half the screen */
+  width: max-content;
+  max-width: 90%;
   z-index: var(--z-notification);
   display: flex;
   flex-direction: column;

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'fs';
 import { render, screen } from '@testing-library/react';
 import { NotificationContainer } from '../../src/components/NotificationContainer.jsx';
 import { NotificationList } from '../../src/components/NotificationList.jsx';
@@ -68,5 +69,21 @@ describe('NotificationContainer', () => {
 
     const wrapper = container.querySelector('.notification-container');
     expect(wrapper.getAttribute('aria-live')).toBe('polite');
+  });
+});
+
+// left: 50% leaves half the screen to shrink into, which on a phone stood a
+// long notice in a tall column over the title screen's buttons
+describe('notification toast width', () => {
+  it('takes the width of its text, up to the screen', () => {
+    const css = readFileSync(
+      'src/components/NotificationContainer.module.css',
+      'utf-8'
+    );
+    const container = css.match(
+      /\n\.notification-container\s*\{([^}]*)\}/
+    )?.[1];
+    expect(container).toMatch(/\n\s*width:\s*max-content;/);
+    expect(container).toMatch(/max-width:\s*90%;/);
   });
 });
