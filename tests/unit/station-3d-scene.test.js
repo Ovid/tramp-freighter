@@ -82,7 +82,7 @@ describe('loading a station', () => {
 
   it('checks each shader as soon as it is compiled', async () => {
     create();
-    const program = { getUniforms: vi.fn() };
+    const program = { getUniforms: vi.fn(), isReady: () => true };
     renderer().info.programs.push(program);
     await scene.load(0);
     expect(program.getUniforms).toHaveBeenCalled();
@@ -100,7 +100,7 @@ describe('loading a station', () => {
 
   it('leaves the shaders of a newer load alone when it has given way', async () => {
     create();
-    const program = { getUniforms: vi.fn() };
+    const program = { getUniforms: vi.fn(), isReady: () => true };
     renderer().info.programs.push(program);
     let compiled;
     renderer().compileAsync.mockImplementationOnce(
@@ -113,6 +113,14 @@ describe('loading a station', () => {
     scene.load(7);
     compiled();
     expect(await first).toBe(false);
+    expect(program.getUniforms).not.toHaveBeenCalled();
+  });
+
+  it('leaves the shaders of an older load alone while they still link', async () => {
+    create();
+    const program = { getUniforms: vi.fn(), isReady: () => false };
+    renderer().info.programs.push(program);
+    expect(await scene.load(0)).toBe(true);
     expect(program.getUniforms).not.toHaveBeenCalled();
   });
 
@@ -249,6 +257,7 @@ describe('a rejected shader', () => {
     // As Three.js keeps a program that failed, until its material is disposed
     const failed = {
       getUniforms: vi.fn(),
+      isReady: () => true,
       name: 'belt',
       diagnostics: { runnable: false },
     };
@@ -268,7 +277,11 @@ describe('a rejected shader', () => {
   it('spoils the next station if it is one that outlives the first', async () => {
     create();
     // As Three.js leaves a program that failed, which it reports only once
-    const final = { getUniforms: vi.fn(), name: 'final' };
+    const final = {
+      getUniforms: vi.fn(),
+      isReady: () => true,
+      name: 'final',
+    };
     renderer().info.programs.push(final);
     renderer().compileAsync.mockImplementationOnce(async () => {
       final.diagnostics = { runnable: false };

@@ -59,12 +59,16 @@ export async function settled(renderer) {
  */
 function checkAll(renderer) {
   for (const program of renderer.info.programs ?? []) {
-    program.getUniforms();
-    // The types leave out what Three.js keeps of a program that failed
-    const { diagnostics } = /** @type {{diagnostics?: {runnable: boolean}}} */ (
-      program
-    );
-    if (diagnostics?.runnable === false)
+    // The types leave out some of what Three.js keeps of a program
+    const known =
+      /** @type {typeof program & {isReady: () => boolean, diagnostics?: {runnable: boolean}}} */ (
+        program
+      );
+    // One that is still linking belongs to a job that gave way, and checking it
+    // would block
+    if (!known.isReady()) continue;
+    known.getUniforms();
+    if (known.diagnostics?.runnable === false)
       throw new Error(`The shader ${program.name} was rejected`);
   }
 }
