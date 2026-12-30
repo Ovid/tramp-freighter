@@ -253,14 +253,6 @@ export const FAILURE_CONFIG = {
 export const DISTRESS_CONFIG = {
   CHANCE: 0.1, // Per jump
 
-  SEVERITY_COLORS: {
-    routine: 'var(--color-success)',
-    moderate: '#ffaa00',
-    urgent: '#ff6b6b',
-    critical: '#ff0000',
-    unknown: '#ffffff',
-  },
-
   RESPOND: {
     DAYS_COST: 2,
     FUEL_COST: 15,

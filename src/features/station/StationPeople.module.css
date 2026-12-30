@@ -108,7 +108,7 @@
 }
 
 .npc-tier.tier-hostile {
-  color: #ff4444;
+  color: var(--color-serious);
   background-color: rgba(255, 68, 68, 0.3);
 }
 

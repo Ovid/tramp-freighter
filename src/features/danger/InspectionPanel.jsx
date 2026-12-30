@@ -541,11 +541,11 @@ function getInspectionSeverityColor(severity) {
     case 'routine':
       return 'var(--color-success)';
     case 'thorough':
-      return '#ffaa00';
+      return 'var(--color-warning)';
     case 'intensive':
-      return '#ff6b6b';
+      return 'var(--color-danger)';
     default:
-      return '#ffffff';
+      return 'var(--color-white)';
   }
 }
 

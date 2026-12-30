@@ -137,7 +137,6 @@ export function DangerWarningDialog({
   const shipAtRisk =
     forecast !== null &&
     Object.values(forecast.systems).some(({ critical }) => critical);
-  const zoneColor = getZoneColor(dangerZone);
 
   // The backdrop keeps stars from being clicked mid-decision, and is
   // deliberately not click-to-dismiss. Portalled so that dialogs sharing a
@@ -204,7 +203,6 @@ export function DangerWarningDialog({
                       </span>
                       <span
                         className={`${styles.classificationValue} ${styles[dangerZone]}`}
-                        style={{ color: zoneColor }}
                       >
                         {t('danger.warning.zoneName', { zone: dangerZone })}
                       </span>
@@ -402,25 +400,6 @@ export function DangerWarningDialog({
     </div>,
     document.body
   );
-}
-
-/**
- * The colour a danger zone's name is shown in.
- *
- * @param {string} dangerZone
- * @returns {string}
- */
-function getZoneColor(dangerZone) {
-  switch (dangerZone) {
-    case 'safe':
-      return 'var(--color-success)';
-    case 'contested':
-      return '#ffaa00';
-    case 'dangerous':
-      return '#ff6b6b';
-    default:
-      return '#ffffff';
-  }
 }
 
 /**

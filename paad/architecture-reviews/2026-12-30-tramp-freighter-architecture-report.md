@@ -200,6 +200,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Failure scenario:** A developer changes the color in the CSS and nothing happens.
 - **Evidence:** `src/features/danger/MechanicalFailurePanel.jsx:112-113`, excerpt: "style={{ color: severityColor }}"; `src/features/danger/MechanicalFailurePanel.module.css:97-116`; `src/features/danger/PirateEncounterPanel.jsx:130-131`
 - **Found by:** Security & Code Quality, earlier-report check
+- **Status:** Fixed
+- **Status reason:** The danger panels name design tokens from `css/variables.css` and hold no color of their own, which a test checks. The rules that an inline style always overrode are gone, the warning dialog's zone color now comes from its stylesheet alone, and the distress palette is out of the game constants. No color on screen changed.
+- **Status date:** 2026-12-30 16:42 UTC
 
 ### [F-10] ShipLossManager restates DebtManager's rule for a missed check-in
 - **Category:** 10 Feature envy / anemic domain model

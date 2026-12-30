@@ -503,16 +503,16 @@ function getFailureSeverity(failureType) {
 function getFailureSeverityColor(severity) {
   switch (severity) {
     case 'minor':
-      return '#ffaa00';
+      return 'var(--color-warning)';
     case 'moderate':
-      return '#ff6b6b';
+      return 'var(--color-danger)';
     case 'serious':
-      return '#ff4444';
+      return 'var(--color-serious)';
     case 'critical':
-      return '#ff0000';
+      return 'var(--color-critical)';
     case 'emergency':
-      return '#ff0000';
+      return 'var(--color-critical)';
     default:
-      return '#ffffff';
+      return 'var(--color-white)';
   }
 }

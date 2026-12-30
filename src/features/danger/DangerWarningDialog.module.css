@@ -105,13 +105,13 @@
 }
 
 .classification-value.contested {
-  color: #ffaa00;
-  border: 1px solid #ffaa00;
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning);
 }
 
 .classification-value.dangerous {
-  color: #ff6b6b;
-  border: 1px solid #ff6b6b;
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
 }
 
 .zone-description {
@@ -179,13 +179,13 @@
 }
 
 .risk-value.moderate {
-  color: #ffaa00;
-  border: 1px solid #ffaa00;
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning);
 }
 
 .risk-value.high {
-  color: #ff6b6b;
-  border: 1px solid #ff6b6b;
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
 }
 
 .risk-description {

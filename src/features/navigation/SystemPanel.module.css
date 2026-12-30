@@ -289,7 +289,7 @@
 }
 
 .danger-dangerous {
-  color: #ff4444;
+  color: var(--color-serious);
 }
 
 /* Why the jump can't happen: the shared error message, in this panel's

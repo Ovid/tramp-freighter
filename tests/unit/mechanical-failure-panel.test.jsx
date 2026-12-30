@@ -253,7 +253,7 @@ describe('MechanicalFailurePanel', () => {
       />
     );
     const engineSeverity = screen.getByText('Critical');
-    expect(engineSeverity.style.color).toBe('rgb(255, 0, 0)');
+    expect(engineSeverity.style.color).toBe('var(--color-critical)');
     u1();
 
     const { unmount: u2 } = render(
@@ -263,7 +263,7 @@ describe('MechanicalFailurePanel', () => {
       />
     );
     const hullSeverity = screen.getByText('Serious');
-    expect(hullSeverity.style.color).toBe('rgb(255, 68, 68)');
+    expect(hullSeverity.style.color).toBe('var(--color-serious)');
     u2();
 
     render(
@@ -273,7 +273,7 @@ describe('MechanicalFailurePanel', () => {
       />
     );
     const lifeSeverity = screen.getByText('Emergency');
-    expect(lifeSeverity.style.color).toBe('rgb(255, 0, 0)');
+    expect(lifeSeverity.style.color).toBe('var(--color-critical)');
   });
 
   it('engine failure options display correct cost and chance values from constants', () => {

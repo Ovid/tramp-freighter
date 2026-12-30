@@ -292,13 +292,6 @@
   "DEFAULT_SUBCLASS": 5,
   "DISTRESS_CONFIG": {
     "CHANCE": 0.1,
-    "SEVERITY_COLORS": {
-      "routine": "var(--color-success)",
-      "moderate": "#ffaa00",
-      "urgent": "#ff6b6b",
-      "critical": "#ff0000",
-      "unknown": "#ffffff"
-    },
     "RESPOND": {
       "DAYS_COST": 2,
       "FUEL_COST": 15,

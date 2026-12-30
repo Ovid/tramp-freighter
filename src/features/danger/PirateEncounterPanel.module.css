@@ -75,22 +75,6 @@
   text-transform: uppercase;
 }
 
-.threat-value.weak {
-  color: var(--color-success);
-}
-
-.threat-value.moderate {
-  color: #ffaa00;
-}
-
-.threat-value.strong {
-  color: #ff6b6b;
-}
-
-.threat-value.dangerous {
-  color: #ff0000;
-}
-
 .pirate-description {
   color: var(--color-text);
   font-style: italic;

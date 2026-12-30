@@ -693,3 +693,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
 - **Outcome:** fixed. The card has an Immediate Effects line with what the failure takes, in all eight languages. The card and the resolver read the cost from one `lifeSupportEmergencyCosts` in `encounter-costs.js`, as the other failures do.
+
+### F-9 — Severity colors are copied, and some of the CSS copies can never apply
+
+- **Options:** keep one mechanism per value and draw every color from the tokens (chosen); one shared CSS module of severity classes (passed over: `dangerous` is one color for a crew and another for a zone).
+- **Claims that failed:** the report named two panels with dead rules. There were four: the inspection and warning dialogs' stylesheets also set a color that an inline style overrode, though with the same value.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. The danger panels name design tokens from `css/variables.css` and hold no color of their own, which a test checks. The rules that an inline style always overrode are gone, the warning dialog's zone color now comes from its stylesheet alone, and the distress palette is out of the game constants. No color on screen changed.

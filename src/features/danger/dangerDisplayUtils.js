@@ -118,13 +118,13 @@ export function getThreatLevelColor(threatLevel) {
     case 'weak':
       return 'var(--color-success)';
     case 'moderate':
-      return '#ffaa00';
+      return 'var(--color-warning)';
     case 'strong':
-      return '#ff6b6b';
+      return 'var(--color-danger)';
     case 'dangerous':
-      return '#ff0000';
+      return 'var(--color-critical)';
     default:
-      return '#ffffff';
+      return 'var(--color-white)';
   }
 }
 

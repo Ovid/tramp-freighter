@@ -115,9 +115,6 @@ const DYNAMIC = {
     'hostile',
   ],
   'src/features/danger/MechanicalFailurePanel.module.css': [
-    'minor',
-    'moderate',
-    'serious',
     'critical',
     'emergency',
     'good',
@@ -151,10 +148,6 @@ const DYNAMIC = {
     'penalty',
   ],
   'src/features/danger/PirateEncounterPanel.module.css': [
-    'weak',
-    'moderate',
-    'strong',
-    'dangerous',
     'good',
     'fair',
     'poor',

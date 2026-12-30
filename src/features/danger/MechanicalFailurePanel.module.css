@@ -94,24 +94,7 @@
   font-size: 1.1em;
 }
 
-.severity-value.minor {
-  color: var(--color-secondary);
-}
-
-.severity-value.moderate {
-  color: var(--color-danger);
-}
-
-.severity-value.serious {
-  color: var(--color-danger);
-}
-
-.severity-value.critical {
-  color: var(--color-critical);
-}
-
 .severity-value.emergency {
-  color: var(--color-critical);
   animation: pulse 1s infinite;
 }
 

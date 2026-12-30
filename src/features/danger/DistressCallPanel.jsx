@@ -77,7 +77,6 @@ export function DistressCallPanel({ distressCall, onChoice }) {
         : t('danger.distress.salvageParts', { qty: salvageQty });
 
   const severity = 'moderate';
-  const severityColor = getDistressSeverityColor(severity);
 
   return (
     <div
@@ -107,10 +106,7 @@ export function DistressCallPanel({ distressCall, onChoice }) {
                   <span className={styles.signalLabel}>
                     {t('danger.distress.signalStrengthLabel')}
                   </span>
-                  <span
-                    className={styles.signalValue}
-                    style={{ color: severityColor }}
-                  >
+                  <span className={styles.signalValue}>
                     {t('danger.distress.severity', { severity })}
                   </span>
                 </div>
@@ -513,19 +509,6 @@ export function DistressCallPanel({ distressCall, onChoice }) {
         </div>
       </div>
     </div>
-  );
-}
-
-/**
- * The CSS colour a distress call's severity is shown in.
- *
- * @param {keyof typeof DISTRESS_CONFIG.SEVERITY_COLORS} severity
- * @returns {string}
- */
-function getDistressSeverityColor(severity) {
-  return (
-    DISTRESS_CONFIG.SEVERITY_COLORS[severity] ||
-    DISTRESS_CONFIG.SEVERITY_COLORS.unknown
   );
 }
 
