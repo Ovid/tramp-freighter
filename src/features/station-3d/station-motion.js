@@ -6,13 +6,13 @@
 
 import { Color, MathUtils, Vector3 } from 'three';
 
+import { SECONDS_PER_MINUTE } from '@game/constants/game.js';
 import { STATION_3D_CONFIG } from '@game/render-config.js';
 
 /** @typedef {import('./station-model.js').StationModel} StationModel */
 
 const { motion: MOTION, light: LIGHT } = STATION_3D_CONFIG;
 const { degToRad, euclideanModulo, smoothstep } = MathUtils;
-const SECONDS_PER_MINUTE = MOTION.flare.everySeconds;
 const origin = new Vector3();
 
 /**
