@@ -23,6 +23,11 @@ function storeMarker() {
 /**
  * Two windows that each draw a station share the marker, and the one that
  * stops first removes it.
+ *
+ * ponytail: a window that crashes before this runs leaves no marker, so that
+ * crash goes unnoticed. Asking navigator.locks who else is drawing before
+ * removing it would not finish while a page closes, and the marker left behind
+ * would look like a crash. A marker for each window would fix it.
  * @param {StorageEvent} event
  */
 function keepMarker({ key }) {
