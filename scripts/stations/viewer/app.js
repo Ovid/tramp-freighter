@@ -385,7 +385,7 @@ const tex = async (f, repeat) => {
 };
 const tiles = {},
   tileOf = (n) =>
-    (tiles[n] ??= tex(`data/tile_${n}.webp`, true).catch((err) => {
+    (tiles[n] ??= tex(`/stations/tile_${n}.webp`, true).catch((err) => {
       delete tiles[n]; // so that the next station asks for it again
       throw err;
     }));
@@ -601,11 +601,11 @@ let st,
   pools = [];
 async function load(id) {
   const [buf, map] = await Promise.all([
-    fetch(`data/station_${id}.bin`).then((r) => {
+    fetch(`/stations/station_${id}.bin`).then((r) => {
       if (!r.ok) throw new Error(`station ${id}: ${r.status}`);
       return r.arrayBuffer();
     }),
-    tex(`data/station_${id}.webp`),
+    tex(`/stations/station_${id}.webp`),
   ]);
   const len = new DataView(buf).getUint32(0, true),
     s = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))),

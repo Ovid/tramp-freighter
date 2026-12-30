@@ -3,13 +3,13 @@
 All 47 stations, with a shared kit and a local viewer. Stations 0 (Sol), 7 (Sirius), 32 (L 372-58), and 5 (Wolf 359) came first, as pilots. The sections about "the first four" were written then. The other 43 have their own sections at the end.
 The guides are in `docs/stations/`. The game does not use these models yet.
 
-Run the commands from `scripts/stations/`. They need macOS, Node 22 or later (the scripts use its built-in `WebSocket`), Blender, Chrome, ImageMagick, and `cwebp`. The built models, pictures, and temporary files are ignored by git: `build.sh` and `shots.mjs` make them again.
+Run the commands from `scripts/stations/`. They need macOS, Node 22 or later (the scripts use its built-in `WebSocket`), Blender, Chrome, ImageMagick, and `cwebp`. The built models are in `public/stations/`, in git, so that deploying the game doesn't need Blender. Commit them after a rebuild. The pictures and temporary files are ignored by git.
 
 ## Commands
 
 | Command                          | What it does                                                                                                                                                                                |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bash build.sh`                  | Deletes `viewer/data`, then rebuilds the three tiles and all 47 stations, five at a time (`JOBS=n` changes that), and compares the ids                                                      |
+| `bash build.sh`                  | Deletes `public/stations`, then rebuilds the three tiles and all 47 stations, five at a time (`JOBS=n` changes that), and compares the ids                                                      |
 | `node ids.mjs`                   | Compares the ids in the style guide's table with the build scripts, the models, the textures, and the viewer's list                                                                         |
 | `node cdp.mjs 8790`              | Serves the viewer at `http://127.0.0.1:8790/?id=0`                                                                                                                                          |
 | `node cdp.mjs 8790 --lan` | The same, for a phone on this network, and prints the address to open. Anyone on the network can open it while it runs |

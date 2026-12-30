@@ -6,8 +6,9 @@ const D = import.meta.dirname,
     .split('\n')
     .map((l) => l.split('|').map((c) => c.trim()))
     .filter((c) => /^\d+$/.test(c[1]));
-const files = (dir) => (existsSync(dir) ? readdirSync(dir) : []), // viewer/data isn't in git
-  MADE = files(`${D}/viewer/data`);
+const files = (dir) => (existsSync(dir) ? readdirSync(dir) : []), // build.sh deletes the models before it makes them
+  MODELS = `${D}/../../public/stations`,
+  MADE = files(MODELS);
 /** Every station the viewer lists, in id order. */
 export const LIST = JSON.parse(
   readFileSync(`${D}/viewer/stations.json`, 'utf8')
@@ -45,8 +46,8 @@ if (process.argv[1] === import.meta.filename) {
   console.log(`The style guide's table has ${want.length} stations.`);
   for (const [what, have] of [
     ['build scripts', found(D, /^station_(\d+)\.py$/)],
-    ['models', found(`${D}/viewer/data`, /^station_(\d+)\.bin$/)],
-    ['textures', found(`${D}/viewer/data`, /^station_(\d+)\.webp$/)],
+    ['models', found(MODELS, /^station_(\d+)\.bin$/)],
+    ['textures', found(MODELS, /^station_(\d+)\.webp$/)],
     ["stations in the viewer's list", LIST.map((s) => s.id)],
   ]) {
     const missing = want.filter((i) => !have.includes(i)),

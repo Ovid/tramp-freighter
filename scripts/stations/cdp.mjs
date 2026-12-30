@@ -12,9 +12,13 @@ const HERE = import.meta.dirname,
     '.webp': 'image/webp',
     '.png': 'image/png',
   };
-// The game's own art and its installed three.js, so that the viewer keeps no copies of either
+// The game's own art and models, and its installed three.js, so that the viewer keeps no copies of them
 const ROOT = join(HERE, '../..'),
-  ELSEWHERE = { three: 'node_modules/three', portraits: 'public/portraits' };
+  ELSEWHERE = {
+    three: 'node_modules/three',
+    portraits: 'public/portraits',
+    stations: 'public/stations',
+  };
 const fileFor = (p) => {
   const [, first, ...rest] = p.split('/'),
     [dir, file] = Object.hasOwn(ELSEWHERE, first)

@@ -8,7 +8,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "viewer", "data")
+DATA = os.path.join(HERE, "..", "..", "public", "stations")
 TMP = os.path.join(HERE, "build")
 for d in (DATA, TMP):
     os.makedirs(d, exist_ok=True)

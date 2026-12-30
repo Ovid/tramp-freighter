@@ -462,7 +462,7 @@ const shown = (id) =>
     `viewer.set({ id: '${id}', frame: 'desktop' }).then(() => 'loaded', (e) => e.message)`
   );
 await r.ev(
-  `{ const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(v) { src.set.call(this, String(v).replace('data/station_32', 'data/missing')); } }); window.mend = () => Object.defineProperty(HTMLImageElement.prototype, 'src', src); } 1`
+  `{ const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(v) { src.set.call(this, String(v).replace('stations/station_32', 'stations/missing')); } }); window.mend = () => Object.defineProperty(HTMLImageElement.prototype, 'src', src); } 1`
 );
 const lostTexture = await shown(32);
 say(
@@ -558,7 +558,7 @@ say(
     (await status('/%2e%2e/check.mjs')) === 404 &&
     (await status('/three/%2e%2e/vite/package.json')) === 404 &&
     (await status('/three/package.json')) === 200,
-  'the server hands out only the viewer, three.js, and the portraits'
+  'the server hands out only the viewer, three.js, the models, and the portraits'
 );
 server.close();
 const errs = [...p.errors, ...q.errors, ...before];

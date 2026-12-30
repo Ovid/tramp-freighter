@@ -4,7 +4,7 @@ import { gzipSync } from 'node:zlib';
 import { execFileSync, execSync } from 'node:child_process';
 import { open } from './cdp.mjs';
 import { picked } from './ids.mjs';
-const D = `${import.meta.dirname}/viewer/data/`,
+const D = `${import.meta.dirname}/../../public/stations/`,
   size = (f) => statSync(D + f).size,
   dim = (f) =>
     execFileSync('magick', ['identify', '-format', '%wx%h', D + f]).toString(),
