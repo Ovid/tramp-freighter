@@ -310,6 +310,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 - **Explanation:** The comment asks only for a default. `DEVELOPMENT.md` and ADR 0014 also ask for a check.
 - **Evidence:** `src/game/save-format.js:9`, excerpt: "a new field needs just a default in addStateDefaults"
 - **Found by:** Integration & Data
+- **Status:** Fixed
+- **Status reason:** The comment asks for a check and a load default, and names `OPTIONAL_SAVE_FIELDS`.
+- **Status date:** 2026-12-30 17:04 UTC
 
 ### [F-21] The React types used by the type check are not a declared dependency
 - **Category:** 4 High/unstable dependencies

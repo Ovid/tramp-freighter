@@ -6,9 +6,10 @@
 
 /**
  * Drives save migration and compatibility checks, so bump it only when old saves
- * must be transformed; a new field needs just a default in addStateDefaults. The
- * version players see comes from package.json plus the
- * commit count (shared-config.js).
+ * must be transformed. A new field needs only a check and a load default, which
+ * for a plain one is a row in OPTIONAL_SAVE_FIELDS (save-structure.js). The
+ * version players see comes from package.json plus the commit count
+ * (shared-config.js).
  *
  * Version history:
  * - 1.0.0: Initial release with basic trading

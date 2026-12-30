@@ -770,3 +770,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** none.
 - **Outcome:** fixed. The comment names `NPCFavorsManager`.
+
+### F-20 — The save-format comment gives half the recipe for a new field
+
+- **Options:** none.
+- **Claims that failed:** none.
+- **Surprises during the fix:** none.
+- **Outcome:** fixed. The comment asks for a check and a load default, and names `OPTIONAL_SAVE_FIELDS`.
