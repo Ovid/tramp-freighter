@@ -200,9 +200,7 @@ describe('a load that fails', () => {
       throw new Error('no draw');
     });
     await expect(scene.load(0)).rejects.toThrow('no draw');
-    expect(targets.some((target) => target.isWebGLCubeRenderTarget)).toBe(
-      true
-    );
+    expect(targets.some((target) => target.isWebGLCubeRenderTarget)).toBe(true);
   });
 
   it('frees the galaxy that was painted as the context was lost', async () => {
@@ -211,9 +209,7 @@ describe('a load that fails', () => {
     // The galaxy is painted with the first draw
     renderer().render.mockImplementationOnce(() => renderer().loseContext());
     await expect(scene.load(0)).rejects.toThrow('context');
-    expect(targets.some((target) => target.isWebGLCubeRenderTarget)).toBe(
-      true
-    );
+    expect(targets.some((target) => target.isWebGLCubeRenderTarget)).toBe(true);
   });
 });
 
