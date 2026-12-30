@@ -610,12 +610,6 @@ Possible fix: dispose the clone in `deselectStar` before restoring the original.
 
 Found during the same rethink (2026-12-23). Production builds drop `DevAdminPanel.jsx` and `panelPreviewData.js`, because `App.jsx` renders the panel only in development, so neither file is in the maps. The decision still stands; only the statement in its Context section is wrong.
 
-## Life support can't fail while the hull or engine is also failing
-
-Found while checking the source comments (2026-12-24), and reproduced. `_rollFailure` (`src/game/state/managers/mechanical-failure.js`) makes one roll per jump and checks it against the hull, then the engine, then life support. Any roll low enough for life support (5%) is already low enough for a hull breach (10%) or an engine failure (15%), so whichever of those is below its threshold takes it. With the hull below 50% the engine also fails 5% of the time instead of 15%. A badly damaged ship is therefore safer than the odds in `FAILURE_CONFIG` suggest, and the player who neglects everything never sees a life support emergency.
-
-Possible fix: draw a separate roll for each failing system. That makes failures more common on a neglected ship, so check the balance. The comment on `FAILURE_CONFIG` describes the shared roll and changes with it.
-
 ## Father Okonkwo's tips and discount never reach the player
 
 Found while checking the source comments (2026-12-24). He has three tips in every catalog, and the game would give them, but `father-okonkwo.js` has no `ask_tip` node, so no conversation offers one. His `discountService` is `'medical'`, and no service asks for a medical discount, so raising his reputation lowers no price.

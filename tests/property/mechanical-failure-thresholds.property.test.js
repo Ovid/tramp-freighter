@@ -173,36 +173,40 @@ describe('Property 9: Mechanical Failure Thresholds', () => {
     );
   });
 
-  it('should use correct failure probabilities for each failure type', () => {
+  it('should give each failing system its own chance, whatever else is failing', () => {
+    const { HULL_BREACH, ENGINE_FAILURE, LIFE_SUPPORT } = FAILURE_CONFIG;
+    // In the order they are checked: one breakdown a jump, so a system fails
+    // only on a jump that no system before it failed on
+    const systems = [
+      ['hull', 'hull_breach', HULL_BREACH],
+      ['engine', 'engine_failure', ENGINE_FAILURE],
+      ['lifeSupport', 'life_support', LIFE_SUPPORT],
+    ];
+    const DAYS = 20000;
     fc.assert(
       fc.property(
-        fc.integer({ min: 0, max: 500 }), // varies the seeded roll
-        (daysElapsed) => {
-          const gameState = game.state;
-          gameState.ship.hull =
-            FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD - 1;
-          gameState.ship.engine =
-            FAILURE_CONFIG.ENGINE_FAILURE.CONDITION_THRESHOLD - 1;
-          gameState.ship.lifeSupport =
-            FAILURE_CONFIG.LIFE_SUPPORT.CONDITION_THRESHOLD - 1;
-          gameState.player.daysElapsed = daysElapsed;
-
-          const seededRng = computeCheckMechanicalRng(
-            daysElapsed,
-            gameState.player.currentSystem
-          );
-
-          const failure =
-            game.mechanicalFailureManager.checkMechanicalFailure(gameState);
-
-          if (seededRng < FAILURE_CONFIG.HULL_BREACH.CHANCE) {
-            expect(failure?.type).toBe('hull_breach');
-          } else if (seededRng < FAILURE_CONFIG.ENGINE_FAILURE.CHANCE) {
-            expect(failure?.type).toBe('engine_failure');
-          } else if (seededRng < FAILURE_CONFIG.LIFE_SUPPORT.CHANCE) {
-            expect(failure?.type).toBe('life_support');
-          } else {
-            expect(failure).toBe(null);
+        fc.subarray(systems, { minLength: 1 }),
+        fc.integer({ min: 0, max: 1e6 }),
+        (failing, seed) => {
+          const { ship, player, meta } = game.state;
+          meta.seed = String(seed);
+          Object.assign(ship, { hull: 100, engine: 100, lifeSupport: 100 });
+          for (const [system, , { CONDITION_THRESHOLD }] of failing) {
+            ship[system] = CONDITION_THRESHOLD - 1;
+          }
+          const counts = {};
+          for (let day = 0; day < DAYS; day++) {
+            player.daysElapsed = day;
+            const type =
+              game.mechanicalFailureManager.checkMechanicalFailure()?.type;
+            counts[type] = (counts[type] ?? 0) + 1;
+          }
+          let reached = 1;
+          for (const [, type, { CHANCE }] of failing) {
+            const share = (counts[type] ?? 0) / DAYS / (reached * CHANCE);
+            expect(share).toBeGreaterThan(0.8);
+            expect(share).toBeLessThan(1.2);
+            reached *= 1 - CHANCE;
           }
         }
       ),

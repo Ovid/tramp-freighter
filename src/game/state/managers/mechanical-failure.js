@@ -37,6 +37,30 @@ import { BaseManager } from './base-manager.js';
  * @property {boolean} [luckyNegated] - The ship's luck undid it
  */
 
+/**
+ * What can break down on a jump, in the order it is checked: the first to fail
+ * is the jump's only breakdown.
+ *
+ * @type {ReadonlyArray<{type: MechanicalFailure['type'], system: 'hull'|'engine'|'lifeSupport', odds: {CONDITION_THRESHOLD: number, CHANCE: number}}>}
+ */
+const FAILURES = [
+  {
+    type: 'hull_breach',
+    system: 'hull',
+    odds: FAILURE_CONFIG.HULL_BREACH,
+  },
+  {
+    type: 'engine_failure',
+    system: 'engine',
+    odds: FAILURE_CONFIG.ENGINE_FAILURE,
+  },
+  {
+    type: 'life_support',
+    system: 'lifeSupport',
+    odds: FAILURE_CONFIG.LIFE_SUPPORT,
+  },
+];
+
 const ENGINE_FAILURE_CHOICES = Object.freeze([
   'emergency_restart',
   'call_for_help',
@@ -62,10 +86,10 @@ export class MechanicalFailureManager extends BaseManager {
         this.capabilities.getGameSeed()
       )
     );
-    const failure = this._rollFailure(rng.next());
+    const failure = this._rollFailure(rng);
     if (!failure) return null;
 
-    // A second draw, not a second seed: two seeds whose types have the same
+    // The next draw, not a second seed: two seeds whose types have the same
     // length give correlated rolls, which could keep luck from ever passing on a
     // day that failed. Drawn after the failure, so luck never shifts which failure
     // was rolled.
@@ -79,39 +103,17 @@ export class MechanicalFailureManager extends BaseManager {
   }
 
   /**
-   * @param {number} seededRng - The failure check's roll
+   * @param {SeededRandom} rng - Drawn from once for each system in danger, so
+   *   one system's bad luck can't hide another's
    * @returns {MechanicalFailure|null}
    */
-  _rollFailure(seededRng) {
+  _rollFailure(rng) {
     const ship = this.capabilities.getShipCondition();
-
-    if (ship.hull < FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD) {
-      if (seededRng < FAILURE_CONFIG.HULL_BREACH.CHANCE) {
-        return {
-          type: 'hull_breach',
-          severity: ship.hull,
-        };
-      }
+    for (const { type, system, odds } of FAILURES) {
+      const severity = ship[system];
+      if (severity >= odds.CONDITION_THRESHOLD) continue;
+      if (rng.next() < odds.CHANCE) return { type, severity };
     }
-
-    if (ship.engine < FAILURE_CONFIG.ENGINE_FAILURE.CONDITION_THRESHOLD) {
-      if (seededRng < FAILURE_CONFIG.ENGINE_FAILURE.CHANCE) {
-        return {
-          type: 'engine_failure',
-          severity: ship.engine,
-        };
-      }
-    }
-
-    if (ship.lifeSupport < FAILURE_CONFIG.LIFE_SUPPORT.CONDITION_THRESHOLD) {
-      if (seededRng < FAILURE_CONFIG.LIFE_SUPPORT.CHANCE) {
-        return {
-          type: 'life_support',
-          severity: ship.lifeSupport,
-        };
-      }
-    }
-
     return null;
   }
 

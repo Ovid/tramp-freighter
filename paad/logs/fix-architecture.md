@@ -679,3 +679,10 @@ Batch: every open flaw. The user set the session to run without questions, so th
 - **Claims that failed:** none.
 - **Surprises during the fix:** the notice tests set no ban, so their fixtures now record one, as failing a job does.
 - **Outcome:** fixed. The notice asks the game for the days left at the station that closed its board, so it always agrees with the job board, and says nothing about a ban that is over.
+
+### F-2 — One roll decides all three breakdowns, so damage to one system hides another's failure
+
+- **Options:** one draw per failing system from the same generator (chosen); one roll over a combined chance table (passed over: a second place that restates the odds).
+- **Claims that failed:** none.
+- **Surprises during the fix:** the property test pinned the shared roll, so its case for all three systems was replaced by measured odds for every combination. A lucky near miss saved open under the old odds, on a ship with several worn systems, re-rolls differently and may refuse its only button; that needs a save made mid-encounter across the update, and was left.
+- **Outcome:** fixed. Each jump draws a separate roll for every system below its threshold and stops at the first that fails, so each has the chance `FAILURE_CONFIG` gives it. A ship neglected all round now breaks down on about 27% of jumps instead of 15%. A ship with one worn system rolls exactly as before.

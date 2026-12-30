@@ -139,6 +139,9 @@ Ranked by impact. Within Low, flaws with an outcome a player or developer can se
 
 - **Evidence:** `src/game/state/managers/mechanical-failure.js:65` (`checkMechanicalFailure`), excerpt: "const failure = this._rollFailure(rng.next());"; compared at `:88-110` (`_rollFailure`)
 - **Found by:** Earlier-report check (March and May)
+- **Status:** Fixed
+- **Status reason:** Each jump draws a separate roll for every system below its threshold and stops at the first that fails, so each has the chance `FAILURE_CONFIG` gives it. A ship neglected all round now breaks down on about 27% of jumps instead of 15%. A ship with one worn system rolls exactly as before.
+- **Status date:** 2026-12-30 16:39 UTC
 
 ### [F-3] A stalled 3D station download leaves the station's picture blank
 - **Category:** 20 Weak error handling strategy

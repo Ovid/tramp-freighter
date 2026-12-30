@@ -212,9 +212,8 @@ export const INSPECTION_CONFIG = {
   },
 };
 
-// Each jump makes one roll and checks it against the failures in this order,
-// skipping a system at or above its CONDITION_THRESHOLD. One that isn't skipped
-// therefore hides any later failure with an equal or lower CHANCE.
+// Each jump rolls once for every system below its CONDITION_THRESHOLD, in this
+// order, and stops at the first that fails.
 export const FAILURE_CONFIG = {
   DAMAGE_AMOUNTS: {
     TOTAL_CARGO_LOSS_PERCENT: 100, // A hull breach or a failed Return Fire empties the hold
