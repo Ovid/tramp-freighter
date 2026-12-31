@@ -335,20 +335,6 @@ for that reward, with no notice.
 
 Found during the agentic architecture review on 2026-12-12.
 
-## Refuel discount tests always skip
-
-`tests/integration/service-panel-discounts.integration.test.jsx` looks for a
-refuel-discount NPC at Alpha Centauri, but no NPC in `npc-data.js` has
-`discountService: 'refuel'`. "should display discount information in cost
-breakdown when available" returns early and asserts nothing, "should not
-display discount information when no discounts available" passes because no
-discount can exist, and the top-level `beforeEach` refuel `setNpcRep` call is
-dead. The info-broker cases now run against Whisper at Sirius.
-
-Possible fix: add a refuel-discount NPC, or delete the refuel cases.
-
-Found during the agentic architecture review on 2026-12-12; narrowed on 2026-12-14.
-
 ## A job lost with its cargo is reported twice
 
 When an encounter takes a job's cargo, the Outcome panel lists "Job failed:
@@ -644,8 +630,6 @@ Found while checking the source comments (2026-12-24), by reading:
 - `tests/property/repair-panel-delegation*`: the two places marked `XXX` never check the re-render.
 - `tests/integration/state-ownership-safety-net.integration.test.js` mocks `Math.random` so that two games start the same, but only `scene.js` calls it, so the mock does nothing.
 - `createTestGameState` in `tests/property/inspection-probability-scaling.property.test.js` and `inspection-outcomes.property.test.js` ends with `...overrides`, which replaces the merged `ship` and `player` with the bare override, so the defaults above it are lost.
-
-`service-panel-discounts` belongs here too, but "Refuel discount tests always skip" above covers it.
 
 Update 2026-12-31: every test file has now been graded. `paad/test-roadmap/test-suite-analysis.md` lists 213 weak tests, these included, and `paad/test-roadmap/test-roadmap.md` plans the fixes. Narrow this entry as its phases land.
 

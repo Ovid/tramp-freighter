@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
+import {
+  render as rtlRender,
+  screen,
+  fireEvent,
+  within,
+} from '@testing-library/react';
 import { MechanicalFailurePanel } from '../../src/features/danger/MechanicalFailurePanel.jsx';
 import { FAILURE_CONFIG } from '../../src/game/constants/danger.js';
 import { CONDITION_DISPLAY_THRESHOLDS } from '../../src/components/ui-config.js';
@@ -276,47 +281,26 @@ describe('MechanicalFailurePanel', () => {
     expect(lifeSeverity.style.color).toBe('var(--color-critical)');
   });
 
-  it('engine failure options display correct cost and chance values from constants', () => {
+  it('gives each repair card its own chance and costs', () => {
     render(
       <MechanicalFailurePanel
         failure={makeFailure('engine_failure')}
         onChoice={onChoice}
       />
     );
+    const row = (card, label) =>
+      within(screen.getByRole('button', { name: card })).getByText(label)
+        .nextElementSibling.textContent;
 
-    const emergencyChance = Math.round(
-      FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.CHANCE * 100
-    );
-    const emergencyCost =
-      FAILURE_CONFIG.ENGINE_FAILURE.EMERGENCY_RESTART.ENGINE_COST;
-    const juryRigChance = Math.round(
-      FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.CHANCE * 100
-    );
-    const juryRigCost = FAILURE_CONFIG.ENGINE_FAILURE.JURY_RIG.ENGINE_COST;
-    const helpCost = FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.CREDITS_COST;
-    const helpDelay = FAILURE_CONFIG.ENGINE_FAILURE.CALL_FOR_HELP.DAYS_DELAY;
+    expect(row(/^Emergency Restart/, 'Success Rate:')).toBe('50%');
+    expect(row(/^Emergency Restart/, 'Engine Wear:')).toBe('-10%');
 
-    expect(
-      screen.getAllByText(new RegExp(`${emergencyChance}\\s*%`)).length
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getAllByText(new RegExp(`${emergencyCost}%`)).length
-    ).toBeGreaterThan(0);
+    expect(row(/^Jury-Rig Repair/, 'Success Rate:')).toBe('75%');
+    expect(row(/^Jury-Rig Repair/, 'Engine Wear:')).toBe('-5%');
 
-    expect(
-      screen.getAllByText(new RegExp(`${juryRigChance}\\s*%`)).length
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getAllByText(new RegExp(`${juryRigCost}%`)).length
-    ).toBeGreaterThan(0);
-
-    // The option gives the cost in its cost row and in its outcome
-    expect(
-      screen.getAllByText(creditText(helpCost), { exact: false }).length
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getAllByText(new RegExp(`${helpDelay}\\s*days`)).length
-    ).toBeGreaterThan(0);
+    expect(row(/^Call for Help/, 'Success Rate:')).toBe('100%');
+    expect(row(/^Call for Help/, 'Service Cost:')).toBe(creditText(10000));
+    expect(row(/^Call for Help/, 'Time Delay:')).toBe('2 days');
   });
 
   it.each([

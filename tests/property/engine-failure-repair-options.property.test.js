@@ -5,7 +5,7 @@ import {
   SeededRandom,
   buildEncounterSeed,
 } from '../../src/game/utils/seeded-random.js';
-import { createRealGame, outcomeText } from '../test-utils.js';
+import { createRealGame } from '../test-utils.js';
 
 /** Returns the seeded roll resolveMechanicalFailure will use. */
 function computeResolveMechanicalRng(daysElapsed, currentSystem) {
@@ -221,8 +221,9 @@ describe('Property 10: Engine Failure Repair Options', () => {
           );
 
           expect(result.success).toBe(false);
-          expect(result.costs).toBeDefined();
-          expect(outcomeText(result)).toBeDefined();
+          expect(result.costs.lifeSupport).toBe(
+            FAILURE_CONFIG.LIFE_SUPPORT.EMERGENCY_COST
+          );
         }
       ),
       { numRuns: 100 }

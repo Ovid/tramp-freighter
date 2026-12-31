@@ -18,13 +18,9 @@ import { createRealGame } from '../test-utils.js';
 const RICH = 100000;
 
 /** @param {ReturnType<typeof createRealGame>} game */
-const mountHook = (game) =>
+const mountHook = (game, showInfo = () => {}) =>
   renderHook(
-    () =>
-      useEncounterOrchestration(game, {
-        showError: () => {},
-        showInfo: () => {},
-      }),
+    () => useEncounterOrchestration(game, { showError: () => {}, showInfo }),
     { wrapper: createWrapper(game) }
   ).result;
 
@@ -139,6 +135,31 @@ describe('the encounter outcome screen', () => {
           'You ignored the distress call and continued on your way. The decision weighs on your conscience.'
         )
       ).toBeInTheDocument();
+    });
+
+    it('with nothing salvaged when the hold is full', () => {
+      const game = richGame();
+      const full = [
+        { good: 'grain', qty: game.getShip().cargoCapacity, buyPrice: 10 },
+      ];
+      game.updateCargo(full);
+      openDistressCall(game);
+      const showInfo = vi.fn();
+      const hook = mountHook(game, showInfo);
+      act(() => hook.current.handleEncounterChoice('loot'));
+      const { container } = showOutcome(game, hook);
+
+      expect(game.getShip().cargo).toMatchObject(full);
+      expect(game.getShip().cargo).toHaveLength(1);
+      expect(showInfo.mock.calls).toEqual([
+        ['Your hold is full \u2014 nothing salvaged.'],
+      ]);
+      expect(
+        screen.getByText(
+          'You stripped the distressed vessel for parts. The crew will remember your betrayal.'
+        )
+      ).toBeInTheDocument();
+      expect(container.textContent).not.toMatch(/\d+ parts?\b|salvaged/i);
     });
 
     it('naming the credits paid when pirates take credits instead of cargo', () => {

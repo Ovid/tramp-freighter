@@ -1,8 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { npcName } from '../../src/game/utils/npc-text.js';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { GameProvider } from '../../src/context/GameContext';
-import { RefuelPanel } from '../../src/features/refuel/RefuelPanel';
 import { InfoBrokerPanel } from '../../src/features/info-broker/InfoBrokerPanel';
 import { ALL_NPCS } from '../../src/game/data/npc-data';
 import { INTELLIGENCE_CONFIG } from '../../src/game/constants/economy.js';
@@ -24,18 +23,6 @@ describe('Service Panel Discounts Integration', () => {
     });
 
     game = createRealGame();
-
-    game.updateLocation(1);
-
-    const refuelNPC = ALL_NPCS.find(
-      (npc) => npc.system === 1 && npc.discountService === 'refuel'
-    );
-
-    if (refuelNPC) {
-      // XXX: never reached, since no NPC discounts fuel, so the test of a fuel
-      // discount returns before checking anything
-      game.setNpcRep(refuelNPC.id, 35);
-    }
   });
 
   afterEach(() => {
@@ -45,45 +32,6 @@ describe('Service Panel Discounts Integration', () => {
   const renderWithGameContext = (component) => {
     return render(<GameProvider game={game}>{component}</GameProvider>);
   };
-
-  describe('RefuelPanel Discounts', () => {
-    it('should display discount information in cost breakdown when available', () => {
-      const refuelNPC = ALL_NPCS.find(
-        (npc) => npc.system === 1 && npc.discountService === 'refuel'
-      );
-
-      if (!refuelNPC) {
-        return;
-      }
-
-      renderWithGameContext(<RefuelPanel onClose={() => {}} />);
-
-      const slider = screen.getByRole('slider');
-      fireEvent.change(slider, { target: { value: '10' } });
-
-      expect(screen.getByText(/Discount.*10%.*from/)).toBeTruthy();
-      expect(screen.getByText(npcName(refuelNPC.id))).toBeTruthy();
-    });
-
-    it('should not display discount information when no discounts available', () => {
-      // Neutral tier gives no discount
-      const refuelNPC = ALL_NPCS.find(
-        (npc) => npc.system === 1 && npc.discountService === 'refuel'
-      );
-
-      if (refuelNPC) {
-        game.setNpcRep(refuelNPC.id, 0);
-      }
-
-      renderWithGameContext(<RefuelPanel onClose={() => {}} />);
-
-      const slider = screen.getByRole('slider');
-      fireEvent.change(slider, { target: { value: '10' } });
-
-      const discountText = screen.queryByText(/Discount.*from/);
-      expect(discountText).toBeFalsy();
-    });
-  });
 
   describe('InfoBrokerPanel Discounts', () => {
     // The only intel-discount NPC works at Sirius

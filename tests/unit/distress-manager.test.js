@@ -444,19 +444,6 @@ describe('DistressManager', () => {
       expect(partsItem).not.toHaveProperty('buySystemName');
     });
 
-    it('does not claim salvaged parts when the hold is full', () => {
-      gsm.updateCargo([
-        { good: 'grain', qty: gsm.state.ship.cargoCapacity, buyPrice: 10 },
-      ]);
-
-      const result = gsm.distressManager.resolveDistressCallEncounter(
-        distressCall,
-        'loot'
-      );
-
-      expect(outcomeText(result)).not.toMatch(/salvaged/i);
-    });
-
     it('includes a description string', () => {
       const result = gsm.distressManager.resolveDistressCallEncounter(
         distressCall,

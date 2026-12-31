@@ -48,62 +48,35 @@ describe('MechanicalFailureManager', () => {
       expect(result).toBe(null);
     });
 
-    it('returns null when hull is exactly at threshold', () => {
-      mockState.ship.hull = FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD;
-      const result = manager.checkMechanicalFailure();
-      expect(result).toBe(null);
-    });
+    // Rolls are seeded by day, so this range holds days that break any system
+    it.each([
+      ['hull', 'hull_breach', FAILURE_CONFIG.HULL_BREACH],
+      ['engine', 'engine_failure', FAILURE_CONFIG.ENGINE_FAILURE],
+      ['lifeSupport', 'life_support', FAILURE_CONFIG.LIFE_SUPPORT],
+    ])(
+      '%s can break down below its safe threshold, never at it',
+      (system, type, { CONDITION_THRESHOLD }) => {
+        const failuresAt = (condition) => {
+          mockState.ship[system] = condition;
+          const failures = [];
+          for (let day = 0; day < 200; day++) {
+            mockState.player.daysElapsed = day;
+            const failure = manager.checkMechanicalFailure();
+            if (failure) failures.push(failure);
+          }
+          return failures;
+        };
 
-    it('can return hull_breach when hull is below threshold', () => {
-      mockState.ship.hull = FAILURE_CONFIG.HULL_BREACH.CONDITION_THRESHOLD - 1;
-      // Rolls are seeded by day, and some day in this range triggers the breach
-      let found = false;
-      for (let day = 0; day < 200; day++) {
-        mockState.player.daysElapsed = day;
-        const result = manager.checkMechanicalFailure();
-        if (result && result.type === 'hull_breach') {
-          expect(result.severity).toBe(mockState.ship.hull);
-          found = true;
-          break;
+        expect(failuresAt(CONDITION_THRESHOLD)).toEqual([]);
+
+        const severity = CONDITION_THRESHOLD - 1;
+        const failures = failuresAt(severity);
+        expect(failures.length).toBeGreaterThan(0);
+        for (const failure of failures) {
+          expect(failure).toEqual({ type, severity });
         }
       }
-      expect(found).toBe(true);
-    });
-
-    it('can return engine_failure when engine is below threshold', () => {
-      mockState.ship.hull = 100; // above threshold
-      mockState.ship.engine =
-        FAILURE_CONFIG.ENGINE_FAILURE.CONDITION_THRESHOLD - 1;
-      let found = false;
-      for (let day = 0; day < 200; day++) {
-        mockState.player.daysElapsed = day;
-        const result = manager.checkMechanicalFailure();
-        if (result && result.type === 'engine_failure') {
-          expect(result.severity).toBe(mockState.ship.engine);
-          found = true;
-          break;
-        }
-      }
-      expect(found).toBe(true);
-    });
-
-    it('can return life_support when lifeSupport is below threshold', () => {
-      mockState.ship.hull = 100;
-      mockState.ship.engine = 100;
-      mockState.ship.lifeSupport =
-        FAILURE_CONFIG.LIFE_SUPPORT.CONDITION_THRESHOLD - 1;
-      let found = false;
-      for (let day = 0; day < 500; day++) {
-        mockState.player.daysElapsed = day;
-        const result = manager.checkMechanicalFailure();
-        if (result && result.type === 'life_support') {
-          expect(result.severity).toBe(mockState.ship.lifeSupport);
-          found = true;
-          break;
-        }
-      }
-      expect(found).toBe(true);
-    });
+    );
   });
 
   describe('resolveMechanicalFailure', () => {

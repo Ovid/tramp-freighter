@@ -85,6 +85,19 @@ describe('BaseManager log/warn gap coverage', () => {
 });
 
 describe('SeededRandom gap coverage', () => {
+  // Worked out from the formulas in a separate program. If these change, every
+  // game in progress is re-rolled.
+  it.each([
+    ['tramp', [23055, 99532, 141389, 109026]],
+    // This seed's hash is negative
+    ['29_0_check_mechanical', [3774, 60677, 3160, 181863]],
+  ])('always gives the same numbers for the seed %s', (seed, numerators) => {
+    const rng = new SeededRandom(seed);
+    expect(numerators.map(() => rng.next())).toEqual(
+      numerators.map((n) => n / 233280)
+    );
+  });
+
   describe('nextInt method body (lines 42-45)', () => {
     it('returns deterministic integer for a given seed', () => {
       const rng = new SeededRandom('gap_nextInt');
@@ -94,10 +107,9 @@ describe('SeededRandom gap coverage', () => {
       expect(val).toBeLessThanOrEqual(100);
     });
 
-    it('produces same result for same seed', () => {
-      const a = new SeededRandom('deterministic_int');
-      const b = new SeededRandom('deterministic_int');
-      expect(a.nextInt(1, 10)).toBe(b.nextInt(1, 10));
+    it('scales the draw to the range, both ends included', () => {
+      const rng = new SeededRandom('tramp');
+      expect([rng.nextInt(1, 10), rng.nextInt(1, 10)]).toEqual([1, 5]);
     });
 
     it('covers range boundary: min 0 max 0', () => {
@@ -122,10 +134,9 @@ describe('SeededRandom gap coverage', () => {
       expect(val).toBeLessThanOrEqual(1);
     });
 
-    it('produces same result for same seed', () => {
-      const a = new SeededRandom('deterministic_float');
-      const b = new SeededRandom('deterministic_float');
-      expect(a.nextFloat(0.5, 9.5)).toBe(b.nextFloat(0.5, 9.5));
+    it('scales the draw to the range', () => {
+      const rng = new SeededRandom('tramp');
+      expect(rng.nextFloat(0.5, 9.5)).toBeCloseTo(1.389468, 6);
     });
 
     it('works with negative range', () => {
@@ -144,11 +155,10 @@ describe('SeededRandom gap coverage', () => {
       expect(items).toContain(picked);
     });
 
-    it('produces same pick for same seed', () => {
-      const a = new SeededRandom('deterministic_pick');
-      const b = new SeededRandom('deterministic_pick');
+    it('picks the element the draw lands on', () => {
+      const rng = new SeededRandom('tramp');
       const items = [10, 20, 30, 40, 50];
-      expect(a.pickRandom(items)).toBe(b.pickRandom(items));
+      expect([rng.pickRandom(items), rng.pickRandom(items)]).toEqual([10, 30]);
     });
 
     it('handles two-element array', () => {
@@ -162,13 +172,6 @@ describe('SeededRandom gap coverage', () => {
     it('produces a deterministic seed string', () => {
       const seed = buildEncounterSeed(5, 12, 'combat');
       expect(seed).toBe('5_12_combat');
-    });
-
-    it('can be used to construct a SeededRandom with deterministic output', () => {
-      const seed = buildEncounterSeed(7, 3, 'negotiation');
-      const rng1 = new SeededRandom(seed);
-      const rng2 = new SeededRandom(seed);
-      expect(rng1.next()).toBe(rng2.next());
     });
 
     it('handles zero values', () => {
