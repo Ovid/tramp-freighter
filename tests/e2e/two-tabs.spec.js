@@ -55,6 +55,21 @@ async function jumpAndSave(page) {
   await expect.poll(() => savedSystem(page)).toBe(1);
 }
 
+/**
+ * Changes the game under the "Game open in another tab" notice, then leaves,
+ * which is when a tab writes any change it hasn't saved.
+ */
+async function changeGameAndLeave(page) {
+  const hidden = { includeHidden: true, exact: true };
+  await page
+    .getByRole('button', { name: 'Dock', ...hidden })
+    .dispatchEvent('click');
+  await expect(
+    page.getByRole('button', { name: 'Undock', ...hidden })
+  ).toBeAttached();
+  await page.goto(NOT_THE_GAME);
+}
+
 /** Longer than the game waits before it writes a change */
 const letSavesLand = (page) => page.waitForTimeout(1000);
 
@@ -73,8 +88,7 @@ test.describe('two tabs', () => {
     await expect(otherTabDialog(page)).toBeVisible();
     await expect(otherTabDialog(second)).toBeHidden();
 
-    // Leaving is when a tab writes whatever it still holds
-    await page.goto(NOT_THE_GAME);
+    await changeGameAndLeave(page);
     expect(await savedSystem(second)).toBe(1);
     expect(problems).toEqual([]);
   });
@@ -174,7 +188,7 @@ test.describe('the back button', () => {
 
   async function expectNewerGameKept(page) {
     await expect(otherTabDialog(page)).toBeVisible();
-    await page.goto(NOT_THE_GAME);
+    await changeGameAndLeave(page);
     expect(await savedSystem(page)).toBe(1);
   }
 
