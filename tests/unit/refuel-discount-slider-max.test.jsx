@@ -95,6 +95,10 @@ describe('RefuelPanel discount affects slider max', () => {
         .querySelector('.cost-row .cost-value')
         .textContent.match(/\d+/)[0]
     );
+    // 10 fuel at 3 credits is 30, less 20%
+    const label = screen.getByText('Discount (20% from Test NPC):');
+    expect(label.nextElementSibling).toHaveTextContent(/^-₡6$/);
+
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Refuel' }));
 
     expect(1000 - game.state.player.credits).toBe(shown);

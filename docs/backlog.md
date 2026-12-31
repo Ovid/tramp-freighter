@@ -960,14 +960,6 @@ The save that `SaveLoadManager` delays fired after a jsdom test file (`*.test.js
 
 Possible fix: cancel the delayed save of every game a jsdom test makes when its file ends.
 
-## No test checks the Refuel panel's discount row
-
-The row shows the discount percent, the NPC, and the credits saved. With a wrong percent and a wrong saving put in, the whole test suite passes. W71 in `paad/test-roadmap/test-suite-analysis.md` says that two files cover it, but neither checks the row. Players can't see it today, because no NPC in `npc-data.js` discounts fuel.
-
-Possible fix: check the row in `tests/unit/refuel-discount-slider-max.test.jsx`, which already simulates a 20% discount, or correct W71.
-
-Found during the agentic review of `ovid/test-roadmap` (2026-12-31); id `3a8cb21a` in `paad/code-reviews/backlog.md`.
-
 ## The test that rumors depend on the game seed can't fail
 
 "the broker's rumour" in `tests/unit/rolls-use-game-seed.test.js` puts one rumor per game seed in a `Set` and expects more than one. `generateRumor()` returns a new object each time, so that is always true, and a rumor that ignored the game seed would pass.
