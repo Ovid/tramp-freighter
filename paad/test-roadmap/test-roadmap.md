@@ -234,9 +234,11 @@ Catches:  two tabs overwriting each other's save; no warning in the tab that sto
           page restored by the back button refusing to save, or overwriting a newer save.
 Produces: tests/e2e/
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 a43b7160 (drop a state transition three times, flip a comparison: 3 of 4 caught at first, all 4 after a new test)
 
 The only place real `storage` events and the back/forward cache exist. Playwright turns that cache off by default, so launch with `launchOptions: { ignoreDefaultArgs: ['--disable-back-forward-cache'] }`, and assert that `pageshow` has `event.persisted === true` before checking anything else. Only if the page still isn't cached with that setting, say so in a skipped test instead of faking the event. Also check finding F6 here, which so far has been seen only with simulated events: a tab that only opened the title screen can stop the first tab from saving.
+
+Confirmed finding F6 (`test-roadmap-findings.md`): the title screen can write the save, which stops another tab from saving.
 
 ## Phase 18: Browser suite: what sits on top, and the keyboard
 
