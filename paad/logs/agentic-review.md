@@ -2239,3 +2239,26 @@ No whole finding was rejected. The verifier dropped these parts:
 | Contract & Integration | `tests/integration/service-panel-discounts.integration.test.jsx:36` (part of OOSS1) | Closing the backlog entry on this branch is part of the problem | The entry was about tests that always skip, and it offered deleting them as a fix. They checked nothing, so the gap is older than the branch. |
 | Contract & Integration | `tests/integration/service-panel-discounts.integration.test.jsx:36` (part of OOSS1) | Removing the discount row altogether would leave every test passing | Not confirmed. Only a wrong percent and a wrong saving were tried. |
 | Spec Compliance | `tests/unit/market-information.test.js:32` (part of S2) | The gap counts against phase 7's "Catches:" line about a rumor naming the dearest system | That bug is caught. S2 is a gap in the test, not a false claim in the roadmap. |
+
+## ovid/test-roadmap at 5618982a, 2026-12-31
+
+Report: `paad/code-reviews/ovid-test-roadmap-2026-12-31-21-12-03-5618982a.md`
+
+No whole finding was rejected. Three reviewers reported the same defect (S1), and the verifier rejected these fixes for it:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Contract & Integration | `tests/property/zone-specific-encounter-rates.property.test.js:3` (fix for S1) | Shorten the header to 1.4 to 1.6, and add 1.7 to 1.9 to the header of `inspection-probability-scaling.property.test.js` | Both edits fail `source-rule-locks.test.js`, which requires a tag to list exactly the requirements its design property lists. |
+| Logic & Correctness | `tests/property/zone-specific-encounter-rates.property.test.js:3` (fix for S1) | Compare `calculateInspectionChance` with the zone's rate in this file | It repeats `inspection-probability-scaling.property.test.js:48`, and it is wrong for systems 0 and 1, whose rate is multiplied. |
+| Spec Compliance | `tests/property/zone-specific-encounter-rates.property.test.js:3` (fix for S1) | Move the inspection half of design Property 2 into Property 8 | It would probably work, but it rewrites a correct design where a note in the header is enough. |
+
+## ovid/test-roadmap at 0f0845b1, 2026-12-31
+
+Report: `paad/code-reviews/ovid-test-roadmap-2026-12-31-21-40-10-0f0845b1.md`
+
+No reviewer reported a finding. Two mentioned a point they rated below the reporting floor, and the verifier rejected both:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Error Handling & Edge Cases | `tests/property/dialogue-dynamic-text.property.test.js:113` | "should never leave an NPC without a line" can't detect an empty `ask_tip` line, because `showDialogue` always adds the tip or the no-tip line to it | True, but the player still reads a line, which is all the test claims. |
+| Spec Compliance | `tests/property/zone-specific-encounter-rates.property.test.js:5` | The note says the inspection rates are checked in `inspection-probability-scaling.property.test.js`, but that file compares with `DANGER_CONFIG`, so it would miss a changed number | The note is true: that file checks that each zone's rate is applied. `tests/fixtures/game-constants/constants.json` holds the numbers, so a change still fails the suite. |

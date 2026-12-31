@@ -55,58 +55,6 @@ describe('Tip Pool Membership Property Tests', () => {
     );
   });
 
-  it('should return null when NPC has no tips array', () => {
-    fc.assert(
-      fc.property(arbNPCId(), arbDay(), (npcId, currentDay) => {
-        const testGameCoordinator = createRealGame();
-
-        const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
-
-        if (!npcTips(npcData.id) || npcTips(npcData.id).length === 0) {
-          testGameCoordinator.updateTime(currentDay);
-
-          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
-          npcState.rep = 50;
-          npcState.lastTipDay = null;
-
-          const availability = testGameCoordinator.canGetTip(npcId);
-          expect(availability.available).toBe(false);
-          expect(availability.reason).toContain('no tips available');
-
-          const tip = testGameCoordinator.takeTip(npcId);
-          expect(tip).toBeNull();
-        }
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should return null when NPC has empty tips array', () => {
-    fc.assert(
-      fc.property(arbNPCId(), arbDay(), (npcId, currentDay) => {
-        const testGameCoordinator = createRealGame();
-
-        const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
-
-        if (npcTips(npcData.id) && npcTips(npcData.id).length === 0) {
-          testGameCoordinator.updateTime(currentDay);
-
-          const npcState = testGameCoordinator.npcManager.ensureNPCState(npcId);
-          npcState.rep = 50;
-          npcState.lastTipDay = null;
-
-          const availability = testGameCoordinator.canGetTip(npcId);
-          expect(availability.available).toBe(false);
-          expect(availability.reason).toContain('no tips available');
-
-          const tip = testGameCoordinator.takeTip(npcId);
-          expect(tip).toBeNull();
-        }
-      }),
-      { numRuns: 100 }
-    );
-  });
-
   it('should give the same tip for the same NPC on the same day', () => {
     fc.assert(
       fc.property(arbNPCId(), arbDay(), (npcId, currentDay) => {

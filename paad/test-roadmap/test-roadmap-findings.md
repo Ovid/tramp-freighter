@@ -45,7 +45,7 @@ Opening the Trade panel corrects the record in all three.
 
 **Action:** end the conversation in `undock()` and `executeJump()`, or check the NPC's system in `selectDialogueChoice`.
 
-**Pinned by:** Phase 12. Its test will record that the conversation is still active.
+**Pinned by:** `tests/unit/dialogue-edge-cases.test.js` ("leaves the conversation open at the next station"). The conversation with Cole is still active at system 1, and a reply succeeds there.
 
 ## F4 — A payment on a cleared debt excuses a new loan's first check-in
 
@@ -69,7 +69,7 @@ Opening the Trade panel corrects the record in all three.
 
 **Action:** add to the two totals only when the goods were bought in another system. `_completeSale` already works that out as `imported`, but that is also false for goods with no recorded origin and for job cargo, so decide whether those should count. The player is still paid either way.
 
-**Pinned by:** Phase 11. Its test will record today's totals.
+**Pinned by:** `tests/unit/achievements-unlock.test.js` ("counts goods sold back where they were bought"). It records 136,000 earned, 800 hauled, and the first Trading achievement, with credits still at 5,000.
 
 ## F6 — The title screen can write the save, which stops another tab from saving
 
@@ -93,4 +93,4 @@ Opening the Trade panel corrects the record in all three.
 
 **Action:** first let the player close a story whose window crashed (backlog, "A narrative event that crashes its panel crashes it again after Reload"). Only then refuse the jump. In the other order, a crashed story would trap the player at that star for good.
 
-**Pinned by:** Phase 10. Its test will record that the jump succeeds.
+**Pinned by:** `tests/unit/story-cooldown-chain.test.js` ("lets the ship jump with a story unanswered"). The jump succeeds, and the story is still open afterwards.

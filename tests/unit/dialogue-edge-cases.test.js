@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { showDialogue, selectChoice } from '../../src/game/game-dialogue.js';
+import { WEI_CHEN_DIALOGUE } from '../../src/game/data/dialogue/wei-chen.js';
 import { createRealGame } from '../test-utils.js';
 
 describe('Dialogue Engine Edge Cases', () => {
@@ -233,32 +234,36 @@ describe('Dialogue Engine Edge Cases', () => {
       expect(nextDialogue.npcStation).toBe('Bore Station 7');
     });
 
-    it('should handle reputation changes during dialogue correctly', () => {
+    it('shows the new tier in the reply to a choice that crosses into it', () => {
       const npcId = 'chen_barnards';
-
-      const npcState = game.npcManager.ensureNPCState(npcId);
-      npcState.rep = 0;
-
-      const dialogue = showDialogue(npcId, 'greeting', game);
-      expect(dialogue.reputationTier.id).toBe('neutral');
-
-      const choice = dialogue.choices.find((c) => c.next === 'small_talk');
-      const nextDialogue = selectChoice(npcId, choice.index, game).display;
-
-      const repGainChoice = nextDialogue.choices.find(
-        (c) => c.repGain && c.repGain > 0
+      game.setNpcRep(npcId, 9);
+      expect(showDialogue(npcId, 'small_talk', game).reputationTier.id).toBe(
+        'neutral'
       );
-      if (repGainChoice) {
-        const finalDialogue = selectChoice(
-          npcId,
-          repGainChoice.index,
-          game
-        ).display;
+      const honest = WEI_CHEN_DIALOGUE.small_talk.choices.findIndex(
+        ({ next }) => next === 'honest_work'
+      );
 
-        const finalRep = game.npcManager.ensureNPCState(npcId).rep;
-        const expectedTier = game.getRepTier(finalRep);
-        expect(finalDialogue.reputationTier.name).toBe(expectedTier.name);
-      }
+      const { display } = selectChoice(npcId, honest, game);
+
+      expect(game.getNPCState(npcId).rep).toBe(12);
+      expect(display.reputationTier.id).toBe('warm');
+    });
+  });
+
+  // Today's behavior, not the wanted one: the roadmap's findings log has it as
+  // "A conversation stays open after the ship leaves the station"
+  describe('Leaving the station in the middle of a conversation', () => {
+    it('leaves the conversation open at the next station', async () => {
+      const away = createRealGame({ seed: 'b' });
+      away.startDialogue('cole_sol');
+      await away.executeJump(1);
+      away.dock();
+
+      expect(away.getState().player.currentSystem).toBe(1);
+      expect(away.getDialogueState().isActive).toBe(true);
+      expect(away.getDialogueState().currentNpcId).toBe('cole_sol');
+      expect(away.selectDialogueChoice('cole_sol', 1).success).toBe(true);
     });
   });
 });

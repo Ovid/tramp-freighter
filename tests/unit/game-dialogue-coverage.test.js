@@ -4,6 +4,7 @@ import {
   selectChoice,
   buildDialogueContext,
 } from '../../src/game/game-dialogue.js';
+import { npcTips } from '../../src/game/utils/npc-text.js';
 import { createTestGame } from '../test-utils.js';
 import { WEI_CHEN_DIALOGUE } from '../../src/game/data/dialogue/wei-chen.js';
 
@@ -80,32 +81,20 @@ describe('game-dialogue coverage', () => {
       expect(result.npcId).toBe('chen_barnards');
     });
 
-    it('handles tip node specially', () => {
-      gsm.npcManager.ensureNPCState('chen_barnards').rep = 20;
-      const result = showDialogue('chen_barnards', 'ask_tip', gsm);
-      expect(result.text).toBeDefined();
+    it("adds one of the NPC's tips to the tip node", () => {
+      gsm.setNpcRep('chen_barnards', 20);
+      const { text } = showDialogue('chen_barnards', 'ask_tip', gsm);
+      expect(npcTips('chen_barnards').some((tip) => text.includes(tip))).toBe(
+        true
+      );
     });
 
-    it('handles dialogue nodes with flags', () => {
-      const result = showDialogue('chen_barnards', 'greeting', gsm);
-      expect(result).toBeDefined();
-    });
-
-    it('includes questProgress for NPCs with quests', () => {
-      const result = showDialogue('chen_barnards', 'greeting', gsm);
-      // XXX: Chen has no quest, so questProgress is null and nothing is checked
-      if (result.questProgress) {
-        expect(result.questProgress).toHaveProperty('currentRep');
-        expect(result.questProgress).toHaveProperty('questStage');
-      }
-    });
-
-    it('filters choices by condition functions', () => {
-      const result = showDialogue('chen_barnards', 'greeting', gsm);
-      for (const choice of result.choices) {
-        expect(choice).toHaveProperty('index');
-        expect(choice).toHaveProperty('text');
-      }
+    it("adds a node's flags to the NPC", () => {
+      expect(gsm.getNPCState('whisper_sirius').flags).toEqual([]);
+      showDialogue('whisper_sirius', 'outlaw_intel', gsm);
+      expect(gsm.getNPCState('whisper_sirius').flags).toEqual([
+        'whisper_outlaw_intel',
+      ]);
     });
 
     it('tells the player when a choice condition throws', () => {
@@ -173,18 +162,6 @@ describe('game-dialogue coverage', () => {
         ).display;
         expect(result).toBeDefined();
         expect(result.text).toBeDefined();
-      }
-    });
-
-    it('applies reputation gain from choice', () => {
-      const dialogue = showDialogue('chen_barnards', 'greeting', gsm);
-      const repChoice = dialogue.choices.find((c) => c.repGain > 0);
-      if (repChoice) {
-        const repBefore = gsm.npcManager.ensureNPCState('chen_barnards').rep;
-        selectChoice('chen_barnards', repChoice.index, gsm);
-        expect(gsm.npcManager.ensureNPCState('chen_barnards').rep).not.toBe(
-          repBefore
-        );
       }
     });
 

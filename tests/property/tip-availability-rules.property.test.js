@@ -143,33 +143,6 @@ describe('Tip Availability Rules Property Tests', () => {
     );
   });
 
-  it('should require non-empty tips array', () => {
-    fc.assert(
-      fc.property(
-        arbNPCId(),
-        fc.integer({ min: 10, max: 100 }),
-        (npcId, highReputation) => {
-          const testGameCoordinator = createRealGame();
-          const npcData = ALL_NPCS.find((npc) => npc.id === npcId);
-
-          if (!npcTips(npcData.id) || npcTips(npcData.id).length === 0) {
-            const npcState =
-              testGameCoordinator.npcManager.ensureNPCState(npcId);
-            npcState.rep = highReputation;
-            npcState.lastTipDay = null;
-
-            const result = testGameCoordinator.canGetTip(npcId);
-
-            expect(result.available).toBe(false);
-            expect(result.reason).toBeTruthy();
-            expect(result.reason).toContain('no tips available');
-          }
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
   it('should enforce tip cooldown period', () => {
     fc.assert(
       fc.property(

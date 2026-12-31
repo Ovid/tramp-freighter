@@ -419,21 +419,6 @@ describe('EconomicEventsSystem', () => {
       expect(system0Events[0].id).toBe('existing');
     });
 
-    it('skips ineligible systems', () => {
-      // A G-class system outside the core can only get events that target any system
-      const starData = [{ id: 50, type: 'G2V' }];
-      const state = makeGameState(10);
-      const result = EconomicEventsSystem.updateEvents(
-        state,
-        starData,
-        WORMHOLE_DATA
-      );
-      for (const event of result) {
-        const eventDef = EconomicEventsSystem.EVENT_TYPES[event.type];
-        expect(['any'].includes(eventDef.targetSystems)).toBe(true);
-      }
-    });
-
     it('preserves non-expired events across updates', () => {
       const starData = [{ id: 0, type: 'G2V' }];
       const state = {
@@ -582,21 +567,22 @@ describe('EconomicEventsSystem', () => {
     });
 
     it('can trigger different event types on different systems in same update', () => {
+      // On day 11 Sol rolls a medical_emergency and Alpha Centauri a festival
       const starData = [
-        { id: 0, type: 'G2V' },
-        { id: 15, type: 'M3V' },
+        { id: SOL_SYSTEM_ID, type: 'G2V' },
+        { id: ALPHA_CENTAURI_SYSTEM_ID, type: 'G2V' },
       ];
-      const state = makeGameState(1);
 
       const result = EconomicEventsSystem.updateEvents(
-        state,
+        makeGameState(11),
         starData,
         WORMHOLE_DATA
       );
 
-      const miningStrike = result.find((e) => e.type === 'mining_strike');
-      expect(miningStrike).toBeDefined();
-      expect(miningStrike.systemId).toBe(15);
+      expect(result.map(({ type, systemId }) => ({ type, systemId }))).toEqual([
+        { type: 'medical_emergency', systemId: SOL_SYSTEM_ID },
+        { type: 'festival', systemId: ALPHA_CENTAURI_SYSTEM_ID },
+      ]);
     });
   });
 
@@ -722,22 +708,22 @@ describe('EconomicEventsSystem', () => {
     });
 
     it('expired event on a system allows new event on that system', () => {
-      const starData = [{ id: 0, type: 'G2V' }];
+      // System 15 rolls a mining_strike on day 1
+      const starData = [{ id: 15, type: 'M3V' }];
       const expiredEvent = {
         id: 'old_event',
         type: 'medical_emergency',
-        systemId: 0,
+        systemId: 15,
         endDay: 0,
       };
-      const state = makeGameState(1, [expiredEvent]);
 
       const result = EconomicEventsSystem.updateEvents(
-        state,
+        makeGameState(1, [expiredEvent]),
         starData,
         WORMHOLE_DATA
       );
 
-      expect(result.find((e) => e.id === 'old_event')).toBeUndefined();
+      expect(result.map((e) => e.type)).toEqual(['mining_strike']);
     });
   });
 

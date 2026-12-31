@@ -106,7 +106,7 @@ describe('EconomicEventsSystem Lifecycle', () => {
       }
     });
 
-    it('calculates endDay as currentDay + duration', () => {
+    it('counts the duration from the current day', () => {
       const currentDay = 42;
       const event = EconomicEventsSystem.createEvent('festival', 1, currentDay);
       const duration = event.endDay - currentDay;
@@ -114,7 +114,6 @@ describe('EconomicEventsSystem Lifecycle', () => {
         EconomicEventsSystem.EVENT_TYPES.festival.duration;
       expect(duration).toBeGreaterThanOrEqual(minDuration);
       expect(duration).toBeLessThanOrEqual(maxDuration);
-      expect(event.endDay).toBe(currentDay + duration);
     });
 
     it('copies modifiers from event type definition', () => {

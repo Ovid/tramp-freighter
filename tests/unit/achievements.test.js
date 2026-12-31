@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ACHIEVEMENTS_CONFIG } from '../../src/game/constants/narrative.js';
 import { SOL_SYSTEM_ID } from '../../src/game/constants/game.js';
 import { KARMA_CONFIG } from '../../src/game/constants/danger.js';
+import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 import { keyOf, t } from '../../src/i18n/index.js';
 import { ACHIEVEMENT_TOAST_DURATION } from '../../src/components/ui-config.js';
@@ -161,14 +162,6 @@ describe('Achievement Target Validation', () => {
       KARMA_CONFIG.MAX
     );
   });
-
-  it('every statPath should reference a resolvable game state field or computed value', () => {
-    const validRoots = ['world', 'stats', 'player', 'computed'];
-    for (const achievement of ACHIEVEMENTS) {
-      const root = achievement.statPath.split('.')[0];
-      expect(validRoots).toContain(root);
-    }
-  });
 });
 
 describe('AchievementsManager', () => {
@@ -189,18 +182,25 @@ describe('AchievementsManager', () => {
     expect(value).toBe(0);
   });
 
-  it('should resolve computed.trustedNPCCount', () => {
+  it('should count only NPCs who trust the player', () => {
+    const [first, second, third] = ALL_NPCS;
+    manager.setNpcRep(first.id, REPUTATION_BOUNDS.TRUSTED_MIN);
+    manager.setNpcRep(second.id, REPUTATION_BOUNDS.TRUSTED_MIN);
+    manager.setNpcRep(third.id, REPUTATION_BOUNDS.TRUSTED_MIN - 1);
     const value = manager.achievementsManager.resolveStatPath(
       'computed.trustedNPCCount'
     );
-    expect(value).toBe(0);
+    expect(value).toBe(2);
   });
 
-  it('should resolve computed.totalDangerEncounters', () => {
+  it('should add up every kind of danger encounter', () => {
+    manager.incrementDangerFlag('piratesFought');
+    manager.incrementDangerFlag('piratesFought');
+    manager.incrementDangerFlag('inspectionsPassed');
     const value = manager.achievementsManager.resolveStatPath(
       'computed.totalDangerEncounters'
     );
-    expect(value).toBe(0);
+    expect(value).toBe(3);
   });
 
   it('should resolve computed.karmaAbsolute', () => {

@@ -58,17 +58,7 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
             const npcState = game.npcManager.ensureNPCState(npcId);
             npcState.rep = reputation;
 
-            try {
-              const dialogueResult = showDialogue(npcId, nodeId, game);
-
-              if (dialogueResult && typeof dialogueResult.text === 'string') {
-                generatedTexts.add(dialogueResult.text);
-              }
-            } catch {
-              // XXX: every node can be shown, so a throw swallowed here is a
-              // bug this test misses
-              continue;
-            }
+            generatedTexts.add(showDialogue(npcId, nodeId, game).text);
           }
 
           if (generatedTexts.size >= 2) {
@@ -108,16 +98,10 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
         }
 
         for (const [nodeId] of nodesWithFunctionText) {
-          try {
-            const firstResult = showDialogue(npcId, nodeId, game);
-            const secondResult = showDialogue(npcId, nodeId, game);
-            const thirdResult = showDialogue(npcId, nodeId, game);
+          const firstResult = showDialogue(npcId, nodeId, game);
+          const secondResult = showDialogue(npcId, nodeId, game);
 
-            expect(firstResult.text).toBe(secondResult.text);
-            expect(secondResult.text).toBe(thirdResult.text);
-          } catch {
-            continue;
-          }
+          expect(firstResult.text).toBe(secondResult.text);
         }
 
         return true;
@@ -126,91 +110,24 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
     );
   });
 
-  it('should return valid string text for all reputation values when text is a function', () => {
+  it('should never leave an NPC without a line, whatever their reputation', () => {
     const game = createRealGame();
 
-    const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
-
-    const arbReputation = fc.integer({ min: -100, max: 100 });
-
     fc.assert(
-      fc.property(arbNPCId, arbReputation, (npcId, reputation) => {
-        const npcState = game.npcManager.ensureNPCState(npcId);
-        npcState.rep = reputation;
+      fc.property(
+        fc.constantFrom(...ALL_NPCS.map((npc) => npc.id)),
+        fc.integer({ min: -100, max: 100 }),
+        (npcId, reputation) => {
+          game.setNpcRep(npcId, reputation);
 
-        const dialogueTree = ALL_DIALOGUE_TREES[npcId];
-        if (!dialogueTree) {
-          return true;
-        }
+          for (const nodeId of Object.keys(ALL_DIALOGUE_TREES[npcId])) {
+            const { text } = showDialogue(npcId, nodeId, game);
 
-        const nodesWithFunctionText = Object.entries(dialogueTree).filter(
-          ([, node]) => typeof node.text === 'function'
-        );
-
-        if (nodesWithFunctionText.length === 0) {
-          return true;
-        }
-
-        for (const [nodeId] of nodesWithFunctionText) {
-          try {
-            const dialogueResult = showDialogue(npcId, nodeId, game);
-
-            expect(typeof dialogueResult.text).toBe('string');
-            expect(dialogueResult.text.length).toBeGreaterThan(0);
-          } catch {
-            continue;
+            expect(typeof text).toBe('string');
+            expect(text.trim(), `${npcId} ${nodeId}`).not.toBe('');
           }
         }
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should use static text directly when text is a string', () => {
-    const game = createRealGame();
-
-    const arbNPCId = fc.constantFrom(...ALL_NPCS.map((npc) => npc.id));
-
-    const arbReputation = fc.integer({ min: -100, max: 100 });
-
-    fc.assert(
-      fc.property(arbNPCId, arbReputation, (npcId, reputation) => {
-        const npcState = game.npcManager.ensureNPCState(npcId);
-        npcState.rep = reputation;
-
-        const dialogueTree = ALL_DIALOGUE_TREES[npcId];
-        if (!dialogueTree) {
-          return true;
-        }
-
-        const nodesWithStaticText = Object.entries(dialogueTree).filter(
-          ([, node]) => typeof node.text === 'string'
-        );
-
-        if (nodesWithStaticText.length === 0) {
-          return true;
-        }
-
-        for (const [nodeId, node] of nodesWithStaticText) {
-          try {
-            // XXX: never reached, since every node has a textKey or a text
-            // function, so this test checks nothing
-            if (nodeId === 'ask_tip') {
-              continue;
-            }
-
-            const dialogueResult = showDialogue(npcId, nodeId, game);
-
-            expect(dialogueResult.text).toBe(node.text);
-          } catch {
-            continue;
-          }
-        }
-
-        return true;
-      }),
+      ),
       { numRuns: 100 }
     );
   });
@@ -243,7 +160,7 @@ describe('Dynamic Dialogue Text Generation Properties', () => {
           expect(dialogueResult.text.length).toBeGreaterThan(0);
 
           const expectedTier = game.getRepTier(reputation);
-          expect(dialogueResult.reputationTier.name).toBe(expectedTier.name);
+          expect(dialogueResult.reputationTier.id).toBe(expectedTier.id);
         }
       }),
       { numRuns: 100 }

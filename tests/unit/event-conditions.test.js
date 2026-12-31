@@ -147,6 +147,13 @@ describe('evaluateCondition', () => {
         true
       );
     });
+
+    it.each([-5, -4])('should return false when karma is %i', (karma) => {
+      const state = { ...baseState, player: { ...baseState.player, karma } };
+      expect(evaluateCondition({ type: 'karma_below', value: -5 }, state)).toBe(
+        false
+      );
+    });
   });
 
   describe('fuel_below', () => {
@@ -169,6 +176,13 @@ describe('evaluateCondition', () => {
       const state = { ...baseState, ship: { ...baseState.ship, hull: 25 } };
       expect(evaluateCondition({ type: 'hull_below', value: 30 }, state)).toBe(
         true
+      );
+    });
+
+    it.each([30, 31])('should return false when hull is %i', (hull) => {
+      const state = { ...baseState, ship: { ...baseState.ship, hull } };
+      expect(evaluateCondition({ type: 'hull_below', value: 30 }, state)).toBe(
+        false
       );
     });
   });

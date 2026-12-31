@@ -532,19 +532,6 @@ are safe today only because the conversation is. Some may also run away from
 a station, such as quest progress on arrival, so each needs checking before
 it is gated.
 
-## `pavonis-run`'s "confirm leaves saving to the game" test cannot fail
-
-Found while fixing architecture flaw F-23 (2026-12-20). The test
-(`tests/unit/pavonis-run.test.jsx`) expects `markDirty` not to be called
-after "YES, I'M READY". `PavonisRun.jsx` never reaches the game (it doesn't
-call `useGame`), so the spy can't be called whatever the component does. It
-was just as empty under the old `GameContext` mock. The fix session kept it
-unchanged because its assertions were frozen as a safety net.
-
-Possible fix: assert something the confirm can actually get wrong, such as
-the save's `pavonisRun`/victory state being unchanged after confirm, or
-delete the test and keep the comment's point in `markVictory`'s tests.
-
 ## Jump tests that skip the jump: `window.StarmapBridge` doesn't exist
 
 Found while fixing architecture flaw F-23 (2026-12-20). `tests/integration/panel-animation-hide.integration.test.jsx` (around `:88`) and `tests/integration/quick-access-buttons.integration.test.jsx` (around `:325-339`) select a star through `window.StarmapBridge?.selectStarById`, which nothing in `src` defines. They then click "Jump to System" only `if (jumpBtn)`, so no jump happens and the assertions inside never run. These tests pass without testing anything.
@@ -626,21 +613,17 @@ Found while checking the source comments (2026-12-24), by reading:
 
 - `tests/unit/modal-dialog.test.js` tests a `showModal` function defined in the test itself, not the game's `Modal`.
 - `tests/property/css-animations-preserved.property.test.jsx`: three of its five tests check class names on a `div` the test creates.
-- `tests/unit/narrative-event-cooldown.test.js`: the global cooldown test asserts only `if (result)`.
 - `tests/property/repair-panel-delegation*`: the two places marked `XXX` never check the re-render.
 - `tests/integration/state-ownership-safety-net.integration.test.js` mocks `Math.random` so that two games start the same, but only `scene.js` calls it, so the mock does nothing.
 - `createTestGameState` in `tests/property/inspection-probability-scaling.property.test.js` and `inspection-outcomes.property.test.js` ends with `...overrides`, which replaces the merged `ship` and `player` with the bare override, so the defaults above it are lost.
 
 Update 2026-12-31: every test file has now been graded. `paad/test-roadmap/test-suite-analysis.md` lists 213 weak tests, these included, and `paad/test-roadmap/test-roadmap.md` plans the fixes. Narrow this entry as its phases land.
 
-More turned up when every inline comment in `tests/` was checked against the code. Each is marked `XXX` at the spot, with the reason: `grep -rn XXX tests` lists them. Fix the test and remove its `XXX` together. The one that hides the most:
-
-- `tests/unit/dialogue-faction-karma-integration.test.js`: Whisper's outlaw option is never checked.
+More turned up when every inline comment in `tests/` was checked against the code. Each is marked `XXX` at the spot, with the reason: `grep -rn XXX tests` lists them. Fix the test and remove its `XXX` together.
 
 Not marked, but also weak:
 
 - `tests/unit/station-mobile-layering.test.js`: "below sub-panels" checks only that a z-index exists.
-- `tests/unit/tanaka-supply-runs.test.js`: "never names" skips the lines for middling reputation.
 
 ## Wei Chen's story can pay its reputation twice
 

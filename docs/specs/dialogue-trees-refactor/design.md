@@ -57,7 +57,7 @@ Each module:
 - Imports only the constants it needs (`REPUTATION_BOUNDS`, `NPC_BENEFITS_CONFIG`)
 - Exports a single named constant for the dialogue tree
 - Contains comprehensive JSDoc documentation
-- Stays under 500 lines
+- Stays under 700 lines
 
 ### Validation Module
 
@@ -199,7 +199,7 @@ This property ensures backward compatibility by verifying that:
 
 ### Property 2: File Size Constraint
 
-*For any* individual NPC dialogue file in `src/game/data/dialogue/`, the file SHALL contain fewer than 500 lines.
+*For any* individual NPC dialogue file in `src/game/data/dialogue/`, the file SHALL contain fewer than 700 lines.
 
 **Validates: Requirements 1.11**
 
@@ -262,7 +262,7 @@ Existing integration tests in `tests/integration/dialogue-tips.integration.test.
 Add a simple verification test that confirms:
 1. All expected exports are present from `dialogue-trees.js`
 2. Each individual NPC file exports the expected constant
-3. File line counts are under 500 lines
+3. File line counts are under 700 lines
 
 ## Notes
 

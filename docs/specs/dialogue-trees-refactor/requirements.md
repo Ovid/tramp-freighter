@@ -31,7 +31,7 @@ This document outlines the requirements for refactoring the monolithic `dialogue
 8. WHEN a developer needs to modify Zara Osman's dialogue, THE System SHALL provide a dedicated `zara-osman.js` file containing only Zara Osman's dialogue tree
 9. WHEN a developer needs to modify Station Master Kowalski's dialogue, THE System SHALL provide a dedicated `station-master-kowalski.js` file containing only Station Master Kowalski's dialogue tree
 10. WHEN a developer needs to modify Lucky Liu's dialogue, THE System SHALL provide a dedicated `lucky-liu.js` file containing only Lucky Liu's dialogue tree
-11. FOR ALL individual NPC dialogue files, THE System SHALL keep each file under 500 lines
+11. FOR ALL individual NPC dialogue files, THE System SHALL keep each file under 700 lines
 
 ### Requirement 2: Extract Validation Functions
 

@@ -42,19 +42,18 @@ describe('Station Menu NPC Integration', () => {
         (s) => !npcSystemIds.includes(s.id) && s.st > 0
       );
 
-      if (systemWithoutNPCs) {
-        act(() => {
-          game.updateLocation(systemWithoutNPCs.id);
-        });
+      expect(systemWithoutNPCs).toBeDefined();
+      act(() => {
+        game.updateLocation(systemWithoutNPCs.id);
+      });
 
-        render(
-          <GameProvider game={game}>
-            <StationMenu onOpenPanel={() => {}} onUndock={() => {}} />
-          </GameProvider>
-        );
+      render(
+        <GameProvider game={game}>
+          <StationMenu onOpenPanel={() => {}} onUndock={() => {}} />
+        </GameProvider>
+      );
 
-        expect(screen.queryByText('PEOPLE')).not.toBeInTheDocument();
-      }
+      expect(screen.queryByText('PEOPLE')).not.toBeInTheDocument();
     });
 
     it('should display NPC name, role, and reputation tier', () => {
