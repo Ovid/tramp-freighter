@@ -187,47 +187,22 @@ describe('applyEncounterOutcome', () => {
     });
   });
 
-  describe('ship condition costs', () => {
-    it('applies hull damage clamped to zero', () => {
-      const before = gsm.state.ship.hull;
+  describe('fuel and ship condition costs', () => {
+    it.each([
+      ['fuel', 60, 25, 35],
+      ['fuel', 10, 25, 0],
+      ['hull', 60, 15, 45],
+      ['hull', 10, 15, 0],
+      ['engine', 60, 20, 40],
+      ['engine', 10, 20, 0],
+      ['lifeSupport', 60, 10, 50],
+      ['lifeSupport', 5, 10, 0],
+    ])('takes %s from %i by %i to %i', (resource, held, cost, left) => {
+      gsm.state.ship[resource] = held;
 
-      gsm.applyEncounterOutcome({
-        costs: { hull: 15 },
-      });
+      gsm.applyEncounterOutcome({ costs: { [resource]: cost } });
 
-      expect(gsm.state.ship.hull).toBe(Math.max(0, before - 15));
-    });
-
-    it('applies engine damage clamped to zero', () => {
-      const before = gsm.state.ship.engine;
-
-      gsm.applyEncounterOutcome({
-        costs: { engine: 20 },
-      });
-
-      expect(gsm.state.ship.engine).toBe(Math.max(0, before - 20));
-    });
-
-    it('applies life support damage clamped to zero', () => {
-      const before = gsm.state.ship.lifeSupport;
-
-      gsm.applyEncounterOutcome({
-        costs: { lifeSupport: 10 },
-      });
-
-      expect(gsm.state.ship.lifeSupport).toBe(Math.max(0, before - 10));
-    });
-  });
-
-  describe('fuel costs', () => {
-    it('reduces fuel clamped to zero', () => {
-      const before = gsm.state.ship.fuel;
-
-      gsm.applyEncounterOutcome({
-        costs: { fuel: 25 },
-      });
-
-      expect(gsm.state.ship.fuel).toBe(Math.max(0, before - 25));
+      expect(gsm.state.ship[resource]).toBe(left);
     });
   });
 

@@ -3,6 +3,7 @@ import {
   MISSION_CARGO_TYPES,
   MISSION_CONFIG,
 } from '@game/constants/missions.js';
+import { NAVIGATION_CONFIG } from '@game/constants/navigation.js';
 import { COLE_DEBT_CONFIG } from '@game/constants/npcs.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
@@ -62,6 +63,32 @@ describe('cost-based mission pay', () => {
     // Two stars with no wormhole between them: pricing no fuel would hide it
     expect(() => routeCostFloor(SOL, 1, 1, 'safe', STAR_DATA, [])).toThrow(
       /No route/
+    );
+  });
+
+  // By hand, on stars placed 5 and 8 light-years from Sol. A jump burns 10 fuel
+  // and 2 more a light-year, at 30 credits a unit out there; the starting debt
+  // costs 100 credits a day.
+  it('prices a route as its fuel, docking, and interest', () => {
+    const { LY_PER_UNIT } = NAVIGATION_CONFIG;
+    const stars = [0, 5, 8].map((lightYears, i) => ({
+      id: i === 0 ? SOL : 100 + i,
+      x: lightYears / LY_PER_UNIT,
+      y: 0,
+      z: 0,
+    }));
+    const lanes = [
+      [SOL, 101],
+      [101, 102],
+    ];
+
+    // 20 fuel for 600, 150 docking, 500 interest
+    expect(routeCostFloor(SOL, 101, 5, 'contested', stars, lanes)).toBeCloseTo(
+      1250
+    );
+    // 20 + 16 fuel for 1,080, 50 docking, 700 interest
+    expect(routeCostFloor(SOL, 102, 7, 'dangerous', stars, lanes)).toBeCloseTo(
+      1830
     );
   });
 

@@ -32,7 +32,7 @@ describe('Property: Cannibalization invariants', () => {
     return { mgr, capabilities };
   }
 
-  it('successful cannibalization always sets target to exactly 21%', () => {
+  it('sets the target to exactly 21% and takes only what the donors gave, whenever they have enough to give', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 0, max: THRESHOLD }),
@@ -44,7 +44,7 @@ describe('Property: Cannibalization invariants', () => {
           const maxFromDonor1 = donor1Cond - DONOR_MIN;
           const maxFromDonor2 = donor2Cond - DONOR_MIN;
 
-          if (maxFromDonor1 + maxFromDonor2 < requiredDonation) return true;
+          fc.pre(maxFromDonor1 + maxFromDonor2 >= requiredDonation);
 
           const fromDonor1 = Math.min(maxFromDonor1, requiredDonation);
           const fromDonor2 = Math.min(
@@ -65,54 +65,15 @@ describe('Property: Cannibalization invariants', () => {
             donations.push({ system: 'lifeSupport', amount: fromDonor2 });
 
           const result = mgr.cannibalizeSystem('hull', donations);
-          if (!result.success) return true;
+          expect(result.success).toBe(true);
 
-          const call = capabilities.updateShipCondition.mock.calls[0];
-          expect(call[0]).toBe(TARGET); // hull
-        }
-      ),
-      { numRuns: 200 }
-    );
-  });
-
-  it('donors never go below CANNIBALIZE_DONOR_MIN', () => {
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 0, max: THRESHOLD }),
-        fc.integer({ min: DONOR_MIN + 1, max: 100 }),
-        fc.integer({ min: DONOR_MIN + 1, max: 100 }),
-        (targetCond, donor1Cond, donor2Cond) => {
-          const amountNeeded = TARGET - targetCond;
-          const requiredDonation = Math.ceil(amountNeeded * WASTE);
-          const maxFromDonor1 = donor1Cond - DONOR_MIN;
-          const maxFromDonor2 = donor2Cond - DONOR_MIN;
-
-          if (maxFromDonor1 + maxFromDonor2 < requiredDonation) return true;
-
-          const fromDonor1 = Math.min(maxFromDonor1, requiredDonation);
-          const fromDonor2 = Math.min(
-            maxFromDonor2,
-            requiredDonation - fromDonor1
-          );
-
-          const { mgr, capabilities } = makeManager({
-            hull: targetCond,
-            engine: donor1Cond,
-            lifeSupport: donor2Cond,
-          });
-
-          const donations = [];
-          if (fromDonor1 > 0)
-            donations.push({ system: 'engine', amount: fromDonor1 });
-          if (fromDonor2 > 0)
-            donations.push({ system: 'lifeSupport', amount: fromDonor2 });
-
-          const result = mgr.cannibalizeSystem('hull', donations);
-          if (!result.success) return true;
-
-          const call = capabilities.updateShipCondition.mock.calls[0];
-          expect(call[1]).toBeGreaterThanOrEqual(DONOR_MIN); // engine
-          expect(call[2]).toBeGreaterThanOrEqual(DONOR_MIN); // lifeSupport
+          const [hull, engine, lifeSupport] =
+            capabilities.updateShipCondition.mock.calls[0];
+          expect(hull).toBe(TARGET);
+          expect(engine).toBe(donor1Cond - fromDonor1);
+          expect(lifeSupport).toBe(donor2Cond - fromDonor2);
+          expect(engine).toBeGreaterThanOrEqual(DONOR_MIN);
+          expect(lifeSupport).toBeGreaterThanOrEqual(DONOR_MIN);
         }
       ),
       { numRuns: 200 }

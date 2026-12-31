@@ -34,28 +34,6 @@ describe('MissionManager completeMission passenger and edge cases', () => {
       expect(gsm.state.missions.completed).toContain('p1');
     });
 
-    it('uses calculatePassengerPayment for passenger credits', () => {
-      const currentSystem = gsm.state.player.currentSystem;
-      gsm.state.player.daysElapsed = 5;
-      gsm.state.missions.active = [
-        {
-          id: 'p1',
-          type: 'passenger',
-          requirements: { destination: currentSystem },
-          rewards: { credits: 1000 },
-          passenger: {
-            satisfaction:
-              PASSENGER_CONFIG.SATISFACTION_THRESHOLDS.VERY_SATISFIED,
-          },
-          deadlineDay: 999,
-        },
-      ];
-      gsm.state.missions.completed = [];
-      const initialCredits = gsm.state.player.credits;
-      gsm.missionManager.completeMission('p1');
-      expect(gsm.state.player.credits).toBeGreaterThan(initialCredits);
-    });
-
     it('leaves a corrupt passenger job active when its pay cannot be computed', () => {
       const currentSystem = gsm.state.player.currentSystem;
       gsm.state.missions.active = [
@@ -184,7 +162,8 @@ describe('MissionManager completeMission passenger and edge cases', () => {
 
       const result = gsm.missionManager.completeMission('m1');
       expect(result.success).toBe(true);
-      expect(result.withheld).toBeDefined();
+      // Cole takes 5% at low heat
+      expect(result.withheld).toBe(50);
     });
   });
 
