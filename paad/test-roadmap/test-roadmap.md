@@ -188,7 +188,7 @@ Catches:  a trade panel left open at a jump coming back at the next dock; the de
           being there after docking and undocking.
 Produces: no new file expected; repairs in tests/integration/
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 86d4e45c (drop a state transition, one per behavior: all 3 caught)
 
 Fixes 21 weak tests (W148–W168). Pins today's behavior for finding F8 (docking after a jump from the map can leave the station undrawn), found while writing these. The tests that should cover this look for `window.StarmapBridge`, which doesn't exist, and skip the jump. Use the Routes panel and `holdJump()`. Delete `trade-panel-animation-hide` once its rule is covered.
 
@@ -199,7 +199,7 @@ Catches:  clicking a star no longer opening its panel; lanes drawn between the w
           the camera starting in the wrong place; a phone's Zoom Out wired to Zoom In.
 Produces: no new file expected; repairs in tests/unit/, tests/property/, and tests/integration/
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 1be9e5c0 (drop a state transition, alter a constant three times: all 4 caught)
 
 Fixes 18 weak tests (W169–W186). Uses a simulated renderer with a real star in view. Phase 16 checks the same click in a real browser.
 
