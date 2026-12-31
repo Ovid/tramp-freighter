@@ -25,3 +25,39 @@ Roll each day from oldDays + 1 to newDays, then lower the chances with make bala
 - **First seen:** 2026-12-25 on branch `ovid/uat` at `e95cfb48`
 - **Last seen:** 2026-12-25 on branch `ovid/uat` at `e95cfb48`
 - **Severity:** Suggestion
+
+## `3a8cb21a` — No test checks the Refuel panel's discount row
+- **File (at first sighting):** `src/features/refuel/RefuelPanel.jsx:151`
+- **Symbol:** `RefuelPanel`
+- **Bug class:** Contract
+- **Description:**
+```text
+The row shows the discount percent, the NPC, and the credits saved. With a wrong percent and a wrong saving put in, the whole test suite still passes. W71 in paad/test-roadmap/test-suite-analysis.md says refuel-npc-discount.test.js and refuel-discount-slider-max.test.jsx cover it, but neither checks the row. Players can't see the row today: no NPC in npc-data.js has discountService 'refuel'.
+```
+- **Suggested fix:**
+```text
+In tests/unit/refuel-discount-slider-max.test.jsx, which already simulates a 20% discount, set the amount to 10 and check the text "Discount (20% from Test NPC):" and the saving beside it. Or correct W71's "Covered elsewhere" line to say the row is unreachable and untested.
+```
+- **Confidence:** Medium
+- **Found by:** Contract & Integration (`claude-opus-5-6`)
+- **First seen:** 2026-12-31 on branch `ovid/test-roadmap` at `338436af`
+- **Last seen:** 2026-12-31 on branch `ovid/test-roadmap` at `338436af`
+- **Severity:** Suggestion
+
+## `42607116` — The test that rumors depend on the game seed can't fail
+- **File (at first sighting):** `tests/unit/rolls-use-game-seed.test.js:104`
+- **Symbol:** `<file-scope>`
+- **Bug class:** Logic
+- **Description:**
+```text
+"the broker's rumour" puts one rumor per game seed in a Set and expects more than one. generateRumor() returns a new object each time, so the Set always holds one entry per seed, and a rumor that ignored the game seed would pass. The test is not listed in paad/test-roadmap/test-suite-analysis.md.
+```
+- **Suggested fix:**
+```text
+Compare the content: new Set(rumours.map((rumor) => JSON.stringify(rumor))).
+```
+- **Confidence:** High
+- **Found by:** Verifier (`claude-opus-5-6`)
+- **First seen:** 2026-12-31 on branch `ovid/test-roadmap` at `338436af`
+- **Last seen:** 2026-12-31 on branch `ovid/test-roadmap` at `338436af`
+- **Severity:** Suggestion

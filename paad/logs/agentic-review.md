@@ -2221,3 +2221,21 @@ No whole finding was rejected. The verifier dropped one part of each:
 |---|---|---|---|
 | Error Handling & Edge Cases | `tests/property/books-balance.property.test.js:287` (part of S1) | Buying one unit too many is only ever tried on tritium and electronics | False. Grain and parts ask for 1 to 20 units, which can be more than fits, and ore and medicine ask for 1 when the hold is full. |
 | Spec Compliance | `docs/plans/2026-02-21-cole-debt-system-design.md:82` (part of OOSS1) | The "Auto-Withholding" steps must be corrected too | They are out of date, but they record the original design, so they need no action. |
+
+## ovid/test-roadmap at 338436af, 2026-12-31
+
+Report: `paad/code-reviews/ovid-test-roadmap-2026-12-31-18-59-34-338436af.md`
+
+No whole finding was rejected. The verifier dropped these parts:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Error Handling & Edge Cases | `tests/property/danger-warning-system.property.test.jsx:132` (part of S3) | The property must also become async and wait for the jump to settle | Not needed. With only the two console mocks removed, all three properties fail when the jump throws. |
+| Error Handling & Edge Cases | `tests/property/danger-warning-system.property.test.jsx:132` (part of S3) | The problem is limited to the "should never crash" property | Too narrow. The same mocks hide a failed jump in the other two, which start far more jumps. |
+| Concurrency & State | `tests/property/danger-warning-system.property.test.jsx:166` (part of S5) | After a failing run, the game is still mid-jump | False. These games have no animator, so the jump has already finished. What carries over is its new day, events, and any open encounter. |
+| Concurrency & State | `tests/property/danger-warning-system.property.test.jsx:166` (part of S5) | The used game may also hold a ship loss | Can't happen here. A fatal forecast always opens the Jump Warning, and the test never clicks Proceed. |
+| Concurrency & State | `tests/property/danger-warning-system.property.test.jsx:166` (part of S4) | `suspendSaves()` is also needed to stop the rest of an async jump from setting the timer again | Nothing is left to run after the click. The fix is still right, because it clears the pending timer. |
+| Concurrency & State | `tests/property/danger-warning-system.property.test.jsx:166` (part of S4) | On main, at most one save was pending at the end | Measured: 2. The comparison with about 70 still holds. |
+| Contract & Integration | `tests/integration/service-panel-discounts.integration.test.jsx:36` (part of OOSS1) | Closing the backlog entry on this branch is part of the problem | The entry was about tests that always skip, and it offered deleting them as a fix. They checked nothing, so the gap is older than the branch. |
+| Contract & Integration | `tests/integration/service-panel-discounts.integration.test.jsx:36` (part of OOSS1) | Removing the discount row altogether would leave every test passing | Not confirmed. Only a wrong percent and a wrong saving were tried. |
+| Spec Compliance | `tests/unit/market-information.test.js:32` (part of S2) | The gap counts against phase 7's "Catches:" line about a rumor naming the dearest system | That bug is caught. S2 is a gap in the test, not a false claim in the roadmap. |
