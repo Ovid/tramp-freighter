@@ -93,4 +93,4 @@ Opening the Trade panel corrects the record in all three.
 
 **Action:** first let the player close a story whose window crashed (backlog, "A narrative event that crashes its panel crashes it again after Reload"). Only then refuse the jump. In the other order, a crashed story would trap the player at that star for good.
 
-**Pinned by:** Phase 10. Its test will record that the jump succeeds.
+**Pinned by:** `tests/unit/story-cooldown-chain.test.js` ("lets the ship jump with a story unanswered"). The jump succeeds, and the story is still open afterwards.

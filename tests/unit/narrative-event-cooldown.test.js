@@ -74,9 +74,7 @@ describe('Narrative Event Deduplication (#52/78)', () => {
         () => 0 // guaranteed chance pass
       );
 
-      if (result) {
-        expect(result.id).not.toBe('dock_generic_rumor');
-      }
+      expect(result).toBeNull();
     });
 
     it('should allow different events to fire during another events cooldown', () => {

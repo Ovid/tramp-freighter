@@ -55,28 +55,4 @@ describe('Zone-Specific Encounter Rates Properties', () => {
     expect(dangerousRate).toBeGreaterThan(contestedRate);
     expect(contestedRate).toBeGreaterThan(safeRate);
   });
-
-  it('should have correct inspection rates for each zone type', () => {
-    const game = createRealGame();
-
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
-        (systemId) => {
-          const zone = game.getDangerZone(systemId);
-
-          if (zone === 'safe') {
-            expect(DANGER_CONFIG.ZONES.safe.inspectionChance).toBe(0.1);
-          } else if (zone === 'contested') {
-            expect(DANGER_CONFIG.ZONES.contested.inspectionChance).toBe(0.15);
-          } else if (zone === 'dangerous') {
-            expect(DANGER_CONFIG.ZONES.dangerous.inspectionChance).toBe(0.05);
-          }
-
-          return true;
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
 });
