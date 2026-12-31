@@ -2,7 +2,8 @@ When finished with the review, please clean up any unused worktrees and commit
 the review report.
 
 Don't find issues just to find issues. Make sure that everything is something
-that needs to be addressed.
+that needs to be addressed. If you're not sure, include it anyway and I'll
+decide.
 
 ## Language reviewers
 
