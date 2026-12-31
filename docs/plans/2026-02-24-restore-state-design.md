@@ -74,3 +74,11 @@ No changes. Still provides raw localStorage I/O.
 ## Any stored data loads as a valid game or is refused
 
 Whatever text sits under the save key, `loadGame()` either refuses it and leaves the stored text as it was, or returns a state that passes `checkSave` and that the game can play from. It never throws. This holds for text that is not JSON, for JSON that is not a save, and for a valid save with any one field replaced or removed, labelled with any version the loader accepts.
+
+## A reloaded game plays on exactly as the game that was saved
+
+Save a game at any point and load it into a fresh page: the loaded state equals the saved one, and the same action then has the same result and leaves the same state in both. The exceptions are the open conversation, which a save leaves out; `meta.timestamp`, which says when it was saved; and the purchase record a load gives job cargo, which nothing reads. Loading also checks for a story that is due, so one that was held back can be waiting sooner than it would have been. A news broadcast starts again from its first snippet, because its later ones are not saved; they cost nothing.
+
+## Loading a save twice changes nothing more
+
+Whatever a load repairs or resets, it does at once. Load any accepted save, save it, and load it again: the second load is not refused, reports no repair, and gives the same state. Continue relies on this, because the save has already been loaded once by then, when the page opened.

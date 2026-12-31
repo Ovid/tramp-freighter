@@ -13,10 +13,11 @@ import {
 import { SAVE_FORMAT_VERSION, SAVE_KEY } from '@game/save-format.js';
 import { STAR_DATA } from '@game/data/star-data.js';
 import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
-import { coleFavorMission, createRealGame } from '../test-utils.js';
+import { coleFavorMission, createRealGame, keptBySave } from '../test-utils.js';
 
 /**
  * Validates: docs/plans/2026-02-24-restore-state-design.md#any-stored-data-loads-as-a-valid-game-or-is-refused
+ * Validates: docs/plans/2026-02-24-restore-state-design.md#loading-a-save-twice-changes-nothing-more
  */
 
 const RUNS = { numRuns: 100 };
@@ -74,6 +75,22 @@ function loadsSafely(raw) {
     )
   );
   return prices.every(Number.isFinite) && playsOn(game);
+}
+
+/**
+ * Loads a save, saves it, and loads that. Returns null when the first load
+ * refuses it, and otherwise whether the second changed nothing.
+ */
+function settlesAtOnce(save) {
+  store = { [SAVE_KEY]: JSON.stringify(save) };
+  const first = freshGame();
+  if (!first.loadGame()) return null;
+  first.saveGame();
+  const second = freshGame();
+  if (!second.loadGame() || second.getLoadRepairs().length > 0) return false;
+  return (
+    JSON.stringify(keptBySave(second)) === JSON.stringify(keptBySave(first))
+  );
 }
 
 const NPC = 'chen_barnards';
@@ -314,5 +331,42 @@ describe('the save loader on any stored data', () => {
       ),
       RUNS
     );
+  });
+
+  it('a save the loader repaired needs no more repairs when loaded again', () => {
+    const unsettled = [];
+    let loaded = 0;
+    for (const path of pathsOf(validSave)) {
+      for (const value of [undefined, null, 0.5, 1e6, []]) {
+        const settled = settlesAtOnce(setAt(validSave, path, value));
+        if (settled !== null) loaded++;
+        if (settled === false) unsettled.push([path.join('.'), value]);
+      }
+    }
+    expect(unsettled).toEqual([]);
+    expect(loaded).toBeGreaterThan(0);
+  });
+
+  it('an older save the loader repaired needs no more repairs when loaded again', () => {
+    const paths = pathsOf(validSave).filter(
+      (path) => !['meta', 'meta.version'].includes(path.join('.'))
+    );
+    let loaded = 0;
+    fc.assert(
+      fc.property(
+        fc.constantFrom(...paths),
+        fc.option(fc.jsonValue(), { nil: undefined }),
+        fc.constantFrom(...MIGRATABLE_VERSIONS),
+        (path, replacement, version) => {
+          const old = setAt(validSave, path, replacement);
+          old.meta.version = version;
+          const settled = settlesAtOnce(old);
+          if (settled !== null) loaded++;
+          return settled !== false;
+        }
+      ),
+      RUNS
+    );
+    expect(loaded).toBeGreaterThan(0);
   });
 });
