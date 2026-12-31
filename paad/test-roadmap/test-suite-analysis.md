@@ -218,7 +218,7 @@ A rule here is something the next operation relies on. "Unpinned" means that it 
 
 **Goes to:** Phase 10, finding F7
 
-- Rule (decided 2026-12-31, to be enforced in the game only after a crashed story can be closed): the player answers the story on screen before undocking or jumping, so a story and an encounter are never open together.
+- Rule (decided 2026-12-31, to be enforced in the game only after a crashed story can be closed): the player answers the story on screen before jumping, so a story and an encounter are never open together.
 - Evidence of intent: `NarrativeEventPanel.jsx:84` ("the player must choose before undocking or jumping"); `encounter-trigger.js:225` ("a story would cover the encounter"); CLAUDE.md, "Gate a game action in its GameCoordinator/manager method, not only in the UI". Against: `previewJump` and `dock` list their refusals and don't include a story, and a story whose panel crashed can never be answered (known backlog entry), so a hard gate would strand that player.
 - Relied on at / enforced at: enforced only by the modal; `navigation.js:127` `previewJump` checks a lost ship and an open encounter, not a pending story.
 - Existing coverage: `loaded-save-plays-on.test.js` pins the other direction (a load puts no story over an open encounter). `jump-refused-during-encounter.test.js` covers encounters only.
