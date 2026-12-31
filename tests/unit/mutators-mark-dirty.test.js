@@ -18,8 +18,9 @@ import {
   acceptJob,
 } from '../test-utils.js';
 
+// The capital keeps cannibalizeSystem from passing as a can* check
 const READ_PREFIX =
-  /^(get|is|has|can|validate|calculate|find|count|preview|quote|list|require)/;
+  /^(get|is|has|can|validate|calculate|find|count|preview|quote|list|require)(?=[A-Z])/;
 
 /** Reads not named like one */
 const READS = [
@@ -53,7 +54,6 @@ const EXEMPT = {
   completeJump:
     'only dispatches triggered events; what they change goes through methods tested here',
   startPavonisRun: 'emits a UI trigger; changes no saved state',
-  undock: 'changes no saved state',
   setDialogueState: 'dialogue is reset on load, so it is not saved state',
   clearDialogueState: 'dialogue is reset on load, so it is not saved state',
   startDialogue: 'dialogue is reset on load, so it is not saved state',
@@ -339,6 +339,11 @@ const CALLS = {
     },
     call: (g) => g.applyEmergencyPatch('hull'),
   },
+  cannibalizeSystem: {
+    setup: (g) => g.updateShipCondition(10, 80, 80),
+    call: (g) =>
+      g.cannibalizeSystem('hull', [{ system: 'engine', amount: 20 }]),
+  },
   purchaseUpgrade: {
     setup: (g) => g.updateCredits(1000000),
     call: (g) => g.purchaseUpgrade('extended_tank'),
@@ -376,6 +381,7 @@ const CALLS = {
     call: (g) => g.recordVisitedPrices(),
   },
   dock: { call: (g) => g.dock() },
+  undock: { call: (g) => g.undock() },
   setKarma: { call: (g) => g.setKarma(42) },
   modifyKarma: { call: (g) => g.modifyKarma(5, 'test') },
   setFactionRep: { call: (g) => g.setFactionRep('civilians', 42) },
@@ -555,6 +561,87 @@ const CALLS = {
   devTeleport: { call: (g) => g.devTeleport(1) },
 };
 
+const NPC = 'chen_barnards';
+const systemArg = () => [1];
+const npcArg = () => [NPC];
+const questArg = () => ['tanaka'];
+
+/**
+ * Read name -> its arguments, valid so that the call reaches the whole body.
+ * NPC is one the player has not met: a read must not create their record.
+ *
+ * @type {Record<string, (game: GameCoordinator) => unknown[]>}
+ */
+const READ_ARGS = {
+  getQuirkDefinition: () => ['sticky_seal'],
+  getUpgradeDefinition: () => ['extended_tank'],
+  getRouteIndicator: () => [0, 1],
+  getConnectedSystems: systemArg,
+  previewJump: systemArg,
+  getActiveEventForSystem: systemArg,
+  getEventType: () => ['festival'],
+  getIntelligenceCost: systemArg,
+  validateIntelligencePurchase: systemArg,
+  validateAndGetNPCData: npcArg,
+  getRepTier: () => [50],
+  getNPCState: npcArg,
+  getNPCRep: npcArg,
+  getQuestState: questArg,
+  getQuestDefinition: questArg,
+  getQuestStage: questArg,
+  hasClaimedStageRewards: questArg,
+  canStartQuestStage: () => ['tanaka', 1],
+  canAdvanceQuest: questArg,
+  getUnmetRequirements: () => ['tanaka', 1],
+  checkQuestObjectives: questArg,
+  validateDebtPayment: () => [100],
+  quoteDebtPayment: () => [100],
+  getDebtPaymentFee: () => [100],
+  calculateTradeWithholding: () => [1000],
+  getPreference: () => ['jumpWarningsEnabled'],
+  canGetTip: npcArg,
+  getServiceDiscount: () => [NPC, 'repair'],
+  getBestServiceDiscount: () => ['repair'],
+  canRequestFavor: () => [NPC, 'loan'],
+  canGetFreeRepair: npcArg,
+  validateBuy: () => ['grain', 1],
+  getMaxBuyQuantity: () => ['grain'],
+  validateSell: () => [0, 1],
+  getFenceQuote: () => [0, 1],
+  getStackSalePrice: (g) => [g.state.ship.cargo[0]],
+  getFuelPrice: systemArg,
+  validateRefuel: () => [5],
+  getRepairCost: () => ['hull', 5, 50],
+  validateRepair: () => ['hull', 5],
+  validateEmergencyPatch: () => ['hull'],
+  getCannibalizePlan: () => ['hull'],
+  validateCannibalize: () => ['hull', [{ system: 'engine', amount: 5 }]],
+  validateUpgradePurchase: () => ['extended_tank'],
+  validateMoveToHidden: () => [0, 1],
+  validateMoveToRegular: () => [0, 1],
+  getDangerZone: systemArg,
+  previewEncounterChances: systemArg,
+  calculatePirateEncounterChance: systemArg,
+  calculateInspectionChance: systemArg,
+  getFactionRep: () => ['traders'],
+  countRestrictedGoods: (g) => [g.state.ship.cargo, 'safe', 0],
+  buildEncounter: () => ['pirate'],
+  getCombatOdds: (g) => [g.buildEncounter('pirate').encounter],
+  previewSalvageFit: () => [5, 1],
+  previewTakenCosts: () => [{ credits: 100 }],
+  previewColeFavorFailure: () => [false, 0],
+  getHiddenCargoDiscoveryChance: systemArg,
+  validateInspectionChoice: () => ['bribe'],
+  validateCombatChoice: () => ['flee'],
+  getSatisfactionTier: () => [50],
+  validateDistressChoice: () => ['respond'],
+  validateMechanicalFailureChoice: () => ['call_for_help'],
+  validateAcceptMission: () => ['no_such_job'],
+  previewAbandonMission: () => ['no_such_job'],
+  getBoardBanDaysRemaining: systemArg,
+  getEventById: () => ['dock_sol_first'],
+};
+
 const METHODS = Object.getOwnPropertyNames(GameCoordinator.prototype).filter(
   (name) =>
     name !== 'constructor' &&
@@ -615,14 +702,24 @@ describe('GameCoordinator methods that change saved state mark the save dirty', 
     expect(markDirty).toHaveBeenCalled();
   });
 
+  it('gives every read that takes arguments some', () => {
+    const without = METHODS.filter(
+      (name) =>
+        isRead(name) &&
+        GameCoordinator.prototype[name].length > 0 &&
+        !(name in READ_ARGS)
+    );
+    const stale = Object.keys(READ_ARGS).filter(
+      (name) => !METHODS.includes(name) || !isRead(name)
+    );
+    expect({ without, stale }).toEqual({ without: [], stale: [] });
+  });
+
   it.each(METHODS.filter(isRead))('%s changes no saved state', (name) => {
     const game = newGame();
+    const args = READ_ARGS[name]?.(game) ?? [];
     const before = savedState(game);
-    try {
-      game[name]();
-    } catch {
-      // A read called without its arguments may refuse; it still mustn't write
-    }
+    game[name](...args);
     expect(savedState(game)).toEqual(before);
   });
 });

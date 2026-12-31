@@ -81,7 +81,7 @@ Opening the Trade panel corrects the record in all three.
 
 **Action:** hold the write, or the queued story, until the player continues or starts a new game, without losing the story. Not checked: whether `repairStalePeriods()` in `debt.js` can cause the same write.
 
-**Pinned by:** Phase 2, with simulated events. Phase 17 checks it in a real browser.
+**Pinned by:** `tests/integration/persistence-page-lifecycle.integration.test.js` ("writes the save when a story is due"), with a simulated storage event. Phase 17 checks it in a real browser.
 
 ## F7 — An unanswered story doesn't stop a jump
 

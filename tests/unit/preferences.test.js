@@ -56,13 +56,6 @@ describe('Preferences', () => {
     expect(gsm2.getPreference('jumpWarningsEnabled')).toBe(false);
   });
 
-  describe('Jump Warnings preference effect', () => {
-    it('when jumpWarningsEnabled is false, handleJump skips danger check', () => {
-      gsm.setPreference('jumpWarningsEnabled', false);
-      expect(gsm.getPreference('jumpWarningsEnabled')).toBe(false);
-    });
-  });
-
   it('useGameEvent extractStateForEvent returns preferences from state', () => {
     const state = gsm.state;
     gsm.setPreference('jumpWarningsEnabled', false);

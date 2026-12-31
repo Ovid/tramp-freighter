@@ -92,7 +92,7 @@ describe('Save/Load Danger Events', () => {
     expect(karmaEmit[1]).toBe(0);
   });
 
-  it('should emit factionRepChanged with empty object when factions missing from save', () => {
+  it('should emit factionRepChanged with the default factions when they are missing from the save', () => {
     manager.initNewGame();
     manager.saveGame();
 
@@ -109,7 +109,11 @@ describe('Save/Load Danger Events', () => {
       ([event]) => event === 'factionRepChanged'
     );
     expect(factionEmit).toBeDefined();
-    expect(factionEmit[1]).toBeDefined();
-    expect(typeof factionEmit[1]).toBe('object');
+    expect(factionEmit[1]).toEqual({
+      authorities: 0,
+      traders: 0,
+      outlaws: 0,
+      civilians: 0,
+    });
   });
 });

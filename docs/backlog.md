@@ -653,9 +653,7 @@ Update 2026-12-31: every test file has now been graded. `paad/test-roadmap/test-
 
 More turned up when every inline comment in `tests/` was checked against the code. Each is marked `XXX` at the spot, with the reason: `grep -rn XXX tests` lists them. Fix the test and remove its `XXX` together. The ones that hide the most:
 
-- `tests/integration/game-flow.integration.test.jsx`: "should update HUD when state changes" never looks at the HUD, the auto-save test calls `saveGame()` itself, and the profitable-route test passes at a loss.
 - `tests/unit/mission-generator.test.js`: the legal-cargo and illegal-cargo tests each roll the other kind, so neither checks anything.
-- `tests/unit/save-validation.test.js`: the unknown quirk and upgrade tests pass even if nothing is filtered, and the missing-deadline test is refused for another reason.
 - `tests/unit/dialogue-faction-karma-integration.test.js`: Whisper's outlaw option is never checked.
 - `tests/unit/passenger-cargo-pirate.test.js`: an `if` would hide a broken kidnapping.
 

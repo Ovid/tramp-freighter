@@ -92,18 +92,19 @@ describe('Passenger Mission Lifecycle', () => {
     manager.updatePassengerSatisfaction('delay');
     manager.updatePassengerSatisfaction('combat');
 
-    const satisfaction = state.missions.active[0].passenger.satisfaction;
-    expect(satisfaction).toBeLessThan(PASSENGER_CONFIG.INITIAL_SATISFACTION);
+    // 50, less 10 for each delay and 6 for the fight
+    expect(state.missions.active[0].passenger.satisfaction).toBe(24);
 
     manager.updateLocation(mission.requirements.destination);
     const creditsBefore = state.player.credits;
-    manager.completeMission(mission.id);
+    const { withheld } = manager.completeMission(mission.id);
 
-    const creditsEarned = state.player.credits - creditsBefore;
-    // Below the pay for top satisfaction delivered on time
-    expect(creditsEarned).toBeLessThan(
-      Math.round(mission.rewards.credits * 1.4)
+    const { DISSATISFIED, ON_TIME_BONUS } =
+      PASSENGER_CONFIG.PAYMENT_MULTIPLIERS;
+    const fare = Math.round(
+      mission.rewards.credits * (DISSATISFIED + ON_TIME_BONUS)
     );
-    expect(creditsEarned).toBeGreaterThan(0);
+    expect(withheld).toBeGreaterThan(0);
+    expect(state.player.credits - creditsBefore).toBe(fare - withheld);
   });
 });

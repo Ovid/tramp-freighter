@@ -6,6 +6,7 @@ import { TradingSystem } from '../../src/game/game-trading';
 import { STAR_DATA } from '../../src/game/data/star-data';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
 import { GameProvider } from '../../src/context/GameContext';
+import { MARK_DIRTY_DEBOUNCE_MS, SAVE_KEY } from '@game/save-format.js';
 
 describe('Complete Game Flow Integration Tests (React)', () => {
   let game;
@@ -240,19 +241,6 @@ describe('Complete Game Flow Integration Tests (React)', () => {
   });
 
   describe('React UI Integration Tests', () => {
-    it('should render HUD with initial game state', () => {
-      game.initNewGame();
-
-      render(
-        <GameProvider game={game}>
-          <App />
-        </GameProvider>
-      );
-
-      expect(screen.getByText('Tramp Freighter Blues')).toBeInTheDocument();
-      expect(screen.getByText('New Game')).toBeInTheDocument();
-    });
-
     it('should transition from title screen to game on new game', async () => {
       game.initNewGame();
 
@@ -271,159 +259,103 @@ describe('Complete Game Flow Integration Tests (React)', () => {
         ).toBeInTheDocument();
       });
     });
-
-    it('should update HUD when state changes', async () => {
-      game.initNewGame();
-
-      render(
-        <GameProvider game={game}>
-          <App />
-        </GameProvider>
-      );
-
-      const newGameBtn = screen.getByText('New Game');
-      fireEvent.click(newGameBtn);
-
-      const confirmBtn = screen.getByText('Confirm');
-      fireEvent.click(confirmBtn);
-
-      await waitFor(() => {
-        // XXX: the HUD renders without WebGL, but this test never checks it,
-        // so it passes if the HUD ignores the change
-        expect(screen.queryByText('New Game')).not.toBeInTheDocument();
-      });
-
-      game.updateCredits(1000);
-      expect(game.getState().player.credits).toBe(1000);
-    });
   });
 
   describe('Auto-Save Integration Tests', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    /** Does `act` with no earlier change pending, and returns the save it causes */
+    async function savedBy(act) {
+      game.saveGame();
+      localStorage.clear();
+      await act();
+      expect(localStorage.getItem(SAVE_KEY)).toBeNull();
+      vi.advanceTimersByTime(MARK_DIRTY_DEBOUNCE_MS + 1);
+      return JSON.parse(localStorage.getItem(SAVE_KEY));
+    }
+
     it('should auto-save after jump', async () => {
       game.initNewGame();
 
-      localStorage.clear();
+      const saved = await savedBy(() => game.executeJump(1));
 
-      // Past the save debounce, so the new game's pending save lands before
-      // the jump
-      await new Promise((resolve) => setTimeout(resolve, 1100));
-
-      const jumpResult = await game.executeJump(1);
-
-      if (!jumpResult.success) {
-        throw new Error(`Jump failed: ${jumpResult.reason}`);
-      }
-
-      expect(game.getState().player.currentSystem).toBe(1);
-
-      // XXX: saveGame() writes whether or not the jump did, so this passes
-      // with no auto-save
-      await new Promise((resolve) => setTimeout(resolve, 1100));
-      game.saveGame();
-
-      const saveData = localStorage.getItem('trampFreighterSave');
-      expect(saveData).not.toBeNull();
-
-      const savedState = JSON.parse(saveData);
-      expect(savedState.player.currentSystem).toBe(1);
+      expect(saved.player.currentSystem).toBe(1);
     });
 
-    it('should auto-save after trade transaction', () => {
+    it('should auto-save after trade transaction', async () => {
       game.initNewGame();
       game.dock();
 
-      localStorage.clear();
+      const saved = await savedBy(() => game.sellGood(0, 10));
 
-      game.sellGood(0, 10);
-      game.flushSave();
-
-      const saveData = localStorage.getItem('trampFreighterSave');
-      expect(saveData).not.toBeNull();
-
-      const savedState = JSON.parse(saveData);
-      expect(savedState.ship.cargo[0].qty).toBe(10); // Sold 10 of 20
+      expect(saved.ship.cargo[0].qty).toBe(10); // Sold 10 of 20
     });
 
-    it('should auto-save after refuel transaction', () => {
+    it('should auto-save after refuel transaction', async () => {
       game.initNewGame();
       game.dock();
-
       game.updateFuel(50);
 
-      localStorage.clear();
+      const saved = await savedBy(() => game.refuel(20));
 
-      game.refuel(20);
-      game.flushSave();
-
-      const saveData = localStorage.getItem('trampFreighterSave');
-      expect(saveData).not.toBeNull();
-
-      const savedState = JSON.parse(saveData);
-      expect(savedState.ship.fuel).toBe(70);
+      expect(saved.ship.fuel).toBe(70);
     });
 
-    it('should auto-save after dock/undock', () => {
+    it('should auto-save after dock/undock', async () => {
       game.initNewGame();
 
-      localStorage.clear();
-
-      game.dock();
-      game.flushSave();
-
-      let saveData = localStorage.getItem('trampFreighterSave');
-      expect(saveData).not.toBeNull();
-
-      const timestampAfterDock = JSON.parse(saveData).meta.timestamp;
-
-      // So the timestamp changes
-      const waitStart = Date.now();
-      while (Date.now() - waitStart < 10) {
-        // Wait
-      }
-
-      game.undock();
-      game.flushSave();
-
-      saveData = localStorage.getItem('trampFreighterSave');
-      expect(saveData).not.toBeNull();
-
-      const timestampAfterUndock = JSON.parse(saveData).meta.timestamp;
-      expect(timestampAfterUndock).toBeGreaterThanOrEqual(timestampAfterDock);
+      expect((await savedBy(() => game.dock())).player.docked).toBe(true);
+      expect((await savedBy(() => game.undock())).player.docked).toBe(false);
     });
   });
 
   describe('Multi-System Trading Integration', () => {
-    it('should complete a profitable multi-system trading route', async () => {
+    it('settles every sale, purchase, and fee of a round trip', async () => {
       // Fixed, so the jumps meet the same encounters every run
       game.initNewGame('trade-route');
-      game.dock();
+      let ledger = game.state.player.credits;
+      const price = (good) => game.state.world.currentSystemPrices[good];
+      const dock = () => {
+        ledger -= game.dock().arrival?.paid ?? 0;
+      };
+      const sellAll = () => {
+        const [{ good, qty, buyPrice }] = game.state.ship.cargo;
+        // Cole takes 5% of the profit, rounded up
+        const profit = Math.max(0, qty * (price(good) - buyPrice));
+        ledger += qty * price(good) - Math.ceil(profit * 0.05);
+        expect(game.sellGood(0, qty).success).toBe(true);
+      };
+      const buy = (good) => {
+        ledger -= 20 * price(good);
+        expect(game.buyGood(good, 20).success).toBe(true);
+      };
+      const jump = async (systemId) => {
+        expect((await game.executeJump(systemId)).success).toBe(true);
+        // Costs nothing, so the ledger needs no entry
+        if (game.getOpenEncounter()) game.abandonEncounter();
+      };
 
-      game.sellGood(0, 20);
-
-      game.buyGood('ore', 20);
-
-      await game.executeJump(1);
-      if (game.getOpenEncounter()) game.abandonEncounter();
-      game.dock();
-
-      game.sellGood(0, 20);
-
-      game.buyGood('grain', 20);
-
-      await game.executeJump(0);
-      if (game.getOpenEncounter()) game.abandonEncounter();
-      game.dock();
-
-      game.sellGood(0, 20);
-
-      const finalCredits = game.state.player.credits;
+      dock();
+      sellAll();
+      buy('ore');
+      await jump(1);
+      dock();
+      sellAll();
+      buy('grain');
+      await jump(0);
+      dock();
+      sellAll();
 
       expect(game.state.player.currentSystem).toBe(0);
-      expect(game.state.ship.cargo.length).toBe(0);
-
-      // XXX: passes at a loss too, since prices and docking fees decide
-      // whether this route profits
-      expect(finalCredits).toBeGreaterThan(0);
+      expect(game.state.ship.cargo).toEqual([]);
+      expect(game.state.player.credits).toBe(ledger);
+      expect(ledger).toBeGreaterThan(5000);
     });
   });
 });
