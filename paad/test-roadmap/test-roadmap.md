@@ -248,9 +248,11 @@ Catches:  on a phone, the station menu covering its own sub-panels or the map sh
           Tab leaving an open dialog.
 Produces: tests/e2e/
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 6a7bc959 (alter a constant twice, drop a state transition, negate a condition twice: all 5 caught)
 
 Check with the browser's own hit test (`elementFromPoint`) at phone and desktop sizes. The backlog lists two encounter panels believed to sit under others, and focus lost between encounter screens, both from reading the code. If a browser confirms them, pin what happens now and log it.
+
+Found F9 (an open settings menu covers two encounter screens) and F10 (focus is lost between encounter screens); see `test-roadmap-findings.md`.
 
 ## Phase 19: Tests that check themselves
 
