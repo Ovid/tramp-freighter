@@ -2186,3 +2186,9 @@ Report: `paad/code-reviews/ovid-russian-2026-12-31-00-54-18-e462268b.md`
 |---|---|---|---|
 | Spec Compliance | `src/i18n/locales/ru/danger.js:125`, `danger.risk.destroys` | «Может погубить ваш корабль» contradicts commit e462268b, which says «корабль потерян» throughout | The translation is correct. English makes the same distinction: this label says "Could destroy your ship", and the messages that commit changed say the ship is lost. Six other languages also say "destroy" here. |
 | Language (ru) | `src/i18n/locales/ru/dialogue-cole.js:200`, `dialogue.vasquez_epsilon.greeting.civilianFriend` | The «там» in «ты помогаешь там людям» copies "out there" and points nowhere | It is correct, colloquial Russian. Vasquez is on a station, speaking to someone who still flies, so «там» means out on the routes, as in Vasquez's other lines. The alternatives are a preference. |
+
+## ovid/russian at 5f78f3bb, 2026-12-31
+
+Report: `paad/code-reviews/ovid-russian-2026-12-31-10-32-59-5f78f3bb.md`
+
+Rejected: none. This run was language reviews only, and the verifier confirmed the one finding.
