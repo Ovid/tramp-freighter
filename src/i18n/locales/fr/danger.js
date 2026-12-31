@@ -363,7 +363,7 @@ const FR = {
   'danger.negotiation.medicineSuccess':
     'Les pirates compatissent et vous laissent passer',
   'danger.negotiation.medicineFailure':
-    'Les pirates ne vous croient pas et exigent le tribut initial',
+    'Les pirates ne se laissent pas attendrir et exigent le tribut initial',
   'danger.negotiation.acceptName': 'Accepter l’exigence',
   'danger.negotiation.acceptCargoQuote':
     '« D’accord, vous avez gagné. Je paierai votre tribut. Laissez-moi juste continuer ma route. »',

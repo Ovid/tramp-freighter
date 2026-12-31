@@ -356,7 +356,7 @@ const DE = {
   'danger.negotiation.medicineSuccess':
     'Die Piraten haben Mitgefühl und lassen dich ziehen',
   'danger.negotiation.medicineFailure':
-    'Die Piraten glauben dir nicht und bleiben bei ihrer Forderung',
+    'Die Piraten lassen sich nicht erweichen und bleiben bei ihrer Forderung',
   'danger.negotiation.acceptName': 'Forderung annehmen',
   'danger.negotiation.acceptCargoQuote':
     '„Na schön, ihr habt mich. Ich zahle euren Tribut. Aber dann lasst mich weiterfliegen.“',

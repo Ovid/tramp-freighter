@@ -356,7 +356,7 @@ const ID = {
   'danger.negotiation.medicineSuccess':
     'Perompak bersimpati dan membiarkanmu lewat',
   'danger.negotiation.medicineFailure':
-    'Perompak tidak percaya dan tetap menuntut upeti semula',
+    'Perompak tidak tergerak dan tetap menuntut upeti semula',
   'danger.negotiation.acceptName': 'Turuti Tuntutan',
   'danger.negotiation.acceptCargoQuote':
     '“Baiklah, kalian menang. Kubayar upetinya. Biarkan saja aku melanjutkan urusanku.”',

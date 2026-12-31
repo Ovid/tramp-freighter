@@ -359,7 +359,7 @@ const RU = {
   'danger.negotiation.medicineSuccess':
     'Пираты проникаются сочувствием и пропускают вас даром',
   'danger.negotiation.medicineFailure':
-    'Пираты вам не верят и требуют прежнюю дань',
+    'Пираты остаются непреклонны и требуют прежнюю дань',
   'danger.negotiation.acceptName': 'Принять требование',
   'danger.negotiation.acceptCargoQuote':
     '«Ладно, ваша взяла. Будет вам дань. Только дайте мне спокойно лететь по своим делам».',

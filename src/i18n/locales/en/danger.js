@@ -347,7 +347,7 @@ export default {
   'danger.negotiation.medicineSuccess':
     'Pirates show sympathy, allow free passage',
   'danger.negotiation.medicineFailure':
-    "Pirates don't believe you, demand original tribute",
+    'Pirates are unmoved, demand original tribute',
   'danger.negotiation.acceptName': 'Accept Demand',
   'danger.negotiation.acceptCargoQuote':
     '"Alright, you\'ve got me. I\'ll pay your tribute. Just let me get on with my business."',

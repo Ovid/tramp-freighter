@@ -249,6 +249,18 @@ describe('catalogs', () => {
     }
   );
 
+  // The option needs medicine aboard, and the outcome says the pirates saw it
+  it('never warns that pirates will disbelieve a true medicine plea', () => {
+    const disbelief =
+      /believe|glauben|creen|croient|percaya|信じ|acreditam|верят|相信/iu;
+    const wrong = Object.entries({ en: EN, ...TRANSLATIONS })
+      .filter(([, c]) =>
+        disbelief.test(c['danger.negotiation.medicineFailure'])
+      )
+      .map(([lang]) => lang);
+    expect(wrong).toEqual([]);
+  });
+
   it('allows a form of address only where the game supplies it', () => {
     const both = ['register', 'captainRegister'];
     expect(addressParams('dialogue.actionFailed')).toEqual(both);
