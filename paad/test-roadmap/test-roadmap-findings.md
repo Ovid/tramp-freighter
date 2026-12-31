@@ -14,17 +14,26 @@ Suspected bugs in the game, found while planning or writing tests. The roadmap n
 
 **Pinned by:** Phase 5. Its test will record that the job is accepted.
 
-## F2 — After a delay on arrival, recorded prices differ from the prices charged
+## F2 — Recorded prices can differ from the prices charged
 
-**Where:** `src/game/state/managers/navigation.js:298` (prices lock on arrival) and `:392` (prices recorded on docking)
+**Where:** `src/game/state/managers/navigation.js:298` (prices lock on arrival) and `:392` (fresh prices recorded on docking), and `src/game/state/managers/trading.js:605` (`recalculatePricesForKnownSystems`, fresh prices recorded when days pass)
 
-**Behavior:** prices lock when the ship arrives. If an encounter then takes days, such as answering a distress call, docking records prices for the new day but the station still trades at the locked ones. Reproduced in 15 of 15 distress calls. With seed `q3`, Sol's neighbor (system 1) trades tritium at 635 and records 655. In the worst case found, an event started during the delay: medicine traded at 282 and was recorded at 843. Players can reach this. Opening the Trade panel corrects the record.
+**Behavior:** the station trades at the prices locked when the ship arrived, but the record that Market Data shows is calculated afresh. Players can make the two differ in three ways, all reproduced:
+
+1. **A delay on arrival.** An encounter takes days before docking, such as answering a distress call: 15 of 15 distress calls. With seed `q3`, Sol's neighbor (system 1) trades tritium at 635 and records 655. In the worst case found, an event started during the delay: medicine traded at 282 and was recorded at 843.
+2. **A trade, then undocking and docking again the same day.** The trade moves market conditions, which the second docking's fresh prices include. With seed `q0`, buy 20 grain at Sol and dock again: grain trades at 170 and is recorded at 187.
+3. **An emergency patch while docked.** It passes 3 days, which recalculates the record. With seed `q0`, hull 15, and no credits (both set by script), all six goods differ: grain trades at 170 and is recorded at 185. Docking again doesn't correct it.
+
+Opening the Trade panel corrects the record in all three.
 
 **Contradicts:** `dock()`'s own comment (`navigation.js:335`, "records its prices as current"), and `tests/unit/ship-rescue.test.js:55`, which requires the two to match after a rescue.
 
-**Action:** decide which price is right, then either lock prices again after the delay, as the rescue does, or record the locked prices on docking.
+**Action:** make `dock()` record the locked prices, as `recordVisitedPrices()` (`trading.js:527`) already does. That fixes the first two ways, and the third from the next docking. For the third, also record the locked prices after the patch's days have passed.
 
-**Pinned by:** Phase 7. Its test will record that the two differ.
+- Don't lock prices again instead. That fixes only the delay on arrival, and anywhere the player can hold goods bought there it pays them to trade in circles: grain bought at 170 would sell back the same day at 187.
+- Don't skip the current system in `recalculatePricesForKnownSystems()`. A jump passes its days before it changes the ship's location, so the record of the system being left would go stale.
+
+**Pinned by:** Phase 7. Its tests will record that the two differ after a delay on arrival, and after a trade and a second docking.
 
 ## F3 — A conversation stays open after the ship leaves the station
 

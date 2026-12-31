@@ -116,7 +116,7 @@ Produces: tests/unit/market-information.test.js
 Branch:   ovid/test-roadmap
 Landed:
 
-Rules R11, R17. Fixes 19 weak tests (W49–W67). Pins today's behavior for finding F2 (recorded prices disagree with the prices charged after a delay).
+Rules R11, R17. Fixes 19 weak tests (W49–W67). Pins today's behavior for finding F2 (recorded prices disagree with the prices charged) in two cases: after a delay on arrival, and after a trade, undocking, and docking again the same day.
 
 ## Phase 8: Breakdowns, distress calls, and the Jump Warning
 

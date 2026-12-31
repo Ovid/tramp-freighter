@@ -913,11 +913,17 @@ coverage plugin, then jsdom, running `make all` after each. The mocks in
 `tests/setup.js` and the coverage floors in `vitest.config.js` are the likeliest
 to need changes.
 
-## After a delay on arrival, recorded prices differ from the prices charged
+## Recorded prices can differ from the prices charged
 
-Prices lock when the ship arrives, but docking records the prices of the day it docks. If an encounter takes days in between, the two differ: in the worst case found, medicine traded at 282 and Market Data said 843. Opening the Trade panel corrects the record. Details and steps: F2 in `paad/test-roadmap/test-roadmap-findings.md`.
+Prices lock when the ship arrives, but Market Data's record is calculated afresh on docking and whenever days pass. The two differ in three ways:
 
-Possible fix: lock prices again after the delay, as a rescue does, or record the locked prices on docking.
+- An encounter takes days between arrival and docking. In the worst case found, medicine traded at 282 and Market Data said 843.
+- The player trades, undocks, and docks again the same day. After buying 20 grain, it traded at 170 and Market Data said 187.
+- An emergency patch passes 3 days while docked.
+
+Opening the Trade panel corrects the record. Details and steps: F2 in `paad/test-roadmap/test-roadmap-findings.md`.
+
+Possible fix: `dock()` records the locked prices, as `recordVisitedPrices()` does, and so does the emergency patch after its days pass. Locking prices again would fix only the first way.
 
 Found while planning the test roadmap (2026-12-31).
 

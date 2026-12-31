@@ -165,16 +165,18 @@ A rule here is something the next operation relies on. "Unpinned" means that it 
 
 **Goes to:** Phase 7, finding F2
 
-- Rule: straight after a successful `dock()`, `getPriceKnowledge()[here].prices` equals `getCurrentSystemPrices()`. Exception: buying and selling may move market conditions afterwards, while the locked prices stay put.
+- Rule: straight after a successful `dock()`, and after days pass while docked, `getPriceKnowledge()[here].prices` equals `getCurrentSystemPrices()`. Exception: trades made since the last docking may move market conditions while the locked prices stay put. They don't excuse a difference after the next `dock()`.
 - Evidence of intent: `navigation.js` `dock()` doc ("records its prices as current"); `trading.js:523` `recordVisitedPrices` ("Records the current system's locked prices as seen today"); `ship-rescue.test.js:55` asserts exactly this equality after a rescue, titled "trades at the prices of the day it ends, as Market Data shows".
-- Relied on at / enforced at: written at `navigation.js:298` (lock, on arrival) and `navigation.js:392` (a fresh calculation at dock, for today). They agree only if no day passes between arrival and dock. `ShipLossManager` relocks after its days; an encounter's day cost (`outcome.js`, `costs.days`) does not. Opening the Trade panel overwrites the record with the locked prices (`TradePanel.jsx:76`), which hides the mismatch from then on.
-- Existing coverage: `ship-rescue.test.js:55` (rescue only); `price-locking-prevents-arbitrage.test.js` (never lets days pass); `game-flow.integration.test.jsx:80` (no delay). None has an encounter that costs days between the jump and the dock.
-- Proposed test: integration or unit, real game. Jump, open encounter with a day cost (distress `respond`, 2 days; also `loot`, `call_for_help`, `jury_rig`), resolve, dock, and expect the two price tables to be equal. Add a case where an economic event starts during the delay.
+- Relied on at / enforced at: written at `navigation.js:298` (lock, on arrival) and `navigation.js:392` (a fresh calculation at dock, for today). They agree only if no day passes and nothing is traded between arrival and dock. `recalculatePricesForKnownSystems` (`trading.js:605`) also writes fresh prices whenever days pass, including the 3 days of an emergency patch while docked. `ShipLossManager` relocks after its days; an encounter's day cost (`outcome.js`, `costs.days`) does not. Opening the Trade panel overwrites the record with the locked prices (`TradePanel.jsx:76`), which hides the mismatch from then on.
+- Existing coverage: `ship-rescue.test.js:55` (rescue only); `price-locking-prevents-arbitrage.test.js` (never lets days pass); `game-flow.integration.test.jsx:80` (no delay). None has an encounter that costs days between the jump and the dock, a second dock after a trade, or a patch while docked.
+- Proposed test: integration or unit, real game. Jump, open encounter with a day cost (distress `respond`, 2 days; also `loot`, `call_for_help`, `jury_rig`), resolve, dock, and expect the two price tables to be equal. Add a case where an economic event starts during the delay, and one that buys goods, undocks, and docks again the same day.
 - Mutation that would go unnoticed: none offered, because the rule is already broken. A nearby one, jumping before the day advances (swap `navigation.js:235-238`), IS caught by `game-flow.integration.test.jsx`. Once fixed, removing the fix is the mutation the new test must catch.
 - Status: **reproduced violation**. With `createRealGame({seed})`, `undock()`, `executeJump(neighbour)`, `chooseEncounterOption('respond')`, `dock()`: 21 of 21 distress calls in the first sample mismatched.
   - Seed `q20`: arrive at system 11 on day 5, dock on day 7. Trades at grain 98, ore 177, tritium 554; recorded 92, 167, 522.
   - Seed `q2801` (worst of 3,000 seeds): `medical_emergency_4_5` starts at system 4 during the delay. Medicine trades at 282 while the station's record says 843.
-  - Open point for the owner: relock at the end of the delay (as the rescue does; the player holds nothing bought here yet), or record the locked prices at dock. The disagreement is the defect either way.
+  - Trade and dock again: seed `q0`, buy 20 grain at Sol, `undock()`, `dock()`. Trades at grain 170; recorded 187.
+  - Emergency patch while docked: seed `q0`, hull 15, no credits, `applyEmergencyPatch('hull')`. All six goods differ, and still do after docking again.
+  - Fix: record the locked prices at dock, and after the patch's days. Relocking at the end of the delay fixes only the first route. See F2.
 
 ### R11. An economic event moves known prices on the day it starts
 
