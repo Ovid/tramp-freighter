@@ -356,7 +356,7 @@ const PT_BR = {
   'danger.negotiation.medicineSuccess':
     'Os piratas se compadecem e liberam a passagem',
   'danger.negotiation.medicineFailure':
-    'Os piratas não acreditam em você e exigem o tributo original',
+    'Os piratas não se comovem e exigem o tributo original',
   'danger.negotiation.acceptName': 'Aceitar a exigência',
   'danger.negotiation.acceptCargoQuote':
     '“Está bem, vocês venceram. Eu pago o tributo. Só me deixem seguir com o meu trabalho.”',

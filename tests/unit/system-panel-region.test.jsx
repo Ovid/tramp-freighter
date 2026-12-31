@@ -77,6 +77,7 @@ describe('System panel region line', () => {
     id: 'Diskon wilayah: Gandum. Tambahan harga wilayah: Elektronik.',
     ja: '地域割引：穀物。地域割増：電子機器。',
     'pt-BR': 'Desconto regional: Grãos. Acréscimo regional: Eletrônicos.',
+    ru: 'Скидка в регионе: Зерно. Наценка в регионе: Электроника.',
     'zh-Hans': '本地折价：谷物。本地溢价：电子产品。',
   };
   it.each(Object.keys(LOCALES))(

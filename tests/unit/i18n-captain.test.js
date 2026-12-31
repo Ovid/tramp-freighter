@@ -34,6 +34,7 @@ const TITLES = {
   id: ['Kapten', 'Kapten', 'Kapten'],
   ja: ['船長', '船長', '船長'],
   'pt-BR': ['Comandante', 'Comandante', 'Comandante'],
+  ru: ['Капитан', 'Капитан', 'Капитан'],
   'zh-Hans': ['船长', '船长', '船长'],
 };
 

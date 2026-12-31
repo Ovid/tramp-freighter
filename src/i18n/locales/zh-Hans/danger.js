@@ -312,7 +312,7 @@ const ZH_HANS = {
     '“等等！我船上是给外围星系平民的医疗物资。这批东西送不到，会死人的。”',
   'danger.negotiation.medicineRequirement': '货舱中有药品',
   'danger.negotiation.medicineSuccess': '海盗表示同情，放你免费通过',
-  'danger.negotiation.medicineFailure': '海盗不相信你，仍要求原定的买路钱',
+  'danger.negotiation.medicineFailure': '海盗不为所动，仍要求原定的买路钱',
   'danger.negotiation.acceptName': '接受要求',
   'danger.negotiation.acceptCargoQuote':
     '“好吧，算你们赢了。买路钱我交。让我继续做我的生意就行。”',

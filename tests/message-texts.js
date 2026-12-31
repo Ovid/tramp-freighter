@@ -34,3 +34,12 @@ export const shownTexts = (message, lang, standIn = '0') =>
     }).getAst(),
     standIn
   );
+
+/**
+ * Russian past tenses that have no -л in the masculine: "помог", "помогла".
+ * Listed, as any consonant before -ла would also match nouns such as "числа".
+ */
+export const RUSSIAN_PAST_WITHOUT_L = {
+  masculine: String.raw`(?:мог|нёс|вёз|спас|берёг|привык|погиб|умер)(?:ся)?`,
+  feminine: String.raw`(?:мог|нес|вез|спас|берег|привык|погиб|умер)л(?:а|ась)`,
+};

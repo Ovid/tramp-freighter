@@ -15,6 +15,7 @@ const WRONG = {
   id: { people: /1\s?penumpang/, goods: /kirim|antar/i },
   ja: { people: /1\s?[名人]|乗客[：:]?\s?1/, goods: /配達|納品|配送/ },
   'pt-BR': { people: /1\s?passageiros/, goods: /entrega/i },
+  ru: { people: /1\s?пассажир|пассажир\p{L}*:\s?1/iu, goods: /достав/i },
   'zh-Hans': { people: /1\s?[名位个]?乘客/, goods: /交付|交货|送货/ },
 };
 

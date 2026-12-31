@@ -337,7 +337,7 @@ const JA = {
     '「待って！　外縁の星系の民間人に、医療物資を運んでいるんだ。これが届かなければ、人が死ぬ」',
   'danger.negotiation.medicineRequirement': '積荷に医薬品があること',
   'danger.negotiation.medicineSuccess': '海賊が同情し、見逃してくれる',
-  'danger.negotiation.medicineFailure': '海賊は信じず、元の貢ぎ物を要求する',
+  'danger.negotiation.medicineFailure': '海賊は同情せず、元の貢ぎ物を要求する',
   'danger.negotiation.acceptName': '要求をのむ',
   'danger.negotiation.acceptCargoQuote':
     '「分かった、降参だ。貢ぎ物は払う。だから商売を続けさせてほしい」',

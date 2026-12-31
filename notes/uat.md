@@ -189,3 +189,6 @@
 - **Telling panels apart in a script:** don't detect the Trade panel by the text "Market Goods", because the Job Board's "Black Market Goods" matches it. Look for the title that starts with "Trade -", and make the buy and sell helpers throw when they fail.
 - **Docked map:** after opening Routes at a station, press "Back to station" before opening a panel.
 - **Continue starts in orbit:** a game saved while docked resumes undocked, so a script has to dock again.
+- **Use a random high port, not 5174, 5197, or 5231:** those hold saves from earlier sessions. Pick an unused one (`npx vite --port 47319 --strictPort`), check that its `localStorage` is empty, and clear it when you finish.
+- **Un-awaited scripts fail silently:** a long run started without `await` needs `.catch(e => log.push(e.message))` and `.finally(() => log.push('DONE'))`, or an error looks the same as a slow run.
+- **Reaching Whisper's pirate hints:** "outlaw dealings" appears only at Friendly or better when the *authorities* trust you, not the outlaws. Plant `player.factions.authorities` 80 and `currentSystem` 7.
