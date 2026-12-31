@@ -567,8 +567,8 @@ const npcArg = () => [NPC];
 const questArg = () => ['tanaka'];
 
 /**
- * Read name -> its arguments, valid so that the call reaches the whole body.
- * NPC is one the player has not met: a read must not create their record.
+ * Read name -> its arguments: valid, though on a new game some calls stop at a
+ * refusal. NPC is one the player has not met: a read must not create their record.
  *
  * @type {Record<string, (game: GameCoordinator) => unknown[]>}
  */
@@ -632,12 +632,25 @@ const READ_ARGS = {
   previewColeFavorFailure: () => [false, 0],
   getHiddenCargoDiscoveryChance: systemArg,
   validateInspectionChoice: () => ['bribe'],
-  validateCombatChoice: () => ['flee'],
+  validateCombatChoice: () => ['dump_cargo'],
   getSatisfactionTier: () => [50],
   validateDistressChoice: () => ['respond'],
-  validateMechanicalFailureChoice: () => ['call_for_help'],
-  validateAcceptMission: () => ['no_such_job'],
-  previewAbandonMission: () => ['no_such_job'],
+  validateMechanicalFailureChoice: () => ['engine_failure', 'call_for_help'],
+  validateAcceptMission: (g) => [g.refreshMissionBoard()[0].id],
+  previewAbandonMission: (g) => {
+    // Jobs from the board carry no NPC penalty
+    g.state.missions.active = [
+      {
+        id: 'm1',
+        type: 'delivery',
+        title: 'Test',
+        requirements: { destination: 1 },
+        rewards: { credits: 100 },
+        penalties: { failure: { rep: { [NPC]: -2 } } },
+      },
+    ];
+    return ['m1'];
+  },
   getBoardBanDaysRemaining: systemArg,
   getEventById: () => ['dock_sol_first'],
 };
