@@ -68,26 +68,32 @@ describe('Fence authority cost', () => {
 });
 
 describe('Fence quote against the sale price', () => {
-  it('is never below the normal sale price when a quote exists', () => {
+  it('exists for every restricted import, and is never below the normal sale price', () => {
     const game = createRealGame({ seed: 'fence-property' });
+    const systems = STAR_DATA.map((star) => star.id);
+    // Only a restricted good has a fence, and too few random picks are one
+    const markets = systems.flatMap((here) =>
+      ['electronics', 'parts', 'medicine', 'tritium']
+        .filter((good) => game.tradingManager.isGoodRestricted(good, here))
+        .map((good) => ({ here, good }))
+    );
     fc.assert(
       fc.property(
-        fc.integer({ min: -100, max: 100 }),
-        fc.constantFrom('electronics', 'parts', 'medicine', 'tritium'),
-        fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
-        fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
-        (outlaws, good, here, boughtAt) => {
+        fc.integer({ min: 1, max: 100 }),
+        fc.constantFrom(...markets),
+        fc.constantFrom(...systems),
+        (outlaws, { here, good }, boughtAt) => {
+          fc.pre(boughtAt !== here);
           game.state.player.factions.outlaws = outlaws;
           game.updateLocation(here);
           game.updateCargo([
             { good, qty: 3, buyPrice: 1, buySystem: boughtAt },
           ]);
           const quote = game.tradingManager.getFenceQuote(0, 3);
-          if (quote) {
-            expect(quote.pricePerUnit).toBeGreaterThanOrEqual(
-              game.tradingManager.getSalePrice(0)
-            );
-          }
+          expect(quote).not.toBeNull();
+          expect(quote.pricePerUnit).toBeGreaterThanOrEqual(
+            game.tradingManager.getSalePrice(0)
+          );
         }
       ),
       { numRuns: 100 }

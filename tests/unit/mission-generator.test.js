@@ -257,9 +257,8 @@ describe('Mission Generator', () => {
     });
 
     it('should use legal quantity range for legal cargo', () => {
-      // XXX: 0.01 is under the safe zone's illegal chance, so the cargo is illegal
-      // and nothing below runs
-      const rng = () => 0.01;
+      // Rolls legal cargo, and the most of it: more than an illegal run carries
+      const rng = () => 0.99;
       const mission = generateCargoRun(
         0,
         TEST_STAR_DATA,
@@ -267,35 +266,10 @@ describe('Mission Generator', () => {
         'safe',
         rng
       );
-      if (!isIllegalMissionGood(mission.missionCargo.good)) {
-        expect(mission.missionCargo.quantity).toBeGreaterThanOrEqual(
-          MISSION_CONFIG.CARGO_RUN_LEGAL_QUANTITY.MIN
-        );
-        expect(mission.missionCargo.quantity).toBeLessThanOrEqual(
-          MISSION_CONFIG.CARGO_RUN_LEGAL_QUANTITY.MAX
-        );
-      }
-    });
-
-    it('should use illegal quantity range for illegal cargo', () => {
-      // XXX: 0.99 is over the dangerous zone's illegal chance, so the cargo is
-      // legal and nothing below runs
-      const rng = () => 0.99;
-      const mission = generateCargoRun(
-        0,
-        TEST_STAR_DATA,
-        TEST_WORMHOLE_DATA,
-        'dangerous',
-        rng
+      expect(isIllegalMissionGood(mission.missionCargo.good)).toBe(false);
+      expect(mission.missionCargo.quantity).toBe(
+        MISSION_CONFIG.CARGO_RUN_LEGAL_QUANTITY.MAX
       );
-      if (isIllegalMissionGood(mission.missionCargo.good)) {
-        expect(mission.missionCargo.quantity).toBeGreaterThanOrEqual(
-          MISSION_CONFIG.CARGO_RUN_ILLEGAL_QUANTITY.MIN
-        );
-        expect(mission.missionCargo.quantity).toBeLessThanOrEqual(
-          MISSION_CONFIG.CARGO_RUN_ILLEGAL_QUANTITY.MAX
-        );
-      }
     });
 
     it('should calculate hop-based reward (positive integer)', () => {
@@ -321,20 +295,6 @@ describe('Mission Generator', () => {
       expect(mission.rewards.faction).toEqual(
         expect.objectContaining({ traders: 2 })
       );
-    });
-
-    it('should include outlaws faction reward for illegal cargo', () => {
-      const rng = () => 0.99;
-      const mission = generateCargoRun(
-        0,
-        TEST_STAR_DATA,
-        TEST_WORMHOLE_DATA,
-        'dangerous',
-        rng
-      );
-      if (isIllegalMissionGood(mission.missionCargo.good)) {
-        expect(mission.rewards.faction.outlaws).toBe(3);
-      }
     });
 
     it('should include failure penalties', () => {
@@ -620,7 +580,8 @@ describe('Mission Generator', () => {
 
   describe('generateCargoRun illegal cargo paths', () => {
     it('should select illegal quantity range and return illegal mission fields', () => {
-      const rng = () => 0.5;
+      // High enough that the legal range would give more than an illegal run
+      const rng = () => 0.74;
       const mission = generateCargoRun(
         0,
         starDataWithDest,
@@ -992,25 +953,30 @@ describe('Mission Generator', () => {
   });
 
   describe('generatePassengerMission reward calculation', () => {
-    it('should calculate reward using hop multiplier and saturation', () => {
+    it('halves the fare after two recent runs of the route', () => {
       const history = [
         { from: 0, to: 2, day: 5 },
         { from: 0, to: 2, day: 6 },
       ];
-      const rng = () => 0.5;
-      const mission = generatePassengerMission(
-        0,
-        starDataWithDest,
-        wormholeWithUnknownDest,
-        rng,
-        history,
-        10
-      );
+      const jobAfter = (completed) =>
+        generatePassengerMission(
+          0,
+          starDataWithDest,
+          wormholeWithUnknownDest,
+          () => 0.5,
+          completed,
+          10
+        );
+      const fresh = jobAfter([]);
+      const mission = jobAfter(history);
 
-      expect(mission).not.toBeNull();
+      expect(fresh.saturated).toBe(false);
       expect(mission.saturated).toBe(true);
-      expect(mission.rewards.credits).toBeGreaterThan(0);
       expect(Number.isInteger(mission.rewards.credits)).toBe(true);
+      // Two runs at a quarter off each; both fares are rounded up
+      expect(
+        Math.abs(mission.rewards.credits - fresh.rewards.credits / 2)
+      ).toBeLessThanOrEqual(1);
     });
 
     it('should produce integer rewards for passenger missions', () => {
@@ -1266,32 +1232,6 @@ describe('Mission Generator', () => {
       expect(board.length).toBeGreaterThan(0);
       board.forEach((m) => {
         expect(m.priority).toBeUndefined();
-      });
-    });
-
-    it('should use civilian rep threshold for passenger missions', () => {
-      // A roll of 0.1 gives passenger jobs
-      const rng = () => 0.1;
-      const factionReps = {
-        traders: 0,
-        civilians: PRIORITY_MISSION.CIVILIAN_REP_THRESHOLD,
-      };
-      const board = generateMissionBoard(
-        0,
-        TEST_STAR_DATA,
-        TEST_WORMHOLE_DATA,
-        'safe',
-        rng,
-        null,
-        [],
-        0,
-        factionReps
-      );
-
-      expect(board.length).toBeGreaterThan(0);
-      const passengerMissions = board.filter((m) => m.passenger);
-      passengerMissions.forEach((m) => {
-        expect(m.priority).toBe(true);
       });
     });
 

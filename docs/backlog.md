@@ -653,7 +653,6 @@ Update 2026-12-31: every test file has now been graded. `paad/test-roadmap/test-
 
 More turned up when every inline comment in `tests/` was checked against the code. Each is marked `XXX` at the spot, with the reason: `grep -rn XXX tests` lists them. Fix the test and remove its `XXX` together. The ones that hide the most:
 
-- `tests/unit/mission-generator.test.js`: the legal-cargo and illegal-cargo tests each roll the other kind, so neither checks anything.
 - `tests/unit/dialogue-faction-karma-integration.test.js`: Whisper's outlaw option is never checked.
 - `tests/unit/passenger-cargo-pirate.test.js`: an `if` would hide a broken kidnapping.
 

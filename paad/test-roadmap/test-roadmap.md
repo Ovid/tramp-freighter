@@ -77,7 +77,7 @@ Catches:  a late passenger job charged its fee twice; Cole's cut taken from the 
           the cargo aboard.
 Produces: tests/unit/job-settlement.test.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 6a74ea9a (drop a state transition, one per behavior: all 4 caught)
 
 Rules R4, R5, R6. Fixes 16 weak tests (W25–W40).
 
@@ -89,7 +89,7 @@ Catches:  the board ignoring how dangerous its station is; priority cargo jobs u
           it were day 0.
 Produces: tests/unit/job-board-terms.test.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 0e4edfec (negate a condition, alter a constant twice: all 3 caught)
 
 Fixes 8 weak tests (W41–W48). Pins today's behavior for finding F1 (a job listed at one station can be accepted at another).
 
@@ -101,7 +101,7 @@ Catches:  credits, debt, or cargo created or lost by some order of trading, borr
           hold over capacity.
 Produces: tests/property/books-balance.property.test.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 8f5f3382 (negate a condition, off-by-one a boundary twice, drop a state transition twice: all 5 caught)
 
 Rule R7. A stateful property: random operations on a real game beside a plain ledger, checked after each one. Every operation must succeed at least once, or the run proves nothing. Keep it quick enough for `make all`. Encounters are applied as costs here; playing them out belongs to Phases 8 and 9.
 

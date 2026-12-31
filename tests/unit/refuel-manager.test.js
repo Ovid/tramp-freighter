@@ -241,6 +241,7 @@ describe('RefuelManager', () => {
       expect(state.player.credits).toBe(9500);
     });
 
+    // No player can reach this guard; the stubs are the only way to test it
     it('throws Error if refuel would somehow reduce fuel (safety check)', () => {
       const state = gsm.state;
       state.ship.fuel = 150;

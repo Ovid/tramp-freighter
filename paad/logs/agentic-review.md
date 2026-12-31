@@ -2210,3 +2210,14 @@ Report: `paad/code-reviews/ovid-test-roadmap-2026-12-31-14-45-23-1de257e8.md`
 | Lens | Location | Claim | Why rejected |
 |---|---|---|---|
 | Spec Compliance | `tests/property/second-game-is-fresh.property.test.js:146` | The "load another save" property never forces a dead captain or an open encounter, and no first game has a refused or repaired load, so its `loadError` and `loadRepairs` comparisons are always empty | True, but it needs no action, because other tests cover each part. A load replaces the ship loss and the open encounter with the rest of the state. `delete-save.test.js:82` covers saving again after a death, `load-error-reporting.test.js` covers clearing a load error, and `load-repair-notice.test.jsx:69` and `:76` cover clearing the repairs. |
+
+## ovid/test-roadmap at e2c5bf59, 2026-12-31
+
+Report: `paad/code-reviews/ovid-test-roadmap-2026-12-31-16-15-27-e2c5bf59.md`
+
+No whole finding was rejected. The verifier dropped one part of each:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Error Handling & Edge Cases | `tests/property/books-balance.property.test.js:287` (part of S1) | Buying one unit too many is only ever tried on tritium and electronics | False. Grain and parts ask for 1 to 20 units, which can be more than fits, and ore and medicine ask for 1 when the hold is full. |
+| Spec Compliance | `docs/plans/2026-02-21-cole-debt-system-design.md:82` (part of OOSS1) | The "Auto-Withholding" steps must be corrected too | They are out of date, but they record the original design, so they need no action. |

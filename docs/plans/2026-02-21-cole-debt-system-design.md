@@ -82,10 +82,12 @@ Available at every station via Finance panel. Cole's network reaches everywhere.
 
 When selling cargo in TradingManager:
 
-1. Calculate `totalRevenue`
-2. `withheld = Math.ceil(totalRevenue * lienRate)`
+1. Calculate `totalRevenue`, and `profit`: the revenue less what the goods cost, never below 0
+2. `withheld = ceil(profit * lienRate)`
 3. Player receives `totalRevenue - withheld`
 4. Trade receipt shows: "Cole's cut: -₡{withheld}"
+
+A job costs the player nothing to buy, so its whole pay is liened.
 
 Lien rate is determined by current heat threshold (5% / 10% / 15% / 20%).
 
@@ -148,9 +150,25 @@ Player can always borrow at least ₡200 regardless of net worth or heat level.
 ## Debt invariants
 
 Heat always stays within 0-100. Cole's cut of a sale is
-`ceil(revenue × lien rate)`: a pure penalty that is neither capped at the debt
-nor taken off it. Only voluntary payments reduce debt, and a payment never
+`ceil(profit × lien rate)`, with profit never below 0, and the cut of a job is
+`ceil(pay × lien rate)`. The cut is a pure penalty that is neither capped at the
+debt nor taken off it. Only voluntary payments reduce debt, and a payment never
 takes it below 0. A successful borrow always raises the debt.
+
+## The books balance over any sequence of play
+
+After every action, in any order:
+
+- Credits and debt are whole numbers, never negative, and move only by what the
+  action pays, charges, lends, or repays. The totals borrowed, repaid, and
+  withheld are the sums of the loans, the payments, and Cole's cuts.
+- With no debt, heat is 0 and Cole has no favor pending.
+- Units bought at one price in one system stay the same in number across the
+  hold, the hidden compartment, and NPC storage, except when they are bought,
+  sold, given, thrown out, or taken.
+- Every job taken is active, completed, or failed, and only one of them. An
+  active cargo job has exactly its cargo aboard, and no other job has any.
+- Neither hold is over capacity, unless buying an upgrade shrank it.
 
 ## UI
 

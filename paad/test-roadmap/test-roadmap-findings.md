@@ -12,7 +12,7 @@ Suspected bugs in the game, found while planning or writing tests. The roadmap n
 
 **Action:** refuse a board job whose `giverSystem` isn't the current system, or refresh the board on docking.
 
-**Pinned by:** Phase 5. Its test will record that the job is accepted.
+**Pinned by:** `tests/unit/job-board-terms.test.js` ("a job listed at the last station, before this one's board opens"). The job is accepted and pays on the spot, and it is accepted even where the player is banned from the new station's board.
 
 ## F2 — Recorded prices can differ from the prices charged
 

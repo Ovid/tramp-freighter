@@ -92,11 +92,10 @@ describe('RepairManager Repair All and standard-repair affordability', () => {
     });
 
     it('rounds a discounted Repair All total up, not to nearest', () => {
-      // 1.4% missing * 50 = 70; 70 * 0.85 = 59.5. XXX: that rounds to 60 to
-      // nearest too, so this can't tell the two apart
-      Object.assign(state, { hull: 99.3, engine: 99.3, lifeSupport: 100 });
-      state.discount = 0.15;
-      expect(manager.getRepairAllCost()).toBe(60);
+      // 1.5% missing * 50 = 75; 75 * 0.95 = 71.25
+      Object.assign(state, { hull: 99.2, engine: 99.3, lifeSupport: 100 });
+      state.discount = 0.05;
+      expect(manager.getRepairAllCost()).toBe(72);
     });
   });
 

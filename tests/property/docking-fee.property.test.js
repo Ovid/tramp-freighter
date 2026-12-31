@@ -16,16 +16,18 @@ describe('Property: docking fee', () => {
   const zones = Object.keys(DOCKING_CONFIG.FEES);
   const discounts = Object.values(NPC_BENEFITS_CONFIG.TIER_DISCOUNTS);
 
-  it('stays within 0..base', () => {
+  it('is the zone fee less the discount, rounded up', () => {
     fc.assert(
       fc.property(
         fc.constantFrom(...zones),
         fc.constantFrom(...discounts),
         (zone, d) => {
           const fee = calculateDockingFee(zone, d);
-          expect(fee).toBeGreaterThanOrEqual(0);
-          expect(fee).toBeLessThanOrEqual(DOCKING_CONFIG.FEES[zone]);
-          expect(Number.isInteger(fee)).toBe(true);
+          // In whole percents, so the expected fee carries no float error
+          const percentPaid = 100 - Math.round(d * 100);
+          expect(fee).toBe(
+            Math.ceil((DOCKING_CONFIG.FEES[zone] * percentPaid) / 100)
+          );
         }
       ),
       { numRuns: 100 }

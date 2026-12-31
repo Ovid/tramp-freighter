@@ -102,8 +102,11 @@ describe('MissionManager.checkMissionDeadlines – cargo run cargo removal', () 
       },
     ];
 
+    const traders = game.getFactionRep('traders');
+
     manager.checkMissionDeadlines();
 
     expect(state.missions.failed).toContain('cargo_run_expired');
+    expect(game.getFactionRep('traders')).toBe(traders - 2);
   });
 });

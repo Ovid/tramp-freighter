@@ -125,6 +125,7 @@ describe('cannibalizeSystem — validation and state updates', () => {
     ]);
 
     expect(result.success).toBe(false);
+    expect(result.reason).toContain('Engine');
     expect(result.reason).toContain('below minimum safe condition');
   });
 

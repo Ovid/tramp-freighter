@@ -243,26 +243,6 @@ describe('MissionManager', () => {
       expect(gsm.state.ship.cargo[0].qty).toBe(5);
     });
 
-    it('completes delivery mission with sufficient legacy cargo', () => {
-      const currentSystem = gsm.state.player.currentSystem;
-      gsm.state.missions.active = [
-        {
-          id: 'm1',
-          type: 'delivery',
-          requirements: {
-            destination: currentSystem,
-            cargo: 'ore',
-            quantity: 5,
-          },
-          rewards: { credits: 500 },
-        },
-      ];
-      gsm.state.ship.cargo = [{ good: 'ore', qty: 10, buyPrice: 100 }];
-      gsm.state.missions.completed = [];
-      const result = gsm.missionManager.completeMission('m1');
-      expect(result.success).toBe(true);
-    });
-
     it('completes simple delivery at destination with no cargo requirements', () => {
       const currentSystem = gsm.state.player.currentSystem;
       gsm.state.missions.active = [
@@ -282,19 +262,24 @@ describe('MissionManager', () => {
       expect(gsm.state.missions.completed).toContain('simple-delivery');
     });
 
-    it('returns failure for intel mission at wrong system', () => {
-      gsm.state.missions.active = [
-        {
-          id: 'm1',
-          type: 'intel',
-          giverSystem: 999,
-          requirements: { targets: [1, 2] },
-          rewards: { credits: 100 },
-        },
-      ];
-      const result = gsm.missionManager.completeMission('m1');
-      expect(result.success).toBe(false);
-    });
+    it.each(['fetch', 'intel'])(
+      'refuses a %s job as an unknown type',
+      (type) => {
+        gsm.state.missions.active = [
+          {
+            id: 'm1',
+            type,
+            requirements: { destination: gsm.state.player.currentSystem },
+            rewards: { credits: 100 },
+          },
+        ];
+        expect(gsm.missionManager.completeMission('m1')).toMatchObject({
+          success: false,
+          reasonKey: 'game.mission.unknownType',
+        });
+        expect(gsm.missionManager.getCompletableMissions()).toEqual([]);
+      }
+    );
 
     it('returns failure for passenger mission at wrong destination', () => {
       gsm.state.missions.active = [
@@ -441,6 +426,7 @@ describe('MissionManager', () => {
       gsm.state.missions.completed = [];
       const result = gsm.missionManager.completeMission('m1');
       expect(result.success).toBe(true);
+      expect(gsm.state.ship.cargo).toMatchObject([{ good: 'ore', qty: 5 }]);
     });
   });
 
@@ -863,53 +849,6 @@ describe('MissionManager', () => {
       expect(completable[0].grossCredits).toBe(200);
     });
 
-    it('excludes fetch missions with insufficient cargo', () => {
-      const currentSystem = gsm.state.player.currentSystem;
-      gsm.state.missions.active = [
-        {
-          id: 'm1',
-          type: 'fetch',
-          giverSystem: currentSystem,
-          requirements: { cargo: 'ore', quantity: 50 },
-          rewards: { credits: 300 },
-        },
-      ];
-      gsm.state.ship.cargo = [{ good: 'ore', qty: 5, buyPrice: 50 }];
-      const result = gsm.missionManager.getCompletableMissions();
-      expect(result).toHaveLength(0);
-    });
-
-    it('excludes fetch mission at wrong system', () => {
-      gsm.state.missions.active = [
-        {
-          id: 'fetch-wrong',
-          type: 'fetch',
-          giverSystem: 999,
-          requirements: {},
-          rewards: { credits: 150 },
-        },
-      ];
-
-      const completable = gsm.missionManager.getCompletableMissions();
-      expect(completable).toHaveLength(0);
-    });
-
-    it('excludes intel missions with unvisited targets', () => {
-      const currentSystem = gsm.state.player.currentSystem;
-      gsm.state.missions.active = [
-        {
-          id: 'm1',
-          type: 'intel',
-          giverSystem: currentSystem,
-          requirements: { targets: [1, 2, 3] },
-          rewards: { credits: 200 },
-        },
-      ];
-      gsm.state.world.visitedSystems = [1];
-      const result = gsm.missionManager.getCompletableMissions();
-      expect(result).toHaveLength(0);
-    });
-
     it('finds completable passenger missions at destination', () => {
       const currentSystem = gsm.state.player.currentSystem;
       gsm.state.missions.active = [
@@ -925,20 +864,6 @@ describe('MissionManager', () => {
       const result = gsm.missionManager.getCompletableMissions();
       expect(result).toHaveLength(1);
       expect(result[0].grossCredits).toBeDefined();
-    });
-
-    it('returns false for unknown mission type', () => {
-      const currentSystem = gsm.state.player.currentSystem;
-      gsm.state.missions.active = [
-        {
-          id: 'm1',
-          type: 'unknown_type',
-          requirements: { destination: currentSystem },
-          rewards: { credits: 100 },
-        },
-      ];
-      const result = gsm.missionManager.getCompletableMissions();
-      expect(result).toHaveLength(0);
     });
   });
 
@@ -1043,15 +968,9 @@ describe('MissionManager', () => {
 
       gsm.missionManager.refreshMissionBoard();
 
-      const kept = gsm.state.missions.completionHistory.filter(
-        (e) => e.day > 100 - MISSION_CONFIG.SATURATION_WINDOW_DAYS
-      );
-      expect(gsm.state.missions.completionHistory).toHaveLength(kept.length);
-      expect(
-        gsm.state.missions.completionHistory.every(
-          (e) => e.day > 100 - MISSION_CONFIG.SATURATION_WINDOW_DAYS
-        )
-      ).toBe(true);
+      expect(gsm.state.missions.completionHistory).toEqual([
+        { from: 0, to: 1, day: 95 },
+      ]);
     });
 
     it('caps completion history at SATURATION_MAX_HISTORY', () => {
@@ -1072,7 +991,7 @@ describe('MissionManager', () => {
       );
     });
 
-    it('sets boardLastRefresh and emits MISSIONS_CHANGED', () => {
+    it('records the day of the refresh', () => {
       gsm.state.player.daysElapsed = 42;
       gsm.state.missions.board = [];
       gsm.state.missions.boardLastRefresh = -1;
