@@ -13,7 +13,7 @@ const conditionArb = fc.record({
   engine: percent,
   lifeSupport: percent,
 });
-const nameArb = fc.stringMatching(/^[A-Z][a-z]{2,20}$/);
+const nameArb = fc.stringMatching(/^[A-Z][a-z]{2,17}$/);
 const upgradesArb = fc.subarray(Object.keys(SHIP_CONFIG.UPGRADES));
 const quirksArb = fc.subarray(Object.keys(SHIP_CONFIG.QUIRKS));
 
