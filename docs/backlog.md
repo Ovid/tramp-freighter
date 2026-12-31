@@ -971,3 +971,9 @@ Only the story window stops the player from jumping; the game's own jump check i
 Possible fix: refuse in `previewJump` (`src/game/state/managers/navigation.js`), as it does for an open encounter.
 
 Found while planning the test roadmap (2026-12-31).
+
+## The debt design doc has the old formula for Cole's cut of a sale
+
+Found during the review of `ovid/test-roadmap` on 2026-12-31 (`4db7f278` in `paad/code-reviews/backlog.md`). "Debt invariants" in `docs/plans/2026-02-21-cole-debt-system-design.md` says that Cole takes `ceil(revenue × lien rate)` of a sale. Since 2026-12-21 the cut is taken from the profit. `cole-debt.property.test.js` cites that section as the rule it checks.
+
+Possible fix: say `ceil(profit × lien rate)` for a sale, with profit never below 0, and `ceil(pay × lien rate)` for a job.

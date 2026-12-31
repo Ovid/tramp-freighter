@@ -25,3 +25,21 @@ Roll each day from oldDays + 1 to newDays, then lower the chances with make bala
 - **First seen:** 2026-12-25 on branch `ovid/uat` at `e95cfb48`
 - **Last seen:** 2026-12-25 on branch `ovid/uat` at `e95cfb48`
 - **Severity:** Suggestion
+
+## `4db7f278` — The debt invariants still say Cole's cut of a sale is taken from revenue, not profit
+- **File (at first sighting):** `docs/plans/2026-02-21-cole-debt-system-design.md:150`
+- **Symbol:** `<file-scope>`
+- **Bug class:** Spec Compliance
+- **Description:**
+```text
+The "Debt invariants" section says the cut of a sale is ceil(revenue × lien rate). Since b740159d (2026-12-21) TradingManager._completeSale charges it on the sale's profit, never below 0, and a job is charged on its whole pay. docs/balance-log.md records the change. tests/property/cole-debt.property.test.js cites this section as the rule it validates, so a reader could take the correct code for a bug.
+```
+- **Suggested fix:**
+```text
+At lines 150-151, say the cut is ceil(profit × lien rate) for a sale, where profit is never below 0, and ceil(pay × lien rate) for a job. The Auto-Withholding steps at lines 82-86 have the same old formula, but they are part of the original design record, so changing them is optional.
+```
+- **Confidence:** Medium
+- **Found by:** Spec Compliance (`claude-opus-5-6`)
+- **First seen:** 2026-12-31 on branch `ovid/test-roadmap` at `e2c5bf59`
+- **Last seen:** 2026-12-31 on branch `ovid/test-roadmap` at `e2c5bf59`
+- **Severity:** Suggestion
