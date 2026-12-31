@@ -388,10 +388,8 @@ went from 4.5 s to 0.2 s and from 21 s to 0.2 s. `overlay-crash-recovery`,
 `tutorial`, and `app-endgame-flow` were changed the same way.
 
 A second cause: properties over `fc.constant(...)` replay one identical case 100
-times. `app-view-modes` did, and now runs each case once. Several other files
-still do, `info-broker-panel-delegation` and `trade-panel-delegation` among them
-(`grep -rn "roperty(fc.constant(" tests`). Give each a real input to vary, or
-make it an ordinary test.
+times. `app-view-modes` did, and now runs each case once. The other files that
+did were fixed on 2026-12-31.
 
 Where a label sits in a `<span>` inside its button, use `selector: 'button *'`.
 `selector: 'button'` never matches it, so a check that the button is absent
@@ -897,7 +895,7 @@ Found while planning the test roadmap (2026-12-31).
 
 ## Opening the title screen in a second tab can stop the first tab from saving
 
-The page loads the save when it opens. If a story is due, loading queues it and writes the save before the player clicks Continue, so a first tab sees another tab's write and stops saving. Decided 2026-12-31: the title screen must not write the save. Seen only with simulated storage events. Details: F6 in `paad/test-roadmap/test-roadmap-findings.md`.
+The page loads the save when it opens. If a story is due, loading queues it and writes the save before the player clicks Continue, so a first tab sees another tab's write and stops saving. Decided 2026-12-31: the title screen must not write the save. Confirmed in Chromium with two real tabs. Details: F6 in `paad/test-roadmap/test-roadmap-findings.md`.
 
 Possible fix: hold the write, or the queued story, until the player continues or starts a new game, without losing the story.
 
