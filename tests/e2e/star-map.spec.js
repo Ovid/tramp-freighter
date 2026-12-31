@@ -10,6 +10,9 @@ import {
   test,
 } from './helpers.js';
 
+/** A point outside the sector's sphere, and clear of the HUD and notices */
+const DARK_SKY = { x: 200, y: 650 };
+
 /** The brightest of the red, green, and blue values within 4 pixels of a point */
 async function brightnessAt(page, { x, y }) {
   const shot = await page.screenshot({
@@ -59,8 +62,7 @@ test('the map draws its stars where they are', async ({ page }) => {
       .poll(() => brightnessAt(page, starOnScreen(page, id)))
       .toBeGreaterThan(200);
   }
-  // Outside the sector's sphere there is only dark sky
-  expect(await brightnessAt(page, { x: 1200, y: 60 })).toBeLessThan(120);
+  expect(await brightnessAt(page, DARK_SKY)).toBeLessThan(120);
 });
 
 test('a click on a star opens the panel for that star', async ({ page }) => {
@@ -77,14 +79,14 @@ test('a click on a star opens the panel for that star', async ({ page }) => {
   }
 });
 
-test('a click on empty space opens nothing', async ({ page }) => {
+test('a click on empty space closes the open panel', async ({ page }) => {
   await startNewGame(page);
-
-  await page.mouse.click(1200, 60);
-  // A later click that does open a panel shows the first one was handled
-  await expect(page.locator('section[data-panel]')).toHaveCount(0);
   await clickStar(page, 7);
   await expect(starPanel(page, 'Sirius')).toBeVisible();
+
+  await page.mouse.click(DARK_SKY.x, DARK_SKY.y);
+
+  await expect(page.locator('section[data-panel]')).toHaveCount(0);
 });
 
 test('a new game can make its first trip and dock there', async ({ page }) => {
@@ -96,6 +98,7 @@ test('a new game can make its first trip and dock there', async ({ page }) => {
 
   // Three days and 20 fuel, as the panel quotes
   await expect(page.locator('#hud-system')).toHaveText('Alpha Centauri');
+  await expect(page.locator('#game-hud')).toContainText('2167-06-23');
   await expect(page.getByRole('meter', { name: /fuel/i })).toHaveAttribute(
     'aria-valuenow',
     '80'
