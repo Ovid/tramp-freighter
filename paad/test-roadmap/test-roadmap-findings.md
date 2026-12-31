@@ -69,7 +69,7 @@ Opening the Trade panel corrects the record in all three.
 
 **Action:** add to the two totals only when the goods were bought in another system. `_completeSale` already works that out as `imported`, but that is also false for goods with no recorded origin and for job cargo, so decide whether those should count. The player is still paid either way.
 
-**Pinned by:** Phase 11. Its test will record today's totals.
+**Pinned by:** `tests/unit/achievements-unlock.test.js` ("counts goods sold back where they were bought"). It records 136,000 earned, 800 hauled, and the first Trading achievement, with credits still at 5,000.
 
 ## F6 — The title screen can write the save, which stops another tab from saving
 

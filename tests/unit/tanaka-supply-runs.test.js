@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { TANAKA_SUPPLY_CONFIG } from '../../src/game/constants/missions.js';
 import { ENDGAME_CONFIG } from '../../src/game/constants/narrative.js';
+import { REPUTATION_BOUNDS } from '../../src/game/constants/npcs.js';
 import { createTestGame } from '../test-utils.js';
 import {
   buildDialogueContext,
@@ -144,8 +145,8 @@ describe('QuestManager.canContributeSupply', () => {
     expect(manager.canContributeSupply()).toBe(false);
   });
 
-  it('returns false when cooldown has not expired', () => {
-    manager.state.player.daysElapsed = 10;
+  it('returns false the day before the wait of 7 days is over', () => {
+    manager.state.player.daysElapsed = 11;
     manager.state.quests.tanaka.data.lastSupplyDay = 5;
     manager.state.ship.cargo = [
       {
@@ -159,8 +160,8 @@ describe('QuestManager.canContributeSupply', () => {
     expect(manager.canContributeSupply()).toBe(false);
   });
 
-  it('returns true when cooldown has expired', () => {
-    manager.state.player.daysElapsed = 15;
+  it('returns true on the day the wait of 7 days is over', () => {
+    manager.state.player.daysElapsed = 12;
     manager.state.quests.tanaka.data.lastSupplyDay = 5;
     manager.state.ship.cargo = [
       {
@@ -359,7 +360,7 @@ describe('research_supply dialogue node', () => {
   // Either good can be donated, and the line is picked before the donation
   // without knowing which, so no line may name one.
   it('never names a particular supply in its thanks', () => {
-    for (const rep of [0, 30, 60, 100]) {
+    for (const rep of [0, REPUTATION_BOUNDS.NEUTRAL_MID, 30, 60, 100]) {
       for (let day = 0; day < 50; day++) {
         const text = YUKI_TANAKA_DIALOGUE.research_supply.text(rep, {
           daysElapsed: day,

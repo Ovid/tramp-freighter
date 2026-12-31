@@ -5,7 +5,6 @@ import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
 let game;
-let mockMarkDirty;
 const render = (ui) => rtlRender(ui, { wrapper: createWrapper(game) });
 
 describe('PavonisRun', () => {
@@ -16,7 +15,6 @@ describe('PavonisRun', () => {
     onComplete = vi.fn();
     onCancel = vi.fn();
     game = createRealGame();
-    mockMarkDirty = vi.spyOn(game, 'markDirty');
   });
 
   it('renders confirmation screen initially with "POINT OF NO RETURN"', () => {
@@ -88,14 +86,6 @@ describe('PavonisRun', () => {
 
     expect(screen.queryByText('POINT OF NO RETURN')).toBeNull();
     expect(screen.getByText(/Range Extender hums/)).toBeDefined();
-  });
-
-  // Confirming changes no game state; the victory that ends the run is
-  // saved by markVictory.
-  it('confirm leaves saving to the game', () => {
-    render(<PavonisRun onComplete={onComplete} onCancel={onCancel} />);
-    fireEvent.click(screen.getByText("YES, I'M READY"));
-    expect(mockMarkDirty).not.toHaveBeenCalled();
   });
 
   it('continue button advances through the jump sequence', () => {

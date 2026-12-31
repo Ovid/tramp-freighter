@@ -41,18 +41,6 @@ describe('Tanaka pays a stage reward when the payout text appears', () => {
       vi.restoreAllMocks();
     }
   );
-
-  it('stage 5: accepting the final preparations installs the Range Extender', () => {
-    const accept = YUKI_TANAKA_DIALOGUE.mission_5_offer.choices.find(
-      (c) => c.next === 'mission_5_accepted'
-    );
-    const context = {
-      advanceQuest: vi.fn(() => ({ success: true })),
-      claimStageRewards: vi.fn(() => ({ success: true })),
-    };
-    accept.action(context);
-    expect(context.claimStageRewards).toHaveBeenCalledWith('tanaka');
-  });
 });
 
 describe('Quest dialogue reward timing', () => {

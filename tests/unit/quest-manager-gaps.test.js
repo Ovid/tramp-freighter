@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createTestGame } from '../test-utils.js';
+import { createTestGame, setQuestStage } from '../test-utils.js';
 
 describe('QuestManager coverage gaps', () => {
   let gsm;
@@ -53,27 +53,19 @@ describe('QuestManager coverage gaps', () => {
   });
 
   describe('claimStageRewards reward types', () => {
+    // No real quest pays karma yet
     it('applies karma rewards', () => {
-      const questIds = Object.keys(gsm.questManager.questDefinitions);
-      if (questIds.length > 0) {
-        const questId = questIds[0];
-        const questDef = gsm.questManager.questDefinitions[questId];
-        const questState = gsm.questManager.getQuestState(questId);
+      gsm.questManager.registerQuest({
+        id: 'kind_deed',
+        npcId: 'tanaka_barnards',
+        stages: [{ stage: 1, objectives: {}, rewards: { karma: 5 } }],
+      });
+      setQuestStage(gsm, 'kind_deed', 1);
 
-        const stageWithRewards = questDef.stages.find(
-          (s) => s.rewards && s.rewards.karma
-        );
-        if (stageWithRewards) {
-          questState.stage = stageWithRewards.stage;
-          questState.data._rewardsClaimedStage = stageWithRewards.stage - 1;
-          vi.spyOn(gsm.questManager, 'checkObjectivesComplete').mockReturnValue(
-            true
-          );
-          vi.spyOn(gsm, 'modifyKarma').mockImplementation(() => {});
-          gsm.questManager.claimStageRewards(questId);
-          expect(gsm.modifyKarma).toHaveBeenCalled();
-        }
-      }
+      expect(gsm.questManager.claimStageRewards('kind_deed').success).toBe(
+        true
+      );
+      expect(gsm.getKarma()).toBe(5);
     });
   });
 });

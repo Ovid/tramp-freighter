@@ -40,21 +40,20 @@ describe('Epilogue generation', () => {
     expect(rep.text).toContain('remember you');
   });
 
-  it('selects fallback reputation for neutral karma', () => {
+  it.each([
+    [50, 'epilogue.reputation.default'],
+    [0, 'epilogue.reputation.default'],
+    [-50, 'epilogue.reputation.default'],
+    [-51, 'epilogue.reputation.free'],
+  ])('shows the reputation text for karma %i', (karma, textKey) => {
     const state = {
-      player: { karma: 0, daysElapsed: 100 },
-      npcs: {},
+      player: { karma, daysElapsed: 100 },
+      npcs: { a: { rep: 70 }, b: { rep: 80 }, c: { rep: 65 } },
       world: { visitedSystems: [0] },
       missions: { completed: [] },
-      stats: {
-        creditsEarned: 0,
-        cargoHauled: 0,
-        jumpsCompleted: 0,
-      },
     };
-    const sections = generateEpilogue(state);
-    const rep = sections.find((s) => s.id === 'reputation');
-    expect(rep).toBeDefined();
+    const rep = generateEpilogue(state).find((s) => s.id === 'reputation');
+    expect(rep.text).toBe(t(textKey));
   });
 
   it.each([
@@ -96,11 +95,15 @@ describe('Epilogue generation', () => {
       missions: { completed: ['m1', 'm2'] },
       stats: { creditsEarned: 47320, cargoHauled: 340, jumpsCompleted: 89 },
     };
-    const stats = generateStats(state);
-    expect(stats.daysElapsed).toBe(127);
-    expect(stats.systemsVisited).toBe(5);
-    expect(stats.missionsCompleted).toBe(2);
-    expect(stats.trustedNPCs).toBe(1);
+    expect(generateStats(state)).toEqual({
+      daysElapsed: 127,
+      systemsVisited: 5,
+      creditsEarned: 47320,
+      missionsCompleted: 2,
+      trustedNPCs: 1,
+      cargoHauled: 340,
+      jumpsCompleted: 89,
+    });
   });
 });
 

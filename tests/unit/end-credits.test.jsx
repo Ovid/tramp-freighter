@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
-import { render as rtlRender, screen, fireEvent } from '@testing-library/react';
+import {
+  act,
+  render as rtlRender,
+  screen,
+  fireEvent,
+} from '@testing-library/react';
 import { EndCredits } from '../../src/features/endgame/EndCredits.jsx';
 import { ALL_NPCS } from '../../src/game/data/npc-data.js';
 import { createRealGame } from '../test-utils.js';
@@ -83,23 +88,36 @@ describe('EndCredits', () => {
     expect(pauseBtn).toBeInTheDocument();
   });
 
-  it('toggles pause/play when pause button is clicked', () => {
-    // The shared mock has no pause or play
-    Element.prototype.animate = vi.fn(() => ({
+  it('completes once when the credits scroll to the end', () => {
+    const animation = { onfinish: null, cancel: vi.fn() };
+    Element.prototype.animate = vi.fn(() => animation);
+
+    render(<EndCredits onCreditsComplete={onCreditsComplete} />);
+    expect(onCreditsComplete).not.toHaveBeenCalled();
+    act(() => animation.onfinish());
+
+    expect(onCreditsComplete).toHaveBeenCalledOnce();
+  });
+
+  it('stops and restarts the scroll with the pause button', () => {
+    const animation = {
       onfinish: null,
       cancel: vi.fn(),
       pause: vi.fn(),
       play: vi.fn(),
       playState: 'running',
-    }));
+    };
+    Element.prototype.animate = vi.fn(() => animation);
 
     render(<EndCredits onCreditsComplete={onCreditsComplete} />);
-    const pauseBtn = screen.getByRole('button', { name: /pause/i });
-    fireEvent.click(pauseBtn);
+    fireEvent.click(screen.getByRole('button', { name: /pause/i }));
+    expect(animation.pause).toHaveBeenCalledOnce();
+    expect(animation.play).not.toHaveBeenCalled();
 
-    expect(
-      screen.getByRole('button', { name: /play|resume/i })
-    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /play|resume/i }));
+    expect(animation.pause).toHaveBeenCalledOnce();
+    expect(animation.play).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: /pause/i })).toBeInTheDocument();
   });
 
   it('toggles pause/play on Space key', () => {

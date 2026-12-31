@@ -532,19 +532,6 @@ are safe today only because the conversation is. Some may also run away from
 a station, such as quest progress on arrival, so each needs checking before
 it is gated.
 
-## `pavonis-run`'s "confirm leaves saving to the game" test cannot fail
-
-Found while fixing architecture flaw F-23 (2026-12-20). The test
-(`tests/unit/pavonis-run.test.jsx`) expects `markDirty` not to be called
-after "YES, I'M READY". `PavonisRun.jsx` never reaches the game (it doesn't
-call `useGame`), so the spy can't be called whatever the component does. It
-was just as empty under the old `GameContext` mock. The fix session kept it
-unchanged because its assertions were frozen as a safety net.
-
-Possible fix: assert something the confirm can actually get wrong, such as
-the save's `pavonisRun`/victory state being unchanged after confirm, or
-delete the test and keep the comment's point in `markVictory`'s tests.
-
 ## Jump tests that skip the jump: `window.StarmapBridge` doesn't exist
 
 Found while fixing architecture flaw F-23 (2026-12-20). `tests/integration/panel-animation-hide.integration.test.jsx` (around `:88`) and `tests/integration/quick-access-buttons.integration.test.jsx` (around `:325-339`) select a star through `window.StarmapBridge?.selectStarById`, which nothing in `src` defines. They then click "Jump to System" only `if (jumpBtn)`, so no jump happens and the assertions inside never run. These tests pass without testing anything.
@@ -639,7 +626,6 @@ More turned up when every inline comment in `tests/` was checked against the cod
 Not marked, but also weak:
 
 - `tests/unit/station-mobile-layering.test.js`: "below sub-panels" checks only that a z-index exists.
-- `tests/unit/tanaka-supply-runs.test.js`: "never names" skips the lines for middling reputation.
 
 ## Wei Chen's story can pay its reputation twice
 
