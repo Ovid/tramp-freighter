@@ -63,4 +63,61 @@ describe('pirate negotiation rolls', () => {
     expect(seized.length / won.length).toBeGreaterThan(0.45);
     expect(seized.length / won.length).toBeLessThan(0.75);
   });
+
+  const demandOn = (day, choice) => {
+    game.state.player.daysElapsed = day;
+    return game.negotiationManager.resolveNegotiation(PIRATE, choice);
+  };
+
+  it('ask a different price of a player who surrenders on another day', () => {
+    game.state.ship.cargo = [];
+    game.state.player.credits = 1e6;
+
+    const demands = days(40).map(
+      (day) => demandOn(day, 'accept_demand').costs.credits
+    );
+
+    expect(new Set(demands).size).toBeGreaterThan(20);
+  });
+
+  // A failed claim's roll is 0.4 or more, so reusing it would never ask less
+  // than 1,900
+  it('draw again for the price after a failed medicine claim', () => {
+    game.state.ship.cargo = [{ good: 'medicine', qty: 1, buyPrice: 10 }];
+    game.state.player.credits = 1e6;
+
+    const demands = days(100)
+      .map((day) => demandOn(day, 'medicine_claim'))
+      .filter((outcome) => !outcome.success)
+      .map((outcome) => outcome.costs.credits);
+
+    expect(Math.min(...demands)).toBeLessThan(1700);
+    expect(Math.max(...demands)).toBeGreaterThan(2300);
+  });
+
+  it.each([
+    ['game', (i) => (game.state.meta.seed = `seed-${i}`)],
+    ['system', (i) => (game.state.player.currentSystem = i)],
+  ])('go differently in another %s on the same day', (_, vary) => {
+    game.state.ship.cargo = [];
+    game.state.player.credits = 1e6;
+    const results = days(20).map((i) => {
+      vary(i);
+      return {
+        won: haggleOn(5).success,
+        demand: demandOn(5, 'accept_demand').costs.credits,
+        damage: JSON.stringify(
+          game.negotiationManager.resolveCannotPayPirates().costs
+        ),
+      };
+    });
+
+    expect(new Set(results.map(({ won }) => won)).size).toBe(2);
+    expect(new Set(results.map(({ demand }) => demand)).size).toBeGreaterThan(
+      10
+    );
+    expect(new Set(results.map(({ damage }) => damage)).size).toBeGreaterThan(
+      10
+    );
+  });
 });
