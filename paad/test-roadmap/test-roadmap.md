@@ -114,7 +114,7 @@ Catches:  a paid "cheap at X" rumor naming the dearest system; remembered prices
           visited after 100 days; a sale below cost not adding to local supply.
 Produces: tests/unit/market-information.test.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 2e17f5b5 (flip a comparison, negate a condition, drop a state transition four times: all 6 caught)
 
 Rules R11, R17. Fixes 19 weak tests (W49–W67). Pins today's behavior for finding F2 (recorded prices disagree with the prices charged) in two cases: after a delay on arrival, and after a trade, undocking, and docking again the same day.
 
