@@ -176,7 +176,7 @@ Catches:  a reply built before the choice's reputation is paid, so it shows the 
           talk to anyone, or never offering the outlaw one.
 Produces: no new file expected; repairs in tests/unit/ and tests/property/
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 94b3e5d8 (drop a state transition, alter a constant twice, negate a condition: all 4 caught)
 
 Rule R15. Fixes 23 weak tests (W125–W147). Pins today's behavior for finding F3 (a conversation survives leaving the station).
 
