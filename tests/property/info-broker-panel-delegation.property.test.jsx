@@ -7,7 +7,6 @@ import {
   screen,
   fireEvent,
   cleanup,
-  within,
 } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { InfoBrokerPanel } from '../../src/features/info-broker/InfoBrokerPanel.jsx';
@@ -53,7 +52,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
             const cost = game.getIntelligenceCost(systemId);
             const row = rowFor(container, systemId);
             expect(row).toHaveTextContent(cost.toLocaleString('en'));
-            expect(within(row).getByRole('button').disabled).toBe(
+            expect(row.querySelector('button').disabled).toBe(
               lastVisit === 0 || credits < cost
             );
           }
@@ -80,9 +79,7 @@ describe('Property: Info broker panel delegates to GameCoordinator', () => {
           const cost = game.getIntelligenceCost(systemId);
           const known = Object.keys(game.state.world.priceKnowledge);
 
-          fireEvent.click(
-            within(rowFor(container, systemId)).getByRole('button')
-          );
+          fireEvent.click(rowFor(container, systemId).querySelector('button'));
 
           expect(game.state.player.credits).toBe(credits - cost);
           expect(Object.keys(game.state.world.priceKnowledge).sort()).toEqual(
