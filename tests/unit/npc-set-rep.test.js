@@ -28,14 +28,16 @@ describe('NPCManager.setNpcRep', () => {
 
   it('should NOT update lastInteraction or interactions count', () => {
     const gsm = createRealGame();
-    const npcState = gsm.getNPCState('chen_barnards');
-    const originalLastInteraction = npcState.lastInteraction;
-    const originalInteractions = npcState.interactions;
+    gsm.modifyRepRaw('chen_barnards', 5, 'test');
+    gsm.state.player.daysElapsed = 7;
 
     gsm.setNpcRep('chen_barnards', 50);
 
-    expect(npcState.lastInteraction).toBe(originalLastInteraction);
-    expect(npcState.interactions).toBe(originalInteractions);
+    const { rep, lastInteraction, interactions } =
+      gsm.getNPCState('chen_barnards');
+    expect(rep).toBe(50);
+    expect(lastInteraction).toBe(0);
+    expect(interactions).toBe(1);
   });
 
   it('should bypass trust multiplier (set exact value regardless of NPC personality)', () => {

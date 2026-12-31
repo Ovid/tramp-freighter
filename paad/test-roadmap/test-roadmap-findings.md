@@ -57,7 +57,7 @@ Opening the Trade panel corrects the record in all three.
 
 **Action:** in the debt-free branch, also set `finance.lastCheckpointRepaid = finance.totalRepaid`. Check a loan taken on the same day the old debt was cleared too, because that branch runs only when a day passes.
 
-**Pinned by:** Phase 3. Its test will record that the check-in passes.
+**Pinned by:** `tests/unit/cole-check-in-sequence.test.js` ("excuses the first check-in of a loan taken on day …"), for a loan taken the same day the old debt was cleared and for one taken 100 days later. Both check-ins pass today.
 
 ## F5 — Goods sold back where they were bought count as earned and hauled
 

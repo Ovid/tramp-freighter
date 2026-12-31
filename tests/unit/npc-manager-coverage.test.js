@@ -78,13 +78,6 @@ describe('NPCManager coverage', () => {
   });
 
   describe('modifyRep', () => {
-    it('applies trust modifier for positive amounts', () => {
-      const spy = vi.spyOn(gsm.npcManager, 'modifyRepRaw');
-      gsm.npcManager.modifyRep('chen_barnards', 10, 'test');
-      const calledAmount = spy.mock.calls[0][1];
-      expect(calledAmount).not.toBe(0);
-    });
-
     it('does not apply trust modifier for negative amounts', () => {
       const spy = vi.spyOn(gsm.npcManager, 'modifyRepRaw');
       gsm.npcManager.modifyRep('chen_barnards', -10, 'test');
@@ -388,10 +381,6 @@ describe('NPCManager coverage', () => {
   });
 
   describe('checkLoanDefaults', () => {
-    it('does nothing when no loans exist', () => {
-      gsm.npcFavorsManager.checkLoanDefaults();
-    });
-
     it('does not penalize recent loan', () => {
       const npcState = gsm.npcManager.ensureNPCState('chen_barnards');
       npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;

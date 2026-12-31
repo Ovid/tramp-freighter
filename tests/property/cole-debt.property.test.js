@@ -1,5 +1,6 @@
 import { describe, it, beforeEach, afterEach, vi } from 'vitest';
 import fc from 'fast-check';
+import { COLE_DEBT_CONFIG } from '../../src/game/constants/npcs.js';
 import { DebtManager } from '../../src/game/state/managers/debt.js';
 import { buildDebtCapabilities, createRealGame } from '../test-utils.js';
 
@@ -74,17 +75,24 @@ describe('Cole Debt System Properties', () => {
     );
   });
 
-  it('borrowing always increases debt', () => {
+  it('borrowing adds the amount borrowed to the debt', () => {
     fc.assert(
-      fc.property(fc.integer({ min: 100, max: 200 }), (amount) => {
-        const gsm = createRealGame();
-        const initialDebt = gsm.state.player.debt;
-        const dm = new DebtManager(buildDebtCapabilities(gsm));
+      fc.property(
+        fc.integer({
+          min: COLE_DEBT_CONFIG.MIN_DRAW,
+          max: COLE_DEBT_CONFIG.DEFAULT_DRAW,
+        }),
+        (amount) => {
+          const gsm = createRealGame();
+          const initialDebt = gsm.state.player.debt;
+          const dm = new DebtManager(buildDebtCapabilities(gsm));
 
-        const result = dm.borrow(amount);
-
-        return !result.success || gsm.state.player.debt > initialDebt;
-      }),
+          return (
+            dm.borrow(amount).success &&
+            gsm.state.player.debt === initialDebt + amount
+          );
+        }
+      ),
       { numRuns: 100 }
     );
   });

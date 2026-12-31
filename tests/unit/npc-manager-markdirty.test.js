@@ -47,9 +47,8 @@ describe('NPCManager markDirty contract', () => {
     const spy = vi.spyOn(gsm, 'markDirty');
     const result = gsm.npcManager.takeTip(TEST_NPC_ID);
 
-    if (result !== null) {
-      expect(spy).toHaveBeenCalled();
-    }
+    expect(result).not.toBeNull();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('takeTip does not call markDirty when tip is unavailable', () => {
@@ -71,9 +70,8 @@ describe('NPCManager markDirty contract', () => {
     const spy = vi.spyOn(gsm, 'markDirty');
     const result = gsm.npcFavorsManager.requestLoan(TEST_NPC_ID);
 
-    if (result.success) {
-      expect(spy).toHaveBeenCalled();
-    }
+    expect(result.success).toBe(true);
+    expect(spy).toHaveBeenCalled();
   });
 
   // Tier badges re-render on NPCS_CHANGED, and a loan raises rep
@@ -135,12 +133,17 @@ describe('NPCManager markDirty contract', () => {
     expect(received[0][TEST_NPC_ID].rep).toBe(npcState.rep);
   });
 
-  it('checkLoanDefaults does not emit NPCS_CHANGED with no overdue loan', () => {
+  it('checkLoanDefaults leaves an NPC who lent nothing alone', () => {
+    const npcState = gsm.npcManager.ensureNPCState(TEST_NPC_ID);
+    npcState.rep = REPUTATION_BOUNDS.TRUSTED_MIN;
+    gsm.state.player.daysElapsed = 50;
+
     const received = [];
     gsm.subscribe(EVENT_NAMES.NPCS_CHANGED, (data) => received.push(data));
     gsm.npcFavorsManager.checkLoanDefaults();
 
     expect(received.length).toBe(0);
+    expect(npcState.rep).toBe(REPUTATION_BOUNDS.TRUSTED_MIN);
   });
 
   it('storeCargo calls markDirty on success', () => {

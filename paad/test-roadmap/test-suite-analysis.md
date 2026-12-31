@@ -458,7 +458,7 @@ What the pattern names mean:
 - **W22** `tests/unit/npc-manager-coverage.test.js:391` — assertion-free test, low
   - Lets through: A default check that penalises a player with no loans: there is no assertion.
   - Fix: Delete it.
-  - Covered elsewhere: `npc-manager-markdirty.test.js`
+  - Covered elsewhere: `npc-manager-markdirty.test.js`, but only since Phase 3; before that its test never met an NPC
 - **W23** `tests/unit/npc-manager-markdirty.test.js:50` — happy-path-only test, low
   - Lets through: A tip that is never given: `if (result !== null)` skips the check (:74 does the same for a loan).
   - Fix: Assert the result first.
