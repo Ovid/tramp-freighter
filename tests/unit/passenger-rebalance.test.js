@@ -62,47 +62,54 @@ describe('Passenger Payment Rebalance', () => {
   describe('margin-based payment formula', () => {
     const fixedRng = () => 0.5;
 
-    it('should compute reward based on best route margin', () => {
-      const mission = generatePassengerMission(
-        0,
-        TEST_STAR_DATA,
-        TEST_WORMHOLE_DATA,
-        fixedRng,
-        [],
-        0
-      );
+    it.each([0, 15])(
+      'should compute reward based on best route margin on day %i',
+      (day) => {
+        const mission = generatePassengerMission(
+          0,
+          TEST_STAR_DATA,
+          TEST_WORMHOLE_DATA,
+          fixedRng,
+          [],
+          day
+        );
 
-      const fromSystem = TEST_STAR_DATA.find((s) => s.id === 0);
-      const destSystem = TEST_STAR_DATA.find(
-        (s) => s.id === mission.requirements.destination
-      );
+        const fromSystem = TEST_STAR_DATA.find((s) => s.id === 0);
+        const destSystem = TEST_STAR_DATA.find(
+          (s) => s.id === mission.requirements.destination
+        );
 
-      const originPrices = TradingSystem.calculateSystemPrices(
-        fromSystem,
-        0,
-        [],
-        {}
-      );
-      const destPrices = TradingSystem.calculateSystemPrices(
-        destSystem,
-        0,
-        [],
-        {}
-      );
+        const originPrices = TradingSystem.calculateSystemPrices(
+          fromSystem,
+          day,
+          [],
+          {}
+        );
+        const destPrices = TradingSystem.calculateSystemPrices(
+          destSystem,
+          day,
+          [],
+          {}
+        );
 
-      const bestMargin = Math.max(
-        MISSION_CONFIG.PASSENGER_MARGIN_FLOOR,
-        ...COMMODITY_TYPES.map((good) => destPrices[good] - originPrices[good])
-      );
+        const bestMargin = Math.max(
+          MISSION_CONFIG.PASSENGER_MARGIN_FLOOR,
+          ...COMMODITY_TYPES.map(
+            (good) => destPrices[good] - originPrices[good]
+          )
+        );
 
-      const typeConfig = PASSENGER_CONFIG.TYPES[mission.passenger.type];
-      const expected = Math.ceil(
-        routeFare(mission) +
-          bestMargin * typeConfig.cargoSpace * MISSION_CONFIG.PASSENGER_PREMIUM
-      );
+        const typeConfig = PASSENGER_CONFIG.TYPES[mission.passenger.type];
+        const expected = Math.ceil(
+          routeFare(mission) +
+            bestMargin *
+              typeConfig.cargoSpace *
+              MISSION_CONFIG.PASSENGER_PREMIUM
+        );
 
-      expect(mission.rewards.credits).toBe(expected);
-    });
+        expect(mission.rewards.credits).toBe(expected);
+      }
+    );
 
     it('should use PASSENGER_MARGIN_FLOOR when no goods are profitable', () => {
       // Two identical systems, so every good's margin is 0
@@ -286,32 +293,6 @@ describe('Passenger Payment Rebalance', () => {
           expect(mission.rewards.credits).toBeGreaterThan(0);
         }
       }
-    });
-
-    it('should use currentDay for price calculations', () => {
-      const rng = () => 0.5;
-
-      const missionDay0 = generatePassengerMission(
-        0,
-        TEST_STAR_DATA,
-        TEST_WORMHOLE_DATA,
-        rng,
-        [],
-        0
-      );
-
-      const missionDay15 = generatePassengerMission(
-        0,
-        TEST_STAR_DATA,
-        TEST_WORMHOLE_DATA,
-        rng,
-        [],
-        15
-      );
-
-      // Prices vary by day, so only a valid reward is pinned
-      expect(missionDay0.rewards.credits).toBeGreaterThan(0);
-      expect(missionDay15.rewards.credits).toBeGreaterThan(0);
     });
   });
 });

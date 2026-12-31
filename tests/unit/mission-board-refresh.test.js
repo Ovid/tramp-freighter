@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createTestGame } from '../test-utils.js';
 import { createDefaultMissionState } from '@game/state/state-defaults.js';
 
-describe('MissionManager.refreshMissionBoard – passes dangerZone', () => {
+describe('MissionManager.refreshMissionBoard', () => {
   let game;
   let manager;
 
@@ -19,11 +19,6 @@ describe('MissionManager.refreshMissionBoard – passes dangerZone', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-  });
-
-  it('should generate a mission board without errors', () => {
-    const board = manager.refreshMissionBoard();
-    expect(board).toEqual(expect.any(Array));
   });
 
   it('does not re-offer accepted jobs when an emptied board regenerates', () => {

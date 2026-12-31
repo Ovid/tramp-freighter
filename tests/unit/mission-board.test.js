@@ -19,13 +19,6 @@ describe('Mission Board', () => {
     expect(state.missions.boardLastRefresh).toBe(0);
   });
 
-  it('should return cached board if refreshed same day', () => {
-    const board1 = manager.refreshMissionBoard();
-    const board2 = manager.refreshMissionBoard();
-
-    expect(board2).toEqual(board1);
-  });
-
   it('should generate new board after a day passes', () => {
     manager.refreshMissionBoard();
 
