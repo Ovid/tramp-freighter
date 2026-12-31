@@ -18,6 +18,9 @@ import { createRealGame } from '../test-utils.js';
 import * as starmapMath from '../../src/game/engine/starmap-math';
 import * as wormholes from '../../src/game/engine/wormholes';
 
+// In front of the camera, so it is drawn at the middle of the canvas
+const STAR_AHEAD_ID = vi.hoisted(() => 7);
+
 function createMockSceneComponents(THREE) {
   const mockRenderer = {
     domElement: document.createElement('canvas'),
@@ -58,6 +61,13 @@ function createMockSceneComponents(THREE) {
         material: { color: { setHex: vi.fn() } },
         scale: { set: vi.fn() },
       },
+      originalColor: 0xffffff,
+      visualProperties: { radius: 1 },
+    },
+    {
+      data: { id: STAR_AHEAD_ID, r: 1 },
+      position: new THREE.Vector3(0, 0, -100),
+      sprite: new THREE.Sprite(new THREE.SpriteMaterial()),
       originalColor: 0xffffff,
       visualProperties: { radius: 1 },
     },
@@ -107,7 +117,6 @@ async function renderCanvas() {
 }
 
 describe('StarMapCanvas drag versus click', () => {
-  // Watches the real pick, which misses: the one star sits at the camera
   let pickStar;
   beforeEach(() => {
     pickStar = vi.spyOn(starmapMath, 'pickStar');
@@ -170,6 +179,25 @@ describe('StarMapCanvas drag versus click', () => {
       expect.objectContaining({ x: 100, y: 100, width: 800, height: 600 })
     );
     expect(onSystemDeselected).toHaveBeenCalledTimes(1);
+  });
+
+  it('a click on a star reports that star, and only once', async () => {
+    const { canvas, onSystemSelected, onSystemDeselected } =
+      await renderCanvas();
+    const rectSpy = vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+      left: 10,
+      top: 20,
+      width: 800,
+      height: 600,
+    });
+    onTestFinished(() => rectSpy.mockRestore());
+    const middle = { clientX: 10 + 400, clientY: 20 + 300 };
+
+    canvas.dispatchEvent(new MouseEvent('pointerdown', middle));
+    canvas.dispatchEvent(new MouseEvent('click', middle));
+
+    expect(onSystemSelected.mock.calls).toEqual([[STAR_AHEAD_ID]]);
+    expect(onSystemDeselected).not.toHaveBeenCalled();
   });
 
   it('a touch tap picks with the touch radius', async () => {

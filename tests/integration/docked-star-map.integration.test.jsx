@@ -100,6 +100,22 @@ describe('Star map while docked', () => {
     fireEvent.click(screen.getByText(name, { selector: '[role="option"]' }));
   }
 
+  it('draws no map behind the title screen', async () => {
+    game.initNewGame();
+    render(
+      <GameProvider game={game}>
+        <App />
+      </GameProvider>
+    );
+    expect(screen.getByText('New Game')).toBeInTheDocument();
+    expect(document.querySelector('[data-starmap]')).toBeNull();
+
+    fireEvent.click(screen.getByText('New Game'));
+    fireEvent.click(await screen.findByText('Confirm'));
+
+    expect(document.querySelector('[data-starmap]')).toBeInTheDocument();
+  });
+
   it('shows the map without undocking, and comes back', async () => {
     await dock();
     expect(queryButton('Star map')).toBeNull();

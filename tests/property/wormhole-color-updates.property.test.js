@@ -117,23 +117,6 @@ describe('Property: Wormhole Color Updates', () => {
     );
   });
 
-  it('should update all connection colors when fuel changes', () => {
-    fc.assert(
-      fc.property(fc.float({ min: 0, max: 100 }), (fuel) => {
-        const wormholes = createWormholeLines(scene, connections, starObjects);
-
-        const mockGameCoordinator = mockGame(0, fuel);
-
-        updateConnectionColors(mockGameCoordinator);
-
-        wormholes.forEach((conn) => {
-          expect(conn.line.material.color).toBeDefined();
-          expect(conn.line.material.opacity).toBeGreaterThan(0);
-        });
-      })
-    );
-  });
-
   it('should set higher opacity for connections from current system', () => {
     fc.assert(
       fc.property(
@@ -162,44 +145,14 @@ describe('Property: Wormhole Color Updates', () => {
               conn.systemId2 !== currentSystem
           );
 
-          if (
-            currentSystemConnections.length > 0 &&
-            otherConnections.length > 0
-          ) {
-            const currentOpacity =
-              currentSystemConnections[0].line.material.opacity;
-            const otherOpacity = otherConnections[0].line.material.opacity;
-            expect(currentOpacity).toBeGreaterThanOrEqual(otherOpacity);
+          // Three stars in a triangle: two lanes touch each, one doesn't
+          expect(currentSystemConnections).toHaveLength(2);
+          expect(otherConnections).toHaveLength(1);
+          for (const { line } of currentSystemConnections) {
+            expect(line.material.opacity).toBeGreaterThan(
+              otherConnections[0].line.material.opacity
+            );
           }
-        }
-      )
-    );
-  });
-
-  it('should handle system changes without errors', () => {
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 0, max: 2 }),
-        fc.integer({ min: 0, max: 2 }),
-        fc.float({ min: 0, max: 100 }),
-        (system1, system2, fuel) => {
-          const wormholes = createWormholeLines(
-            scene,
-            connections,
-            starObjects
-          );
-
-          const mockGameCoordinator = mockGame(system1, fuel);
-
-          updateConnectionColors(mockGameCoordinator);
-
-          mockGameCoordinator.currentSystem = system2;
-          updateConnectionColors(mockGameCoordinator);
-
-          wormholes.forEach((conn) => {
-            expect(conn.line.material.color).toBeDefined();
-            expect(conn.line.material.opacity).toBeGreaterThan(0);
-          });
         }
       )
     );

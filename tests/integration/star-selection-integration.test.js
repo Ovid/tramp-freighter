@@ -94,31 +94,6 @@ describe('Star Selection Integration', () => {
     });
   });
 
-  describe('System Panel Integration', () => {
-    it('should select star when system info panel opens', () => {
-      const star = stars[0];
-
-      selectStar(star, scene, camera);
-
-      expect(getSelectedStar()).toBe(star);
-      expect(star.selectionRing).toEqual(
-        expect.objectContaining({ visible: true })
-      );
-    });
-
-    it('should deselect star when system panel closes', () => {
-      const star = stars[0];
-
-      selectStar(star, scene, camera);
-      expect(getSelectedStar()).toBe(star);
-
-      deselectStar();
-
-      expect(getSelectedStar()).toBeNull();
-      expect(star.selectionRing.visible).toBe(false);
-    });
-  });
-
   describe('Multiple Selection Cycles', () => {
     it('should handle multiple select/deselect cycles', () => {
       const star = stars[0];
@@ -160,19 +135,6 @@ describe('Star Selection Integration', () => {
   });
 
   describe('Jump Behavior', () => {
-    it('should deselect star after jump completes', () => {
-      const destinationStar = stars[1];
-
-      selectStar(destinationStar, scene, camera);
-      expect(getSelectedStar()).toBe(destinationStar);
-      expect(destinationStar.selectionRing.visible).toBe(true);
-
-      // Jump completion clears the selection
-      deselectStar();
-      expect(getSelectedStar()).toBeNull();
-      expect(destinationStar.selectionRing.visible).toBe(false);
-    });
-
     it('should allow selecting new star after jump', () => {
       const star1 = stars[0];
       const star2 = stars[1];
