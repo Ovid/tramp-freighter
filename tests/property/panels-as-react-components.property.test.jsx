@@ -30,8 +30,9 @@ describe('Property 23: Panels rendered as React components', () => {
         fc.integer({ min: 0, max: 400 }),
         (systemId, day) => {
           const game = createRealGame();
-          game.updateLocation(systemId);
           game.updateTime(day);
+          // Prices are fixed on arrival
+          game.updateLocation(systemId);
           const prices = game.getCurrentSystemPrices();
           const container = renderTrade(game);
 
