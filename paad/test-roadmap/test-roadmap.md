@@ -123,7 +123,8 @@ Rules R11, R17. Fixes 19 weak tests (W49–W67). Pins today's behavior for findi
 Tier:     unit
 Catches:  the Emergency Restart and Jury-Rig cards showing each other's chance of success; a
           system at exactly its safe threshold breaking down; the Jump Warning showing the
-          wrong customs chance.
+          wrong customs chance; a change to the random generator that re-rolls every seeded
+          game.
 Produces: no new file expected; repairs in tests/unit/ and tests/property/
 Branch:   ovid/test-roadmap
 Landed:
@@ -253,8 +254,7 @@ Check with the browser's own hit test (`elementFromPoint`) at phone and desktop 
 
 Tier:     unit
 Catches:  the focus ring or the Abandon button's danger color removed; a close button named
-          only "Close"; a change to the random generator that re-rolls every seeded game;
-          tests/setup.js no longer failing on unexpected console output.
+          only "Close"; tests/setup.js no longer failing on unexpected console output.
 Produces: no new file expected; repairs in tests/unit/ and tests/property/
 Branch:   ovid/test-roadmap
 Landed:
