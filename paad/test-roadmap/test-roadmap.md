@@ -257,7 +257,7 @@ Catches:  the focus ring or the Abandon button's danger color removed; a close b
           only "Close"; tests/setup.js no longer failing on unexpected console output.
 Produces: no new file expected; repairs in tests/unit/ and tests/property/
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 9bfa0af7 (alter a constant three times, flip a comparison: all 4 caught)
 
 Fixes 12 weak tests (W202–W213). Many run a copy of the code written in the test. Point each at the real code, or delete it where the analysis names a better test. Also from the backlog: the dead `Math.random` mock in `state-ownership-safety-net`, `...overrides` dropping defaults in `createTestGameState`, and three console mocks that can only hide a new error.
 
