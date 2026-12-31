@@ -110,3 +110,27 @@ Opening the Trade panel corrects the record in all three.
 **Action:** don't set state during render there. Treat the map as open only while `mapOpen && docked`, and clear `mapOpen` in the handlers that dock. `MobileHUD.jsx` also sets state while it renders and reads game events, so check it too.
 
 **Pinned by:** `tests/integration/panel-animation-hide.integration.test.jsx` ("after a jump from the map, the station shows only once something else redraws the screen"). `tests/e2e/star-map.spec.js` ("docking after a jump from the map shows the station") checks that the browser gets it right.
+
+## F9 — An open settings menu covers the combat and mechanical failure screens
+
+**Where:** `src/features/danger/CombatPanel.module.css` and `src/features/danger/MechanicalFailurePanel.module.css` (`.panel`)
+
+**Behavior:** in a window 760 pixels wide, open the settings menu while either screen shows. The menu is drawn over the screen and takes its clicks: the screen sits on layer 300, and the open menu on 311. Confirmed in Chromium with the browser's own hit test. On a phone nothing covers them, because the HUD can't be opened during an encounter.
+
+**Contradicts:** the other encounter screens, which set `z-index` to `--z-modal`. The first pirate screen stays on top of the same menu.
+
+**Action:** set `z-index` and `--z-fullscreen-mobile` to `--z-modal` in both files, and add them to `MODAL_PANELS` in `tests/unit/danger-warning-mobile-zindex.test.js`.
+
+**Pinned by:** `tests/e2e/layers-and-focus.spec.js` ("the combat screen is under it" and "the mechanical failure screen is under it").
+
+## F10 — Keyboard focus is lost between the screens of an encounter
+
+**Where:** `src/hooks/usePageForView.js` (moves the focus only when the view mode or the map changes)
+
+**Behavior:** choose Fight, Negotiate, or Surrender on the pirate screen. The next screen opens, but the focus falls to the page's body, so a keyboard player starts again from the top of the page and a screen reader announces nothing. Confirmed in Chromium.
+
+**Contradicts:** the hook's own comment, "Otherwise a view change drops keyboard focus to the page body", and what it does when an encounter opens: it focuses the new screen's title.
+
+**Action:** focus the new screen's title whenever the encounter's phase changes or an outcome appears.
+
+**Pinned by:** `tests/e2e/layers-and-focus.spec.js` ("... drops the focus on the page's body", for each of the three choices).

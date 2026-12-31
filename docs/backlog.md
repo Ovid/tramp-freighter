@@ -565,7 +565,7 @@ Possible fix: focus the text on the first step too.
 
 ## Keyboard focus is lost between the screens of an encounter
 
-Found during the same rethink (2026-12-23). `App.jsx` moves focus only when the view mode changes. Going from the pirate screen to combat or negotiation, or from any encounter to its outcome, removes the focused button and leaves focus on the page body. A keyboard player has to tab in from the top of the page, and a screen reader doesn't announce the new screen.
+Found during the same rethink (2026-12-23), and confirmed in a browser (2026-12-31): F10 in `paad/test-roadmap/test-roadmap-findings.md`. `App.jsx` moves focus only when the view mode changes. Going from the pirate screen to combat or negotiation, or from any encounter to its outcome, removes the focused button and leaves focus on the page body. A keyboard player has to tab in from the top of the page, and a screen reader doesn't announce the new screen.
 
 Possible fix: focus the new panel's title whenever the encounter's phase changes or an outcome appears, as is done when an encounter opens.
 
@@ -615,7 +615,7 @@ Possible fix: leave the panel's trap on. `useFocusTrap` already lets only the to
 
 ## Two encounter panels can sit under other panels
 
-Found while checking the source comments (2026-12-24), from the CSS, not seen in a browser. `CombatPanel.module.css` and `MechanicalFailurePanel.module.css` don't set `z-index` and `--z-fullscreen-mobile` to `--z-modal`, as the other encounter panels do. An open settings menu, or a phone's expanded HUD, would cover them.
+Found while checking the source comments (2026-12-24), and confirmed in a browser (2026-12-31): F9 in `paad/test-roadmap/test-roadmap-findings.md`. `CombatPanel.module.css` and `MechanicalFailurePanel.module.css` don't set `z-index` and `--z-fullscreen-mobile` to `--z-modal`, as the other encounter panels do. An open settings menu covers them in a narrow window. A phone's HUD can't be opened during an encounter, so it doesn't.
 
 Possible fix: add the two declarations, and add both files to `MODAL_PANELS` in `tests/unit/danger-warning-mobile-zindex.test.js`.
 
