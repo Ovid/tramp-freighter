@@ -47,6 +47,7 @@ npm run all              # clean + typecheck + test + knip + dup (no CSS lints, 
 make all                 # everything above plus the CSS lints, the build and the coverage floors: run once the work is finished, and it must pass before the work is done
 make audit               # List known advisories for the installed packages. Needs the network, so not in make all; fails while any are open
 make deploy              # Check that the commit is on GitHub, run the tests with coverage, build, and copy to DEPLOY_DIR (see Code viewer)
+npm run test:e2e         # Browser suite (tests/e2e/): builds the game and plays it in Chromium. Not in make all; the first run needs `npx playwright install chromium`
 npm run balance          # Balance bots play 30 careers each (tests/balance/); fails on a missed band. Slow, so not in make all (also: make balance)
 
 # Run a single test file
@@ -635,6 +636,7 @@ project-root/
     ├── unit/                     # Unit tests
     ├── property/                 # Property-based tests (fast-check)
     ├── integration/              # Integration tests
+    ├── e2e/                      # Browser tests (Playwright)
     ├── setup.js
     ├── react-test-utils.jsx
     └── test-utils.js / test-data.js / ...   # Shared helpers
@@ -674,6 +676,7 @@ See [`CLAUDE.md`](./CLAUDE.md) — it is the single source of truth for constant
 - **Unit** (`tests/unit/`) — functions and components in isolation.
 - **Property-based** (`tests/property/`) — invariants verified across generated inputs with `fast-check` (≥100 runs).
 - **Integration** (`tests/integration/`) — multi-component workflows (a complete trade, a jump cycle, an encounter).
+- **Browser** (`tests/e2e/`, Playwright) — what only a real browser shows: the 3D map, two tabs, the back button, layering, and focus. Files end in `.spec.js`, which Vitest doesn't collect.
 
 ### Unit test example
 

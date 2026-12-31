@@ -109,4 +109,4 @@ Opening the Trade panel corrects the record in all three.
 
 **Action:** don't set state during render there. Treat the map as open only while `mapOpen && docked`, and clear `mapOpen` in the handlers that dock. `MobileHUD.jsx` also sets state while it renders and reads game events, so check it too.
 
-**Pinned by:** `tests/integration/panel-animation-hide.integration.test.jsx` ("after a jump from the map, the station shows only once something else redraws the screen").
+**Pinned by:** `tests/integration/panel-animation-hide.integration.test.jsx` ("after a jump from the map, the station shows only once something else redraws the screen"). `tests/e2e/star-map.spec.js` ("docking after a jump from the map shows the station") checks that the browser gets it right.

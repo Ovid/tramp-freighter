@@ -23,10 +23,7 @@ export default defineConfig({
     // A stray .only would silently skip the rest of the suite
     allowOnly: false,
     environment: 'node',
-    environmentMatchGlobs: [
-      ['**/*.test.jsx', 'jsdom'],
-      ['tests/unit/modal-dialog.test.js', 'jsdom'],
-    ],
+    environmentMatchGlobs: [['**/*.test.jsx', 'jsdom']],
     setupFiles: './tests/setup.js',
     // Vitest skips CSS by default, and an unprocessed module returns the key
     // as written (class="statusItem"). Non-scoped keeps the kebab-case name
