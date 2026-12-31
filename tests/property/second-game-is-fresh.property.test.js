@@ -7,7 +7,7 @@ import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
 import { SAVE_KEY } from '@game/save-format.js';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { play, start, step } from '../random-play.js';
-import { keptBySave } from '../test-utils.js';
+import { keptBySave, showNarrative } from '../test-utils.js';
 
 /**
  * Validates: docs/plans/2026-02-24-restore-state-design.md#a-second-game-in-the-same-page-inherits-nothing-from-the-first
@@ -54,7 +54,7 @@ async function playedGame({ seed, mode, established, steps: taken }) {
 
 /**
  * How the first game stands when the second starts. Random play seldom loses a
- * ship or stops in an encounter.
+ * ship or stops in an encounter or a story.
  */
 const ENDINGS = {
   asPlayed: () => {},
@@ -62,6 +62,10 @@ const ENDINGS = {
   inEncounter: (game) => {
     if (game.getOpenEncounter() || isDead(game)) return;
     game.startEncounter(game.buildEncounter('pirate'));
+  },
+  storyOnScreen: (game) => {
+    if (game.getCurrentNarrative() || isDead(game)) return;
+    showNarrative(game, game.getEventById('dock_sol_first'));
   },
 };
 
