@@ -910,3 +910,13 @@ Possible fix: upgrade Vite with its React plugin first, then Vitest with its
 coverage plugin, then jsdom, running `make all` after each. The mocks in
 `tests/setup.js` and the coverage floors in `vitest.config.js` are the likeliest
 to need changes.
+
+## The failed medicine plea contradicts itself
+
+In a pirate negotiation, the "Medicine Claim" option warns that on failure the "Pirates don't believe you, demand original tribute". When it fails, the outcome says "Pirates acknowledged your medicine but still demanded payment." So they didn't believe you, and then they did. Every language does it. The option needs medicine in the hold, so the outcome is the accurate one.
+
+The two messages are `danger.negotiation.medicineFailure` in `src/i18n/locales/en/danger.js` (around line 349) and `game.negotiation.medicineDemand` (with its variant that names the demand) in `src/i18n/locales/en/game-npc.js`.
+
+Possible fix: reword the warning in every catalog, for example "Pirates are unmoved, demand original tribute".
+
+Found during UAT of `ovid/russian` on 2026-12-31.
