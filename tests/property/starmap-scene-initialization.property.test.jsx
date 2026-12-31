@@ -92,32 +92,26 @@ describe('Property: Scene initialization', () => {
    * Feature: react-migration, Property 16: Scene initialization once per mount
    * Validates: Requirements 4.3, 14.1
    */
-  it('should initialize scene exactly once per mount', async () => {
-    await fc.assert(
-      fc.asyncProperty(fc.constant(null), async () => {
+  it('should initialize scene exactly once per mount', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 4 }), (mounts) => {
         cleanup();
-
-        if (initSceneMock) {
-          initSceneMock.mockClear();
-        }
-
+        initSceneMock.mockClear();
         const game = createRealGame();
 
-        render(
-          <GameProvider game={game}>
-            <MobileProvider isMobile={false}>
-              <StarmapProvider value={noopStarmap}>
-                <StarMapCanvas />
-              </StarmapProvider>
-            </MobileProvider>
-          </GameProvider>
-        );
-
-        await new Promise((resolve) => setTimeout(resolve, 10));
-
-        expect(initSceneMock).toHaveBeenCalledTimes(1);
-
-        return true;
+        for (let mount = 1; mount <= mounts; mount++) {
+          const { unmount } = render(
+            <GameProvider game={game}>
+              <MobileProvider isMobile={false}>
+                <StarmapProvider value={noopStarmap}>
+                  <StarMapCanvas />
+                </StarmapProvider>
+              </MobileProvider>
+            </GameProvider>
+          );
+          expect(initSceneMock).toHaveBeenCalledTimes(mount);
+          unmount();
+        }
       }),
       { numRuns: 100 }
     );

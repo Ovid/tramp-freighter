@@ -1,5 +1,11 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import {
+  render,
+  screen,
+  fireEvent,
+  cleanup,
+  within,
+} from '@testing-library/react';
 import * as fc from 'fast-check';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
 import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
@@ -13,83 +19,84 @@ import { createRealGame } from '../test-utils.js';
  * Validates: Requirements 26.1, 26.2, 26.3
  */
 describe('Property 24: Trade panel delegates to GameCoordinator', () => {
-  it('should call game.buyGood when buying goods', () => {
+  const goodIndex = fc.nat({ max: COMMODITY_TYPES.length - 1 });
+
+  function renderTrade({ credits = 100000, cargo = [] }) {
+    cleanup();
+    const game = createRealGame();
+    game.updateCredits(credits);
+    game.updateCargo(cargo);
+    const { container } = render(<TradePanel onClose={() => {}} />, {
+      wrapper: createWrapper(game),
+    });
+    return { game, container };
+  }
+
+  it('buys the good and the quantity on the button, at the price of the day', () => {
     fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
+      fc.property(
+        goodIndex,
+        fc.constantFrom('Buy 1', 'Buy 10', 'Buy Max'),
+        fc.integer({ min: 0, max: 20000 }),
+        (index, label, credits) => {
+          const { game, container } = renderTrade({ credits });
+          const buyGood = vi.spyOn(game, 'buyGood');
+          const good = COMMODITY_TYPES[index];
+          const price = game.getCurrentSystemPrices()[good];
+          const affordable = Math.floor(credits / price);
+          const qty =
+            { 'Buy 1': 1, 'Buy 10': 10 }[label] ?? Math.min(50, affordable);
+          const button = screen.getAllByText(label)[index];
 
-        const game = createRealGame();
+          fireEvent.click(button);
 
-        game.state.player.credits = 10000;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        let buyGoodCalled = false;
-        let buyGoodArgs = null;
-        const originalBuyGood = game.buyGood.bind(game);
-        game.buyGood = (goodType, quantity, ...rest) => {
-          buyGoodCalled = true;
-          buyGoodArgs = { goodType, quantity, rest };
-          return originalBuyGood(goodType, quantity);
-        };
-
-        render(<TradePanel onClose={() => {}} />, { wrapper });
-
-        const buyButtons = screen.getAllByText(/Buy 1/);
-        expect(buyButtons.length).toBeGreaterThan(0);
-
-        fireEvent.click(buyButtons[0]);
-
-        expect(buyGoodCalled).toBe(true);
-        expect(buyGoodArgs).toBeTruthy();
-        expect(buyGoodArgs.quantity).toBe(1);
-        // The manager reads the price itself, so the panel must not pass one
-        expect(buyGoodArgs.rest).toEqual([]);
-      }),
+          const { player, ship } = game.getState();
+          if (qty === 0 || qty > affordable) {
+            expect(button).toBeDisabled();
+            expect(buyGood).not.toHaveBeenCalled();
+            expect(ship.cargo).toEqual([]);
+            return;
+          }
+          // The manager reads the price itself, so the panel must not pass one
+          expect(buyGood.mock.calls).toEqual([[good, qty]]);
+          expect(ship.cargo.map((s) => [s.good, s.qty])).toEqual([[good, qty]]);
+          expect(player.credits).toBe(credits - qty * price);
+          expect(container.querySelectorAll('.cargo-stack')).toHaveLength(1);
+        }
+      ),
       { numRuns: 100 }
     );
   });
 
-  it('should call game.sellGood when selling goods', () => {
+  it('sells from the stack whose button was pressed', () => {
     fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
+      fc.property(
+        fc.array(
+          fc.record({
+            good: fc.constantFrom('grain', 'ore', 'parts'),
+            qty: fc.integer({ min: 2, max: 10 }),
+            buyPrice: fc.integer({ min: 1, max: 500 }),
+            buySystem: fc.constantFrom(1, 4),
+            buyDate: fc.constant(0),
+          }),
+          { minLength: 1, maxLength: 4 }
+        ),
+        fc.nat(),
+        fc.boolean(),
+        (cargo, pick, all) => {
+          const { game } = renderTrade({ cargo });
+          const index = pick % cargo.length;
+          const { qty } = cargo[index];
+          const sellGood = vi.spyOn(game, 'sellGood');
 
-        const game = createRealGame();
+          const stack = document.querySelectorAll('.cargo-stack')[index];
+          fireEvent.click(
+            within(stack).getByText(all ? `Sell All (${qty})` : 'Sell 1')
+          );
 
-        game.state.player.currentSystem = 0; // Sol
-        game.state.ship.cargo = [
-          {
-            good: 'electronics',
-            qty: 10,
-            buyPrice: 100,
-            buySystem: 0,
-            buyDate: 0,
-          },
-        ];
-
-        const wrapper = createWrapper(game);
-
-        let sellGoodCalled = false;
-        let sellGoodArgs = null;
-        const originalSellGood = game.sellGood.bind(game);
-        game.sellGood = (...args) => {
-          sellGoodCalled = true;
-          sellGoodArgs = args;
-          return originalSellGood(...args);
-        };
-
-        render(<TradePanel onClose={() => {}} />, { wrapper });
-
-        const sellButtons = screen.getAllByText(/Sell 1/);
-        expect(sellButtons.length).toBeGreaterThan(0);
-
-        fireEvent.click(sellButtons[0]);
-
-        expect(sellGoodCalled).toBe(true);
-        expect(sellGoodArgs).toEqual([0, 1]);
-      }),
+          expect(sellGood.mock.calls).toEqual([[index, all ? qty : 1]]);
+        }
+      ),
       { numRuns: 100 }
     );
   });
@@ -119,63 +126,18 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
     );
   });
 
-  it('should subscribe to cargoChanged event', () => {
+  it("says why a good can't be bought, for exactly those that can't", () => {
     fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.player.currentSystem = 0; // Sol
-        game.state.player.credits = 10000;
-        game.state.ship.cargo = [];
-
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<TradePanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        let cargoDisplay = container.querySelector('#cargo-stacks');
-        expect(cargoDisplay.textContent).toContain('No cargo');
-
-        const buyButtons = screen.getAllByText(/Buy 1/);
-        fireEvent.click(buyButtons[0]);
-
-        cargoDisplay = container.querySelector('#cargo-stacks');
-        expect(cargoDisplay.textContent).not.toContain('No cargo');
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should not duplicate trade logic in component', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.player.currentSystem = 0; // Sol
-        game.state.player.credits = 10;
-        game.state.ship.cargo = []; // so only credits limit the purchase
-
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<TradePanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        const buy10Buttons = screen.getAllByText(/Buy 10/);
-        expect(buy10Buttons.length).toBeGreaterThan(0);
-
-        const firstBuy10Button = buy10Buttons[0];
-        expect(firstBuy10Button.disabled).toBe(true);
-
-        const validationMessages = container.querySelectorAll(
-          '.validation-message.error'
+      fc.property(fc.integer({ min: 0, max: 1000 }), (credits) => {
+        const { game, container } = renderTrade({ credits });
+        const prices = game.getCurrentSystemPrices();
+        const refused = Array.from(
+          container.querySelectorAll('.good-item'),
+          (item) => item.querySelector('.validation-message.error') !== null
         );
-        expect(validationMessages.length).toBeGreaterThan(0);
+        expect(refused).toEqual(
+          COMMODITY_TYPES.map((good) => prices[good] > credits)
+        );
       }),
       { numRuns: 100 }
     );

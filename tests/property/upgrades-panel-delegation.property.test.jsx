@@ -1,11 +1,45 @@
 import { describe, it, expect } from 'vitest';
 import { upgradeText } from '@game/utils/display-names.js';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+  cleanup,
+  within,
+} from '@testing-library/react';
 import * as fc from 'fast-check';
 import { UpgradesPanel } from '../../src/features/upgrades/UpgradesPanel.jsx';
 import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
+
+const UPGRADE_IDS = Object.keys(SHIP_CONFIG.UPGRADES);
+const costOf = (id) => SHIP_CONFIG.UPGRADES[id].cost;
+const money = (credits) => credits.toLocaleString('en');
+
+const arbInstalled = fc.subarray(UPGRADE_IDS);
+// Prices, and a credit either side of each, are where the answer changes
+const arbCredits = fc.oneof(
+  fc.integer({ min: 0, max: 100000 }),
+  fc
+    .tuple(fc.constantFrom(...UPGRADE_IDS), fc.constantFrom(-1, 0, 1))
+    .map(([id, off]) => costOf(id) + off)
+);
+
+function renderUpgrades(credits, installed) {
+  cleanup();
+  const game = createRealGame();
+  game.updateCredits(credits);
+  game.state.ship.upgrades = [...installed];
+  const { container } = render(<UpgradesPanel onClose={() => {}} />, {
+    wrapper: createWrapper(game),
+  });
+  const cards = (list) =>
+    Array.from(container.querySelectorAll(`#${list} .upgrade-card`));
+  return { game, container, cards };
+}
+
+const nameOn = (card) => card.querySelector('.upgrade-name').textContent;
 
 /**
  * Feature: react-migration, Property 5: State updates through GameStateManager
@@ -13,381 +47,76 @@ import { createRealGame } from '../test-utils.js';
  * Validates: Requirements 3.1
  */
 describe('Property: Upgrades panel delegates to GameCoordinator', () => {
-  it('should display available upgrades', () => {
+  it('offers what is not installed, cheapest first, to whoever can pay', () => {
     fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.player.credits = 50000;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        render(<UpgradesPanel onClose={() => {}} />, { wrapper });
-
-        expect(screen.getByText(/Ship Upgrades/)).toBeInTheDocument();
-
-        expect(screen.getByText('Available Upgrades')).toBeInTheDocument();
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should display installed upgrades', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        const upgradeId = Object.keys(SHIP_CONFIG.UPGRADES)[0];
-        game.state.ship.upgrades = [upgradeId];
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        render(<UpgradesPanel onClose={() => {}} />, { wrapper });
-
-        expect(screen.getByText('Installed Upgrades')).toBeInTheDocument();
+      fc.property(arbCredits, arbInstalled, (credits, installed) => {
+        const { container, cards } = renderUpgrades(credits, installed);
 
         expect(
-          screen.getByText(upgradeText(upgradeId).name)
-        ).toBeInTheDocument();
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should show validation message for insufficient credits', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.player.credits = 10;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<UpgradesPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        const validationMessages = container.querySelectorAll(
-          '.validation-message.error'
-        );
-        expect(validationMessages.length).toBeGreaterThan(0);
-
-        const hasInsufficientCreditsMessage = Array.from(
-          validationMessages
-        ).some((msg) => msg.textContent.includes('Insufficient credits'));
-        expect(hasInsufficientCreditsMessage).toBe(true);
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should disable purchase button for insufficient credits', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.player.credits = 10;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        render(<UpgradesPanel onClose={() => {}} />, { wrapper });
-
-        const purchaseButtons = screen.getAllByText('Purchase');
-
-        purchaseButtons.forEach((button) => {
-          expect(button).toBeDisabled();
-        });
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should enable purchase button for sufficient credits', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.player.credits = 100000;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        render(<UpgradesPanel onClose={() => {}} />, { wrapper });
-
-        const purchaseButtons = screen.getAllByText('Purchase');
-
-        const enabledButtons = purchaseButtons.filter(
-          (button) => !button.disabled
-        );
-        expect(enabledButtons.length).toBeGreaterThan(0);
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should show confirmation dialog when purchase button clicked', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.player.credits = 100000;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        render(<UpgradesPanel onClose={() => {}} />, { wrapper });
-
-        const purchaseButtons = screen.getAllByText('Purchase');
-        const enabledButton = purchaseButtons.find((btn) => !btn.disabled);
-
-        if (enabledButton) {
-          fireEvent.click(enabledButton);
-
-          expect(screen.getByText('Confirm Purchase')).toBeInTheDocument();
-          expect(screen.getByText('Cancel')).toBeInTheDocument();
-        }
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should display credits in panel', () => {
-    fc.assert(
-      fc.property(fc.integer({ min: 0, max: 100000 }), (credits) => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.player.credits = credits;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<UpgradesPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        const creditsDisplay = container.querySelector(
-          '#upgrades-credits-value'
-        );
-        expect(creditsDisplay).toBeTruthy();
-        expect(creditsDisplay.textContent).toContain(
-          credits.toLocaleString('en')
+          container.querySelector('#upgrades-credits-value')
+        ).toHaveTextContent(money(credits));
+        expect(cards('installed-upgrades-list').map(nameOn).sort()).toEqual(
+          installed.map((id) => upgradeText(id).name).sort()
         );
 
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should sort available upgrades by cost', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.player.credits = 100000;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<UpgradesPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        const availableSection = container.querySelector(
-          '#available-upgrades-list'
-        );
-        const upgradeCards = availableSection.querySelectorAll('.upgrade-card');
-
-        const costs = Array.from(upgradeCards).map((card) => {
-          const costText = card.querySelector('.upgrade-cost').textContent;
-          return parseInt(costText.replace(/[₡,]/g, ''), 10);
-        });
-
-        for (let i = 1; i < costs.length; i++) {
-          expect(costs[i]).toBeGreaterThanOrEqual(costs[i - 1]);
-        }
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should display upgrade effects', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.player.credits = 100000;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<UpgradesPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        const effectsLabels = container.querySelectorAll(
-          '.upgrade-effects-label'
-        );
-        expect(effectsLabels.length).toBeGreaterThan(0);
-
-        const effectsLists = container.querySelectorAll(
-          '.upgrade-effects-list'
-        );
-        expect(effectsLists.length).toBeGreaterThan(0);
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should display tradeoff warning for upgrades with tradeoffs', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.player.credits = 100000;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<UpgradesPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        const upgradesWithTradeoffs = Object.keys(SHIP_CONFIG.UPGRADES).filter(
-          (id) => upgradeText(id).tradeoff !== null
+        const offered = UPGRADE_IDS.filter(
+          (id) => !installed.includes(id)
+        ).sort((a, b) => costOf(a) - costOf(b));
+        const available = cards('available-upgrades-list');
+        expect(available.map(nameOn)).toEqual(
+          offered.map((id) => upgradeText(id).name)
         );
 
-        if (upgradesWithTradeoffs.length > 0) {
-          const warningSymbols = container.querySelectorAll(
-            '.upgrade-warning-symbol'
+        offered.forEach((id, i) => {
+          const card = available[i];
+          const affordable = credits >= costOf(id);
+          expect(within(card).getByText('Purchase').disabled).toBe(!affordable);
+          expect(
+            card.querySelector('.validation-message.error')?.textContent
+          ).toBe(affordable ? undefined : 'Insufficient credits');
+          expect(card.querySelector('.upgrade-cost')).toHaveTextContent(
+            money(costOf(id))
           );
-          expect(warningSymbols.length).toBeGreaterThan(0);
-        }
-
-        return true;
+          expect(card.querySelector('.upgrade-effects-list')).not.toBeNull();
+          expect(card.querySelector('.upgrade-warning-symbol') !== null).toBe(
+            upgradeText(id).tradeoff !== null
+          );
+        });
       }),
       { numRuns: 100 }
     );
   });
 
-  it('should call game.purchaseUpgrade when confirming purchase', () => {
+  it('buys the chosen upgrade at its price, and only once confirmed', () => {
     fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
+      fc.property(
+        fc.constantFrom(...UPGRADE_IDS),
+        fc.integer({ min: 0, max: 100000 }),
+        fc.boolean(),
+        (id, spare, confirmed) => {
+          const credits = costOf(id) + spare;
+          const { game, cards } = renderUpgrades(credits, []);
+          const card = cards('available-upgrades-list').find(
+            (c) => nameOn(c) === upgradeText(id).name
+          );
+          fireEvent.click(within(card).getByText('Purchase'));
 
-        const game = createRealGame();
+          const dialog = screen.getByRole('dialog');
+          expect(dialog).toHaveTextContent(upgradeText(id).name);
+          expect(dialog.querySelector('.total-row')).toHaveTextContent(
+            money(spare)
+          );
+          expect(game.state.ship.upgrades).toEqual([]);
 
-        game.state.player.credits = 100000;
-        game.state.player.currentSystem = 0; // Sol
+          fireEvent.click(
+            screen.getByText(confirmed ? 'Confirm Purchase' : 'Cancel')
+          );
 
-        const wrapper = createWrapper(game);
-
-        let purchaseUpgradeCalled = false;
-        let purchaseUpgradeArgs = null;
-        const originalPurchaseUpgrade = game.purchaseUpgrade.bind(game);
-        game.purchaseUpgrade = (upgradeId) => {
-          purchaseUpgradeCalled = true;
-          purchaseUpgradeArgs = { upgradeId };
-          return originalPurchaseUpgrade(upgradeId);
-        };
-
-        render(<UpgradesPanel onClose={() => {}} />, { wrapper });
-
-        const purchaseButtons = screen.getAllByText('Purchase');
-        const enabledButton = purchaseButtons.find((btn) => !btn.disabled);
-
-        if (enabledButton) {
-          fireEvent.click(enabledButton);
-
-          const confirmButton = screen.getByText('Confirm Purchase');
-          fireEvent.click(confirmButton);
-
-          expect(purchaseUpgradeCalled).toBe(true);
-          expect(purchaseUpgradeArgs).toBeTruthy();
-          expect(purchaseUpgradeArgs.upgradeId).toBeTruthy();
+          expect(screen.queryByRole('dialog')).toBeNull();
+          expect(game.state.ship.upgrades).toEqual(confirmed ? [id] : []);
+          expect(game.state.player.credits).toBe(confirmed ? spare : credits);
         }
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should not call game.purchaseUpgrade when canceling', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.player.credits = 100000;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        let purchaseUpgradeCalled = false;
-        const originalPurchaseUpgrade = game.purchaseUpgrade.bind(game);
-        game.purchaseUpgrade = (upgradeId) => {
-          purchaseUpgradeCalled = true;
-          return originalPurchaseUpgrade(upgradeId);
-        };
-
-        render(<UpgradesPanel onClose={() => {}} />, { wrapper });
-
-        const purchaseButtons = screen.getAllByText('Purchase');
-        const enabledButton = purchaseButtons.find((btn) => !btn.disabled);
-
-        if (enabledButton) {
-          fireEvent.click(enabledButton);
-
-          const cancelButton = screen.getByText('Cancel');
-          fireEvent.click(cancelButton);
-
-          expect(purchaseUpgradeCalled).toBe(false);
-        }
-
-        return true;
-      }),
+      ),
       { numRuns: 100 }
     );
   });

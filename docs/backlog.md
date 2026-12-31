@@ -601,10 +601,6 @@ Possible fix: refuse unless `Number.isFinite(hullDamagePercent)`.
 
 Found while checking the source comments (2026-12-24), by reading. While `DevPanelPreview` shows `DangerWarningDialog`, that dialog handles Escape itself and stops the event, and the preview gives it an `onCancel` that does nothing. Development builds only; Close Preview still works.
 
-## Property tests that try only one case
-
-72 properties in 19 files use `fc.constant(...)`, so each replays one identical case 100 times. Phase 20 of `paad/test-roadmap/test-roadmap.md` fixes them.
-
 ## Wei Chen's story can pay its reputation twice
 
 Found while checking the source comments (2026-12-24), by reading. The two ways through Wei Chen's story (`backstory_2` and `bad_deal`) share `AFTER_THE_STORY_CHOICES`, and the comment there said sharing the texts meant each choice's +2 reputation was paid once. The claim key in `game-dialogue.js` includes the node as well as the text, so each way pays separately.

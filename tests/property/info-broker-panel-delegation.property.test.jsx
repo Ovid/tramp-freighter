@@ -1,12 +1,13 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { rumorText } from '@game/game-information-broker.js';
 import { starName } from '@game/utils/display-names.js';
 import {
+  act,
   render,
   screen,
   fireEvent,
   cleanup,
-  waitFor,
+  within,
 } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { InfoBrokerPanel } from '../../src/features/info-broker/InfoBrokerPanel.jsx';
@@ -14,298 +15,139 @@ import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-// Suppress React act() warnings for property tests
-beforeEach(() => {
-  vi.spyOn(console, 'error').mockImplementation(() => {});
-});
+function renderBroker(credits) {
+  cleanup();
+  const game = createRealGame();
+  game.updateCredits(credits);
+  const { container } = render(<InfoBrokerPanel onClose={() => {}} />, {
+    wrapper: createWrapper(game),
+  });
+  return { game, container };
+}
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
+const rowFor = (container, systemId) =>
+  Array.from(container.querySelectorAll('.intelligence-item')).find(
+    (row) =>
+      row.querySelector('.intelligence-system-name').textContent ===
+      starName(systemId)
+  );
 
 /**
  * Feature: react-migration, Property 5: State updates through GameStateManager
  * Validates: Requirements 3.1
  */
 describe('Property: Info broker panel delegates to GameCoordinator', () => {
-  it('should call game.purchaseIntelligence when purchasing intelligence', () => {
+  it('sells what the player can pay for, before and after credits change', () => {
+    const arbCredits = fc.integer({ min: 0, max: 1500 });
     fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
+      fc.property(arbCredits, arbCredits, (first, second) => {
+        const { game, container } = renderBroker(first);
 
-        const game = createRealGame();
-
-        game.state.player.credits = 10000;
-
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        let purchaseIntelligenceCalled = false;
-        let purchaseIntelligenceArgs = null;
-        const originalPurchaseIntelligence =
-          game.purchaseIntelligence.bind(game);
-        game.purchaseIntelligence = (systemId) => {
-          purchaseIntelligenceCalled = true;
-          purchaseIntelligenceArgs = { systemId };
-          return originalPurchaseIntelligence(systemId);
+        const expectOffers = (credits) => {
+          expect(screen.getByText(/Buy Rumor/).disabled).toBe(
+            credits < game.getRumorCost()
+          );
+          const listed = game.listAvailableIntelligence();
+          expect(listed.length).toBeGreaterThan(1);
+          for (const { systemId, lastVisit } of listed) {
+            const cost = game.getIntelligenceCost(systemId);
+            const row = rowFor(container, systemId);
+            expect(row).toHaveTextContent(cost.toLocaleString('en'));
+            expect(within(row).getByRole('button').disabled).toBe(
+              lastVisit === 0 || credits < cost
+            );
+          }
         };
-
-        render(<InfoBrokerPanel onClose={() => {}} />, { wrapper });
-
-        const purchaseButtons = screen.queryAllByText('Purchase');
-
-        if (purchaseButtons.length > 0) {
-          fireEvent.click(purchaseButtons[0]);
-
-          expect(purchaseIntelligenceCalled).toBe(true);
-          expect(purchaseIntelligenceArgs).toBeTruthy();
-          expect(typeof purchaseIntelligenceArgs.systemId).toBe('number');
-        }
-
-        return true;
+        expectOffers(first);
+        act(() => game.updateCredits(second));
+        expectOffers(second);
       }),
       { numRuns: 100 }
     );
   });
 
-  it('should buy the rumor through game.purchaseRumor', () => {
+  it('sells the prices of the system whose button was pressed', () => {
     fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
+      fc.property(
+        fc.integer({ min: 1000, max: 50000 }),
+        fc.nat(),
+        (credits, pick) => {
+          const { game, container } = renderBroker(credits);
+          const forSale = game
+            .listAvailableIntelligence()
+            .filter(({ lastVisit }) => lastVisit !== 0);
+          const { systemId } = forSale[pick % forSale.length];
+          const cost = game.getIntelligenceCost(systemId);
+          const known = Object.keys(game.state.world.priceKnowledge);
 
-        const game = createRealGame();
-        game.state.player.credits = 10000;
-        game.state.player.currentSystem = 0; // Sol
-        const purchaseRumor = vi.spyOn(game, 'purchaseRumor');
+          fireEvent.click(
+            within(rowFor(container, systemId)).getByRole('button')
+          );
 
-        render(<InfoBrokerPanel onClose={() => {}} />, {
-          wrapper: createWrapper(game),
-        });
-        fireEvent.click(screen.getByText(/Buy Rumor/));
-
-        expect(purchaseRumor).toHaveBeenCalledTimes(1);
-        expect(game.state.player.credits).toBe(10000 - game.getRumorCost());
-        expect(
-          screen.getByText(rumorText(purchaseRumor.mock.results[0].value.rumor))
-        ).toBeInTheDocument();
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should subscribe to creditsChanged event', async () => {
-    await fc.assert(
-      fc.asyncProperty(fc.constant(null), async () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.player.credits = 10000;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        render(<InfoBrokerPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        const buyRumorButton = screen.getByText(/Buy Rumor/);
-        expect(buyRumorButton).not.toBeDisabled();
-
-        game.updateCredits(1);
-
-        await waitFor(() => {
-          expect(buyRumorButton).toBeDisabled();
-        });
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should subscribe to locationChanged event', async () => {
-    await fc.assert(
-      fc.asyncProperty(
-        fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
-        async (newSystemId) => {
-          cleanup();
-
-          const game = createRealGame();
-
-          game.state.player.credits = 10000;
-          game.state.player.currentSystem = 0; // Sol
-
-          const wrapper = createWrapper(game);
-
-          const { container } = render(<InfoBrokerPanel onClose={() => {}} />, {
-            wrapper,
-          });
-
-          const initialSystemName = starName(0);
-          expect(container.textContent).toContain(initialSystemName);
-
-          game.updateLocation(newSystemId);
-
-          const newSystemName = starName(newSystemId);
-          await waitFor(() => {
-            expect(container.textContent).toContain(newSystemName);
-          });
-
-          return true;
+          expect(game.state.player.credits).toBe(credits - cost);
+          expect(Object.keys(game.state.world.priceKnowledge).sort()).toEqual(
+            [...new Set([...known, String(systemId)])].sort()
+          );
+          fireEvent.click(screen.getByText('Market Data'));
+          expect(
+            Array.from(
+              container.querySelectorAll('.market-data-system-name'),
+              (el) => el.textContent
+            )
+          ).toContain(starName(systemId));
         }
       ),
       { numRuns: 100 }
     );
   });
 
-  it('should subscribe to priceKnowledgeChanged event', async () => {
-    await fc.assert(
-      fc.asyncProperty(fc.constant(null), async () => {
-        cleanup();
+  it('charges for the rumor it shows', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 250, max: 50000 }), (credits) => {
+        const { game } = renderBroker(credits);
+        const cost = game.getRumorCost();
+        const purchaseRumor = vi.spyOn(game, 'purchaseRumor');
+        fireEvent.click(screen.getByText(/Buy Rumor/));
 
-        const game = createRealGame();
-
-        game.state.player.credits = 10000;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<InfoBrokerPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        game.state.world.priceKnowledge = {};
-        game.emit('priceKnowledgeChanged', {});
-
-        const marketDataTab = screen.getByText('Market Data');
-        fireEvent.click(marketDataTab);
-
-        await waitFor(() => {
-          expect(container.textContent).toContain('No market data available');
-        });
-
-        game.state.world.priceKnowledge = {
-          0: {
-            lastVisit: 0,
-            prices: {
-              grain: 50,
-              electronics: 100,
-              medicine: 150,
-              machinery: 200,
-            },
-          },
-        };
-        game.emit('priceKnowledgeChanged', game.state.world.priceKnowledge);
-
-        await waitFor(() => {
-          expect(container.textContent).not.toContain(
-            'No market data available'
-          );
-        });
-
-        return true;
+        expect(game.state.player.credits).toBe(credits - cost);
+        const { rumor } = purchaseRumor.mock.results[0].value;
+        expect(screen.getByText(rumorText(rumor))).toBeInTheDocument();
       }),
       { numRuns: 100 }
     );
   });
 
-  it('should not duplicate intelligence logic in component', () => {
+  it('names the system the ship is in', () => {
     fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.player.credits = 1;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        render(<InfoBrokerPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        const purchaseButtons = screen.queryAllByText('Purchase');
-
-        if (purchaseButtons.length > 0) {
-          // The game's purchase check refuses, so every button is off
-          purchaseButtons.forEach((button) => {
-            expect(button.disabled).toBe(true);
-          });
+      fc.property(
+        fc.integer({ min: 0, max: STAR_DATA.length - 1 }),
+        (newSystemId) => {
+          const { game, container } = renderBroker(10000);
+          expect(container).toHaveTextContent(starName(0));
+          act(() => game.updateLocation(newSystemId));
+          expect(container).toHaveTextContent(starName(newSystemId));
         }
-
-        return true;
-      }),
+      ),
       { numRuns: 100 }
     );
   });
 
-  it('should display validation messages for insufficient credits', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
+  it('switches between the purchase and market data tabs', () => {
+    const { game, container } = renderBroker(10000);
+    expect(container).toHaveTextContent('Market Rumors');
+    expect(container).toHaveTextContent('System Intelligence');
 
-        const game = createRealGame();
+    fireEvent.click(screen.getByText('Market Data'));
+    expect(container).toHaveTextContent("Today's Prices in Known Systems");
+    expect(container).not.toHaveTextContent('Market Rumors');
 
-        game.state.player.credits = 10; // Less than a rumor costs
-        game.state.player.currentSystem = 0; // Sol
+    act(() => {
+      game.state.world.priceKnowledge = {};
+      game.emit('priceKnowledgeChanged', {});
+    });
+    expect(container).toHaveTextContent('No market data available');
 
-        const wrapper = createWrapper(game);
-
-        render(<InfoBrokerPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        const buyRumorButton = screen.getByText(/Buy Rumor/);
-
-        expect(buyRumorButton).toBeDisabled();
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should switch between tabs correctly', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.player.credits = 10000;
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<InfoBrokerPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        expect(container.textContent).toContain('Market Rumors');
-        expect(container.textContent).toContain('System Intelligence');
-
-        const marketDataTab = screen.getByText('Market Data');
-        fireEvent.click(marketDataTab);
-
-        expect(container.textContent).toContain(
-          "Today's Prices in Known Systems"
-        );
-        expect(container.textContent).not.toContain('Market Rumors');
-
-        const purchaseTab = screen.getByText('Purchase Intelligence');
-        fireEvent.click(purchaseTab);
-
-        expect(container.textContent).toContain('Market Rumors');
-        expect(container.textContent).toContain('System Intelligence');
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
+    fireEvent.click(screen.getByText('Purchase Intelligence'));
+    expect(container).toHaveTextContent('Market Rumors');
   });
 });

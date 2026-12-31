@@ -1,18 +1,8 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
-import * as fc from 'fast-check';
+import { describe, it, expect } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import { ShipNamingDialog } from '../../src/features/title-screen/ShipNamingDialog';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
-
-beforeEach(() => {
-  vi.spyOn(console, 'error').mockImplementation(() => {});
-  vi.spyOn(console, 'warn').mockImplementation(() => {});
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
 
 /**
  * Feature: react-migration, Property 56: Ship naming dialog displays
@@ -20,111 +10,17 @@ afterEach(() => {
  */
 describe('Property: Ship naming dialog displays', () => {
   it('should display ship naming dialog with all required elements', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
+    render(<ShipNamingDialog onSubmit={() => {}} />, {
+      wrapper: createWrapper(createRealGame()),
+    });
 
-        const game = createRealGame();
-
-        const wrapper = createWrapper(game);
-
-        const onSubmit = () => {};
-
-        const { container } = render(<ShipNamingDialog onSubmit={onSubmit} />, {
-          wrapper,
-        });
-
-        const modalOverlay = container.querySelector('.modal-overlay');
-        expect(modalOverlay).toBeTruthy();
-
-        const modalDialog = container.querySelector('.modal-dialog');
-        expect(modalDialog).toBeTruthy();
-
-        const modalContent = container.querySelector('.modal-content');
-        expect(modalContent).toBeTruthy();
-
-        const title = container.querySelector('.modal-title');
-        expect(title).toBeTruthy();
-        expect(title.textContent).toBe('New Game');
-
-        const label = container.querySelector('label[for="ship-name"]');
-        expect(label.textContent).toBe("Your ship's name");
-
-        const input = container.querySelector('#ship-name');
-        expect(input).toBeTruthy();
-
-        expect(input.type).toBe('text');
-        expect(input.placeholder).toBe('Rocinante');
-
-        const confirmButton = container.querySelector('.modal-confirm');
-        expect(confirmButton).toBeTruthy();
-        expect(confirmButton.textContent).toBe('Confirm');
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should display ship naming dialog with correct structure', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        const wrapper = createWrapper(game);
-
-        const onSubmit = () => {};
-
-        const { container } = render(<ShipNamingDialog onSubmit={onSubmit} />, {
-          wrapper,
-        });
-
-        const modalOverlay = container.querySelector('.modal-overlay');
-        expect(modalOverlay).toBeTruthy();
-
-        const modalDialog = modalOverlay.querySelector('.modal-dialog');
-        expect(modalDialog).toBeTruthy();
-
-        const modalContent = modalDialog.querySelector('.modal-content');
-        expect(modalContent).toBeTruthy();
-
-        const title = modalContent.querySelector('.modal-title');
-        const inputGroup = modalContent.querySelector('#ship-name');
-        const actions = modalContent.querySelector('.modal-actions');
-
-        expect(title).toBeTruthy();
-        expect(inputGroup).toBeTruthy();
-        expect(actions).toBeTruthy();
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should display ship naming dialog immediately when rendered', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        const wrapper = createWrapper(game);
-
-        const onSubmit = () => {};
-
-        const { container } = render(<ShipNamingDialog onSubmit={onSubmit} />, {
-          wrapper,
-        });
-
-        const modalOverlay = container.querySelector('.modal-overlay');
-        expect(modalOverlay).toBeTruthy();
-
-        const input = container.querySelector('#ship-name');
-        expect(input).toBeTruthy();
-
-        const confirmButton = container.querySelector('.modal-confirm');
-        expect(confirmButton).toBeTruthy();
-      }),
-      { numRuns: 100 }
-    );
+    const dialog = screen.getByRole('dialog', { name: 'New Game' });
+    const input = screen.getByLabelText("Your ship's name");
+    const confirm = screen.getByText('Confirm');
+    expect(dialog).toContainElement(input);
+    expect(dialog).toContainElement(confirm);
+    expect(input.type).toBe('text');
+    expect(input.placeholder).toBe('Rocinante');
+    expect(confirm).toHaveClass('modal-confirm');
   });
 });

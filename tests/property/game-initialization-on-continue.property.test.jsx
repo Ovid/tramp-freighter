@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, cleanup, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { TitleScreen } from '../../src/features/title-screen/TitleScreen';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
@@ -9,64 +9,11 @@ import { SAVE_KEY } from '@game/save-format.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
-beforeEach(() => {
-  vi.spyOn(console, 'error').mockImplementation(() => {});
-  vi.spyOn(console, 'warn').mockImplementation(() => {});
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
-
 /**
  * Feature: react-migration, Property 54: Game initialization on continue
  * Validates: Requirements 47.4
  */
 describe('Property: Game initialization on continue', () => {
-  it('should call onStartGame with false when Continue Game button is clicked', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        localStorage.removeItem(SAVE_KEY);
-
-        const game = createRealGame();
-
-        const state = game.state;
-        state.player.credits = 5000;
-        state.player.daysElapsed = 10;
-
-        game.saveGame();
-
-        expect(game.hasSavedGame()).toBe(true);
-
-        const wrapper = createWrapper(game);
-
-        const onStartGame = vi.fn();
-
-        const { container } = render(
-          <TitleScreen onStartGame={onStartGame} />,
-          { wrapper }
-        );
-
-        const buttons = Array.from(container.querySelectorAll('.menu-btn'));
-        const continueButton = buttons.find(
-          (btn) => btn.textContent === 'Continue Game'
-        );
-
-        expect(continueButton).toBeTruthy();
-
-        fireEvent.click(continueButton);
-
-        expect(onStartGame.mock.calls.length).toBe(1);
-        expect(onStartGame.mock.calls[0][0]).toBe(false);
-
-        localStorage.removeItem(SAVE_KEY);
-      }),
-      { numRuns: 100 }
-    );
-  });
-
   it('should preserve game state when continuing from saved game', () => {
     fc.assert(
       fc.property(
@@ -116,7 +63,7 @@ describe('Property: Game initialization on continue', () => {
 
           fireEvent.click(continueButton);
 
-          expect(onStartGame.mock.calls.length).toBe(1);
+          expect(onStartGame.mock.calls).toEqual([[false]]);
 
           const loadedState = game2.state;
 
@@ -216,5 +163,53 @@ describe('Property: Game initialization on continue', () => {
       ),
       { numRuns: 100 }
     );
+  });
+
+  it('shows what it had to repair in a save, then goes on with the next press', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    fc.assert(
+      fc.property(
+        fc.subarray(['extended_tank', 'medical_bay']),
+        fc.boolean(),
+        (upgrades, broken) => {
+          cleanup();
+          warn.mockClear();
+          const before = createRealGame();
+          before.state.ship.upgrades = upgrades;
+          before.saveGame();
+          if (broken) {
+            const save = JSON.parse(localStorage.getItem(SAVE_KEY));
+            save.ship.upgrades.push('no_such_upgrade');
+            localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+          }
+
+          const game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+          const onStartGame = vi.fn();
+          const { container } = render(
+            <TitleScreen onStartGame={onStartGame} />,
+            { wrapper: createWrapper(game) }
+          );
+          const notice = () => container.querySelector('.menu-load-repair');
+          const press = () =>
+            fireEvent.click(screen.getByText('Continue Game'));
+          expect(notice()).toBeNull();
+
+          press();
+          if (broken) {
+            expect(notice()).not.toBeNull();
+            expect(onStartGame).not.toHaveBeenCalled();
+            press();
+          }
+
+          expect(warn.mock.calls.flat().join()).toMatch(
+            broken ? /no_such_upgrade/ : /^$/
+          );
+          expect(onStartGame.mock.calls).toEqual([[false]]);
+          expect(game.state.ship.upgrades).toEqual(upgrades);
+        }
+      ),
+      { numRuns: 100 }
+    );
+    warn.mockRestore();
   });
 });

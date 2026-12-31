@@ -1,5 +1,6 @@
 'use strict';
 
+import * as fc from 'fast-check';
 import { GameCoordinator } from '@game/state/game-coordinator.js';
 import { liveFields } from '@game/state/live-fields.js';
 import { STAR_DATA } from '@game/data/star-data.js';
@@ -249,4 +250,26 @@ export async function setDevMode(on) {
   } finally {
     globalThis.fetch = realFetch;
   }
+}
+
+/** How far a saved game may have got, for a property to pass to saveProgress */
+export const arbProgress = fc.record({
+  credits: fc.integer({ min: 0, max: 1000000 }),
+  day: fc.integer({ min: 0, max: 3000 }),
+  fuel: fc.integer({ min: 0, max: 100 }),
+  shipName: fc.stringMatching(/^[A-Z][a-z]{0,17}$/),
+});
+
+/**
+ * Saves the game as it would be after some play.
+ *
+ * @param {GameCoordinator} game
+ * @param {{credits: number, day: number, fuel: number, shipName: string}} progress
+ */
+export function saveProgress(game, { credits, day, fuel, shipName }) {
+  game.state.player.credits = credits;
+  game.state.player.daysElapsed = day;
+  game.state.ship.fuel = fuel;
+  game.state.ship.name = shipName;
+  if (!game.saveGame()) throw new Error('The game was not saved');
 }
