@@ -41,7 +41,7 @@ Catches:  a save that drops the game seed, an unpaid arrival, a job-board ban, t
           loads; Cole describing the first save's job after a second save is loaded.
 Produces: tests/integration/save-round-trip.integration.test.js, tests/property/reload-plays-on.property.test.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 509760bb (drop a state transition, one per behavior: all 7 caught)
 
 Rules R18, R21, R22, R24. Go through the real `saveGame()`; most existing reload tests serialize `game.state` themselves and never run the writer. Compare the whole state apart from the exceptions R18 lists, then apply the same operations to the game and its reloaded twin. Five separate edits to the writer survive today.
 
