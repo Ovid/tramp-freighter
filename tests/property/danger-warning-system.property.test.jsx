@@ -21,14 +21,16 @@ describe('Danger Warning System Properties', () => {
     mockStarmapContext = {
       selectStarById: vi.fn(),
     };
-
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
+
+  const resetGame = () => {
+    game.suspendSaves();
+    game = createRealGame();
+  };
 
   const renderSystemPanel = (viewingSystemId, props = {}) => {
     return render(
@@ -70,7 +72,7 @@ describe('Danger Warning System Properties', () => {
             expect(warned).toBe(game.getDangerZone(to) !== 'safe');
           } finally {
             unmount();
-            game = createRealGame();
+            resetGame();
           }
         }),
         { numRuns: 100 }
@@ -119,7 +121,7 @@ describe('Danger Warning System Properties', () => {
               expect(screen.queryByText('Jump Warning') !== null).toBe(asks);
             } finally {
               unmount();
-              game = createRealGame();
+              resetGame();
             }
           }
         ),
@@ -155,15 +157,13 @@ describe('Danger Warning System Properties', () => {
             );
             game.state.player.factions = factions;
 
-            expect(() => {
-              const { unmount } = renderSystemPanel(to);
-              try {
-                fireEvent.click(screen.getByText('Jump to System'));
-              } finally {
-                unmount();
-              }
-            }).not.toThrow();
-            game = createRealGame();
+            const { unmount } = renderSystemPanel(to);
+            try {
+              fireEvent.click(screen.getByText('Jump to System'));
+            } finally {
+              unmount();
+              resetGame();
+            }
           }
         ),
         { numRuns: 100 }
