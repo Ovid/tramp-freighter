@@ -19,26 +19,4 @@ describe('Restricted goods badge logic', () => {
       'tritium'
     );
   });
-
-  describe('zone-based restriction check', () => {
-    const isRestrictedInZone = (goodType, zone) => {
-      const zoneRestrictions =
-        RESTRICTED_GOODS_CONFIG.ZONE_RESTRICTIONS[zone] || [];
-      return zoneRestrictions.includes(goodType);
-    };
-
-    it('medicine is not restricted in safe zones', () => {
-      expect(isRestrictedInZone('medicine', 'safe')).toBe(false);
-    });
-
-    it('medicine is restricted in contested zones', () => {
-      expect(isRestrictedInZone('medicine', 'contested')).toBe(true);
-    });
-
-    it('grain is not restricted anywhere', () => {
-      expect(isRestrictedInZone('grain', 'safe')).toBe(false);
-      expect(isRestrictedInZone('grain', 'contested')).toBe(false);
-      expect(isRestrictedInZone('grain', 'dangerous')).toBe(false);
-    });
-  });
 });

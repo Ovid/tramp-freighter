@@ -157,64 +157,48 @@ describe('Intelligence Reliability', () => {
     }
   });
 
-  it('should produce different manipulations for different days', () => {
-    const gameState1 = {
-      player: { credits: 1000, currentSystem: 0, daysElapsed: 10 },
-      world: { priceKnowledge: {}, activeEvents: [] },
-    };
-
-    const gameState2 = {
-      player: { credits: 1000, currentSystem: 0, daysElapsed: 20 },
-      world: { priceKnowledge: {}, activeEvents: [] },
-    };
-
-    const prices1 = InformationBroker.buildIntelligencePriceEntry(
-      gameState1,
-      1,
-      starData
-    ).prices;
-    const prices2 = InformationBroker.buildIntelligencePriceEntry(
-      gameState2,
-      1,
-      starData
-    ).prices;
-
-    let hasDifference = false;
-    for (const goodType of Object.keys(prices1)) {
-      if (prices1[goodType] !== prices2[goodType]) {
-        hasDifference = true;
-        break;
-      }
-    }
-
-    expect(hasDifference).toBe(true);
-  });
-
-  it('should produce different manipulations for different systems on same day', () => {
-    const starData2 = [
-      { id: 0, name: 'Sol', x: 0, y: 0, z: 0, type: 'G2V', st: 1 },
-      { id: 1, name: 'Alpha Centauri', x: 10, y: 0, z: 0, type: 'G2V', st: 1 },
+  // The true prices differ by day and system too, so compare which goods are
+  // off, not the prices
+  describe('which goods are falsified', () => {
+    const systems = [
+      ...starData,
       { id: 2, name: 'Barnard', x: 0, y: 10, z: 0, type: 'M4V', st: 0 },
     ];
+    const DAYS = Array.from({ length: 30 }, (_, day) => day);
 
-    const gameState1 = {
-      player: { credits: 1000, currentSystem: 0, daysElapsed: 50 },
-      world: { priceKnowledge: {}, activeEvents: [] },
+    const falsified = (systemId, day) => {
+      const { prices } = InformationBroker.buildIntelligencePriceEntry(
+        {
+          player: { credits: 1000, currentSystem: 0, daysElapsed: day },
+          world: { priceKnowledge: {}, activeEvents: [] },
+        },
+        systemId,
+        systems
+      );
+      const truth = TradingSystem.calculateSystemPrices(
+        systems[systemId],
+        day,
+        [],
+        {}
+      );
+      return Object.keys(prices)
+        .filter((good) => prices[good] !== truth[good])
+        .join();
     };
 
-    const prices1 = InformationBroker.buildIntelligencePriceEntry(
-      gameState1,
-      1,
-      starData2
-    ).prices;
-    const prices2 = InformationBroker.buildIntelligencePriceEntry(
-      gameState1,
-      2,
-      starData2
-    ).prices;
+    it('changes from day to day', () => {
+      const byDay = DAYS.map((day) => falsified(1, day));
 
-    // The actual prices differ too, since a system's id shifts its price cycle
-    expect(prices1).not.toEqual(prices2);
+      expect(new Set(byDay).size).toBeGreaterThan(2);
+    });
+
+    it('differs between systems on the same day', () => {
+      const differing = DAYS.filter(
+        (day) => falsified(1, day) !== falsified(2, day)
+      );
+
+      expect(differing.length).toBeGreaterThan(5);
+    });
   });
 
   it('should not manipulate all prices for a system', () => {

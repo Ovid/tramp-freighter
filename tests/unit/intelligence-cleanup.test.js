@@ -91,6 +91,21 @@ describe('Intelligence Cleanup', () => {
       expect(priceKnowledge).not.toHaveProperty('2');
     });
 
+    it('keeps a system only seen from orbit, however old', () => {
+      const { ORBIT, VISITED } = INTELLIGENCE_CONFIG.SOURCES;
+      const lastVisit = INTELLIGENCE_MAX_AGE + 1;
+      const priceKnowledge = {
+        1: { lastVisit, prices: null, source: ORBIT },
+        2: { lastVisit, prices: { grain: 12 }, source: VISITED },
+      };
+
+      const cleanedCount =
+        InformationBroker.cleanupOldIntelligence(priceKnowledge);
+
+      expect(cleanedCount).toBe(1);
+      expect(Object.keys(priceKnowledge)).toEqual(['1']);
+    });
+
     it('should handle empty price knowledge', () => {
       const priceKnowledge = {};
 

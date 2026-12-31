@@ -1,9 +1,7 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { calculateProfit } from '../../src/features/trade/tradeUtils.js';
 import { TradingSystem } from '../../src/game/game-trading.js';
-import { createTestGame } from '../test-utils.js';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
-import { EVENT_NAMES } from '../../src/game/event-names.js';
 import {
   COMMODITY_TYPES,
   BASE_PRICES,
@@ -21,42 +19,6 @@ describe('calculateProfit', () => {
     const { percentage } = calculateProfit({ buyPrice: 3 }, 4);
     // (4-3)/3 * 100 = 33.333... -> rounds to 33
     expect(percentage).toBe(33);
-  });
-});
-
-describe('sellGood emits new cargo array reference', () => {
-  let gsm;
-
-  beforeEach(() => {
-    vi.spyOn(console, 'log').mockImplementation(() => {});
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    gsm = createTestGame();
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('CARGO_CHANGED event carries a new array reference after sell', () => {
-    const state = gsm.state;
-    state.player.credits = 1000;
-    state.player.debt = 0;
-    state.ship.cargo = [{ good: 'ore', qty: 10, buyPrice: 15 }];
-
-    const cargoBefore = state.ship.cargo;
-
-    let emittedCargo = null;
-    gsm.subscribe(EVENT_NAMES.CARGO_CHANGED, (data) => {
-      emittedCargo = data;
-    });
-
-    state.world.currentSystemPrices = { ore: 20 };
-
-    gsm.sellGood(0, 5);
-
-    // XXX: events carry a read-only view, never the array itself, so this passes
-    // even if the sale edits the array in place
-    expect(emittedCargo).not.toBe(cargoBefore);
   });
 });
 

@@ -23,7 +23,6 @@ describe('TradePanel restricted explanation is a game preference', () => {
     });
 
   it('dismissing records the preference in the game, not in localStorage', () => {
-    const setItem = vi.spyOn(Storage.prototype, 'setItem');
     const game = gameAtSol();
     render(<TradePanel onClose={() => {}} />, {
       wrapper: createWrapper(game),
@@ -32,7 +31,7 @@ describe('TradePanel restricted explanation is a game preference', () => {
     fireEvent.click(dismissButton());
 
     expect(game.getPreference('restrictedExplained')).toBe(true);
-    expect(setItem).not.toHaveBeenCalledWith('restrictedExplained', 'true');
+    expect(localStorage.getItem('restrictedExplained')).toBeNull();
   });
 
   it('a game whose preference is set never shows the explanation', () => {

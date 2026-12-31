@@ -30,21 +30,6 @@ describe('InfoBrokerManager', () => {
     vi.restoreAllMocks();
   });
 
-  describe('getIntelligenceCost', () => {
-    it('returns a positive number for a valid connected system', () => {
-      const cost = gsm.getIntelligenceCost(1);
-
-      expect(cost).toBeGreaterThan(0);
-    });
-
-    it('cost is consistent across calls for same state', () => {
-      const cost1 = gsm.getIntelligenceCost(1);
-      const cost2 = gsm.getIntelligenceCost(1);
-
-      expect(cost1).toBe(cost2);
-    });
-  });
-
   describe('purchaseIntelligence', () => {
     beforeEach(() => {
       const state = gsm.state;
@@ -147,7 +132,7 @@ describe('InfoBrokerManager', () => {
       expect(state.stats.rumorsPurchased).toBe(before + 1);
     });
 
-    it('returns Tanaka hint when player has 5+ systems visited and tanaka_met not set', () => {
+    it('returns Tanaka hint at exactly 5 systems visited when tanaka_met is not set', () => {
       const state = gsm.state;
       state.world.visitedSystems = [0, 1, 4, 5, 7];
       state.world.narrativeEvents = state.world.narrativeEvents || {};
@@ -160,9 +145,8 @@ describe('InfoBrokerManager', () => {
         state.player.daysElapsed = day;
         rumors.add(rumorText(gsm.infoBrokerManager.generateRumor()));
       }
-      const hasTanakaRumor = [...rumors].some(
-        (r) => r.includes('Tanaka') || r.includes('Barnard')
-      );
+      // A best-price rumor may name Barnard's Star; only the hint names Tanaka
+      const hasTanakaRumor = [...rumors].some((r) => r.includes('Tanaka'));
       expect(hasTanakaRumor).toBe(true);
     });
 
@@ -188,7 +172,7 @@ describe('InfoBrokerManager', () => {
 
     it('does not return Tanaka hint when fewer than 5 systems visited', () => {
       const state = gsm.state;
-      state.world.visitedSystems = [0, 1];
+      state.world.visitedSystems = [0, 1, 4, 5];
       state.world.narrativeEvents = state.world.narrativeEvents || {};
       state.world.narrativeEvents.flags =
         state.world.narrativeEvents.flags || {};

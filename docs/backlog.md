@@ -640,9 +640,7 @@ Found while checking the source comments (2026-12-24), by reading:
 
 - `tests/unit/modal-dialog.test.js` tests a `showModal` function defined in the test itself, not the game's `Modal`.
 - `tests/property/css-animations-preserved.property.test.jsx`: three of its five tests check class names on a `div` the test creates.
-- `tests/property/info-broker-utils-purity.property.test.js` mostly compares two calls with the same input, so a wrong but steady answer passes.
 - `tests/unit/narrative-event-cooldown.test.js`: the global cooldown test asserts only `if (result)`.
-- `tests/unit/info-broker-purchase-feedback.test.jsx`: three tests assert only if a Purchase button is found.
 - `tests/property/repair-panel-delegation*`: the two places marked `XXX` never check the re-render.
 - `tests/integration/state-ownership-safety-net.integration.test.js` mocks `Math.random` so that two games start the same, but only `scene.js` calls it, so the mock does nothing.
 - `createTestGameState` in `tests/property/inspection-probability-scaling.property.test.js` and `inspection-outcomes.property.test.js` ends with `...overrides`, which replaces the merged `ship` and `player` with the bare override, so the defaults above it are lost.
@@ -660,7 +658,6 @@ Not marked, but also weak:
 
 - `tests/unit/station-mobile-layering.test.js`: "below sub-panels" checks only that a z-index exists.
 - `tests/unit/tanaka-supply-runs.test.js`: "never names" skips the lines for middling reputation.
-- `trade-restricted-hint-preference` spies on `Storage.prototype`, which the tests' own `localStorage` never uses.
 
 ## Wei Chen's story can pay its reputation twice
 

@@ -33,7 +33,7 @@ Opening the Trade panel corrects the record in all three.
 - Don't lock prices again instead. That fixes only the delay on arrival, and anywhere the player can hold goods bought there it pays them to trade in circles: grain bought at 170 would sell back the same day at 187.
 - Don't skip the current system in `recalculatePricesForKnownSystems()`. A jump passes its days before it changes the ship's location, so the record of the system being left would go stale.
 
-**Pinned by:** Phase 7. Its tests will record that the two differ after a delay on arrival, and after a trade and a second docking.
+**Pinned by:** `tests/unit/market-information.test.js` ("the prices recorded on docking"), for the first two ways: tritium trades at 635 and is recorded at 655, and grain trades at 170 and is recorded at 187. No test covers the third.
 
 ## F3 — A conversation stays open after the ship leaves the station
 
