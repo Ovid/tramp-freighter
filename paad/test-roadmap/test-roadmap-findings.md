@@ -45,7 +45,7 @@ Opening the Trade panel corrects the record in all three.
 
 **Action:** end the conversation in `undock()` and `executeJump()`, or check the NPC's system in `selectDialogueChoice`.
 
-**Pinned by:** Phase 12. Its test will record that the conversation is still active.
+**Pinned by:** `tests/unit/dialogue-edge-cases.test.js` ("leaves the conversation open at the next station"). The conversation with Cole is still active at system 1, and a reply succeeds there.
 
 ## F4 — A payment on a cleared debt excuses a new loan's first check-in
 

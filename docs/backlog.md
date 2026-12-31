@@ -619,9 +619,7 @@ Found while checking the source comments (2026-12-24), by reading:
 
 Update 2026-12-31: every test file has now been graded. `paad/test-roadmap/test-suite-analysis.md` lists 213 weak tests, these included, and `paad/test-roadmap/test-roadmap.md` plans the fixes. Narrow this entry as its phases land.
 
-More turned up when every inline comment in `tests/` was checked against the code. Each is marked `XXX` at the spot, with the reason: `grep -rn XXX tests` lists them. Fix the test and remove its `XXX` together. The one that hides the most:
-
-- `tests/unit/dialogue-faction-karma-integration.test.js`: Whisper's outlaw option is never checked.
+More turned up when every inline comment in `tests/` was checked against the code. Each is marked `XXX` at the spot, with the reason: `grep -rn XXX tests` lists them. Fix the test and remove its `XXX` together.
 
 Not marked, but also weak:
 

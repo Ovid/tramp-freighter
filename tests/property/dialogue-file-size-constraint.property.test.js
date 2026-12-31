@@ -5,35 +5,17 @@
 
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
+
+const DIALOGUE_DIR = join(process.cwd(), 'src', 'game', 'data', 'dialogue');
+const dialogueFiles = readdirSync(DIALOGUE_DIR);
 
 describe('Dialogue File Size Constraint Properties', () => {
   it('should ensure all individual NPC dialogue files are under 700 lines', () => {
-    const dialogueFiles = [
-      'wei-chen.js',
-      'marcus-cole.js',
-      'father-okonkwo.js',
-      'whisper.js',
-      'captain-vasquez.js',
-      'dr-sarah-kim.js',
-      'rusty-rodriguez.js',
-      'zara-osman.js',
-      'station-master-kowalski.js',
-      'lucky-liu.js',
-      'validation.js',
-    ];
-
     fc.assert(
       fc.property(fc.constantFrom(...dialogueFiles), (filename) => {
-        const filePath = join(
-          process.cwd(),
-          'src',
-          'game',
-          'data',
-          'dialogue',
-          filename
-        );
+        const filePath = join(DIALOGUE_DIR, filename);
 
         const fileContent = readFileSync(filePath, 'utf-8');
         const lineCount = fileContent.split('\n').length;
@@ -45,30 +27,9 @@ describe('Dialogue File Size Constraint Properties', () => {
   });
 
   it('should verify that dialogue files exist and are readable', () => {
-    const expectedFiles = [
-      'wei-chen.js',
-      'marcus-cole.js',
-      'father-okonkwo.js',
-      'whisper.js',
-      'captain-vasquez.js',
-      'dr-sarah-kim.js',
-      'rusty-rodriguez.js',
-      'zara-osman.js',
-      'station-master-kowalski.js',
-      'lucky-liu.js',
-      'validation.js',
-    ];
-
     fc.assert(
-      fc.property(fc.constantFrom(...expectedFiles), (filename) => {
-        const filePath = join(
-          process.cwd(),
-          'src',
-          'game',
-          'data',
-          'dialogue',
-          filename
-        );
+      fc.property(fc.constantFrom(...dialogueFiles), (filename) => {
+        const filePath = join(DIALOGUE_DIR, filename);
 
         const fileContent = readFileSync(filePath, 'utf-8');
 
@@ -80,30 +41,9 @@ describe('Dialogue File Size Constraint Properties', () => {
   });
 
   it('should verify that dialogue files contain valid JavaScript syntax', () => {
-    const dialogueFiles = [
-      'wei-chen.js',
-      'marcus-cole.js',
-      'father-okonkwo.js',
-      'whisper.js',
-      'captain-vasquez.js',
-      'dr-sarah-kim.js',
-      'rusty-rodriguez.js',
-      'zara-osman.js',
-      'station-master-kowalski.js',
-      'lucky-liu.js',
-      'validation.js',
-    ];
-
     fc.assert(
       fc.property(fc.constantFrom(...dialogueFiles), (filename) => {
-        const filePath = join(
-          process.cwd(),
-          'src',
-          'game',
-          'data',
-          'dialogue',
-          filename
-        );
+        const filePath = join(DIALOGUE_DIR, filename);
 
         const fileContent = readFileSync(filePath, 'utf-8');
 

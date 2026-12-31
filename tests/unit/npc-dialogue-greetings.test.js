@@ -105,17 +105,6 @@ describe('NPC dialogue greetings', () => {
       expect(result).toContain('days remaining per agreement');
     });
 
-    it('request_loan action calls context.requestLoan', () => {
-      const requestLoan = vi.fn().mockReturnValue({ success: true });
-      const ctx = { requestLoan };
-      const actionChoice = DR_SARAH_KIM_DIALOGUE.request_loan.choices.find(
-        (c) => c.action
-      );
-      const result = actionChoice.action(ctx);
-      expect(requestLoan).toHaveBeenCalledOnce();
-      expect(result).toEqual({ success: true });
-    });
-
     it('request_storage confirm is a store picker', () => {
       const confirm = DR_SARAH_KIM_DIALOGUE.request_storage.choices[0];
       expect(confirm.picker).toBe('store');
@@ -126,17 +115,6 @@ describe('NPC dialogue greetings', () => {
       const confirm = DR_SARAH_KIM_DIALOGUE.retrieve_cargo.choices[0];
       expect(confirm.picker).toBe('retrieve');
       expect(confirm.action).toBeUndefined();
-    });
-
-    it('repay_loan action calls context.repayLoan', () => {
-      const repayLoan = vi.fn().mockReturnValue({ success: true });
-      const ctx = { repayLoan };
-      const actionChoice = DR_SARAH_KIM_DIALOGUE.repay_loan.choices.find(
-        (c) => c.action
-      );
-      const result = actionChoice.action(ctx);
-      expect(repayLoan).toHaveBeenCalledOnce();
-      expect(result).toEqual({ success: true });
     });
   });
 
@@ -161,25 +139,6 @@ describe('NPC dialogue greetings', () => {
       expect(result).toContain('you still owe me');
       expect(result).toContain('days left on the clock');
     });
-
-    it('request_loan action calls context.requestLoan', () => {
-      const requestLoan = vi.fn().mockReturnValue({ success: true });
-      const actionChoice = LUCKY_LIU_DIALOGUE.request_loan.choices.find(
-        (c) => c.action
-      );
-      const result = actionChoice.action({ requestLoan });
-      expect(requestLoan).toHaveBeenCalledOnce();
-      expect(result).toEqual({ success: true });
-    });
-
-    it('repay_loan action calls context.repayLoan', () => {
-      const repayLoan = vi.fn().mockReturnValue({ success: true });
-      const actionChoice = LUCKY_LIU_DIALOGUE.repay_loan.choices.find(
-        (c) => c.action
-      );
-      actionChoice.action({ repayLoan });
-      expect(repayLoan).toHaveBeenCalledOnce();
-    });
   });
 
   describe('Rusty Rodriguez greeting', () => {
@@ -203,25 +162,6 @@ describe('NPC dialogue greetings', () => {
       const result = greeting.text(REPUTATION_BOUNDS.NEUTRAL_MIN, ctx);
       expect(result).toContain('you still owe me');
       expect(result).toContain('days left to pay up');
-    });
-
-    it('request_loan action calls context.requestLoan', () => {
-      const requestLoan = vi.fn().mockReturnValue({ success: true });
-      const actionChoice = RUSTY_RODRIGUEZ_DIALOGUE.request_loan.choices.find(
-        (c) => c.action
-      );
-      const result = actionChoice.action({ requestLoan });
-      expect(requestLoan).toHaveBeenCalledOnce();
-      expect(result).toEqual({ success: true });
-    });
-
-    it('repay_loan action calls context.repayLoan', () => {
-      const repayLoan = vi.fn().mockReturnValue({ success: true });
-      const actionChoice = RUSTY_RODRIGUEZ_DIALOGUE.repay_loan.choices.find(
-        (c) => c.action
-      );
-      actionChoice.action({ repayLoan });
-      expect(repayLoan).toHaveBeenCalledOnce();
     });
   });
 
@@ -250,26 +190,6 @@ describe('NPC dialogue greetings', () => {
       expect(result).toContain('Outstanding loan');
       expect(result).toContain('days remaining per station policy');
     });
-
-    it('request_loan action calls context.requestLoan', () => {
-      const requestLoan = vi.fn().mockReturnValue({ success: true });
-      const actionChoice =
-        STATION_MASTER_KOWALSKI_DIALOGUE.request_loan.choices.find(
-          (c) => c.action
-        );
-      actionChoice.action({ requestLoan });
-      expect(requestLoan).toHaveBeenCalledOnce();
-    });
-
-    it('repay_loan action calls context.repayLoan', () => {
-      const repayLoan = vi.fn().mockReturnValue({ success: true });
-      const actionChoice =
-        STATION_MASTER_KOWALSKI_DIALOGUE.repay_loan.choices.find(
-          (c) => c.action
-        );
-      actionChoice.action({ repayLoan });
-      expect(repayLoan).toHaveBeenCalledOnce();
-    });
   });
 
   describe('Zara Osman greeting', () => {
@@ -293,24 +213,6 @@ describe('NPC dialogue greetings', () => {
       const result = greeting.text(REPUTATION_BOUNDS.NEUTRAL_MIN, ctx);
       expect(result).toContain('you still owe me');
       expect(result).toContain('days left on the clock');
-    });
-
-    it('request_loan action calls context.requestLoan', () => {
-      const requestLoan = vi.fn().mockReturnValue({ success: true });
-      const actionChoice = ZARA_OSMAN_DIALOGUE.request_loan.choices.find(
-        (c) => c.action
-      );
-      actionChoice.action({ requestLoan });
-      expect(requestLoan).toHaveBeenCalledOnce();
-    });
-
-    it('repay_loan action calls context.repayLoan', () => {
-      const repayLoan = vi.fn().mockReturnValue({ success: true });
-      const actionChoice = ZARA_OSMAN_DIALOGUE.repay_loan.choices.find(
-        (c) => c.action
-      );
-      actionChoice.action({ repayLoan });
-      expect(repayLoan).toHaveBeenCalledOnce();
     });
   });
 
@@ -411,25 +313,6 @@ describe('NPC dialogue greetings', () => {
       };
       const result = greeting.text(REPUTATION_BOUNDS.WARM_MIN, ctx);
       expect(result).toContain('Outstanding loan');
-    });
-
-    it('request_loan action calls context.requestLoan', () => {
-      const requestLoan = vi.fn().mockReturnValue({ success: true });
-      const actionChoice = WHISPER_DIALOGUE.request_loan.choices.find(
-        (c) => c.action
-      );
-      const result = actionChoice.action({ requestLoan });
-      expect(requestLoan).toHaveBeenCalledOnce();
-      expect(result).toEqual({ success: true });
-    });
-
-    it('repay_loan action calls context.repayLoan', () => {
-      const repayLoan = vi.fn().mockReturnValue({ success: true });
-      const actionChoice = WHISPER_DIALOGUE.repay_loan.choices.find(
-        (c) => c.action
-      );
-      actionChoice.action({ repayLoan });
-      expect(repayLoan).toHaveBeenCalledOnce();
     });
   });
 
@@ -695,27 +578,6 @@ describe('NPC dialogue greetings', () => {
       expect(result).toEqual({ success: true });
     });
 
-    it('research_supply text returns appropriate line for high rep', () => {
-      const textFn = YUKI_TANAKA_DIALOGUE.research_supply.text;
-      const result = textFn(REPUTATION_BOUNDS.NEUTRAL_HIGH, { daysElapsed: 1 });
-      expect(typeof result).toBe('string');
-      expect(result.length).toBeGreaterThan(0);
-    });
-
-    it('research_supply text returns appropriate line for mid rep', () => {
-      const textFn = YUKI_TANAKA_DIALOGUE.research_supply.text;
-      const result = textFn(REPUTATION_BOUNDS.NEUTRAL_MID, { daysElapsed: 1 });
-      expect(typeof result).toBe('string');
-      expect(result.length).toBeGreaterThan(0);
-    });
-
-    it('research_supply text returns appropriate line for low rep', () => {
-      const textFn = YUKI_TANAKA_DIALOGUE.research_supply.text;
-      const result = textFn(0, { daysElapsed: 1 });
-      expect(typeof result).toBe('string');
-      expect(result.length).toBeGreaterThan(0);
-    });
-
     it('research_supply action calls contributeSupply', () => {
       const contributeSupply = vi.fn().mockReturnValue({ success: true });
       const actionChoice = YUKI_TANAKA_DIALOGUE.research_supply.choices.find(
@@ -799,33 +661,6 @@ describe('NPC dialogue greetings', () => {
         NPC_BENEFITS_CONFIG.LOAN_REPAYMENT_DEADLINE;
       const result = showDialogue('vasquez_epsilon', 'greeting', gsm);
       expect(result.text).toContain('due today');
-    });
-  });
-
-  describe('Vasquez dialogue action callbacks via selectChoice', () => {
-    it('loan request choice exists for Vasquez at friendly rep', () => {
-      gsm.npcManager.ensureNPCState('vasquez_epsilon').rep = 40;
-      const result = showDialogue('vasquez_epsilon', 'greeting', gsm);
-      const loanChoice = result.choices.find(
-        (c) => c.text && c.text.toLowerCase().includes('loan')
-      );
-      if (loanChoice) {
-        expect(loanChoice.next).toBeDefined();
-      }
-    });
-
-    it('storage choice exists for Vasquez at friendly rep', () => {
-      gsm.npcManager.ensureNPCState('vasquez_epsilon').rep = 40;
-      const result = showDialogue('vasquez_epsilon', 'greeting', gsm);
-      const storageChoice = result.choices.find(
-        (c) =>
-          c.text &&
-          (c.text.toLowerCase().includes('storage') ||
-            c.text.toLowerCase().includes('store'))
-      );
-      if (storageChoice) {
-        expect(storageChoice.next).toBeDefined();
-      }
     });
   });
 

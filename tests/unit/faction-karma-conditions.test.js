@@ -52,12 +52,18 @@ describe('faction-karma-conditions with context object', () => {
     expect(
       isKnownToOutlaws(makeContext({ factionReps: { outlaws: 50 } }))
     ).toBe(true);
+    expect(
+      isKnownToOutlaws(makeContext({ factionReps: { outlaws: 49 } }))
+    ).toBe(false);
   });
 
   it('isFriendToCivilians checks civilian rep >= 50', () => {
     expect(
       isFriendToCivilians(makeContext({ factionReps: { civilians: 50 } }))
     ).toBe(true);
+    expect(
+      isFriendToCivilians(makeContext({ factionReps: { civilians: 49 } }))
+    ).toBe(false);
   });
 
   it('hasGoodKarma checks karma >= 25', () => {
@@ -84,6 +90,15 @@ describe('faction-karma-conditions with context object', () => {
       factionReps: { authorities: 30, outlaws: -30 },
     });
     expect(hasMixedReputation('authorities', 'outlaws', ctx)).toBe(true);
+  });
+
+  it.each([
+    ['only the high standing', { authorities: 25, outlaws: -24 }],
+    ['only the low standing', { authorities: 24, outlaws: -25 }],
+  ])('hasMixedReputation is false with %s', (_which, factionReps) => {
+    expect(
+      hasMixedReputation('authorities', 'outlaws', makeContext({ factionReps }))
+    ).toBe(false);
   });
 
   it('getFactionAttitudeModifier uses context.factionReps', () => {

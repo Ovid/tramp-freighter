@@ -132,7 +132,7 @@ describe('Dialogue Navigation Properties', () => {
         expect(initialDialogue.npcStation).toBe(npcStation(npcData.id));
 
         const expectedTier = game.getRepTier(reputation);
-        expect(initialDialogue.reputationTier.name).toBe(expectedTier.name);
+        expect(initialDialogue.reputationTier.id).toBe(expectedTier.id);
       }),
       { numRuns: 100 }
     );

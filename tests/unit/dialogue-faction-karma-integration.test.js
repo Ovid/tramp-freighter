@@ -183,29 +183,47 @@ describe('Dialogue Faction and Karma Integration', () => {
       expect(authorityIntelOption).toBeDefined();
     });
 
-    it('should show outlaw intel option when player is trusted by authorities', () => {
-      game.modifyFactionRep('authorities', 60, 'test');
-      // XXX: Whisper's trust cuts this to about 15, Warm, so only the else branch
-      // runs and the option is never checked; use setNpcRep
-      game.modifyRep('whisper_sirius', 30, 'test');
+    it.each([
+      [30, 50, true],
+      [29, 50, false],
+      [30, 49, false],
+    ])(
+      'offers the outlaw intel at Whisper reputation %i and authority standing %i: %s',
+      (rep, authorities, offered) => {
+        game.setNpcRep('whisper_sirius', rep);
+        game.state.player.factions.authorities = authorities;
 
-      const dialogue = showDialogue('whisper_sirius', 'greeting', game);
+        const { choices } = showDialogue('whisper_sirius', 'greeting', game);
 
-      const whisperRep = game.getNPCState('whisper_sirius').rep;
-      const authorityRep = game.getFactionRep('authorities');
-
-      if (whisperRep >= 30 && authorityRep >= 50) {
-        const outlawIntelOption = dialogue.choices.find((choice) =>
-          choice.text.includes('intel on outlaw activities')
-        );
-        expect(outlawIntelOption).toBeDefined();
-      } else {
-        const outlawIntelOption = dialogue.choices.find((choice) =>
-          choice.text.includes('intel on outlaw activities')
-        );
-        expect(outlawIntelOption).toBeUndefined();
+        expect(
+          choices.some(({ text }) =>
+            text.includes('intel on outlaw activities')
+          )
+        ).toBe(offered);
       }
-    });
+    );
+
+    it.each([
+      [25, -25, true],
+      [-25, 25, true],
+      [25, 0, false],
+      [0, 25, false],
+      [-25, 0, false],
+      [0, -25, false],
+      [0, 0, false],
+    ])(
+      'offers the mixed-reputation talk at authority standing %i and outlaw standing %i: %s',
+      (authorities, outlaws, offered) => {
+        game.setNpcRep('whisper_sirius', 10);
+        Object.assign(game.state.player.factions, { authorities, outlaws });
+
+        const { choices } = showDialogue('whisper_sirius', 'greeting', game);
+
+        expect(
+          choices.some(({ text }) => text.includes('all kinds of people'))
+        ).toBe(offered);
+      }
+    );
   });
 
   describe('Error Handling', () => {

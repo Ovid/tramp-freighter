@@ -19,23 +19,12 @@ describe('game-npcs coverage', () => {
       expect(result).toEqual([]);
     });
 
-    it('filters hidden NPCs when revealFlag not set', () => {
-      const withoutFlags = getNPCsAtSystem(0, {});
-      const withFlags = getNPCsAtSystem(0, {
-        whisper_revealed: true,
-        tanaka_revealed: true,
-      });
-      expect(withFlags.length).toBeGreaterThanOrEqual(withoutFlags.length);
-    });
+    it('lists a hidden NPC only once their revealFlag is set', () => {
+      const idsAtBarnards = (flags) =>
+        getNPCsAtSystem(4, flags).map(({ id }) => id);
 
-    it('shows hidden NPCs when their revealFlag is set', () => {
-      const allNPCs = getNPCsAtSystem(0, {});
-      const allNPCsRevealed = getNPCsAtSystem(0, {
-        whisper_revealed: true,
-        tanaka_revealed: true,
-        all_npcs_revealed: true,
-      });
-      expect(allNPCsRevealed.length).toBeGreaterThanOrEqual(allNPCs.length);
+      expect(idsAtBarnards({})).not.toContain('tanaka_barnards');
+      expect(idsAtBarnards({ tanaka_met: true })).toContain('tanaka_barnards');
     });
   });
 });

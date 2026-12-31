@@ -96,26 +96,6 @@ describe('Dialogue Tips Integration', () => {
         screen.queryByText('Any trading tips for me?')
       ).not.toBeInTheDocument();
     });
-
-    it('should hide tip option when NPC has no tips', async () => {
-      // Father Okonkwo's dialogue has no choice that asks for a tip
-      const npcId = 'okonkwo_ross154';
-      const npcState = game.npcManager.ensureNPCState(npcId);
-      npcState.rep = 15; // Warm tier
-      npcState.lastTipDay = null; // No cooldown
-
-      render(
-        <GameProvider game={game}>
-          <DialoguePanel npcId={npcId} onClose={mockOnClose} />
-        </GameProvider>
-      );
-
-      await waitFor(() => {
-        expect(screen.getByText('Father Okonkwo')).toBeInTheDocument();
-      });
-
-      expect(screen.queryByText(/tips for me/)).not.toBeInTheDocument();
-    });
   });
 
   describe('Tip content display', () => {

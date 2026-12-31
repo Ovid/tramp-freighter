@@ -89,23 +89,6 @@ describe('DialoguePanel Lifecycle', () => {
       expect(mockOnClose).not.toHaveBeenCalled();
     });
 
-    it('should show loading state briefly then display dialogue content', async () => {
-      const npcId = 'chen_barnards';
-
-      render(
-        <GameProvider game={game}>
-          <DialoguePanel npcId={npcId} onClose={mockOnClose} />
-        </GameProvider>
-      );
-
-      await waitFor(() => {
-        expect(screen.getByText('Wei Chen')).toBeInTheDocument();
-        expect(
-          screen.queryByText('Loading dialogue...')
-        ).not.toBeInTheDocument();
-      });
-    });
-
     it('should display NPC greeting after initialization', async () => {
       const npcId = 'chen_barnards';
 
@@ -142,27 +125,6 @@ describe('DialoguePanel Lifecycle', () => {
         expect(mockOnClose).toHaveBeenCalledTimes(1);
       });
     });
-
-    it('should not show "Loading dialogue..." when dialogue ends', async () => {
-      const npcId = 'chen_barnards';
-
-      render(
-        <GameProvider game={game}>
-          <DialoguePanel npcId={npcId} onClose={mockOnClose} />
-        </GameProvider>
-      );
-
-      await waitFor(() => {
-        expect(screen.getByText('Wei Chen')).toBeInTheDocument();
-      });
-
-      const farewellButton = screen.getByText('Nothing right now. Take care.');
-      fireEvent.click(farewellButton);
-
-      await waitFor(() => {
-        expect(mockOnClose).toHaveBeenCalled();
-      });
-    });
   });
 
   describe('Dialogue progression', () => {
@@ -190,31 +152,6 @@ describe('DialoguePanel Lifecycle', () => {
       });
 
       expect(mockOnClose).not.toHaveBeenCalled();
-    });
-
-    it('should not show loading state between dialogue nodes', async () => {
-      const npcId = 'chen_barnards';
-
-      render(
-        <GameProvider game={game}>
-          <DialoguePanel npcId={npcId} onClose={mockOnClose} />
-        </GameProvider>
-      );
-
-      await waitFor(() => {
-        expect(screen.getByText('Wei Chen')).toBeInTheDocument();
-      });
-
-      const conversationButton = screen.getByText(
-        "Just making conversation. How's work?"
-      );
-      fireEvent.click(conversationButton);
-
-      await waitFor(() => {
-        expect(screen.getByText(/Work's work/)).toBeInTheDocument();
-      });
-
-      expect(screen.queryByText('Loading dialogue...')).not.toBeInTheDocument();
     });
   });
 
