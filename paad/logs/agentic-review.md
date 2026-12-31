@@ -2262,3 +2262,19 @@ No reviewer reported a finding. Two mentioned a point they rated below the repor
 |---|---|---|---|
 | Error Handling & Edge Cases | `tests/property/dialogue-dynamic-text.property.test.js:113` | "should never leave an NPC without a line" can't detect an empty `ask_tip` line, because `showDialogue` always adds the tip or the no-tip line to it | True, but the player still reads a line, which is all the test claims. |
 | Spec Compliance | `tests/property/zone-specific-encounter-rates.property.test.js:5` | The note says the inspection rates are checked in `inspection-probability-scaling.property.test.js`, but that file compares with `DANGER_CONFIG`, so it would miss a changed number | The note is true: that file checks that each zone's rate is applied. `tests/fixtures/game-constants/constants.json` holds the numbers, so a change still fails the suite. |
+
+## ovid/test-roadmap at 8a35cc99, 2027-01-01
+
+Report: `paad/code-reviews/ovid-test-roadmap-2027-01-01-00-04-40-8a35cc99.md`
+
+One whole finding was rejected, the first below. The rest are rejected parts of findings that were kept.
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Error Handling & Edge Cases | `tests/e2e/star-map.spec.js:63` | Random background stars make the dark-sky check fail in about 1 to 1.9% of runs | The estimate counted every star near the patch as bright enough to fail, but few drawn stars reach 120. In 25 real starfields, 9 of 24,750 clear patches did (0.04%). The patch itself read 14 in all 10 runs of the test's steps. |
+| Logic & Correctness, Concurrency & State, Error Handling & Edge Cases | `tests/e2e/two-tabs.spec.js:94` (part of I1) | The save race also makes this test fail | It waits a second before it acts, and a late write changes only the second tab, which it doesn't check. |
+| Logic & Correctness | `tests/e2e/star-map.spec.js:85` (part of I2) | The count of panels can pass before a wrongly opened panel appears | A panel is on the page as soon as the click returns (10 of 10 runs). The real fault is where the click lands. |
+| Spec Compliance | `tests/unit/close-button-names.test.js` (part of S4) | The removed check for a literal `aria-label="Close"` has no replacement for `src/features/dev-admin/` | True, but not a problem. That tool is for development only, and its button is named "Close dev admin panel". Elsewhere, `i18n-literal-locks.test.js` rejects literal labels. |
+| Spec Compliance | `src/components/ErrorBoundary.jsx:70` and `src/features/danger/OutcomePanel.jsx:265` (part of S4) | Two buttons named only "Close" are never checked | They show the word "Close", so their name matches what the player sees. The rule is for "×" buttons. |
+| Contract & Integration | `DEVELOPMENT.md:47` (part of S9) | It says `make all` runs everything | It says "everything above", and the browser suite's line, below it, says "Not in make all". |
+| Contract & Integration | `AGENTS.md:70-78` and `.github/copilot-instructions.md` (part of S9) | They list only the older kinds of test | They are summaries, and nothing in them is false. |

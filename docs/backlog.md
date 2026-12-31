@@ -926,3 +926,11 @@ Seen once (2026-12-31), in a coverage run with the type check, knip, and the dup
 The save that `SaveLoadManager` delays fired after a jsdom test file (`*.test.jsx`) had been taken down, `localStorage` included. `tests/setup.js` can't fail a test for it, because the file's tests are over. Which file it came from is not known.
 
 Possible fix: cancel the delayed save of every game a jsdom test makes when its file ends.
+
+## A star map re-render test runs close to its 5-second limit
+
+`tests/property/starmap-scene-initialization.property.test.jsx`, "should not re-initialize scene on component re-render", sleeps in each of its 100 runs, under Vitest's default limit of 5 seconds. It took 3.6 s and 4.8 s in two measurements, so it may time out in a coverage run. Nobody has seen it fail.
+
+Possible fix: remove both `setTimeout` sleeps. A copy without them passes in 0.3 s.
+
+Found by `/agentic-review` (2026-12-31); `d2d183e3` in `paad/code-reviews/backlog.md`.
