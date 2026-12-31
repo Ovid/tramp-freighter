@@ -36,6 +36,7 @@ import { createRealGame } from '../test-utils.js';
 function createTestGameState(baseState, overrides = {}, game) {
   const result = {
     ...baseState,
+    ...overrides,
     ship: {
       ...baseState.ship,
       cargo: [],
@@ -45,6 +46,7 @@ function createTestGameState(baseState, overrides = {}, game) {
     player: {
       ...baseState.player,
       credits: 10000,
+      ...overrides.player,
       factions: {
         authorities: 0,
         traders: 0,
@@ -52,9 +54,7 @@ function createTestGameState(baseState, overrides = {}, game) {
         civilians: 0,
         ...overrides.player?.factions,
       },
-      ...overrides.player,
     },
-    ...overrides,
   };
 
   if (game) {

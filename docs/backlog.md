@@ -601,18 +601,9 @@ Possible fix: refuse unless `Number.isFinite(hullDamagePercent)`.
 
 Found while checking the source comments (2026-12-24), by reading. While `DevPanelPreview` shows `DangerWarningDialog`, that dialog handles Escape itself and stops the event, and the preview gives it an `onCancel` that does nothing. Development builds only; Close Preview still works.
 
-## Tests that can't fail, or that check a copy of the code
+## Property tests that try only one case
 
-Found while checking the source comments (2026-12-24), by reading:
-
-- `tests/unit/modal-dialog.test.js` tests a `showModal` function defined in the test itself, not the game's `Modal`.
-- `tests/property/css-animations-preserved.property.test.jsx`: three of its five tests check class names on a `div` the test creates.
-- `tests/integration/state-ownership-safety-net.integration.test.js` mocks `Math.random` so that two games start the same, but only `scene.js` calls it, so the mock does nothing.
-- `createTestGameState` in `tests/property/inspection-probability-scaling.property.test.js` and `inspection-outcomes.property.test.js` ends with `...overrides`, which replaces the merged `ship` and `player` with the bare override, so the defaults above it are lost.
-
-Update 2026-12-31: every test file has now been graded. `paad/test-roadmap/test-suite-analysis.md` lists 213 weak tests, these included, and `paad/test-roadmap/test-roadmap.md` plans the fixes. Narrow this entry as its phases land.
-
-More turned up when every inline comment in `tests/` was checked against the code. Each is marked `XXX` at the spot, with the reason: `grep -rn XXX tests` lists them. Fix the test and remove its `XXX` together.
+72 properties in 19 files use `fc.constant(...)`, so each replays one identical case 100 times. Phase 20 of `paad/test-roadmap/test-roadmap.md` fixes them.
 
 ## Wei Chen's story can pay its reputation twice
 

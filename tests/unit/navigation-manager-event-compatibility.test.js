@@ -192,45 +192,5 @@ describe('NavigationManager Event Compatibility', () => {
       expect(system).toBeDefined();
       expect(system.id).toBe(2);
     });
-
-    it('should fail if locationChanged emits the problematic object structure', () => {
-      const problematicEvents = [];
-
-      const problematicCapabilities = makeCapabilities(mockState, {
-        emittedEvents: problematicEvents,
-        emit: vi.fn((eventType, data) => {
-          if (eventType === 'locationChanged') {
-            const problematicData = {
-              systemId: data,
-              systemName: 'Test System',
-              isFirstVisit: true,
-            };
-            problematicEvents.push({ eventType, data: problematicData });
-          } else {
-            problematicEvents.push({ eventType, data });
-          }
-        }),
-      });
-
-      const problematicManager = new NavigationManager(problematicCapabilities);
-
-      problematicManager.updateLocation(4);
-
-      const locationChangedEvents = problematicEvents.filter(
-        (event) => event.eventType === 'locationChanged'
-      );
-
-      expect(locationChangedEvents).toHaveLength(1);
-      const eventData = locationChangedEvents[0].data;
-
-      expect(typeof eventData).toBe('object');
-      expect(eventData).toHaveProperty('systemId');
-
-      // Used as an id, the object finds no star
-      const systemLookupResult = STAR_DATA.find((s) => s.id === eventData);
-      expect(systemLookupResult).toBeUndefined();
-
-      expect(eventData.toString()).toBe('[object Object]');
-    });
   });
 });

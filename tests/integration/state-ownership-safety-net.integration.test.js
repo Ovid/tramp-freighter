@@ -10,23 +10,6 @@ import { createRealGame, acceptJob } from '../test-utils.js';
 
 const FIXED_NOW = 1_800_000_000_000;
 
-// XXX: twin games start identical because beforeEach fixes the clock, which
-// seeds every roll. Only scene.js calls Math.random, and nothing here builds a
-// scene, so this mock can go.
-function seededRandom(seed) {
-  let s = seed;
-  return () => {
-    s = (s * 1664525 + 1013904223) % 4294967296;
-    return s / 4294967296;
-  };
-}
-
-function newGame() {
-  vi.spyOn(Math, 'random').mockImplementation(seededRandom(42));
-  const game = createRealGame();
-  return game;
-}
-
 const stack = (good, qty, extra = {}) => ({
   good,
   qty,
@@ -44,10 +27,11 @@ describe('State ownership safety net', () => {
   let hiddenEvents;
 
   beforeEach(() => {
+    // The clock seeds every roll, so with it fixed twin games start identical
     vi.spyOn(Date, 'now').mockReturnValue(FIXED_NOW);
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    game = newGame();
+    game = createRealGame();
     cargoEvents = [];
     hiddenEvents = [];
     game.subscribe(EVENT_NAMES.CARGO_CHANGED, (c) => cargoEvents.push(c));
@@ -221,8 +205,8 @@ describe('State ownership safety net', () => {
       it(`every node shows the same for ${profileName}`, async () => {
         for (const [npcId, tree] of Object.entries(ALL_DIALOGUE_TREES)) {
           for (const nodeId of Object.keys(tree)) {
-            const viaGame = newGame();
-            const direct = newGame();
+            const viaGame = createRealGame();
+            const direct = createRealGame();
             setup(viaGame);
             setup(direct);
 
@@ -246,8 +230,8 @@ describe('State ownership safety net', () => {
           for (const [nodeId, node] of Object.entries(tree)) {
             for (let i = 0; i < (node.choices || []).length; i++) {
               const label = `${npcId}:${nodeId}:${i}`;
-              const viaGame = newGame();
-              const direct = newGame();
+              const viaGame = createRealGame();
+              const direct = createRealGame();
               setup(viaGame);
               setup(direct);
 

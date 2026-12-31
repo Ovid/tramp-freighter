@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
@@ -13,15 +13,6 @@ import { createRealGame } from '../test-utils.js';
  * Validates: Requirements 26.1, 26.2, 26.3
  */
 describe('Property 24: Trade panel delegates to GameCoordinator', () => {
-  // XXX: nothing here logs an error, so this mock can only hide a new one
-  beforeEach(() => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('should call game.buyGood when buying goods', () => {
     fc.assert(
       fc.property(fc.constant(null), () => {

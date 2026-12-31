@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { upgradeText } from '@game/utils/display-names.js';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
@@ -13,15 +13,6 @@ import { createRealGame } from '../test-utils.js';
  * Validates: Requirements 3.1
  */
 describe('Property: Upgrades panel delegates to GameCoordinator', () => {
-  // XXX: nothing here logs an error, so this mock can only hide a new one
-  beforeEach(() => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('should display available upgrades', () => {
     fc.assert(
       fc.property(fc.constant(null), () => {

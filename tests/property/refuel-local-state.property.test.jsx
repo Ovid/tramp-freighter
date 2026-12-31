@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { RefuelPanel } from '../../src/features/refuel/RefuelPanel.jsx';
@@ -11,15 +11,6 @@ import { createRealGame } from '../test-utils.js';
  * Validates: Requirements 27.1, 27.2
  */
 describe('Property 25: Refuel panel manages local state', () => {
-  // XXX: nothing here logs an error, so this mock can only hide a new one
-  beforeEach(() => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('should maintain slider value in local state without affecting game state', () => {
     fc.assert(
       fc.property(

@@ -1,6 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { WORMHOLE_DATA } from '@game/data/wormhole-data.js';
-import { EconomicEventsSystem } from '../../src/game/game-events.js';
 import { TradingSystem } from '../../src/game/game-trading.js';
 import { determineInspectionSeverity } from '@game/utils/inspection-rules.js';
 import {
@@ -99,22 +97,6 @@ describe('daysUntilDeadline', () => {
     expect(() => daysUntilDeadline({ id: 'm1' }, 10)).toThrow(
       'Mission m1 has no deadline day'
     );
-  });
-});
-
-describe('EconomicEventsSystem.updateEvents', () => {
-  it('returns array of active events', () => {
-    const mockState = {
-      player: { daysElapsed: 50 },
-      world: { activeEvents: [], marketConditions: {} },
-    };
-    const mockStarData = [{ id: 1, x: 0, y: 0, z: 0 }];
-    const result = EconomicEventsSystem.updateEvents(
-      mockState,
-      mockStarData,
-      WORMHOLE_DATA
-    );
-    expect(Array.isArray(result)).toBe(true);
   });
 });
 
