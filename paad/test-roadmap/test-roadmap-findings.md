@@ -94,3 +94,17 @@ Opening the Trade panel corrects the record in all three.
 **Action:** first let the player close a story whose window crashed (backlog, "A narrative event that crashes its panel crashes it again after Reload"). Only then refuse the jump. In the other order, a crashed story would trap the player at that star for good.
 
 **Pinned by:** `tests/unit/story-cooldown-chain.test.js` ("lets the ship jump with a story unanswered"). The jump succeeds, and the story is still open afterwards.
+
+## F8 — Docking after a jump from the map can leave the station undrawn
+
+**Where:** `src/App.jsx:114` (`if (mapOpen && !docked) setMapOpen(false)`), with `useGameEvent` (`src/hooks/useGameEvent.js`)
+
+**Behavior:** dock, open the map with Routes, jump from it, and press Dock on arrival. The game docks the ship and charges the fee, but the screen still shows orbit. The station appears only when something else redraws the app, such as pressing Routes. Reproduced in the real `<App>` inside its notification provider.
+
+`App` sets its own state while it renders, so React renders it twice in a row. In React 18.3.1, `useSyncExternalStore` compares the second pass with the first, sees no change, and never records that the docked flag went to false. The next dock sends true, which equals the old record, so React skips the redraw. Undocking without the map open is not affected.
+
+**Contradicts:** `useGameEvent`'s own contract, "Re-renders the caller only when an emit brings a value that is not Object.is-equal to the last", and the comment above the station's view mode in `App.jsx`: "The game owns docking, so the station is orbit with the ship docked".
+
+**Action:** don't set state during render there. Treat the map as open only while `mapOpen && docked`, and clear `mapOpen` in the handlers that dock. `MobileHUD.jsx` also sets state while it renders and reads game events, so check it too.
+
+**Pinned by:** `tests/integration/panel-animation-hide.integration.test.jsx` ("after a jump from the map, the station shows only once something else redraws the screen").

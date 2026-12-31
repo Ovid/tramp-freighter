@@ -532,12 +532,6 @@ are safe today only because the conversation is. Some may also run away from
 a station, such as quest progress on arrival, so each needs checking before
 it is gated.
 
-## Jump tests that skip the jump: `window.StarmapBridge` doesn't exist
-
-Found while fixing architecture flaw F-23 (2026-12-20). `tests/integration/panel-animation-hide.integration.test.jsx` (around `:88`) and `tests/integration/quick-access-buttons.integration.test.jsx` (around `:325-339`) select a star through `window.StarmapBridge?.selectStarById`, which nothing in `src` defines. They then click "Jump to System" only `if (jumpBtn)`, so no jump happens and the assertions inside never run. These tests pass without testing anything.
-
-Possible fix: select the star through the real connected-system button in the Routes panel (or the starmap context's `selectStarById`), drop the `if`, and hold the jump with `game.setJumpAnimator` so the in-animation checks run.
-
 ## A held-back encounter is revealed even if it has closed
 
 Found while fixing architecture flaw F-23 (2026-12-20). An encounter that opens during a jump sets `revealPendingRef` (`src/hooks/useEncounterOrchestration.js:201`), and the jump's near-end or end calls `reveal()` (`:92-97`), which switches the view to `ENCOUNTER` without checking `game.getOpenEncounter()`. If the encounter closed in between, the player gets an empty encounter view and the system panel hides. No known player path closes an encounter mid-jump (`abandonEncounter` is called only from the encounter screen, `:118` and `:193`), but a test that abandons one mid-jump reaches it.
@@ -613,17 +607,12 @@ Found while checking the source comments (2026-12-24), by reading:
 
 - `tests/unit/modal-dialog.test.js` tests a `showModal` function defined in the test itself, not the game's `Modal`.
 - `tests/property/css-animations-preserved.property.test.jsx`: three of its five tests check class names on a `div` the test creates.
-- `tests/property/repair-panel-delegation*`: the two places marked `XXX` never check the re-render.
 - `tests/integration/state-ownership-safety-net.integration.test.js` mocks `Math.random` so that two games start the same, but only `scene.js` calls it, so the mock does nothing.
 - `createTestGameState` in `tests/property/inspection-probability-scaling.property.test.js` and `inspection-outcomes.property.test.js` ends with `...overrides`, which replaces the merged `ship` and `player` with the bare override, so the defaults above it are lost.
 
 Update 2026-12-31: every test file has now been graded. `paad/test-roadmap/test-suite-analysis.md` lists 213 weak tests, these included, and `paad/test-roadmap/test-roadmap.md` plans the fixes. Narrow this entry as its phases land.
 
 More turned up when every inline comment in `tests/` was checked against the code. Each is marked `XXX` at the spot, with the reason: `grep -rn XXX tests` lists them. Fix the test and remove its `XXX` together.
-
-Not marked, but also weak:
-
-- `tests/unit/station-mobile-layering.test.js`: "below sub-panels" checks only that a z-index exists.
 
 ## Wei Chen's story can pay its reputation twice
 
@@ -934,6 +923,14 @@ Only the story window stops the player from jumping; the game's own jump check i
 Possible fix: refuse in `previewJump` (`src/game/state/managers/navigation.js`), as it does for an open encounter.
 
 Found while planning the test roadmap (2026-12-31).
+
+## Docking after a jump from the map can leave the station undrawn
+
+Dock, open the map with Routes, jump from it, and dock again: the ship is docked, but the station doesn't appear until something else redraws the screen. `App.jsx` calls `setMapOpen(false)` while it renders, and React 18.3 then loses track of the docked flag it last drew. Details: F8 in `paad/test-roadmap/test-roadmap-findings.md`.
+
+Possible fix: work out "the map is open" from `mapOpen && docked` instead of resetting it during render.
+
+Found while carrying out the test roadmap (2026-12-31).
 
 ## A delayed save can print an error after its test file has ended
 

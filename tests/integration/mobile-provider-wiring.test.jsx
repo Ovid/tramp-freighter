@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
@@ -109,45 +108,27 @@ describe('MobileProvider wiring in App', () => {
     expect(screen.getByText(/tramp freighter blues/i)).toBeTruthy();
   });
 
-  it('should provide MobileProvider context after transitioning to game view', async () => {
-    const { useMobile } = await import('../../src/context/MobileContext');
-
-    let mobileValue = null;
-    const MobileProbe = () => {
-      const value = useMobile();
-      useEffect(() => {
-        mobileValue = value;
-      });
-      return null;
-    };
-
-    const originalModule = await import('../../src/features/hud/HUD');
-    const OriginalHUD = originalModule.HUD;
-    vi.spyOn(originalModule, 'HUD').mockImplementation((props) => {
-      return (
-        <>
-          <MobileProbe />
-          <OriginalHUD {...props} />
-        </>
-      );
-    });
-
+  it.each([
+    ['the phone HUD in a narrow window', true],
+    ['the full HUD in a wide window', false],
+  ])('shows %s', async (_name, isNarrow) => {
+    window.matchMedia = vi.fn(() => ({
+      matches: isNarrow,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
     render(
       <GameProvider game={game}>
         <App devMode={true} />
       </GameProvider>
     );
 
-    await waitFor(() => {
-      expect(screen.getByText('Continue Game')).toBeInTheDocument();
-    });
-    fireEvent.click(screen.getByText('Continue Game'));
-
+    fireEvent.click(await screen.findByText('Continue Game'));
     await waitFor(() => {
       expect(document.querySelector('#dev-admin-btn')).toBeTruthy();
     });
 
-    expect(mobileValue).not.toBeNull();
-    expect(typeof mobileValue.isMobile).toBe('boolean');
+    expect(screen.queryByLabelText('Expand HUD') !== null).toBe(isNarrow);
+    expect(document.querySelector('#game-hud') !== null).toBe(!isNarrow);
   });
 });

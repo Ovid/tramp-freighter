@@ -190,7 +190,7 @@ Produces: no new file expected; repairs in tests/integration/
 Branch:   ovid/test-roadmap
 Landed:
 
-Fixes 21 weak tests (W148–W168). The tests that should cover this look for `window.StarmapBridge`, which doesn't exist, and skip the jump. Use the Routes panel and `holdJump()`. Delete `trade-panel-animation-hide` once its rule is covered.
+Fixes 21 weak tests (W148–W168). Pins today's behavior for finding F8 (docking after a jump from the map can leave the station undrawn), found while writing these. The tests that should cover this look for `window.StarmapBridge`, which doesn't exist, and skip the jump. Use the Routes panel and `holdJump()`. Delete `trade-panel-animation-hide` once its rule is covered.
 
 ## Phase 14: Star map drawing and clicking
 
