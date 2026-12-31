@@ -168,6 +168,25 @@ describe('Combat odds', () => {
     ]);
   });
 
+  it.each([-100, 0, 100])(
+    'every shown negotiation chance is the threshold rolled against, at karma %i',
+    (karma) => {
+      const state = game.state;
+      state.player.karma = karma;
+      state.ship.cargo = [{ good: 'medicine', qty: 10, buyPrice: 10 }];
+      const odds = game.getNegotiationOdds();
+
+      for (const [method, chance] of [
+        ['resolveCounterProposal', odds.counterProposal.finalChance],
+        ['resolveMedicineClaim', odds.medicineClaim.finalChance],
+      ]) {
+        const nm = game.negotiationManager;
+        expect(nm[method]({}, state, chance - 1e-6).success).toBe(true);
+        expect(nm[method]({}, state, chance + 1e-6).success).toBe(false);
+      }
+    }
+  );
+
   it('negotiation odds list no karma modifier too small to see', () => {
     game.state.player.karma = 1;
 

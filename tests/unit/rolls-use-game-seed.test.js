@@ -98,7 +98,7 @@ describe('seeded rolls differ between games', () => {
 
   it("the broker's rumour", () => {
     const rumours = SEEDS.map((seed) =>
-      gameWithSeed(seed).infoBrokerManager.generateRumor()
+      JSON.stringify(gameWithSeed(seed).infoBrokerManager.generateRumor())
     );
 
     expect(new Set(rumours).size).toBeGreaterThan(1);

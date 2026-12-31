@@ -2,10 +2,7 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createTestGame } from '../test-utils.js';
-import {
-  ECONOMY_CONFIG,
-  COMMODITY_TYPES,
-} from '../../src/game/constants/economy.js';
+import { ECONOMY_CONFIG } from '../../src/game/constants/economy.js';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
 
 describe('TradingManager market recovery and price knowledge', () => {
@@ -161,27 +158,6 @@ describe('TradingManager market recovery and price knowledge', () => {
   });
 
   describe('recalculatePricesForKnownSystems', () => {
-    it('should update prices for known systems using TradingSystem.calculatePrice', () => {
-      const state = gsm.state;
-      gsm.recordVisitedPrices();
-
-      const solId = state.player.currentSystem;
-
-      for (const goodType of COMMODITY_TYPES) {
-        state.world.priceKnowledge[solId].prices[goodType] = 9999;
-      }
-
-      gsm.recalculatePricesForKnownSystems();
-
-      const newPrices = state.world.priceKnowledge[solId].prices;
-
-      for (const goodType of COMMODITY_TYPES) {
-        expect(newPrices[goodType]).toBeDefined();
-        expect(typeof newPrices[goodType]).toBe('number');
-        expect(newPrices[goodType]).not.toBe(9999);
-      }
-    });
-
     it('should preserve lastVisit and source metadata', () => {
       const state = gsm.state;
       state.world.priceKnowledge = {

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { starName } from '@game/utils/display-names.js';
-import { createTestGame } from '../test-utils.js';
+import { createRealGame, createTestGame } from '../test-utils.js';
 import {
   DANGER_CONFIG,
   KARMA_CONFIG,
@@ -42,17 +42,13 @@ describe('DangerManager coverage', () => {
       expect(names).toEqual(['Sirius', 'Epsilon Eridani']);
     });
 
-    it('returns contested as default for unlisted system', () => {
-      const allSafe = DANGER_CONFIG.ZONES.safe.systems;
-      const allContested = DANGER_CONFIG.ZONES.contested.systems;
-      const starData = gsm.starData || [];
-      const unclassified = starData.find(
-        (s) => !allSafe.includes(s.id) && !allContested.includes(s.id)
-      );
-      if (unclassified) {
-        const zone = gsm.dangerManager.getDangerZone(unclassified.id);
-        expect(['contested', 'dangerous']).toContain(zone);
-      }
+    // On either side of the 15 light years where unlisted systems turn dangerous
+    it.each([
+      [121, 'contested'], // 14.85
+      [55, 'dangerous'], // 15.11
+    ])('rates unlisted system %i by its distance: %s', (systemId, zone) => {
+      const game = createRealGame();
+      expect(game.dangerManager.getDangerZone(systemId)).toBe(zone);
     });
   });
 

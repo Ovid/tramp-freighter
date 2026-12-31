@@ -166,20 +166,22 @@ describe('DangerWarningDialog', () => {
       }
     });
 
-    it('should display pirate encounter probability as percentage', () => {
-      renderDangerWarningDialog();
+    it.each([73, 7])(
+      'shows the pirate and customs chances each in its own row (%i)',
+      (destinationSystemId) => {
+        const { pirateChance, inspectionChance } =
+          game.previewEncounterChances(destinationSystemId);
+        const percent = (chance) => `${Math.round(chance * 100)}%`;
+        expect(percent(inspectionChance)).not.toBe(percent(pirateChance));
 
-      const percentageElements = screen.getAllByText(/%$/);
-      expect(percentageElements.length).toBeGreaterThanOrEqual(2); // At least pirate and inspection
-    });
+        renderDangerWarningDialog({ destinationSystemId });
 
-    it('should display inspection probability as percentage', () => {
-      renderDangerWarningDialog();
-
-      expect(
-        screen.getByText('Probability of customs inspection upon arrival')
-      ).toBeInTheDocument();
-    });
+        const shown = (label) =>
+          screen.getByText(label).nextElementSibling.textContent;
+        expect(shown('Pirate Encounters')).toBe(percent(pirateChance));
+        expect(shown('Customs Inspections')).toBe(percent(inspectionChance));
+      }
+    );
 
     it('should show risk factors when cargo is present', () => {
       // A hold worth enough to change the pirate odds

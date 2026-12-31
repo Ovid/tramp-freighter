@@ -114,9 +114,9 @@ Catches:  a paid "cheap at X" rumor naming the dearest system; remembered prices
           visited after 100 days; a sale below cost not adding to local supply.
 Produces: tests/unit/market-information.test.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 2e17f5b5 (flip a comparison, negate a condition, drop a state transition four times: all 6 caught)
 
-Rules R11, R17. Fixes 19 weak tests (W49–W67). Pins today's behavior for finding F2 (recorded prices disagree with the prices charged) in two cases: after a delay on arrival, and after a trade, undocking, and docking again the same day.
+Rules R11, R17. Fixes 19 weak tests (W49–W67). Pins today's behavior for finding F2 (recorded prices disagree with the prices charged) in three cases: after a delay on arrival; after a trade, undocking, and docking again the same day; and after an emergency patch while docked, which was added after the phase landed.
 
 ## Phase 8: Breakdowns, distress calls, and the Jump Warning
 
@@ -127,7 +127,7 @@ Catches:  the Emergency Restart and Jury-Rig cards showing each other's chance o
           game.
 Produces: no new file expected; repairs in tests/unit/ and tests/property/
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 53b0ed83 (flip a comparison, alter a constant three times: all 4 caught)
 
 Fixes 20 weak tests (W68–W87). Nine are `danger-warning-system.property.test.jsx`, whose random jumps are possible in only 1 to 3 runs of 100, so the rest assert nothing: start from connected systems.
 
@@ -139,7 +139,7 @@ Catches:  pirates kidnapping the least valuable passenger, or never kidnapping; 
           every day; a haggle won with no money always ending in a kidnapping.
 Produces: tests/unit/pirate-negotiation-rolls.test.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 de9fe4ab (flip a comparison, alter a constant four times: all 5 caught)
 
 Rule R12. Fixes 17 weak tests (W88–W104). Several pass because an `if` skips the only assertion for the one seed tried: pass a roll in, and drop the `if`.
 

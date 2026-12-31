@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
+import { INTELLIGENCE_CONFIG } from '../../src/game/constants/economy.js';
 import {
   getIntelligencePriority,
   formatVisitInfo,
@@ -12,85 +13,18 @@ import {
  * Validates: Requirements 15.1, 15.2, 15.3, 15.4, 15.5
  */
 describe('Property: Info broker utility functions are pure', () => {
-  it('getIntelligencePriority should be pure - same inputs produce same outputs', () => {
-    fc.assert(
-      fc.property(
-        fc.oneof(
-          fc.constant(null),
-          fc.constant(0),
-          fc.integer({ min: 1, max: 100 })
-        ),
-        (lastVisit) => {
-          const option = { lastVisit };
+  it('getIntelligencePriority puts the listings that would tell the most first', () => {
+    const { NEVER_VISITED, STALE, RECENT, CURRENT } =
+      INTELLIGENCE_CONFIG.PRIORITY;
+    const priority = (lastVisit, source = 'visited') =>
+      getIntelligencePriority({ lastVisit, source });
 
-          const result1 = getIntelligencePriority(option);
-          const result2 = getIntelligencePriority(option);
-
-          expect(result1).toBe(result2);
-
-          if (lastVisit === null) {
-            expect(result1).toBe(0); // Never visited - highest priority
-          } else if (lastVisit === 0) {
-            expect(result1).toBe(3); // Current - lowest priority
-          }
-
-          return true;
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('formatVisitInfo should be pure - same inputs produce same outputs', () => {
-    fc.assert(
-      fc.property(
-        fc.oneof(
-          fc.constant(null),
-          fc.constant(0),
-          fc.integer({ min: 1, max: 100 })
-        ),
-        (lastVisit) => {
-          const result1 = formatVisitInfo(lastVisit);
-          const result2 = formatVisitInfo(lastVisit);
-
-          expect(result1).toBe(result2);
-
-          expect(typeof result1).toBe('string');
-
-          return true;
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('sortIntelligenceByPriority should be pure - same inputs produce same outputs', () => {
-    fc.assert(
-      fc.property(
-        fc.array(
-          fc.record({
-            systemId: fc.integer({ min: 0, max: 100 }),
-            lastVisit: fc.oneof(
-              fc.constant(null),
-              fc.constant(0),
-              fc.integer({ min: 1, max: 100 })
-            ),
-          }),
-          { minLength: 0, maxLength: 20 }
-        ),
-        (options) => {
-          const result1 = sortIntelligenceByPriority(options);
-          const result2 = sortIntelligenceByPriority(options);
-
-          expect(result1).toEqual(result2);
-
-          expect(options.length).toBe(options.length);
-
-          return true;
-        }
-      ),
-      { numRuns: 100 }
-    );
+    expect(priority(null)).toBe(NEVER_VISITED);
+    expect(priority(0, 'orbit')).toBe(NEVER_VISITED);
+    expect(priority(INTELLIGENCE_CONFIG.RECENT_THRESHOLD + 1)).toBe(STALE);
+    expect(priority(INTELLIGENCE_CONFIG.RECENT_THRESHOLD)).toBe(RECENT);
+    expect(priority(1)).toBe(RECENT);
+    expect(priority(0)).toBe(CURRENT);
   });
 
   it('sortIntelligenceByPriority should not modify input array', () => {
@@ -113,48 +47,6 @@ describe('Property: Info broker utility functions are pure', () => {
           sortIntelligenceByPriority(options);
 
           expect(options).toEqual(optionsCopy);
-
-          return true;
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('getKnownSystemsSortedByStaleness should be pure - same inputs produce same outputs', () => {
-    fc.assert(
-      fc.property(
-        fc.dictionary(
-          fc.integer({ min: 0, max: 10 }).map(String),
-          fc.record({
-            lastVisit: fc.integer({ min: 0, max: 100 }),
-            prices: fc.record({
-              grain: fc.integer({ min: 1, max: 100 }),
-              electronics: fc.integer({ min: 1, max: 100 }),
-            }),
-          })
-        ),
-        fc.array(
-          fc.record({
-            id: fc.integer({ min: 0, max: 10 }),
-            name: fc.string({ minLength: 1, maxLength: 20 }),
-          }),
-          { minLength: 11, maxLength: 11 }
-        ),
-        (priceKnowledge, starData) => {
-          const result1 = getKnownSystemsSortedByStaleness(
-            priceKnowledge,
-            starData
-          );
-          const result2 = getKnownSystemsSortedByStaleness(
-            priceKnowledge,
-            starData
-          );
-
-          expect(result1).toEqual(result2);
-
-          expect(Object.keys(priceKnowledge).length).toBeGreaterThanOrEqual(0);
-          expect(starData.length).toBe(11);
 
           return true;
         }

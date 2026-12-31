@@ -37,22 +37,6 @@ describe('TradingManager coverage', () => {
   });
 
   describe('recalculatePricesForKnownSystems', () => {
-    it('updates prices in price knowledge for known systems', () => {
-      const systemId = gsm.state.player.currentSystem;
-      gsm.state.world.priceKnowledge[systemId] = {
-        lastVisit: 5,
-        prices: { grain: 999, ore: 999 },
-      };
-
-      gsm.tradingManager.recalculatePricesForKnownSystems();
-
-      const updated = gsm.state.world.priceKnowledge[systemId].prices;
-      for (const good of COMMODITY_TYPES) {
-        expect(typeof updated[good]).toBe('number');
-        expect(updated[good]).toBeGreaterThan(0);
-      }
-    });
-
     it('preserves lastVisit when recalculating', () => {
       const systemId = gsm.state.player.currentSystem;
       gsm.state.world.priceKnowledge[systemId] = {

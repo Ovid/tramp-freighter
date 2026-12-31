@@ -44,33 +44,25 @@ describe('InfoBrokerPanel Purchase Feedback', () => {
 
     render(<InfoBrokerPanel onClose={mockOnClose} />, { wrapper });
 
-    const purchaseButtons = screen.queryAllByText('Purchase');
+    fireEvent.click(screen.getAllByText('Purchase')[0]);
 
-    if (purchaseButtons.length > 0) {
-      fireEvent.click(purchaseButtons[0]);
-
-      expect(
-        screen.getByText(/Intelligence purchased for/)
-      ).toBeInTheDocument();
-    }
+    expect(screen.getByText(/Intelligence purchased for/)).toBeInTheDocument();
   });
 
-  it('should refresh intelligence options after successful purchase', () => {
+  it("turns the bought system's Purchase button to Current", () => {
     const wrapper = createWrapper(game);
-
-    const listSpy = vi.spyOn(game, 'listAvailableIntelligence');
 
     render(<InfoBrokerPanel onClose={mockOnClose} />, { wrapper });
 
-    const purchaseButtons = screen.queryAllByText('Purchase');
+    const buttons = (name) => screen.queryAllByRole('button', { name });
+    const onSale = buttons('Purchase').length;
+    expect(buttons('Current')).toHaveLength(0);
 
-    if (purchaseButtons.length > 0) {
-      const initialCallCount = listSpy.mock.calls.length;
+    fireEvent.click(buttons('Purchase')[0]);
 
-      fireEvent.click(purchaseButtons[0]);
-
-      expect(listSpy.mock.calls.length).toBeGreaterThan(initialCallCount);
-    }
+    expect(buttons('Current')).toHaveLength(1);
+    expect(buttons('Current')[0]).toBeDisabled();
+    expect(buttons('Purchase')).toHaveLength(onSale - 1);
   });
 
   it('should show success message when rumor is purchased', () => {
@@ -100,19 +92,15 @@ describe('InfoBrokerPanel Purchase Feedback', () => {
     expect(screen.getByText(/Le bruit court/)).toBeInTheDocument();
   });
 
-  it('should show error message when purchase fails', () => {
+  it("turns Purchase off when the player can't afford it", () => {
     const wrapper = createWrapper(game);
 
     game.state.player.credits = 1;
 
     render(<InfoBrokerPanel onClose={mockOnClose} />, { wrapper });
 
-    const purchaseButtons = screen.queryAllByText('Purchase');
-
-    if (purchaseButtons.length > 0) {
-      fireEvent.click(purchaseButtons[0]);
-
-      expect(purchaseButtons[0]).toBeDisabled();
+    for (const button of screen.getAllByText('Purchase')) {
+      expect(button).toBeDisabled();
     }
   });
 
@@ -121,14 +109,20 @@ describe('InfoBrokerPanel Purchase Feedback', () => {
 
     render(<InfoBrokerPanel onClose={mockOnClose} />, { wrapper });
 
+    fireEvent.click(screen.getByText(/Buy Rumor/));
+    expect(
+      screen.getByText('Rumor purchased successfully')
+    ).toBeInTheDocument();
+
     const marketDataTab = screen.getByText('Market Data');
     fireEvent.click(marketDataTab);
 
     const purchaseTab = screen.getByText('Purchase Intelligence');
     fireEvent.click(purchaseTab);
 
-    const validationMessages = screen.queryAllByText(/Insufficient credits/);
-    expect(validationMessages).toHaveLength(0);
+    expect(
+      screen.queryByText('Rumor purchased successfully')
+    ).not.toBeInTheDocument();
   });
 
   // Known prices are recalculated every day, so only the visit gets old

@@ -335,20 +335,6 @@ for that reward, with no notice.
 
 Found during the agentic architecture review on 2026-12-12.
 
-## Refuel discount tests always skip
-
-`tests/integration/service-panel-discounts.integration.test.jsx` looks for a
-refuel-discount NPC at Alpha Centauri, but no NPC in `npc-data.js` has
-`discountService: 'refuel'`. "should display discount information in cost
-breakdown when available" returns early and asserts nothing, "should not
-display discount information when no discounts available" passes because no
-discount can exist, and the top-level `beforeEach` refuel `setNpcRep` call is
-dead. The info-broker cases now run against Whisper at Sirius.
-
-Possible fix: add a refuel-discount NPC, or delete the refuel cases.
-
-Found during the agentic architecture review on 2026-12-12; narrowed on 2026-12-14.
-
 ## A job lost with its cargo is reported twice
 
 When an encounter takes a job's cargo, the Outcome panel lists "Job failed:
@@ -640,27 +626,21 @@ Found while checking the source comments (2026-12-24), by reading:
 
 - `tests/unit/modal-dialog.test.js` tests a `showModal` function defined in the test itself, not the game's `Modal`.
 - `tests/property/css-animations-preserved.property.test.jsx`: three of its five tests check class names on a `div` the test creates.
-- `tests/property/info-broker-utils-purity.property.test.js` mostly compares two calls with the same input, so a wrong but steady answer passes.
 - `tests/unit/narrative-event-cooldown.test.js`: the global cooldown test asserts only `if (result)`.
-- `tests/unit/info-broker-purchase-feedback.test.jsx`: three tests assert only if a Purchase button is found.
 - `tests/property/repair-panel-delegation*`: the two places marked `XXX` never check the re-render.
 - `tests/integration/state-ownership-safety-net.integration.test.js` mocks `Math.random` so that two games start the same, but only `scene.js` calls it, so the mock does nothing.
 - `createTestGameState` in `tests/property/inspection-probability-scaling.property.test.js` and `inspection-outcomes.property.test.js` ends with `...overrides`, which replaces the merged `ship` and `player` with the bare override, so the defaults above it are lost.
 
-`service-panel-discounts` belongs here too, but "Refuel discount tests always skip" above covers it.
-
 Update 2026-12-31: every test file has now been graded. `paad/test-roadmap/test-suite-analysis.md` lists 213 weak tests, these included, and `paad/test-roadmap/test-roadmap.md` plans the fixes. Narrow this entry as its phases land.
 
-More turned up when every inline comment in `tests/` was checked against the code. Each is marked `XXX` at the spot, with the reason: `grep -rn XXX tests` lists them. Fix the test and remove its `XXX` together. The ones that hide the most:
+More turned up when every inline comment in `tests/` was checked against the code. Each is marked `XXX` at the spot, with the reason: `grep -rn XXX tests` lists them. Fix the test and remove its `XXX` together. The one that hides the most:
 
 - `tests/unit/dialogue-faction-karma-integration.test.js`: Whisper's outlaw option is never checked.
-- `tests/unit/passenger-cargo-pirate.test.js`: an `if` would hide a broken kidnapping.
 
 Not marked, but also weak:
 
 - `tests/unit/station-mobile-layering.test.js`: "below sub-panels" checks only that a z-index exists.
 - `tests/unit/tanaka-supply-runs.test.js`: "never names" skips the lines for middling reputation.
-- `trade-restricted-hint-preference` spies on `Storage.prototype`, which the tests' own `localStorage` never uses.
 
 ## Wei Chen's story can pay its reputation twice
 
@@ -916,7 +896,7 @@ Prices lock when the ship arrives, but Market Data's record is calculated afresh
 
 - An encounter takes days between arrival and docking. In the worst case found, medicine traded at 282 and Market Data said 843.
 - The player trades, undocks, and docks again the same day. After buying 20 grain, it traded at 170 and Market Data said 187.
-- An emergency patch passes 3 days while docked.
+- An emergency patch passes 3 days while docked. This is rare: the patch is offered only for a system at 20% or below, to a player who can't afford the cheapest repair that would bring it to 21%.
 
 Opening the Trade panel corrects the record. Details and steps: F2 in `paad/test-roadmap/test-roadmap-findings.md`.
 
@@ -971,3 +951,11 @@ Only the story window stops the player from jumping; the game's own jump check i
 Possible fix: refuse in `previewJump` (`src/game/state/managers/navigation.js`), as it does for an open encounter.
 
 Found while planning the test roadmap (2026-12-31).
+
+## A delayed save can print an error after its test file has ended
+
+Seen once (2026-12-31), in a coverage run with the type check, knip, and the duplicate check running beside it. Four "Save failed" messages, "localStorage is not defined", were printed and no test failed. A coverage run on its own straight afterwards was clean.
+
+The save that `SaveLoadManager` delays fired after a jsdom test file (`*.test.jsx`) had been taken down, `localStorage` included. `tests/setup.js` can't fail a test for it, because the file's tests are over. Which file it came from is not known.
+
+Possible fix: cancel the delayed save of every game a jsdom test makes when its file ends.

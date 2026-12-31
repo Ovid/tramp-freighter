@@ -3,47 +3,36 @@ import {
   calculateInspectionAnalysis,
   cooperateRepPreview,
 } from '../../src/features/danger/inspectionUtils.js';
-import {
-  isRestrictedGood,
-  isRestrictedStack,
-} from '@game/utils/restricted-goods.js';
+import { isRestrictedStack } from '@game/utils/restricted-goods.js';
 import { MISSION_CARGO_TYPES } from '@game/constants/missions.js';
 
-// Adapts the shared game rules to one call for any cargo item
-const isGoodRestrictedInZone = (good, zone, systemId, item) =>
-  item
-    ? isRestrictedStack({ ...item, good }, zone, systemId)
-    : isRestrictedGood(good, zone, systemId);
-
-describe('isGoodRestrictedInZone', () => {
+describe('isRestrictedStack', () => {
   describe('zone-based restrictions (existing behavior)', () => {
     it('flags goods restricted in their zone', () => {
       // Electronics are in ZONE_RESTRICTIONS for the safe zone
       const item = { good: 'electronics', qty: 5 };
-      expect(isGoodRestrictedInZone('electronics', 'safe', 5, item)).toBe(true);
+      expect(isRestrictedStack(item, 'safe', 5)).toBe(true);
     });
 
     it('allows goods not restricted in their zone', () => {
       const item = { good: 'food', qty: 10 };
-      expect(isGoodRestrictedInZone('food', 'safe', 5, item)).toBe(false);
+      expect(isRestrictedStack(item, 'safe', 5)).toBe(false);
     });
 
     it('flags core system restricted goods at Sol (systemId 0)', () => {
       // Parts are in CORE_SYSTEM_RESTRICTED
       const item = { good: 'parts', qty: 3 };
-      expect(isGoodRestrictedInZone('parts', 'safe', 0, item)).toBe(true);
+      expect(isRestrictedStack(item, 'safe', 0)).toBe(true);
     });
 
     it('flags core system restricted goods at Alpha Centauri (systemId 1)', () => {
       const item = { good: 'parts', qty: 3 };
-      expect(isGoodRestrictedInZone('parts', 'safe', 1, item)).toBe(true);
+      expect(isRestrictedStack(item, 'safe', 1)).toBe(true);
     });
 
     it('does not flag core-restricted goods outside core systems', () => {
       const item = { good: 'parts', qty: 3 };
-      expect(isGoodRestrictedInZone('parts', 'dangerous', 15, item)).toBe(
-        false
-      );
+      expect(isRestrictedStack(item, 'dangerous', 15)).toBe(false);
     });
   });
 
@@ -51,14 +40,14 @@ describe('isGoodRestrictedInZone', () => {
     it('flags cargo with missionId and illegal good type as restricted', () => {
       for (const illegalGood of MISSION_CARGO_TYPES.illegal) {
         const item = { good: illegalGood, qty: 1, missionId: 'mission_123' };
-        expect(isGoodRestrictedInZone(illegalGood, 'safe', 5, item)).toBe(true);
+        expect(isRestrictedStack(item, 'safe', 5)).toBe(true);
       }
     });
 
     it('does not flag legal mission cargo as restricted', () => {
       for (const legalGood of MISSION_CARGO_TYPES.legal) {
         const item = { good: legalGood, qty: 1, missionId: 'mission_456' };
-        expect(isGoodRestrictedInZone(legalGood, 'safe', 5, item)).toBe(false);
+        expect(isRestrictedStack(item, 'safe', 5)).toBe(false);
       }
     });
 
@@ -66,9 +55,7 @@ describe('isGoodRestrictedInZone', () => {
       for (const illegalGood of MISSION_CARGO_TYPES.illegal) {
         const item = { good: illegalGood, qty: 1 };
         // No zone restriction lists these goods
-        expect(isGoodRestrictedInZone(illegalGood, 'safe', 5, item)).toBe(
-          false
-        );
+        expect(isRestrictedStack(item, 'safe', 5)).toBe(false);
       }
     });
 
@@ -78,19 +65,7 @@ describe('isGoodRestrictedInZone', () => {
         qty: 2,
         missionId: 'mission_789',
       };
-      expect(
-        isGoodRestrictedInZone('unmarked_crates', 'dangerous', 20, item)
-      ).toBe(true);
-    });
-  });
-
-  describe('backward compatibility without cargo item', () => {
-    it('works without cargo item parameter (zone restriction)', () => {
-      expect(isGoodRestrictedInZone('electronics', 'safe', 5)).toBe(true);
-    });
-
-    it('works without cargo item parameter (no restriction)', () => {
-      expect(isGoodRestrictedInZone('food', 'safe', 5)).toBe(false);
+      expect(isRestrictedStack(item, 'dangerous', 20)).toBe(true);
     });
   });
 });

@@ -32,24 +32,6 @@ describe('Property: Upgrade utility functions are pure', () => {
     );
   });
 
-  it('formatShipEffects should return array of strings', () => {
-    fc.assert(
-      fc.property(
-        fc.constantFrom(...Object.keys(SHIP_CONFIG.UPGRADES)),
-        (upgradeId) => {
-          const upgrade = SHIP_CONFIG.UPGRADES[upgradeId];
-          const result = formatShipEffects(upgrade.effects);
-
-          expect(Array.isArray(result)).toBe(true);
-          result.forEach((item) => {
-            expect(typeof item).toBe('string');
-          });
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
   it('getAvailableUpgrades should be pure - same inputs produce same outputs', () => {
     fc.assert(
       fc.property(

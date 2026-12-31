@@ -22,7 +22,7 @@ Suspected bugs in the game, found while planning or writing tests. The roadmap n
 
 1. **A delay on arrival.** An encounter takes days before docking, such as answering a distress call: 15 of 15 distress calls. With seed `q3`, Sol's neighbor (system 1) trades tritium at 635 and records 655. In the worst case found, an event started during the delay: medicine traded at 282 and was recorded at 843.
 2. **A trade, then undocking and docking again the same day.** The trade moves market conditions, which the second docking's fresh prices include. With seed `q0`, buy 20 grain at Sol and dock again: grain trades at 170 and is recorded at 187.
-3. **An emergency patch while docked.** It passes 3 days, which recalculates the record. With seed `q0`, hull 15, and no credits (both set by script), all six goods differ: grain trades at 170 and is recorded at 185. Docking again doesn't correct it.
+3. **An emergency patch while docked.** It passes 3 days, which recalculates the record. With seed `q0`, hull 15, and no credits (both set by script), all six goods differ: grain trades at 170 and is recorded at 185. Docking again doesn't correct it. Few players will meet this one: the patch is offered only for a system at 20% or below, as shown on screen, and only to a player who can't afford the cheapest repair, after any NPC discount, that would bring it to 21%. Otherwise the Repair panel hides it and the game refuses it.
 
 Opening the Trade panel corrects the record in all three.
 
@@ -33,7 +33,7 @@ Opening the Trade panel corrects the record in all three.
 - Don't lock prices again instead. That fixes only the delay on arrival, and anywhere the player can hold goods bought there it pays them to trade in circles: grain bought at 170 would sell back the same day at 187.
 - Don't skip the current system in `recalculatePricesForKnownSystems()`. A jump passes its days before it changes the ship's location, so the record of the system being left would go stale.
 
-**Pinned by:** Phase 7. Its tests will record that the two differ after a delay on arrival, and after a trade and a second docking.
+**Pinned by:** `tests/unit/market-information.test.js` ("the prices recorded for the station the ship is at"), one test for each way: tritium trades at 635 and is recorded at 655, then grain trades at 170 and is recorded at 187, and at 185 after the patch. Fixing only `dock()` leaves the patch test green, so that test is the reminder to fix the third.
 
 ## F3 — A conversation stays open after the ship leaves the station
 

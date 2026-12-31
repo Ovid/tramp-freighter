@@ -121,13 +121,21 @@ describe('Info Broker display for orbit-only entries', () => {
     expect(cost).toBe(1000);
   });
 
-  it('orbit-only entries should age normally via staleness increment', () => {
-    const priceKnowledge = {
-      5: { lastVisit: 0, prices: null, source: 'orbit' },
-    };
-    priceKnowledge[5].lastVisit += 1;
-    expect(priceKnowledge[5].lastVisit).toBe(1);
-    expect(formatVisitInfo(priceKnowledge[5].lastVisit, 'orbit')).toBe(
+  it('a system only orbited ages, but is never forgotten', () => {
+    const game = createRealGame();
+    const [orbited] = game.navigationSystem.getConnectedSystems(SOL_SYSTEM_ID);
+    const days = INTELLIGENCE_CONFIG.MAX_AGE + 1;
+    game.updateLocation(orbited);
+
+    game.updateTime(days);
+
+    const knowledge = game.getPriceKnowledge()[orbited];
+    expect(knowledge).toEqual({
+      lastVisit: days,
+      prices: null,
+      source: 'orbit',
+    });
+    expect(formatVisitInfo(knowledge.lastVisit, knowledge.source)).toBe(
       'Visited but never docked'
     );
   });

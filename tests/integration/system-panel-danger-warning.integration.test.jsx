@@ -459,27 +459,6 @@ describe('SystemPanel Danger Warning Integration', () => {
   });
 
   describe('Risk Assessment Display', () => {
-    it('should display pirate and inspection probabilities', async () => {
-      game.updateLocation(4); // Barnard's Star
-      game.updateFuel(100);
-
-      renderSystemPanel(73); // 70 Ophiuchi A
-
-      const jumpButton = screen.getByText('Jump to System');
-      fireEvent.click(jumpButton);
-
-      await waitFor(() => {
-        expect(screen.getByText('Jump Warning')).toBeInTheDocument();
-      });
-
-      expect(screen.getByText('Risk Assessment')).toBeInTheDocument();
-      expect(screen.getByText('Pirate Encounters')).toBeInTheDocument();
-      expect(screen.getByText('Customs Inspections')).toBeInTheDocument();
-
-      const percentageElements = screen.getAllByText(/%$/);
-      expect(percentageElements.length).toBeGreaterThan(0);
-    });
-
     it('should show risk factors when applicable', async () => {
       game.updateLocation(4); // Barnard's Star
       game.updateFuel(100);
@@ -548,20 +527,6 @@ describe('SystemPanel Danger Warning Integration', () => {
   });
 
   describe('Edge Cases', () => {
-    it('should handle missing ship condition data gracefully', async () => {
-      game.updateLocation(4); // Barnard's Star
-      game.updateFuel(100);
-
-      renderSystemPanel(73); // 70 Ophiuchi A
-
-      const jumpButton = screen.getByText('Jump to System');
-      fireEvent.click(jumpButton);
-
-      await waitFor(() => {
-        expect(screen.getByText('Jump Warning')).toBeInTheDocument();
-      });
-    });
-
     it('should not show danger warning if jump validation fails', async () => {
       game.updateLocation(4); // Barnard's Star
       game.updateFuel(5); // Insufficient fuel

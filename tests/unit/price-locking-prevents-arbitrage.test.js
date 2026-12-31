@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data.js';
+import { TradingSystem } from '../../src/game/game-trading.js';
 import { createRealGame } from '../test-utils.js';
 
 /**
@@ -103,6 +105,7 @@ describe('Price locking prevents intra-system arbitrage', () => {
     const state = game.getState();
     const initialSystemId = state.player.currentSystem;
 
+    const oldPrices = { ...game.getCurrentSystemPrices() };
     game.buyGood('grain', 10);
 
     const connectedSystems = WORMHOLE_DATA.filter(
@@ -117,11 +120,15 @@ describe('Price locking prevents intra-system arbitrage', () => {
 
     game.updateLocation(targetSystemId);
 
-    const newPrices = game.getCurrentSystemPrices();
-    expect(newPrices).toBeDefined();
-
-    expect(newPrices.grain).toBeGreaterThan(0);
-    expect(typeof newPrices.grain).toBe('number');
+    expect(game.getCurrentSystemPrices()).not.toEqual(oldPrices);
+    expect(game.getCurrentSystemPrices()).toEqual(
+      TradingSystem.calculateSystemPrices(
+        STAR_DATA.find((system) => system.id === targetSystemId),
+        state.player.daysElapsed,
+        state.world.activeEvents,
+        state.world.marketConditions
+      )
+    );
   });
 
   it('should use locked prices for all commodities', () => {

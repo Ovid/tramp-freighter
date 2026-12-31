@@ -155,24 +155,6 @@ describe('InformationBroker coverage', () => {
       expect(foundEventRumor).toBe(true);
     });
 
-    it('returns price-based rumor when no events or event branch not taken', () => {
-      const gameState = {
-        player: { daysElapsed: 42 },
-        world: {
-          activeEvents: [],
-          visitedSystems: [0],
-          marketConditions: {},
-          narrativeEvents: { flags: {} },
-        },
-      };
-      const rumor = rumorText(
-        InformationBroker.generateRumor(gameState, starData, WORMHOLE_DATA)
-      );
-      expect(rumor).toMatch(
-        /you can buy .+ cheap at|markets are always changing/
-      );
-    });
-
     it('can return Tanaka hint for mid-game players', () => {
       let foundTanakaRumor = false;
       const minSystems = ENDGAME_CONFIG.BARNARDS_ENGINEER_RUMOR_SYSTEMS;

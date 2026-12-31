@@ -133,7 +133,7 @@ describe('CombatManager coverage', () => {
         0.99
       );
       expect(result.success).toBe(false);
-      expect(result.costs.hull).toBeDefined();
+      expect(result.costs.hull).toBe(20);
     });
 
     it('applies hot_thruster bonus', () => {
@@ -181,7 +181,7 @@ describe('CombatManager coverage', () => {
       const gameState = makeGameState();
       const result = manager.resolveReturnFire(encounter, gameState, 0.1);
       expect(result.success).toBe(true);
-      expect(result.costs.hull).toBeDefined();
+      expect(result.costs.hull).toBe(10);
       expect(result.rewards.factionRep.outlaws).toBe(
         COMBAT_CONFIG.RETURN_FIRE.SUCCESS_OUTLAW_REP
       );
@@ -191,7 +191,7 @@ describe('CombatManager coverage', () => {
       const gameState = makeGameState();
       const result = manager.resolveReturnFire(encounter, gameState, 0.99);
       expect(result.success).toBe(false);
-      expect(result.costs.hull).toBeDefined();
+      expect(result.costs.hull).toBe(30);
       expect(result.costs.credits).toBe(
         COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS
       );
@@ -222,7 +222,7 @@ describe('CombatManager coverage', () => {
       const gameState = makeGameState();
       const result = manager.resolveDistressCall(encounter, gameState, 0.99);
       expect(result.success).toBe(false);
-      expect(result.costs.hull).toBeDefined();
+      expect(result.costs.hull).toBe(25);
     });
 
     it('applies sensitive_sensors bonus', () => {
@@ -234,6 +234,35 @@ describe('CombatManager coverage', () => {
       expect(result.success).toBe(true);
     });
   });
+
+  // The panels show getCombatHullDamage(); each resolver works out its own
+  it.each([
+    ['a plain ship', [], []],
+    ['leaky seals', ['leaky_seals'], []],
+    ['a reinforced hull', [], ['reinforced_hull']],
+  ])(
+    'charges the hull damage the panels show, with %s',
+    (_, quirks, upgrades) => {
+      const view = makeGameState({ ship: { quirks, upgrades } });
+      manager = new CombatManager({
+        ...capabilities,
+        getShipQuirks: () => quirks,
+        getShipUpgrades: () => upgrades,
+      });
+      const encounter = { threatLevel: 'moderate' };
+      const hull = (method, roll) =>
+        manager[method](encounter, view, roll).costs.hull;
+
+      expect({
+        evasive: { failure: hull('resolveEvasiveManeuvers', 0.99) },
+        returnFire: {
+          success: hull('resolveReturnFire', 0),
+          failure: hull('resolveReturnFire', 0.99),
+        },
+        distressCall: { failure: hull('resolveDistressCall', 0.99) },
+      }).toEqual(manager.getCombatHullDamage());
+    }
+  );
 
   describe('checkLuckyShipNegate', () => {
     it('returns false without lucky_ship quirk', () => {
@@ -358,37 +387,17 @@ describe('CombatManager coverage', () => {
       );
     });
 
-    it('resolves evasive choice', () => {
+    it.each([
+      ['evasive', 'game.combat.evasive.'],
+      ['return_fire', 'game.combat.returnFire.'],
+      ['distress_call', 'game.combat.distressCall.'],
+      ['dump_cargo', 'game.combat.dumpCargo'],
+    ])('resolves %s as itself', (choice, keyPrefix) => {
       const result = manager.resolveCombatChoice(
         { threatLevel: 'moderate' },
-        'evasive'
+        choice
       );
-      expect(result).toHaveProperty('success');
-      expect(result).toHaveProperty('costs');
-    });
-
-    it('resolves return_fire choice', () => {
-      const result = manager.resolveCombatChoice(
-        { threatLevel: 'moderate' },
-        'return_fire'
-      );
-      expect(result).toHaveProperty('success');
-    });
-
-    it('resolves distress_call choice', () => {
-      const result = manager.resolveCombatChoice(
-        { threatLevel: 'moderate' },
-        'distress_call'
-      );
-      expect(result).toHaveProperty('success');
-    });
-
-    it('resolves dump_cargo choice', () => {
-      const result = manager.resolveCombatChoice(
-        { threatLevel: 'moderate' },
-        'dump_cargo'
-      );
-      expect(result.success).toBe(true);
+      expect(result.descriptionKey.startsWith(keyPrefix)).toBe(true);
     });
   });
 
