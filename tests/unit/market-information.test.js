@@ -138,7 +138,7 @@ describe('a sale', () => {
 
 // Records what the game does now, which is not what dock() promises: see F2 in
 // paad/test-roadmap/test-roadmap-findings.md
-describe('the prices recorded on docking', () => {
+describe('the prices recorded for the station the ship is at', () => {
   it('differ from the prices charged after a delay on arrival', async () => {
     const game = createRealGame({ seed: 'q3' });
     game.undock();
@@ -165,5 +165,18 @@ describe('the prices recorded on docking', () => {
 
     expect(game.getCurrentSystemPrices().grain).toBe(170);
     expect(recorded(game, SOL).grain).toBe(187);
+  });
+
+  it('differ from the prices charged after an emergency patch while docked', () => {
+    const game = createRealGame({ seed: 'q0' });
+    game.dock();
+    expect(recorded(game, SOL)).toEqual(game.getCurrentSystemPrices());
+    game.state.ship.hull = 15;
+    game.state.player.credits = 0;
+
+    expect(game.applyEmergencyPatch('hull').success).toBe(true);
+
+    expect(game.getCurrentSystemPrices().grain).toBe(170);
+    expect(recorded(game, SOL).grain).toBe(185);
   });
 });

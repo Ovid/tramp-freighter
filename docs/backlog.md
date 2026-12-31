@@ -913,7 +913,7 @@ Prices lock when the ship arrives, but Market Data's record is calculated afresh
 
 - An encounter takes days between arrival and docking. In the worst case found, medicine traded at 282 and Market Data said 843.
 - The player trades, undocks, and docks again the same day. After buying 20 grain, it traded at 170 and Market Data said 187.
-- An emergency patch passes 3 days while docked.
+- An emergency patch passes 3 days while docked. This is rare: the patch is offered only for a system at 20% or below, to a player who can't afford the cheapest repair that would bring it to 21%.
 
 Opening the Trade panel corrects the record. Details and steps: F2 in `paad/test-roadmap/test-roadmap-findings.md`.
 
@@ -968,3 +968,11 @@ Only the story window stops the player from jumping; the game's own jump check i
 Possible fix: refuse in `previewJump` (`src/game/state/managers/navigation.js`), as it does for an open encounter.
 
 Found while planning the test roadmap (2026-12-31).
+
+## A delayed save can print an error after its test file has ended
+
+Seen once (2026-12-31), in a coverage run with the type check, knip, and the duplicate check running beside it. Four "Save failed" messages, "localStorage is not defined", were printed and no test failed. A coverage run on its own straight afterwards was clean.
+
+The save that `SaveLoadManager` delays fired after a jsdom test file (`*.test.jsx`) had been taken down, `localStorage` included. `tests/setup.js` can't fail a test for it, because the file's tests are over. Which file it came from is not known.
+
+Possible fix: cancel the delayed save of every game a jsdom test makes when its file ends.
