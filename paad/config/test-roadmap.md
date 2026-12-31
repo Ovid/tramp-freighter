@@ -1,3 +1,10 @@
+# Don't ask if you should start
+
+You often start with asking if we should start the next section or if the
+tests are already written. I'm solo, don't ask. Just assume we should start
+and write the tests.
+
+
 # Discover and test implicit invariants
 
 During roadmap creation, ask of each important workflow, “What must already be
