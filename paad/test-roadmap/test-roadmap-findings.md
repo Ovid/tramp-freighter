@@ -75,13 +75,13 @@ Opening the Trade panel corrects the record in all three.
 
 **Where:** `src/main.jsx:36` (loads at startup) and `src/game/state/managers/event-engine.js:292` (`queueNarrative` marks the game as changed)
 
-**Behavior:** the save is loaded as soon as the page opens. If a story is due, loading queues it, and the game is written about half a second later, before the player clicks Continue. If the game is also open in another tab, that tab stops saving and shows "Game open in another tab". Reproduced with seed `tabs7`, 14 operations ending with fuel at 0 and the low-fuel story due. The storage events were simulated, so this has not been seen in a browser.
+**Behavior:** the save is loaded as soon as the page opens. If a story is due, loading queues it, and the game is written about half a second later, before the player clicks Continue. If the game is also open in another tab, that tab stops saving and shows "Game open in another tab". Reproduced with seed `tabs7`, 14 operations ending with fuel at 0 and the low-fuel story due. Also confirmed in Chromium with two real tabs.
 
 **Contradicts:** the developer's decision of 2026-12-31 that the title screen must not write the save, and `suspendSaves()` (`src/game/state/managers/save-load.js:84`), which assumes that the tab that wrote "then holds the newer game".
 
 **Action:** hold the write, or the queued story, until the player continues or starts a new game, without losing the story. Not checked: whether `repairStalePeriods()` in `debt.js` can cause the same write.
 
-**Pinned by:** `tests/integration/persistence-page-lifecycle.integration.test.js` ("writes the save when a story is due"), with a simulated storage event. Phase 17 checks it in a real browser.
+**Pinned by:** `tests/integration/persistence-page-lifecycle.integration.test.js` ("writes the save when a story is due"), with a simulated storage event, and `tests/e2e/two-tabs.spec.js` ("a second tab on the title screen stops the first one if a story is due"), in a real browser.
 
 ## F7 — An unanswered story doesn't stop a jump
 
