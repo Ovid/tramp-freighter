@@ -2202,3 +2202,11 @@ Report: `paad/code-reviews/ovid-test-roadmap-2026-12-31-12-42-57-09881d45.md`
 | Contract & Integration | `docs/backlog.md:652` | "lists 213 weak tests, these included" is false for two items above it: the dead `Math.random` mock in `state-ownership-safety-net`, and `...overrides` in `createTestGameState`. Neither has a W number. | True, but it needs no action. Phase 19 names both jobs, so following the plan can't lose them. |
 | Contract & Integration | `tests/property/reload-plays-on.property.test.js:141` | The comment says that established games lead to "debts paid off", but Cole's debt of 100,000 can't be cleared in 60 steps | The comment doesn't say Cole's debt. NPC loans are repaid in these games, so it is true as written, and the test makes no claim to cover a debt-free game. |
 | Spec Compliance | `paad/test-roadmap/test-suite-analysis.md:267` (R18) | A news broadcast that restarts after a reload breaks the rule, and was written in as an exception instead of being logged as a finding | It is documented design: `event-engine.js:61` says that content is never saved, so a reload rebuilds the step. It costs the player nothing, R18 and the design doc record it, and the test limits it to that one story. |
+
+## ovid/test-roadmap at 1de257e8, 2026-12-31
+
+Report: `paad/code-reviews/ovid-test-roadmap-2026-12-31-14-45-23-1de257e8.md`
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Spec Compliance | `tests/property/second-game-is-fresh.property.test.js:146` | The "load another save" property never forces a dead captain or an open encounter, and no first game has a refused or repaired load, so its `loadError` and `loadRepairs` comparisons are always empty | True, but it needs no action, because other tests cover each part. A load replaces the ship loss and the open encounter with the rest of the state. `delete-save.test.js:82` covers saving again after a death, `load-error-reporting.test.js` covers clearing a load error, and `load-repair-notice.test.jsx:69` and `:76` cover clearing the repairs. |
