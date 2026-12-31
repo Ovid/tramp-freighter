@@ -127,7 +127,7 @@ Catches:  the Emergency Restart and Jury-Rig cards showing each other's chance o
           game.
 Produces: no new file expected; repairs in tests/unit/ and tests/property/
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 53b0ed83 (flip a comparison, alter a constant three times: all 4 caught)
 
 Fixes 20 weak tests (W68–W87). Nine are `danger-warning-system.property.test.jsx`, whose random jumps are possible in only 1 to 3 runs of 100, so the rest assert nothing: start from connected systems.
 
