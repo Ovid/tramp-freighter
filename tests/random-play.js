@@ -7,7 +7,7 @@ import { createRealGame } from './test-utils.js';
 
 /** Random but valid play of a real game, for property tests over sequences. */
 
-const pick = (list, n) => list[n % list.length];
+export const pick = (list, n) => list[n % list.length];
 
 // Hiding cargo needs the panels, so they come up as often as all the others
 const UPGRADE_IDS = Object.keys(SHIP_CONFIG.UPGRADES).flatMap((id) => [
@@ -64,7 +64,7 @@ function withNPC(game, n, act) {
 }
 
 /** The first system on a shortest way there */
-function nextTowards(game, from, to) {
+export function nextTowards(game, from, to) {
   const cameFrom = new Map([[to, to]]);
   for (const system of cameFrom.keys()) {
     for (const near of game.getConnectedSystems(system)) {

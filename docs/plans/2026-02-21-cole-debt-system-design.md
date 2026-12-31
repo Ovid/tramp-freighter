@@ -152,6 +152,21 @@ Heat always stays within 0-100. Cole's cut of a sale is
 nor taken off it. Only voluntary payments reduce debt, and a payment never
 takes it below 0. A successful borrow always raises the debt.
 
+## The books balance over any sequence of play
+
+After every action, in any order:
+
+- Credits and debt are whole numbers, never negative, and move only by what the
+  action pays, charges, lends, or repays. The totals borrowed, repaid, and
+  withheld are the sums of the loans, the payments, and Cole's cuts.
+- With no debt, heat is 0 and Cole has no favor pending.
+- Units bought at one price in one system stay the same in number across the
+  hold, the hidden compartment, and NPC storage, except when they are bought,
+  sold, given, thrown out, or taken.
+- Every job taken is active, completed, or failed, and only one of them. An
+  active cargo job has exactly its cargo aboard, and no other job has any.
+- Neither hold is over capacity, unless buying an upgrade shrank it.
+
 ## UI
 
 ### Finance Panel (New Station Panel)
