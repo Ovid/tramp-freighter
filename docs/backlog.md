@@ -924,9 +924,9 @@ Possible fix: refuse in `previewJump` (`src/game/state/managers/navigation.js`),
 
 Found while planning the test roadmap (2026-12-31).
 
-## Docking after a jump from the map can leave the station undrawn
+## `App` resets the open map while it renders
 
-Dock, open the map with Routes, jump from it, and dock again: the ship is docked, but the station doesn't appear until something else redraws the screen. `App.jsx` calls `setMapOpen(false)` while it renders, and React 18.3 then loses track of the docked flag it last drew. Details: F8 in `paad/test-roadmap/test-roadmap-findings.md`.
+`App.jsx` calls `setMapOpen(false)` during render, and React 18.3 can then lose track of the docked flag it last drew. In the simulated browser, a ship that jumps from the map and docks again doesn't get its station drawn until something else redraws the screen. Real Chromium drew it every time, so no player is known to have met this. Details: F8 in `paad/test-roadmap/test-roadmap-findings.md`.
 
 Possible fix: work out "the map is open" from `mapOpen && docked` instead of resetting it during render.
 

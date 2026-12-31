@@ -95,13 +95,15 @@ Opening the Trade panel corrects the record in all three.
 
 **Pinned by:** `tests/unit/story-cooldown-chain.test.js` ("lets the ship jump with a story unanswered"). The jump succeeds, and the story is still open afterwards.
 
-## F8 — Docking after a jump from the map can leave the station undrawn
+## F8 — In the simulated browser, docking after a jump from the map leaves the station undrawn
+
+**Status:** not seen in a real browser. Chromium drew the station at once in all 8 tries on the built game: with and without reduced motion, the trade panel opened first, and WebGL. Treat this as a fragile spot in the code, not as a bug players meet.
 
 **Where:** `src/App.jsx:114` (`if (mapOpen && !docked) setMapOpen(false)`), with `useGameEvent` (`src/hooks/useGameEvent.js`)
 
-**Behavior:** dock, open the map with Routes, jump from it, and press Dock on arrival. The game docks the ship and charges the fee, but the screen still shows orbit. The station appears only when something else redraws the app, such as pressing Routes. Reproduced in the real `<App>` inside its notification provider.
+**Behavior:** in jsdom, dock, open the map with Routes, jump from it, and dock on arrival. The game docks the ship, but the station appears only when something else redraws `App`.
 
-`App` sets its own state while it renders, so React renders it twice in a row. In React 18.3.1, `useSyncExternalStore` compares the second pass with the first, sees no change, and never records that the docked flag went to false. The next dock sends true, which equals the old record, so React skips the redraw. Undocking without the map open is not affected.
+`App` sets its own state while it renders, so React renders it twice in a row. In React 18.3.1, `useSyncExternalStore` compares the second pass with the first, sees no change, and never records that the docked flag went to false. The next dock sends true, which equals the old record, so React skips the redraw. Any other redraw of `App` in between corrects the record, which is probably what happens in a browser; that part was not traced.
 
 **Contradicts:** `useGameEvent`'s own contract, "Re-renders the caller only when an emit brings a value that is not Object.is-equal to the last", and the comment above the station's view mode in `App.jsx`: "The game owns docking, so the station is orbit with the ship docked".
 
