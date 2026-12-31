@@ -223,7 +223,7 @@ Catches:  a production build that won't start or that its security policy blocks
           trip, from New Game to docking at the next system, that can't be finished.
 Produces: tests/e2e/, playwright.config.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 523f8c2c (alter a constant, drop a state transition, flip a comparison twice: all 4 caught)
 
 Sets up Playwright, so it changes `package.json` and the lockfile, and may need entries in the lint, unused-code (`knip`), and typecheck settings: ask before committing those. Run against `npm run build` and `vite preview`, not the dev server. Name files `*.spec.js`, which Vitest doesn't collect. Add an `npm run test:e2e` script and keep it out of `make all`. Assert on what the player sees, never only that the page loaded.
 
