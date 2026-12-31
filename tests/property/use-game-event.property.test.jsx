@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, cleanup, waitFor } from '@testing-library/react';
+import { act, renderHook, cleanup, waitFor } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { useGameEvent } from '../../src/hooks/useGameEvent.js';
 import { createWrapper } from '../react-test-utils.jsx';
@@ -183,38 +183,28 @@ describe('Property: Selective re-rendering on events', () => {
  * Validates: Requirements 5.5
  */
 describe('Property: All subscribers notified', () => {
-  it('should notify all subscribers when event fires', () => {
+  it('gives every subscriber the new value', () => {
     fc.assert(
-      fc.property(fc.integer({ min: 2, max: 5 }), (subscriberCount) => {
-        cleanup();
+      fc.property(
+        fc.integer({ min: 2, max: 5 }),
+        fc.integer({ min: 0, max: 1000000 }),
+        (subscriberCount, credits) => {
+          cleanup();
+          const game = createRealGame();
+          const wrapper = createWrapper(game);
+          const hooks = Array.from({ length: subscriberCount }, () =>
+            renderHook(() => useGameEvent('creditsChanged'), { wrapper })
+          );
 
-        const game = createRealGame();
+          act(() => {
+            game.updateCredits(credits);
+          });
 
-        const wrapper = createWrapper(game);
-
-        const callCounts = [];
-
-        for (let i = 0; i < subscriberCount; i++) {
-          callCounts.push(0);
-          const index = i;
-
-          const trackingCallback = vi.fn();
-          callCounts[index] = trackingCallback;
-
-          renderHook(() => useGameEvent('creditsChanged'), { wrapper });
+          expect(hooks.map(({ result }) => result.current)).toEqual(
+            Array(subscriberCount).fill(credits)
+          );
         }
-
-        const actualSubscriberCount = game.subscribers.creditsChanged.length;
-
-        expect(actualSubscriberCount).toBe(subscriberCount);
-
-        game.updateCredits(12345);
-
-        const afterEventCount = game.subscribers.creditsChanged.length;
-        expect(afterEventCount).toBe(subscriberCount);
-
-        return afterEventCount === subscriberCount;
-      }),
+      ),
       { numRuns: 100 }
     );
   });

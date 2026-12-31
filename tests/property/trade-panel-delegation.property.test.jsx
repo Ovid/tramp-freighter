@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { TradePanel } from '../../src/features/trade/TradePanel.jsx';
+import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
+import { formatCredits } from '../../src/game/utils/string-utils.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
 
@@ -101,27 +103,26 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
     );
   });
 
-  it('should display prices from TradingSystem.calculatePrice', () => {
+  it("shows the price the game trades each good at, on any day's market", () => {
     fc.assert(
-      fc.property(fc.constant(null), () => {
+      fc.property(fc.integer({ min: 0, max: 400 }), (day) => {
         cleanup();
-
         const game = createRealGame();
-
-        game.state.player.currentSystem = 0; // Sol
-
-        const wrapper = createWrapper(game);
+        game.updateTime(day);
+        game.updateLocation(0); // Sol, whose prices lock on arrival
 
         const { container } = render(<TradePanel onClose={() => {}} />, {
-          wrapper,
+          wrapper: createWrapper(game),
         });
 
-        const priceElements = container.querySelectorAll('.good-price');
-        expect(priceElements.length).toBeGreaterThan(0);
-
-        priceElements.forEach((element) => {
-          expect(element.textContent).toMatch(/₡[\d.,\s]+\/unit/);
-        });
+        const shown = Array.from(
+          container.querySelectorAll('.good-price'),
+          (el) => el.textContent.match(/₡[\d,]+/)[0]
+        );
+        const prices = game.getCurrentSystemPrices();
+        expect(shown).toEqual(
+          COMMODITY_TYPES.map((good) => formatCredits(prices[good]))
+        );
       }),
       { numRuns: 100 }
     );

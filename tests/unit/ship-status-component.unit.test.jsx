@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, cleanup, act } from '@testing-library/react';
 import { ShipStatus } from '../../src/features/hud/ShipStatus.jsx';
 import { GameProvider } from '../../src/context/GameContext.jsx';
-import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { createRealGame, acceptJob } from '../test-utils.js';
 
 describe('ShipStatus Component', () => {
@@ -235,39 +234,20 @@ describe('ShipStatus Component', () => {
     expect(screen.getByText(cargoText)).toBeInTheDocument();
   });
 
-  it('should update cargo display when cargo changes', () => {
-    const { rerender } = render(
+  it('counts bought cargo as soon as it is bought', () => {
+    const { container } = render(
       <GameProvider game={game}>
         <ShipStatus />
       </GameProvider>
     );
+    const shown = () => container.querySelector('#hud-cargo').textContent;
+    expect(shown()).toBe('20/50');
 
-    const state = game.getState();
-    const currentSystem = STAR_DATA.find(
-      (s) => s.id === state.player.currentSystem
-    );
+    act(() => {
+      game.buyGood('grain', 5);
+    });
 
-    if (currentSystem && currentSystem.st > 0) {
-      act(() => {
-        game.buyGood('electronics', 10);
-      });
-
-      rerender(
-        <GameProvider game={game}>
-          <ShipStatus />
-        </GameProvider>
-      );
-
-      const ship = game.getShip();
-      const newState = game.getState();
-      const cargoUsed = newState.ship.cargo.reduce(
-        (sum, stack) => sum + stack.qty,
-        0
-      );
-      const cargoText = `${cargoUsed}/${ship.cargoCapacity}`;
-
-      expect(screen.getByText(cargoText)).toBeInTheDocument();
-    }
+    expect(shown()).toBe('25/50');
   });
 
   it('should display fuel bar with correct width', () => {

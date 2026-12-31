@@ -140,10 +140,9 @@ describe('CustomSelect', () => {
       />
     );
     fireEvent.click(screen.getByText('-- Select --'));
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
     fireEvent.click(screen.getByText('Sol'));
-    const solElements = screen.queryAllByText('Sol');
-    // Only the trigger may still show it
-    expect(solElements.length).toBeLessThanOrEqual(1);
+    expect(screen.queryByRole('listbox')).toBeNull();
   });
 
   it('applies aria-label to the trigger button', () => {

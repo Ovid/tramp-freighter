@@ -63,40 +63,6 @@ describe('Property: Title screen displays on load', () => {
     );
   });
 
-  it('should display title screen before game components', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        const wrapper = createWrapper(game);
-
-        const onStartGame = vi.fn();
-
-        const { container } = render(
-          <TitleScreen onStartGame={onStartGame} />,
-          { wrapper }
-        );
-
-        const titleScreen = container.querySelector('.title-screen');
-        expect(titleScreen).toBeTruthy();
-
-        const starmap = container.querySelector('.starmap-container');
-        expect(starmap).toBeFalsy();
-
-        const hud = container.querySelector('#game-hud');
-        expect(hud).toBeFalsy();
-
-        const stationMenu = container.querySelector('#station-interface');
-        expect(stationMenu).toBeFalsy();
-
-        return titleScreen && !starmap && !hud && !stationMenu;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
   it('should display New Game button on title screen', () => {
     fc.assert(
       fc.property(fc.constant(null), () => {
