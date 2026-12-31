@@ -89,7 +89,7 @@ Catches:  the board ignoring how dangerous its station is; priority cargo jobs u
           it were day 0.
 Produces: tests/unit/job-board-terms.test.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 0e4edfec (negate a condition, alter a constant twice: all 3 caught)
 
 Fixes 8 weak tests (W41–W48). Pins today's behavior for finding F1 (a job listed at one station can be accepted at another).
 
