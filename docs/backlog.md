@@ -649,6 +649,8 @@ Found while checking the source comments (2026-12-24), by reading:
 
 `service-panel-discounts` belongs here too, but "Refuel discount tests always skip" above covers it.
 
+Update 2026-12-31: every test file has now been graded. `paad/test-roadmap/test-suite-analysis.md` lists 213 weak tests, these included, and `paad/test-roadmap/test-roadmap.md` plans the fixes. Narrow this entry as its phases land.
+
 More turned up when every inline comment in `tests/` was checked against the code. Each is marked `XXX` at the spot, with the reason: `grep -rn XXX tests` lists them. Fix the test and remove its `XXX` together. The ones that hide the most:
 
 - `tests/integration/game-flow.integration.test.jsx`: "should update HUD when state changes" never looks at the HUD, the auto-save test calls `saveGame()` itself, and the profitable-route test passes at a loss.
@@ -910,3 +912,36 @@ Possible fix: upgrade Vite with its React plugin first, then Vitest with its
 coverage plugin, then jsdom, running `make all` after each. The mocks in
 `tests/setup.js` and the coverage floors in `vitest.config.js` are the likeliest
 to need changes.
+
+## After a delay on arrival, recorded prices differ from the prices charged
+
+Prices lock when the ship arrives, but docking records the prices of the day it docks. If an encounter takes days in between, the two differ: in the worst case found, medicine traded at 282 and Market Data said 843. Opening the Trade panel corrects the record. Details and steps: F2 in `paad/test-roadmap/test-roadmap-findings.md`.
+
+Possible fix: lock prices again after the delay, as a rescue does, or record the locked prices on docking.
+
+Found while planning the test roadmap (2026-12-31).
+
+## A job can be accepted at a station that doesn't list it
+
+`validateAcceptMission` (`src/game/state/managers/mission.js`) finds a job by id on a board that still holds the last station's jobs until the board panel opens. Players can't reach it. Details: F1 in `paad/test-roadmap/test-roadmap-findings.md`.
+
+Possible fix: refuse a job whose `giverSystem` isn't the current system.
+
+Found while planning the test roadmap (2026-12-31).
+
+## A conversation stays open after the ship leaves the station
+
+Only the dialogue panel ends a conversation, so through the game's own methods one started at Sol can continue at the next station. Players can't reach it. Details: F3 in `paad/test-roadmap/test-roadmap-findings.md`. Related: "An NPC's tip can be taken from another system" above.
+
+Possible fix: end the conversation in `undock()` and `executeJump()`.
+
+Found while planning the test roadmap (2026-12-31).
+
+## Four rules the tests need decided
+
+Found while planning the test roadmap (2026-12-31). The examples are under "Open questions" in `paad/test-roadmap/test-suite-analysis.md`. No test asserts either answer until each is settled.
+
+- **Question:** does a payment on a debt since cleared count for a new loan's first check-in? Today it does.
+- **Question:** should "credits earned" count goods sold back where they were bought? Today, trading 20 grain back and forth at Sol unlocks the first Trading achievement with no profit.
+- **Question:** may a game that was loaded but not continued write the save? Today, opening the title screen in a second tab can stop the first tab from saving.
+- **Question:** should an unanswered story block a jump? Today only the panel on screen does.
