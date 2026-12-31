@@ -23,10 +23,10 @@ import { createRealGame } from '../test-utils.js';
 
 /**
  * Returns `baseState` with an empty hold, plenty of credits, and neutral
- * factions. A `ship` or `player` in `overrides` replaces that whole section,
- * these defaults included. Given `game`, also writes the overridden location
- * and day to its real state, which the manager reads too, and sets both its
- * holds, emptying any not overridden.
+ * factions. A `ship`, `player`, or `player.factions` in `overrides` is merged
+ * over these defaults; any other section replaces the whole one. Given `game`,
+ * also writes the overridden location and day to its real state, which the
+ * manager reads too, and sets both its holds, emptying any not overridden.
  *
  * @param {Object} baseState
  * @param {Object} overrides
