@@ -235,7 +235,7 @@ Produces: tests/e2e/
 Branch:   ovid/test-roadmap
 Landed:
 
-The only place real `storage` events and the back/forward cache exist. If headless Chromium won't cache the page, say so in a skipped test instead of faking the event. Also check finding F6 here, which so far has been seen only with simulated events: a tab that only opened the title screen can stop the first tab from saving.
+The only place real `storage` events and the back/forward cache exist. Playwright turns that cache off by default, so launch with `launchOptions: { ignoreDefaultArgs: ['--disable-back-forward-cache'] }`, and assert that `pageshow` has `event.persisted === true` before checking anything else. Only if the page still isn't cached with that setting, say so in a skipped test instead of faking the event. Also check finding F6 here, which so far has been seen only with simulated events: a tab that only opened the title screen can stop the first tab from saving.
 
 ## Phase 18: Browser suite: what sits on top, and the keyboard
 
