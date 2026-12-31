@@ -25,6 +25,18 @@ const readSave = (page) =>
 const savedSystem = async (page) =>
   (await readSave(page))?.player.currentSystem;
 
+/** Starts a game, and waits until its last change so far is in the save. */
+async function startSavedGame(page) {
+  await startNewGame(page);
+  // On a slow machine an earlier write comes first, with the tutorial running
+  await expect
+    .poll(async () => {
+      const save = await readSave(page);
+      return save && [save.player.currentSystem, save.preferences.tutorialStep];
+    })
+    .toEqual([0, null]);
+}
+
 /** Opens another tab on the same saves, as far as the title screen. */
 async function openSecondTab(page, problems) {
   const second = await page.context().newPage();
@@ -51,8 +63,7 @@ test.describe('two tabs', () => {
     page,
   }) => {
     const problems = [];
-    await startNewGame(page);
-    await expect.poll(() => savedSystem(page)).toBe(0);
+    await startSavedGame(page);
 
     const second = await openSecondTab(page, problems);
     await button(second, 'Continue Game').click();
@@ -72,8 +83,7 @@ test.describe('two tabs', () => {
     page,
   }) => {
     const problems = [];
-    await startNewGame(page);
-    await expect.poll(() => savedSystem(page)).toBe(0);
+    await startSavedGame(page);
     const second = await openSecondTab(page, problems);
     await button(second, 'Continue Game').click();
     await jumpAndSave(second);
@@ -90,8 +100,7 @@ test.describe('two tabs', () => {
     page,
   }) => {
     const problems = [];
-    await startNewGame(page);
-    await expect.poll(() => savedSystem(page)).toBe(0);
+    await startSavedGame(page);
 
     const second = await openSecondTab(page, problems);
     await letSavesLand(second);
@@ -107,8 +116,7 @@ test.describe('two tabs', () => {
     page,
   }) => {
     const problems = [];
-    await startNewGame(page);
-    await expect.poll(() => savedSystem(page)).toBe(0);
+    await startSavedGame(page);
     // A tank this low is what makes a story due
     await page.evaluate((key) => {
       const save = JSON.parse(localStorage.getItem(key));
@@ -135,8 +143,7 @@ test.describe('the back button', () => {
   }
 
   async function startGameThatNotesItsReturn(page) {
-    await startNewGame(page);
-    await expect.poll(() => savedSystem(page)).toBe(0);
+    await startSavedGame(page);
     await page.evaluate(() => {
       window.addEventListener('pageshow', (event) => {
         window.cameFromCache = event.persisted;
