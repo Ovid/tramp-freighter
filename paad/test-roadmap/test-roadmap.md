@@ -139,7 +139,7 @@ Catches:  pirates kidnapping the least valuable passenger, or never kidnapping; 
           every day; a haggle won with no money always ending in a kidnapping.
 Produces: tests/unit/pirate-negotiation-rolls.test.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 de9fe4ab (flip a comparison, alter a constant four times: all 5 caught)
 
 Rule R12. Fixes 17 weak tests (W88–W104). Several pass because an `if` skips the only assertion for the one seed tried: pass a roll in, and drop the `if`.
 
