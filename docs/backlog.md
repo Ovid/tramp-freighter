@@ -937,11 +937,34 @@ Possible fix: end the conversation in `undock()` and `executeJump()`.
 
 Found while planning the test roadmap (2026-12-31).
 
-## Four rules the tests need decided
+## A payment on a cleared debt excuses a new loan's first check-in
 
-Found while planning the test roadmap (2026-12-31). The examples are under "Open questions" in `paad/test-roadmap/test-suite-analysis.md`. No test asserts either answer until each is settled.
+Pay off Cole, borrow again later, and the first check-in passes with nothing paid on the new loan. Decided 2026-12-31: only a payment on the present debt counts. Details: F4 in `paad/test-roadmap/test-roadmap-findings.md`.
 
-- **Question:** does a payment on a debt since cleared count for a new loan's first check-in? Today it does.
-- **Question:** should "credits earned" count goods sold back where they were bought? Today, trading 20 grain back and forth at Sol unlocks the first Trading achievement with no profit.
-- **Question:** may a game that was loaded but not continued write the save? Today, opening the title screen in a second tab can stop the first tab from saving.
-- **Question:** should an unanswered story block a jump? Today only the panel on screen does.
+Possible fix: while there is no debt, `checkCheckpoint` in `src/game/state/managers/debt.js` also marks past payments as counted. A loan taken the same day the debt was cleared needs the same.
+
+Found while planning the test roadmap (2026-12-31).
+
+## Goods sold back where they were bought count as earned and hauled
+
+Buying and selling the same grain at Sol raises "Credits Earned" and "Cargo Hauled", and unlocks the first Trading achievement with no profit. Decided 2026-12-31: a sale in the system where the goods were bought adds to neither total. Details: F5 in `paad/test-roadmap/test-roadmap-findings.md`.
+
+Possible fix: in `_completeSale` (`src/game/state/managers/trading.js`), add to the totals only for goods bought in another system.
+
+Found while planning the test roadmap (2026-12-31).
+
+## Opening the title screen in a second tab can stop the first tab from saving
+
+The page loads the save when it opens. If a story is due, loading queues it and writes the save before the player clicks Continue, so a first tab sees another tab's write and stops saving. Decided 2026-12-31: the title screen must not write the save. Seen only with simulated storage events. Details: F6 in `paad/test-roadmap/test-roadmap-findings.md`.
+
+Possible fix: hold the write, or the queued story, until the player continues or starts a new game, without losing the story.
+
+Found while planning the test roadmap (2026-12-31).
+
+## An unanswered story doesn't stop a jump
+
+Only the story window stops the player from jumping; the game's own jump check ignores a waiting story. Decided 2026-12-31: the game should refuse the jump, but only after "A narrative event that crashes its panel crashes it again after Reload" above is fixed. Otherwise a crashed story would trap the player at that star. Details: F7 in `paad/test-roadmap/test-roadmap-findings.md`.
+
+Possible fix: refuse in `previewJump` (`src/game/state/managers/navigation.js`), as it does for an open encounter.
+
+Found while planning the test roadmap (2026-12-31).

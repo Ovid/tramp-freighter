@@ -1,6 +1,6 @@
 # Test roadmap
 
-Twenty phases, done one per run of `/test-roadmap`. The evidence behind them is in `test-suite-analysis.md`: **R** numbers are rules, **W** numbers are weak tests, and **Q** numbers are open questions. **F** numbers are suspected bugs, in `test-roadmap-findings.md`.
+Twenty phases, done one per run of `/test-roadmap`. The evidence behind them is in `test-suite-analysis.md`: **R** numbers are rules, **W** numbers are weak tests, and **Q** numbers are questions the developer has answered. **F** numbers are suspected bugs, in `test-roadmap-findings.md`.
 
 ## Decisions
 
@@ -55,7 +55,7 @@ Produces: tests/integration/persistence-page-lifecycle.integration.test.js, test
 Branch:   ovid/test-roadmap
 Landed:
 
-Rules R20, R23. Fixes 17 weak tests (W1–W17). The second-tab question (Q3) stays out of assertions until it is answered.
+Rules R20, R23. Fixes 17 weak tests (W1–W17). Pins today's behavior for finding F6 (a tab that only opened the title screen can write the save and stop the first tab from saving), with simulated storage events.
 
 ## Phase 3: NPC loans and Cole's check-ins
 
@@ -66,7 +66,7 @@ Produces: tests/unit/npc-favor-cooldown-sequence.test.js, tests/unit/cole-check-
 Branch:   ovid/test-roadmap
 Landed:
 
-Rules R2, R3. Fixes 7 weak tests (W18–W24). Both are sequences: existing tests set the fields by hand and check one step.
+Rules R2, R3. Fixes 7 weak tests (W18–W24). Both are sequences: existing tests set the fields by hand and check one step. Pins today's behavior for finding F4 (a payment on a cleared debt excuses a new loan's first check-in).
 
 ## Phase 4: Job pay, late fees, and lost cargo
 
@@ -152,7 +152,7 @@ Produces: tests/unit/story-cooldown-chain.test.js
 Branch:   ovid/test-roadmap
 Landed:
 
-Rules R13, R16. Fixes 9 weak tests (W105–W113). Two backlog entries question how often economic events roll, so pin what happens now and don't call it right.
+Rules R13, R16. Fixes 9 weak tests (W105–W113). Two backlog entries question how often economic events roll, so pin what happens now and don't call it right. Pins today's behavior for finding F7 (an unanswered story doesn't stop a jump).
 
 ## Phase 11: Quests, achievements, and the ending
 
@@ -165,7 +165,7 @@ Produces: tests/unit/quest-upgrade-rewards.test.js, tests/unit/achievements-unlo
 Branch:   ovid/test-roadmap
 Landed:
 
-Fixes 11 weak tests (W114–W124). Unlock each achievement by bringing the state behind it to its target.
+Fixes 11 weak tests (W114–W124). Unlock each achievement by bringing the state behind it to its target. Pins today's behavior for finding F5 (goods sold back where they were bought count as earned and hauled).
 
 ## Phase 12: Conversations and what they unlock
 
@@ -235,7 +235,7 @@ Produces: tests/e2e/
 Branch:   ovid/test-roadmap
 Landed:
 
-The only place real `storage` events and the back/forward cache exist. If headless Chromium won't cache the page, say so in a skipped test instead of faking the event. Q3 (a tab that only opened the title screen) stays out of assertions until it is answered.
+The only place real `storage` events and the back/forward cache exist. If headless Chromium won't cache the page, say so in a skipped test instead of faking the event. Also check finding F6 here, which so far has been seen only with simulated events: a tab that only opened the title screen can stop the first tab from saving.
 
 ## Phase 18: Browser suite: what sits on top, and the keyboard
 

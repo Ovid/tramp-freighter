@@ -37,3 +37,51 @@ Suspected bugs in the game, found while planning or writing tests. The roadmap n
 **Action:** end the conversation in `undock()` and `executeJump()`, or check the NPC's system in `selectDialogueChoice`.
 
 **Pinned by:** Phase 12. Its test will record that the conversation is still active.
+
+## F4 — A payment on a cleared debt excuses a new loan's first check-in
+
+**Where:** `src/game/state/managers/debt.js:522` (`checkCheckpoint`)
+
+**Behavior:** with no debt, the check returns before it marks past payments as counted (`:538`). Reproduced: pay off everything on day 0, borrow 5,000 on day 100, and pay nothing. The Finance panel already shows a payment as made, and the check-in on day 107 passes with no penalty. The next one, on day 137, counts as missed. Players can reach this.
+
+**Contradicts:** the developer's decision of 2026-12-31 that only a payment on the present debt counts, and the Finance panel's own advice: "Pay something before each check-in".
+
+**Action:** in the debt-free branch, also set `finance.lastCheckpointRepaid = finance.totalRepaid`. Check a loan taken on the same day the old debt was cleared too, because that branch runs only when a day passes.
+
+**Pinned by:** Phase 3. Its test will record that the check-in passes.
+
+## F5 — Goods sold back where they were bought count as earned and hauled
+
+**Where:** `src/game/state/managers/trading.js:400-401` (`_completeSale`)
+
+**Behavior:** every sale adds its full price to `creditsEarned` and its quantity to `cargoHauled`, wherever the goods were bought. Reproduced: buy 20 grain at Sol and sell it back, 40 times, without undocking. Credits stay at 5,000, but the totals reach 136,000 earned and 800 hauled, and the first Trading achievement unlocks. Players can reach this.
+
+**Contradicts:** the developer's decision of 2026-12-31 that such sales don't count, and the rule already used for trade bonuses (`trading.js:271`): "so buying and reselling here can't loop".
+
+**Action:** add to the two totals only when the goods were bought in another system. `_completeSale` already works that out as `imported`, but that is also false for goods with no recorded origin and for job cargo, so decide whether those should count. The player is still paid either way.
+
+**Pinned by:** Phase 11. Its test will record today's totals.
+
+## F6 — The title screen can write the save, which stops another tab from saving
+
+**Where:** `src/main.jsx:36` (loads at startup) and `src/game/state/managers/event-engine.js:292` (`queueNarrative` marks the game as changed)
+
+**Behavior:** the save is loaded as soon as the page opens. If a story is due, loading queues it, and the game is written about half a second later, before the player clicks Continue. If the game is also open in another tab, that tab stops saving and shows "Game open in another tab". Reproduced with seed `tabs7`, 14 operations ending with fuel at 0 and the low-fuel story due. The storage events were simulated, so this has not been seen in a browser.
+
+**Contradicts:** the developer's decision of 2026-12-31 that the title screen must not write the save, and `suspendSaves()` (`src/game/state/managers/save-load.js:84`), which assumes that the tab that wrote "then holds the newer game".
+
+**Action:** hold the write, or the queued story, until the player continues or starts a new game, without losing the story. Not checked: whether `repairStalePeriods()` in `debt.js` can cause the same write.
+
+**Pinned by:** Phase 2, with simulated events. Phase 17 checks it in a real browser.
+
+## F7 — An unanswered story doesn't stop a jump
+
+**Where:** `src/game/state/managers/navigation.js:127` (`previewJump`)
+
+**Behavior:** the check refuses a jump for a lost ship or an open encounter, but not for a story waiting for an answer. Reproduced with seed `q0`: undock and dock at Sol to open `dock_sol_first`, then jump to a neighbor. The jump succeeds, and the story is still open during the inspection that follows. In normal play the story window covers the map, so only a player whose story window has crashed can reach this.
+
+**Contradicts:** the developer's decision of 2026-12-31, and CLAUDE.md's rule against gating only in the UI.
+
+**Action:** first let the player close a story whose window crashed (backlog, "A narrative event that crashes its panel crashes it again after Reload"). Only then refuse the jump. In the other order, a crashed story would trap the player at that star for good.
+
+**Pinned by:** Phase 10. Its test will record that the jump succeeds.

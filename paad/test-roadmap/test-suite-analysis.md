@@ -31,14 +31,14 @@ Six suspected gaps turned out to be caught. They stay in the list below, marked,
 
 Coverage was used only to find code with no test. Little is left: most uncovered lines are guards that throw on impossible states. The ones a player can reach are the info broker's refusal message and arrow-key tabs (Phase 15). The dev panel has the largest uncovered area and is left out, because players never see it. The starting figures are in `scratch/test-roadmap.md`, which git ignores.
 
-## Open questions
+## Questions, now answered
 
-These need a decision about what the game should do. No test asserts either answer until then. The full examples are under the rule named.
+These needed a decision about what the game should do. The developer answered all four on 2026-12-31. The full examples are under the rule named.
 
-- **Q1 (R8):** Does a payment on a debt since cleared count for a new loan's first check-in? Today it does: pay off everything, borrow 5,000 on day 100, and the check-in on day 107 passes with nothing paid.
-- **Q2 (R9):** Should "credits earned" count goods sold back where they were bought? Today, buying and selling 20 grain 40 times at Sol leaves credits at 5,000 but records 136,000 earned and unlocks the first Trading achievement.
-- **Q3 (R19):** May a game that was loaded but not continued write the save? Today, opening the title screen in a second tab can stop the first tab from saving. This was seen with simulated storage events, not in a browser.
-- **Q4 (R14):** Should an unanswered story block a jump? Today only the panel on screen does.
+- **Q1 (R8), decided 2026-12-31: no.** Does a payment on a debt since cleared count for a new loan's first check-in? It must not, so today's behavior is finding F4: pay off everything, borrow 5,000 on day 100, and the check-in on day 107 passes with nothing paid.
+- **Q2 (R9), decided 2026-12-31: no.** Should "credits earned" count goods sold back where they were bought? They must not, nor count as cargo hauled, so today's behavior is finding F5: buying and selling 20 grain 40 times at Sol leaves credits at 5,000 but records 136,000 earned and unlocks the first Trading achievement.
+- **Q3 (R19), decided 2026-12-31: no.** May a game that was loaded but not continued write the save? The title screen must not write it, so today's behavior is finding F6: opening the title screen in a second tab can stop the first tab from saving. This was seen with simulated storage events, not in a browser.
+- **Q4 (R14), decided 2026-12-31: yes, once a crashed story can be closed.** Should an unanswered story block a jump? Today only the panel on screen does, which is finding F7.
 
 ## Rules and their evidence
 
@@ -138,28 +138,28 @@ A rule here is something the next operation relies on. "Unpinned" means that it 
 
 ### R8. Does a payment on a cleared debt count toward a new loan's first check-in?
 
-**Goes to:** open question Q1
+**Goes to:** Phase 3, finding F4
 
-- Rule: undecided. Either (a) a check-in counts as paid if anything was repaid since the last one held, even on a debt since cleared, or (b) it needs a payment on the present debt.
+- Rule: decided as (b) on 2026-12-31. The choices were: (a) a check-in counts as paid if anything was repaid since the last one held, even on a debt since cleared, or (b) it needs a payment on the present debt.
 - Evidence of intent: for (a), the literal `paidSinceCheckpoint` comment. For (b), the panel's "Pay something before each check-in", and the comments in `applyInterest` and `checkCheckpoint` that keep a debt-free time from carrying over into later debt.
 - Relied on at / enforced at: `debt.js:522` returns before the mark at `:538` when debt is 0, so the mark is never moved while the player is debt-free.
 - Existing coverage: "gives a full interval after debt returns from zero" (`debt-manager.test.js`) pins the date, not the payment mark.
 - Smallest distinguishing example (run): pay off 100,000 on day 0, advance to day 100, borrow 5,000. The Finance panel's flag already reads "payment made". The check-in on day 107 passes with nothing paid (heat 10 -> 10, standing unchanged); the next one, on day 137, counts as missed (heat 20, standing -3).
-- Proposed test: once decided, that sequence with the chosen result.
+- Proposed test: that sequence, recording today's result (the check-in passes) until F4 is fixed.
 - Mutation that would go unnoticed: `debt.js:522-525`: add `finance.lastCheckpointRepaid = finance.totalRepaid;` to the debt-free branch, which is what (b) would need. Not run.
-- Status: open question.
+- Status: reproduced violation of the decided rule.
 
 ### R9. Do "credits earned" include goods sold back where they were bought?
 
-**Goes to:** open question Q2
+**Goes to:** Phase 11, finding F5
 
-- Rule: undecided. The Trading achievements read "Earn {target} credits from trading"; `stats.creditsEarned` adds the whole revenue of every sale, so buying and selling back at one station counts in full.
+- Rule: decided 2026-12-31: a sale in the system where the goods were bought adds to neither `creditsEarned` nor `cargoHauled`. Before that it was unclear. The Trading achievements read "Earn {target} credits from trading"; `stats.creditsEarned` adds the whole revenue of every sale, so buying and selling back at one station counts in full.
 - Evidence of intent: for counting revenue, `docs/plans/2026-02-20-endgame-plan.md:425-466` and `trading-manager-coverage.test.js:375`. Against, `_isImportedStack`'s comment ("so buying and reselling here can't loop"), which closes the same loop for the trade bonus, and the epilogue, which shows the figure as "Credits earned".
 - Relied on at / enforced at: `src/game/state/managers/trading.js:400-401`; `achievements-data.js:57-78`; the epilogue statistics.
 - Smallest distinguishing example (run): day 0 at Sol, buy 20 grain and sell it back, 40 times. Credits 5,000 before and after; `creditsEarned` 136,000, `cargoHauled` 800, and the first Trading achievement unlocked, without undocking.
-- Proposed test: once decided, that loop with the chosen totals.
-- Mutation that would go unnoticed: not applicable until the rule is decided.
-- Status: open question.
+- Proposed test: that loop, recording today's totals until F5 is fixed.
+- Mutation that would go unnoticed: none needed, since the current code already breaks the rule.
+- Status: reproduced violation of the decided rule.
 
 ### R10. The station's recorded prices are the prices it trades at
 
@@ -214,16 +214,16 @@ A rule here is something the next operation relies on. "Unpinned" means that it 
 
 ### R14. No story and encounter at once, and no leaving a system with a story unanswered
 
-**Goes to:** open question Q4
+**Goes to:** Phase 10, finding F7
 
-- Rule (as the UI states it): the player answers the story on screen before undocking or jumping, so a story and an encounter are never open together.
+- Rule (decided 2026-12-31, to be enforced in the game only after a crashed story can be closed): the player answers the story on screen before undocking or jumping, so a story and an encounter are never open together.
 - Evidence of intent: `NarrativeEventPanel.jsx:84` ("the player must choose before undocking or jumping"); `encounter-trigger.js:225` ("a story would cover the encounter"); CLAUDE.md, "Gate a game action in its GameCoordinator/manager method, not only in the UI". Against: `previewJump` and `dock` list their refusals and don't include a story, and a story whose panel crashed can never be answered (known backlog entry), so a hard gate would strand that player.
 - Relied on at / enforced at: enforced only by the modal; `navigation.js:127` `previewJump` checks a lost ship and an open encounter, not a pending story.
 - Existing coverage: `loaded-save-plays-on.test.js` pins the other direction (a load puts no story over an open encounter). `jump-refused-during-encounter.test.js` covers encounters only.
 - Smallest distinguishing example, reproduced: `createRealGame({seed:'q0'})`, `undock()`, `dock()` (shows `dock_sol_first`), `executeJump(neighbour)`. Result: `{success: true}`, an inspection is open, and `dock_sol_first` is still showing; its choice then resolves during the inspection. If stories should block travel, this should be a refusal. If not, the comment is only about the panel.
-- Proposed test: none until the question is answered.
+- Proposed test: the example above, recording that the jump succeeds until F7 is fixed.
 - Mutation: not applicable.
-- Status: open question. Normal play can't reach it, because the modal blocks the map; a crashed story panel can.
+- Status: reproduced violation of the decided rule. Normal play can't reach it, because the modal blocks the map; a crashed story panel can.
 
 ### R15. A conversation ends when the ship leaves the station
 
@@ -280,17 +280,17 @@ A rule here is something the next operation relies on. "Unpinned" means that it 
 
 ### R19. Opening the game in a second tab must not stop the first tab's saves
 
-**Goes to:** open question Q3
+**Goes to:** Phases 2 and 17, finding F6
 
-- Rule: a load that the player has not acted on should not write the save. `suspendSaves` assumes that a tab that writes holds the newer game.
+- Rule (decided 2026-12-31): a load that the player has not acted on must not write the save. `suspendSaves` assumes that a tab that writes holds the newer game.
 - Evidence of intent: `managers/save-load.js:84-87` ("For when another tab has written the save, which then holds the newer game"). Against: `managers/save-load.js:129-134` accepts that "a save written meanwhile" can happen on the title screen, so a write there is known, though not its effect on another tab.
 - Relied on at / enforced at: `src/persistence-lifecycle.js:48-51`. Not enforced: `restoreState` emits TIME_CHANGED (`game-coordinator.js:878`), the time check queues a due story (`encounter-trigger.js:88-93`), `queueNarrative` marks the save dirty (`event-engine.js:292`), and the debounce writes it 500 ms later. `debtManager.repairStalePeriods()` was not checked for the same effect.
 - Existing coverage: `save-loader-any-input.property.test.js` checks that the stored save is unchanged, but straight after the load, before the debounce fires. `load-failure-safety-net.test.js` covers refused saves only. `save-suspension.integration.test.js` has the second tab save on purpose.
-- Proposed test: integration, fake timers. Tab A saves with fuel below 10 and no story showing; tab B calls `loadGame()` only; advance past `MARK_DIRTY_DEBOUNCE_MS`; expect the stored text unchanged and A's next change saved. Write it only once the owner has settled the rule.
+- Proposed test: integration, fake timers. Tab A saves with fuel below 10 and no story showing; tab B calls `loadGame()` only; advance past `MARK_DIRTY_DEBOUNCE_MS`; record that the stored text changes and A stops saving, until F6 is fixed. The fixed game must leave the text unchanged and save A's next change.
 - Mutation that would go unnoticed: none offered, as the rule does not hold today.
-- Status: open question, with the behaviour reproduced. Steps, all valid play (`initNewGame('tabs7')`): 14 operations ending in a jump whose inspection hides the low-fuel story; day 18, fuel 0, nothing on screen. A saves. B loads and does nothing. Output:
+- Status: reproduced violation of the decided rule. Steps, all valid play (`initNewGame('tabs7')`): 14 operations ending in a jump whose inspection hides the low-fuel story; day 18, fuel 0, nothing on screen. A saves. B loads and does nothing. Output:
   `B on title, story cond_low_fuel, dirty true` / `stored save unchanged: false` / `A suspended: true` / `A's next change saved: false`.
-  Player's view: they open the game in a second tab, look at the title screen, and the first tab says its saving has stopped. Little progress is lost, but that tab can't save again until it is reloaded. Storage events were simulated, not seen in a browser. The question: may a load that nobody continued write the save?
+  Player's view: they open the game in a second tab, look at the title screen, and the first tab says its saving has stopped. Little progress is lost, but that tab can't save again until it is reloaded. Storage events were simulated, not seen in a browser.
 
 ### R20. Leaving with an unsaved change and coming back must not look like another tab
 
