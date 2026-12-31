@@ -441,69 +441,48 @@ describe('NegotiationManager', () => {
       expect(outcomeText(result)).toContain('Mr. Lisle');
     });
 
-    it('may kidnap a high-weight passenger when passenger missions exist', () => {
-      const state = gsm.state;
-      state.ship.cargo = [];
-      state.player.credits = 0;
-      state.missions = {
-        active: [
-          {
-            id: 'p1',
-            type: 'passenger',
-            passenger: { name: 'Rich Traveler', type: 'wealthy' },
-          },
-        ],
-        completed: [],
-      };
+    const passengerJob = (type) => ({
+      id: `p_${type}`,
+      type: 'passenger',
+      passenger: { name: `A ${type}`, type },
+    });
+    const rolling = (roll) => ({ next: () => roll, pickRandom: (s) => s[0] });
 
-      const result = gsm.negotiationManager.resolveCannotPayPirates();
+    it.each([
+      ['wealthy', 0.8],
+      ['business', 0.6],
+      ['scientist', 0.5],
+      ['family', 0.3],
+      ['refugee', 0.15],
+    ])('seizes a %s passenger on a roll under %d only', (type, chance) => {
+      gsm.state.missions = { active: [passengerJob(type)], completed: [] };
 
-      // XXX: the roll is seeded by day and system, so every run takes the same one
-      // of these branches
-      expect(result.success).toBe(false);
-      expect(result.rewards).toEqual({});
+      const seized = gsm.negotiationManager.resolveCannotPayPirates(
+        rolling(chance - 0.001)
+      );
+      const spared = gsm.negotiationManager.resolveCannotPayPirates(
+        rolling(chance)
+      );
 
-      if (result.costs.kidnappedPassengerId) {
-        expect(result.costs.kidnappedPassengerId).toBe('p1');
-        expect(outcomeText(result)).toContain('Rich Traveler');
-      } else {
-        const damagedSystems = ['hull', 'engine', 'lifeSupport'].filter(
-          (sys) => typeof result.costs[sys] === 'number'
-        );
-        expect(damagedSystems).toHaveLength(1);
-      }
+      expect(seized.success).toBe(false);
+      expect(seized.costs).toEqual({ kidnappedPassengerId: `p_${type}` });
+      expect(outcomeText(seized)).toContain(`A ${type}`);
+      expect(spared.success).toBe(false);
+      expect(spared.costs).toEqual({
+        hull: Math.round(15 + chance * 10),
+        survivable: true,
+      });
     });
 
-    it('sorts passengers by kidnap weight and targets highest value', () => {
-      const state = gsm.state;
-      state.ship.cargo = [];
-      state.player.credits = 0;
-      state.missions = {
-        active: [
-          {
-            id: 'p_refugee',
-            type: 'passenger',
-            passenger: { name: 'Refugee', type: 'refugee' },
-          },
-          {
-            id: 'p_wealthy',
-            type: 'passenger',
-            passenger: { name: 'Rich Person', type: 'wealthy' },
-          },
-          {
-            id: 'p_family',
-            type: 'passenger',
-            passenger: { name: 'Family', type: 'family' },
-          },
-        ],
+    it('targets the passenger worth most, wherever they are in the list', () => {
+      gsm.state.missions = {
+        active: ['refugee', 'wealthy', 'family'].map(passengerJob),
         completed: [],
       };
 
-      const result = gsm.negotiationManager.resolveCannotPayPirates();
+      const result = gsm.negotiationManager.resolveCannotPayPirates(rolling(0));
 
-      if (result.costs.kidnappedPassengerId) {
-        expect(result.costs.kidnappedPassengerId).toBe('p_wealthy');
-      }
+      expect(result.costs.kidnappedPassengerId).toBe('p_wealthy');
     });
 
     it('damages a random ship system when no passengers are available', () => {
@@ -567,38 +546,6 @@ describe('NegotiationManager', () => {
         (sys) => typeof result.costs[sys] === 'number'
       );
       expect(damagedSystems).toHaveLength(1);
-    });
-
-    it('damages ship when passenger exists but RNG exceeds kidnap weight', () => {
-      const state = gsm.state;
-      state.ship.cargo = [];
-      state.player.credits = 0;
-      state.missions = {
-        active: [
-          {
-            id: 'p_refugee',
-            type: 'passenger',
-            passenger: { name: 'Refugee', type: 'refugee' },
-          },
-        ],
-        completed: [],
-      };
-
-      const result = gsm.negotiationManager.resolveCannotPayPirates();
-
-      expect(result.success).toBe(false);
-      expect(result.rewards).toEqual({});
-
-      const hasKidnap = result.costs.kidnappedPassengerId !== undefined;
-      const damagedSystems = ['hull', 'engine', 'lifeSupport'].filter(
-        (sys) => typeof result.costs[sys] === 'number'
-      );
-
-      if (hasKidnap) {
-        expect(result.costs.kidnappedPassengerId).toBe('p_refugee');
-      } else {
-        expect(damagedSystems).toHaveLength(1);
-      }
     });
   });
 

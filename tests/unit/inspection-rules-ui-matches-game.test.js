@@ -2,10 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { STAR_DATA } from '../../src/game/data/star-data.js';
 import { COMMODITY_TYPES } from '../../src/game/constants/economy.js';
 import { MISSION_CARGO_TYPES } from '../../src/game/constants/missions.js';
-import {
-  isRestrictedGood,
-  isRestrictedStack,
-} from '@game/utils/restricted-goods.js';
+import { isRestrictedGood } from '@game/utils/restricted-goods.js';
+import { calculateInspectionAnalysis } from '../../src/features/danger/inspectionUtils.js';
 import { createRealGame } from '../test-utils.js';
 
 // The trade and inspection panels warn the player using the same rules the
@@ -16,12 +14,6 @@ const GOODS = [
   ...MISSION_CARGO_TYPES.legal,
   ...MISSION_CARGO_TYPES.illegal,
 ];
-// Adapts the shared game rules to one call for any cargo item
-const isGoodRestrictedInZone = (good, zone, systemId, item) =>
-  item
-    ? isRestrictedStack({ ...item, good }, zone, systemId)
-    : isRestrictedGood(good, zone, systemId);
-
 const SOL = 0;
 const ALPHA_CENTAURI = 1;
 
@@ -40,48 +32,55 @@ describe('inspection rules: panels agree with the game', () => {
     vi.restoreAllMocks();
   });
 
-  it('flags the same cargo as restricted as an inspection confiscates', () => {
+  it.each([
+    ['trade', {}],
+    ['job', { missionId: 'job-1' }],
+  ])('flags the %s cargo that an inspection confiscates', (_, job) => {
+    let confiscations = 0;
     for (const { id } of STAR_DATA) {
-      const zone = game.getDangerZone(id);
-      for (const good of GOODS) {
-        for (const item of [
-          { good, qty: 1, buyPrice: 1 },
-          { good, qty: 1, buyPrice: 1, missionId: 'job-1' },
-        ]) {
-          const shown = isGoodRestrictedInZone(good, zone, id, item);
-          const enforced =
-            game.dangerManager.countRestrictedGoods([item], zone, id) === 1;
-          expect({ id, good, item, shown }).toEqual({
-            id,
-            good,
-            item,
-            shown: enforced,
-          });
-        }
-      }
+      const hold = GOODS.map((good) => ({ good, qty: 1, buyPrice: 1, ...job }));
+      game.state.player.currentSystem = id;
+      game.state.ship.cargo = hold;
+      const { restrictedItems } = calculateInspectionAnalysis(
+        hold,
+        id,
+        game.getDangerZone(id)
+      );
+
+      game.removeRestrictedCargo();
+
+      const left = game.state.ship.cargo.map((stack) => stack.good);
+      const taken = GOODS.filter((good) => !left.includes(good));
+      expect({ id, restrictedItems }).toEqual({ id, restrictedItems: taken });
+      confiscations += taken.length;
     }
+    expect(confiscations).toBeGreaterThan(0);
   });
 
-  it('flags the same goods as restricted as the fence accepts', () => {
+  it('flags the same trade goods as restricted as the fence accepts', () => {
+    const hold = COMMODITY_TYPES.map((good) => ({ good, qty: 1, buyPrice: 1 }));
     for (const { id } of STAR_DATA) {
-      const zone = game.getDangerZone(id);
-      for (const good of COMMODITY_TYPES) {
-        const shown = isGoodRestrictedInZone(good, zone, id);
-        const enforced = game.tradingManager.isGoodRestricted(good, id);
-        expect({ id, good, shown }).toEqual({ id, good, shown: enforced });
-      }
+      const { restrictedItems } = calculateInspectionAnalysis(
+        hold,
+        id,
+        game.getDangerZone(id)
+      );
+      const fenced = COMMODITY_TYPES.filter((good) =>
+        game.tradingManager.isGoodRestricted(good, id)
+      );
+      expect({ id, restrictedItems }).toEqual({ id, restrictedItems: fenced });
     }
   });
 
   it('restricts core goods at Sol and Alpha Centauri only', () => {
     const core = COMMODITY_TYPES.filter(
       (good) =>
-        isGoodRestrictedInZone(good, 'safe', SOL) &&
-        !isGoodRestrictedInZone(good, 'safe', 2)
+        isRestrictedGood(good, 'safe', SOL) &&
+        !isRestrictedGood(good, 'safe', 2)
     );
     expect(core.length).toBeGreaterThan(0);
     for (const good of core) {
-      expect(isGoodRestrictedInZone(good, 'safe', ALPHA_CENTAURI)).toBe(true);
+      expect(isRestrictedGood(good, 'safe', ALPHA_CENTAURI)).toBe(true);
       expect(game.tradingManager.isGoodRestricted(good, SOL)).toBe(true);
     }
   });

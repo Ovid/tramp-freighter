@@ -35,7 +35,11 @@ describe('Combat Resolution Outcomes Property Tests', () => {
           'dump_cargo',
           'distress_call'
         ),
-        (encounter, choice) => {
+        // The day picks the roll, so both results of each choice come up
+        fc.nat({ max: 1000 }),
+        (encounter, choice, day) => {
+          game.state.player.daysElapsed = day;
+          const hullDamage = game.combatManager.getCombatHullDamage();
           const outcome = game.combatManager.resolveCombatChoice(
             encounter,
             choice
@@ -61,23 +65,20 @@ describe('Combat Resolution Outcomes Property Tests', () => {
                   COMBAT_CONFIG.EVASIVE.SUCCESS_ENGINE_COST
                 );
               } else {
-                expect(outcome.costs).toHaveProperty('hull');
-                expect(outcome.costs.hull).toBeGreaterThan(0);
+                expect(outcome.costs.hull).toBe(hullDamage.evasive.failure);
               }
               break;
 
             case 'return_fire':
               if (outcome.success) {
-                expect(outcome.costs).toHaveProperty('hull');
-                expect(outcome.costs.hull).toBeGreaterThan(0);
+                expect(outcome.costs.hull).toBe(hullDamage.returnFire.success);
                 expect(outcome.rewards).toHaveProperty('factionRep');
                 expect(outcome.rewards.factionRep).toHaveProperty(
                   'outlaws',
                   COMBAT_CONFIG.RETURN_FIRE.SUCCESS_OUTLAW_REP
                 );
               } else {
-                expect(outcome.costs).toHaveProperty('hull');
-                expect(outcome.costs.hull).toBeGreaterThan(0);
+                expect(outcome.costs.hull).toBe(hullDamage.returnFire.failure);
                 expect(outcome.costs).toHaveProperty(
                   'credits',
                   COMBAT_CONFIG.RETURN_FIRE.FAILURE_CREDITS_LOSS
@@ -112,8 +113,9 @@ describe('Combat Resolution Outcomes Property Tests', () => {
                   COMBAT_CONFIG.DISTRESS_CALL.SUCCESS_REP_GAIN
                 );
               } else {
-                expect(outcome.costs).toHaveProperty('hull');
-                expect(outcome.costs.hull).toBeGreaterThan(0);
+                expect(outcome.costs.hull).toBe(
+                  hullDamage.distressCall.failure
+                );
               }
               break;
 

@@ -210,50 +210,6 @@ describe('Pirate Credit Demand Fallback', () => {
       manager.state.player.credits = 0;
     });
 
-    it('should kidnap highest-value passenger when roll succeeds', () => {
-      const state = manager.state;
-      state.missions.active.push(
-        createPassengerMission({
-          id: 'wealthy-1',
-          passenger: { name: 'Rich Person', type: 'wealthy', satisfaction: 50 },
-          requirements: { cargoSpace: 3 },
-        })
-      );
-
-      const rng = new SeededRandom('test_kidnap_low');
-      const result = manager.negotiationManager.resolveCannotPayPirates(rng);
-      expect(result.success).toBe(false);
-      // XXX: this seed always kidnaps (it rolls 0.65, under wealthy's 0.8), so
-      // the guard would only hide a kidnap that broke
-      if (result.costs.kidnappedPassengerId) {
-        expect(result.costs.kidnappedPassengerId).toBe('wealthy-1');
-      }
-    });
-
-    it('should prefer highest-value passenger', () => {
-      const state = manager.state;
-      state.missions.active.push(
-        createPassengerMission({
-          id: 'refugee-1',
-          passenger: { name: 'Refugee', type: 'refugee', satisfaction: 50 },
-          requirements: { cargoSpace: 1 },
-        })
-      );
-      state.missions.active.push(
-        createPassengerMission({
-          id: 'wealthy-1',
-          passenger: { name: 'Rich', type: 'wealthy', satisfaction: 50 },
-          requirements: { cargoSpace: 3 },
-        })
-      );
-
-      const rng = new SeededRandom('test_prefer_wealthy');
-      const result = manager.negotiationManager.resolveCannotPayPirates(rng);
-      if (result.costs.kidnappedPassengerId) {
-        expect(result.costs.kidnappedPassengerId).toBe('wealthy-1');
-      }
-    });
-
     it('should damage ship when no kidnap occurs', () => {
       const rng = new SeededRandom('test_damage_ship');
       const result = manager.negotiationManager.resolveCannotPayPirates(rng);

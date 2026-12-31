@@ -274,7 +274,11 @@ describe('InspectionManager', () => {
       state.ship.cargo = [];
       state.ship.hiddenCargo = [{ good: 'water', qty: 1, buyPrice: 10 }];
 
-      state.player.daysElapsed = findDayForRng(1, (rng) => rng < 0.2);
+      // As at Sol, a roll the safe zone's 0.15 would miss
+      state.player.daysElapsed = findDayForRng(
+        1,
+        (rng) => rng >= 0.15 && rng < 0.2
+      );
 
       const outcome = gsm.inspectionManager.resolveInspection('cooperate');
 
