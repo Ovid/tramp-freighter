@@ -211,7 +211,7 @@ Catches:  the HUD cargo count going stale after a purchase; the Repair panel not
           refused info-broker purchase showing no message.
 Produces: tests/unit/info-broker-refusals.test.jsx
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 f34be558 (drop a state transition four times, alter a constant: all 5 caught)
 
 Fixes 15 weak tests (W187–W201). Don't call `rerender`: that hides the missing event subscription. The info-broker refusal and arrow-key tab switching have no test at all (`InfoBrokerPanel.jsx:76-92`, `:114-124`).
 
