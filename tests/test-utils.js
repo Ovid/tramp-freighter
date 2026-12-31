@@ -170,6 +170,41 @@ export function acceptJob(game, mission) {
   return game.acceptMission(mission.id);
 }
 
+/**
+ * Saves the game the way it saves itself, and returns the save loaded into a
+ * second game that shares nothing with the first. Throws if either is refused.
+ *
+ * @param {GameCoordinator} game - On the real starmap
+ * @returns {GameCoordinator}
+ */
+export function reloaded(game) {
+  if (!game.saveGame()) throw new Error('The game was not saved');
+  const twin = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+  if (!twin.loadGame()) throw new Error(twin.getLoadError() ?? 'No save');
+  return twin;
+}
+
+/**
+ * Returns a plain copy of the state without the only parts a save may change:
+ * the open conversation, the time of saving, and the purchase record a load
+ * gives job cargo, which nothing reads.
+ *
+ * @param {GameCoordinator} game
+ */
+export function keptBySave(game) {
+  const state = JSON.parse(JSON.stringify(game.state));
+  delete state.dialogue;
+  delete state.meta.timestamp;
+  for (const hold of [state.ship.cargo, state.ship.hiddenCargo]) {
+    for (const stack of hold) {
+      if (!stack.missionId) continue;
+      delete stack.buySystem;
+      delete stack.buyDate;
+    }
+  }
+  return state;
+}
+
 const MAX_FAVOR_DAYS = 200;
 
 /**

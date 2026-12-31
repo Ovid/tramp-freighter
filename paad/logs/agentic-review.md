@@ -2192,3 +2192,13 @@ Report: `paad/code-reviews/ovid-russian-2026-12-31-00-54-18-e462268b.md`
 Report: `paad/code-reviews/ovid-russian-2026-12-31-10-32-59-5f78f3bb.md`
 
 Rejected: none. This run was language reviews only, and the verifier confirmed the one finding.
+
+## ovid/test-roadmap at 09881d45, 2026-12-31
+
+Report: `paad/code-reviews/ovid-test-roadmap-2026-12-31-12-42-57-09881d45.md`
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Contract & Integration | `docs/backlog.md:652` | "lists 213 weak tests, these included" is false for two items above it: the dead `Math.random` mock in `state-ownership-safety-net`, and `...overrides` in `createTestGameState`. Neither has a W number. | True, but it needs no action. Phase 19 names both jobs, so following the plan can't lose them. |
+| Contract & Integration | `tests/property/reload-plays-on.property.test.js:141` | The comment says that established games lead to "debts paid off", but Cole's debt of 100,000 can't be cleared in 60 steps | The comment doesn't say Cole's debt. NPC loans are repaid in these games, so it is true as written, and the test makes no claim to cover a debt-free game. |
+| Spec Compliance | `paad/test-roadmap/test-suite-analysis.md:267` (R18) | A news broadcast that restarts after a reload breaks the rule, and was written in as an exception instead of being logged as a finding | It is documented design: `event-engine.js:61` says that content is never saved, so a reload rebuilds the step. It costs the player nothing, R18 and the design doc record it, and the test limits it to that one story. |

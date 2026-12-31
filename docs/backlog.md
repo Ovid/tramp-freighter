@@ -649,6 +649,8 @@ Found while checking the source comments (2026-12-24), by reading:
 
 `service-panel-discounts` belongs here too, but "Refuel discount tests always skip" above covers it.
 
+Update 2026-12-31: every test file has now been graded. `paad/test-roadmap/test-suite-analysis.md` lists 213 weak tests, these included, and `paad/test-roadmap/test-roadmap.md` plans the fixes. Narrow this entry as its phases land.
+
 More turned up when every inline comment in `tests/` was checked against the code. Each is marked `XXX` at the spot, with the reason: `grep -rn XXX tests` lists them. Fix the test and remove its `XXX` together. The ones that hide the most:
 
 - `tests/integration/game-flow.integration.test.jsx`: "should update HUD when state changes" never looks at the HUD, the auto-save test calls `saveGame()` itself, and the profitable-route test passes at a loss.
@@ -910,3 +912,65 @@ Possible fix: upgrade Vite with its React plugin first, then Vitest with its
 coverage plugin, then jsdom, running `make all` after each. The mocks in
 `tests/setup.js` and the coverage floors in `vitest.config.js` are the likeliest
 to need changes.
+
+## Recorded prices can differ from the prices charged
+
+Prices lock when the ship arrives, but Market Data's record is calculated afresh on docking and whenever days pass. The two differ in three ways:
+
+- An encounter takes days between arrival and docking. In the worst case found, medicine traded at 282 and Market Data said 843.
+- The player trades, undocks, and docks again the same day. After buying 20 grain, it traded at 170 and Market Data said 187.
+- An emergency patch passes 3 days while docked.
+
+Opening the Trade panel corrects the record. Details and steps: F2 in `paad/test-roadmap/test-roadmap-findings.md`.
+
+Possible fix: `dock()` records the locked prices, as `recordVisitedPrices()` does, and so does the emergency patch after its days pass. Locking prices again would fix only the first way.
+
+Found while planning the test roadmap (2026-12-31).
+
+## A job can be accepted at a station that doesn't list it
+
+`validateAcceptMission` (`src/game/state/managers/mission.js`) finds a job by id on a board that still holds the last station's jobs until the board panel opens. Players can't reach it. Details: F1 in `paad/test-roadmap/test-roadmap-findings.md`.
+
+Possible fix: refuse a job whose `giverSystem` isn't the current system.
+
+Found while planning the test roadmap (2026-12-31).
+
+## A conversation stays open after the ship leaves the station
+
+Only the dialogue panel ends a conversation, so through the game's own methods one started at Sol can continue at the next station. Players can't reach it. Details: F3 in `paad/test-roadmap/test-roadmap-findings.md`. Related: "An NPC's tip can be taken from another system" above.
+
+Possible fix: end the conversation in `undock()` and `executeJump()`.
+
+Found while planning the test roadmap (2026-12-31).
+
+## A payment on a cleared debt excuses a new loan's first check-in
+
+Pay off Cole, borrow again later, and the first check-in passes with nothing paid on the new loan. Decided 2026-12-31: only a payment on the present debt counts. Details: F4 in `paad/test-roadmap/test-roadmap-findings.md`.
+
+Possible fix: while there is no debt, `checkCheckpoint` in `src/game/state/managers/debt.js` also marks past payments as counted. A loan taken the same day the debt was cleared needs the same.
+
+Found while planning the test roadmap (2026-12-31).
+
+## Goods sold back where they were bought count as earned and hauled
+
+Buying and selling the same grain at Sol raises "Credits Earned" and "Cargo Hauled", and unlocks the first Trading achievement with no profit. Decided 2026-12-31: a sale in the system where the goods were bought adds to neither total. Details: F5 in `paad/test-roadmap/test-roadmap-findings.md`.
+
+Possible fix: in `_completeSale` (`src/game/state/managers/trading.js`), add to the totals only for goods bought in another system.
+
+Found while planning the test roadmap (2026-12-31).
+
+## Opening the title screen in a second tab can stop the first tab from saving
+
+The page loads the save when it opens. If a story is due, loading queues it and writes the save before the player clicks Continue, so a first tab sees another tab's write and stops saving. Decided 2026-12-31: the title screen must not write the save. Seen only with simulated storage events. Details: F6 in `paad/test-roadmap/test-roadmap-findings.md`.
+
+Possible fix: hold the write, or the queued story, until the player continues or starts a new game, without losing the story.
+
+Found while planning the test roadmap (2026-12-31).
+
+## An unanswered story doesn't stop a jump
+
+Only the story window stops the player from jumping; the game's own jump check ignores a waiting story. Decided 2026-12-31: the game should refuse the jump, but only after "A narrative event that crashes its panel crashes it again after Reload" above is fixed. Otherwise a crashed story would trap the player at that star. Details: F7 in `paad/test-roadmap/test-roadmap-findings.md`.
+
+Possible fix: refuse in `previewJump` (`src/game/state/managers/navigation.js`), as it does for an open encounter.
+
+Found while planning the test roadmap (2026-12-31).
