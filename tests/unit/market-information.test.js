@@ -54,6 +54,44 @@ describe('a rumor of a cheap price', () => {
 
     expect([...goods].sort()).toEqual([...COMMODITY_TYPES].sort());
   });
+
+  it.each([
+    [
+      'the shortages there',
+      (game, systemId, good) => {
+        game.state.world.marketConditions[systemId] = { [good]: -500 };
+      },
+    ],
+    [
+      'the events there',
+      (game, systemId, good) => {
+        game.state.world.activeEvents.push({
+          id: 'shortage',
+          type: 'shortage',
+          systemId,
+          startDay: 0,
+          endDay: 99,
+          modifiers: { [good]: 3 },
+        });
+      },
+    ],
+  ])('counts %s', (_, raise) => {
+    let checked = 0;
+    for (let day = 0; day < 20; day++) {
+      const game = createRealGame({ seed: 'rumors' });
+      game.state.player.credits = 1e6;
+      game.state.player.daysElapsed = day;
+      const before = game.infoBrokerManager.generateRumor();
+      raise(game, before.systemId, before.good);
+      for (let n = 0; n < 40; n++) {
+        const { rumor } = game.purchaseRumor();
+        if (rumor.good !== before.good) continue;
+        expect(rumor.systemId).not.toBe(before.systemId);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
 });
 
 describe('the prices the player remembers', () => {
