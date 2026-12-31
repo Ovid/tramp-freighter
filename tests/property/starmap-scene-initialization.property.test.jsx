@@ -121,20 +121,31 @@ describe('Property: Scene initialization', () => {
    * Feature: react-migration, Property 17: No scene re-initialization on re-render
    * Validates: Requirements 4.2, 14.5
    */
-  it('should not re-initialize scene on component re-render', async () => {
-    await fc.assert(
-      fc.asyncProperty(
-        fc.integer({ min: 1, max: 5 }),
-        async (rerenderCount) => {
-          cleanup();
+  it('should not re-initialize scene on component re-render', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 5 }), (rerenderCount) => {
+        cleanup();
 
-          if (initSceneMock) {
-            initSceneMock.mockClear();
-          }
+        if (initSceneMock) {
+          initSceneMock.mockClear();
+        }
 
-          const game = createRealGame();
+        const game = createRealGame();
 
-          const { rerender } = render(
+        const { rerender } = render(
+          <GameProvider game={game}>
+            <MobileProvider isMobile={false}>
+              <StarmapProvider value={noopStarmap}>
+                <StarMapCanvas />
+              </StarmapProvider>
+            </MobileProvider>
+          </GameProvider>
+        );
+
+        const initialCallCount = initSceneMock.mock.calls.length;
+
+        for (let i = 0; i < rerenderCount; i++) {
+          rerender(
             <GameProvider game={game}>
               <MobileProvider isMobile={false}>
                 <StarmapProvider value={noopStarmap}>
@@ -143,30 +154,13 @@ describe('Property: Scene initialization', () => {
               </MobileProvider>
             </GameProvider>
           );
-
-          await new Promise((resolve) => setTimeout(resolve, 10));
-
-          const initialCallCount = initSceneMock.mock.calls.length;
-
-          for (let i = 0; i < rerenderCount; i++) {
-            rerender(
-              <GameProvider game={game}>
-                <MobileProvider isMobile={false}>
-                  <StarmapProvider value={noopStarmap}>
-                    <StarMapCanvas />
-                  </StarmapProvider>
-                </MobileProvider>
-              </GameProvider>
-            );
-            await new Promise((resolve) => setTimeout(resolve, 5));
-          }
-
-          const finalCallCount = initSceneMock.mock.calls.length;
-          expect(finalCallCount).toBe(initialCallCount);
-
-          return true;
         }
-      ),
+
+        const finalCallCount = initSceneMock.mock.calls.length;
+        expect(finalCallCount).toBe(initialCallCount);
+
+        return true;
+      }),
       { numRuns: 100 }
     );
   });
