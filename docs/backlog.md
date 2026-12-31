@@ -959,11 +959,3 @@ Seen once (2026-12-31), in a coverage run with the type check, knip, and the dup
 The save that `SaveLoadManager` delays fired after a jsdom test file (`*.test.jsx`) had been taken down, `localStorage` included. `tests/setup.js` can't fail a test for it, because the file's tests are over. Which file it came from is not known.
 
 Possible fix: cancel the delayed save of every game a jsdom test makes when its file ends.
-
-## The test that rumors depend on the game seed can't fail
-
-"the broker's rumour" in `tests/unit/rolls-use-game-seed.test.js` puts one rumor per game seed in a `Set` and expects more than one. `generateRumor()` returns a new object each time, so that is always true, and a rumor that ignored the game seed would pass.
-
-Possible fix: put `JSON.stringify(rumor)` in the `Set`.
-
-Found during the agentic review of `ovid/test-roadmap` (2026-12-31); id `42607116` in `paad/code-reviews/backlog.md`.
