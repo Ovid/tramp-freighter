@@ -101,7 +101,7 @@ Catches:  credits, debt, or cargo created or lost by some order of trading, borr
           hold over capacity.
 Produces: tests/property/books-balance.property.test.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 8f5f3382 (negate a condition, off-by-one a boundary twice, drop a state transition twice: all 5 caught)
 
 Rule R7. A stateful property: random operations on a real game beside a plain ledger, checked after each one. Every operation must succeed at least once, or the run proves nothing. Keep it quick enough for `make all`. Encounters are applied as costs here; playing them out belongs to Phases 8 and 9.
 
