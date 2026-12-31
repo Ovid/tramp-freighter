@@ -284,13 +284,16 @@ const ACTIONS = {
       pick(game.getConnectedSystems(game.getCurrentSystem().id), n)
     ),
   buy: (game, books, n) => {
-    const good = pick(COMMODITY_TYPES, n);
+    // aroundLimit reads n % 3, so without the division each good would always
+    // get the same kind of amount
+    const good = pick(COMMODITY_TYPES, Math.floor(n / 3));
     const qty = aroundLimit(game.getCargoRemaining(), n);
     const price = game.getCurrentSystemPrices()[good];
     if (!game.buyGood(good, qty).success) return false;
     books.credits -= price * qty;
     const buySystem = game.getCurrentSystem().id;
     move(books, { good, buyPrice: price, buySystem }, qty);
+    books.seen.add(good);
     return true;
   },
   sell: sellAs('sellGood'),
@@ -570,6 +573,7 @@ describe('the books', () => {
     expect([...seen]).toEqual(
       expect.arrayContaining([
         ...Object.keys(ACTIONS),
+        ...COMMODITY_TYPES,
         'debt cleared',
         'full compartment',
         'full hold',
