@@ -1,6 +1,9 @@
 /**
  * Feature: danger-system, Property 2: Zone-Specific Encounter Rates
  * Validates: Requirements 1.4, 1.5, 1.6, 1.7, 1.8, 1.9
+ *
+ * Only the pirate rates are checked here. The inspection rates (1.7-1.9) are
+ * checked in inspection-probability-scaling.property.test.js.
  */
 
 import { describe, it, expect } from 'vitest';
