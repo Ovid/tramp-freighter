@@ -268,6 +268,6 @@ Catches:  a screen that is right for the one starting game and wrong for any oth
           condition, or name; a saved NPC record that survives only at its default values.
 Produces: no new file expected; repairs in tests/property/
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 9dd7dc80 (off by one at a boundary three times, alter a constant three times, negate a condition, drop a state transition: 7 of 8 caught at first, all 8 after a new test)
 
 72 properties in 19 files use `fc.constant(...)`, so they replay one identical case 100 times, which also slows the suite (backlog, "UI tests time out"). Give each a real input to vary, or make it an ordinary test. List them with `grep -rlE "roperty\(\s*fc\.constant\(" tests`.
