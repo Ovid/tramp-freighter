@@ -38,10 +38,11 @@ describe('the 3D stations setting', () => {
 
   it('still changes when storage throws', async () => {
     const setting = await load();
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    const write = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
       throw new Error('full');
     });
     setting.setStations3d(true);
+    expect(write).toHaveBeenCalled();
     expect(setting.getStations3d()).toBe(true);
   });
 

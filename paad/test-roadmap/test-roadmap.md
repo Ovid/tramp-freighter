@@ -53,7 +53,7 @@ Catches:  saving stopping for good after the back button returns to the page wit
           3D stations switch failing when browser storage is full or blocked.
 Produces: tests/integration/persistence-page-lifecycle.integration.test.js, tests/property/second-game-is-fresh.property.test.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 c2ce237d (drop a state transition, one per behavior: all 3 caught)
 
 Rules R20, R23. Fixes 17 weak tests (W1–W17). Pins today's behavior for finding F6 (a tab that only opened the title screen can write the save and stop the first tab from saving), with simulated storage events.
 
@@ -64,7 +64,7 @@ Catches:  repaying a loan resetting the 30-day favor wait, so a Trusted NPC beco
           one visit; a single payment to Cole excusing every later check-in.
 Produces: tests/unit/npc-favor-cooldown-sequence.test.js, tests/unit/cole-check-in-sequence.test.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 7f55ac45 (drop a state transition, one per behavior: both caught)
 
 Rules R2, R3. Fixes 7 weak tests (W18–W24). Both are sequences: existing tests set the fields by hand and check one step. Pins today's behavior for finding F4 (a payment on a cleared debt excuses a new loan's first check-in).
 

@@ -120,11 +120,19 @@ describe('State Validators Module', () => {
       expect(validateStateStructure(validState)).toBe(false);
     });
 
-    // The HUD computes days left from it on every render. XXX: this job is
-    // refused for its missing requirements too, so this can't catch the
-    // deadline check going missing
+    const JOB = {
+      id: 'job_1',
+      type: 'delivery',
+      deadlineDay: 12,
+      missionCargo: { good: 'registered_freight', quantity: 5 },
+      requirements: { destination: 0, deadline: 7 },
+      rewards: { credits: 100 },
+    };
+
+    // The HUD computes days left from it on every render
     it('rejects an active job with no deadline day', () => {
-      validState.missions = { active: [{ id: 'job_1', type: 'delivery' }] };
+      const { deadlineDay: _deadlineDay, ...job } = JOB;
+      validState.missions = { active: [job] };
       expect(validateStateStructure(validState)).toBe(false);
     });
 
@@ -134,18 +142,7 @@ describe('State Validators Module', () => {
     });
 
     it('accepts an active job with a deadline day', () => {
-      validState.missions = {
-        active: [
-          {
-            id: 'job_1',
-            type: 'delivery',
-            deadlineDay: 12,
-            missionCargo: { good: 'registered_freight', quantity: 5 },
-            requirements: { destination: 0, deadline: 7 },
-            rewards: { credits: 100 },
-          },
-        ],
-      };
+      validState.missions = { active: [JOB] };
       expect(validateStateStructure(validState)).toBe(true);
     });
 
@@ -280,27 +277,23 @@ describe('State Validators Module', () => {
     });
 
     it('should filter out unknown quirk IDs', () => {
-      v1State.ship.quirks = ['valid_quirk', 'unknown_quirk'];
+      v1State.ship.quirks = ['sticky_seal', 'unknown_quirk'];
 
       vi.spyOn(console, 'warn').mockImplementation(() => {});
 
       const migrated = loadOldSave(v1State);
 
-      // 'valid_quirk' isn't a real quirk ID either. XXX: this passes even if
-      // nothing is filtered
-      expect(Array.isArray(migrated.ship.quirks)).toBe(true);
+      expect(migrated.ship.quirks).toEqual(['sticky_seal']);
     });
 
     it('should filter out unknown upgrade IDs', () => {
-      v1State.ship.upgrades = ['valid_upgrade', 'unknown_upgrade'];
+      v1State.ship.upgrades = ['extended_tank', 'unknown_upgrade'];
 
       vi.spyOn(console, 'warn').mockImplementation(() => {});
 
       const migrated = loadOldSave(v1State);
 
-      // 'valid_upgrade' isn't a real upgrade ID either. XXX: this passes even
-      // if nothing is filtered
-      expect(Array.isArray(migrated.ship.upgrades)).toBe(true);
+      expect(migrated.ship.upgrades).toEqual(['extended_tank']);
     });
   });
 

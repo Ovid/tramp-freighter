@@ -77,16 +77,6 @@ describe('SaveLoadManager coverage gaps', () => {
     });
   });
 
-  describe('loadGame restoreState failure path', () => {
-    it('returns null when restoreState returns failure', () => {
-      vi.spyOn(gsm.saveLoadManager, 'loadGame').mockImplementation(function () {
-        return null;
-      });
-      const result = gsm.saveLoadManager.loadGame();
-      expect(result).toBeNull();
-    });
-  });
-
   describe('flushSave', () => {
     it('does nothing when not dirty', () => {
       const spy = vi.spyOn(gsm.saveLoadManager, '_forceSave');
@@ -115,9 +105,15 @@ describe('SaveLoadManager coverage gaps', () => {
   });
 
   describe('_forceSave', () => {
-    it('returns early when getState returns falsy', () => {
+    it('writes nothing and reports no failure when there is no game', () => {
+      const emitSpy = vi.spyOn(gsm, 'emit');
+      const write = vi.spyOn(localStorage, 'setItem');
       gsm.saveLoadManager.capabilities.getState = () => null;
-      gsm.saveLoadManager._forceSave();
+
+      expect(gsm.saveLoadManager._forceSave()).toBe(false);
+
+      expect(write).not.toHaveBeenCalled();
+      expect(emitSpy).not.toHaveBeenCalledWith('saveFailed');
     });
 
     it('emits saveFailed on serialization error', () => {

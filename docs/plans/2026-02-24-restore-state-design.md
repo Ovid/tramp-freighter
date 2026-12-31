@@ -82,3 +82,7 @@ Save a game at any point and load it into a fresh page: the loaded state equals 
 ## Loading a save twice changes nothing more
 
 Whatever a load repairs or resets, it does at once. Load any accepted save, save it, and load it again: the second load is not refused, reports no repair, and gives the same state. Continue relies on this, because the save has already been loaded once by then, when the page opened.
+
+## A second game in the same page inherits nothing from the first
+
+Play a game to any point, then start a new game or load another save in the same page. The result equals the same new game, or the same save, opened in a fresh page: the state, what is on screen, and what the title screen reports about the load. It stays equal under the same actions, and it can be saved, even if the first captain died. The exceptions are the star map's jump animation, the subscribers, and the waits between two error notices, which belong to the page rather than the game. One more exception: once another tab has written or removed the save, this page stops saving until it is reloaded, so a second game can't be saved either.

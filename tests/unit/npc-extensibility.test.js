@@ -94,25 +94,7 @@ describe('NPC System Extensibility', () => {
     Object.assign(ALL_DIALOGUE_TREES, originalAllDialogueTrees);
   });
 
-  describe('NPC Definition Creation', () => {
-    it('should create new NPC definition with all required fields', () => {
-      expect(TEST_NPC.id).toBe('test_trader_alpha_centauri');
-      expect(TEST_NPC.name).toBe('Test Trader');
-      expect(TEST_NPC.role).toBe('Merchant');
-      expect(TEST_NPC.system).toBe(ALPHA_CENTAURI_SYSTEM_ID);
-      expect(TEST_NPC.station).toBe('Alpha Centauri Station');
-      expect(TEST_NPC.initialRep).toBe(5);
-
-      expect(TEST_NPC.personality.trust).toBe(0.5);
-      expect(TEST_NPC.personality.greed).toBe(0.4);
-      expect(TEST_NPC.personality.loyalty).toBe(0.6);
-      expect(TEST_NPC.personality.morality).toBe(0.7);
-
-      expect(TEST_NPC.speechStyle.greeting).toBe('friendly');
-      expect(TEST_NPC.speechStyle.vocabulary).toBe('simple');
-      expect(TEST_NPC.speechStyle.quirk).toBe('uses trade jargon');
-    });
-
+  describe('NPC Definition Integration', () => {
     it('should integrate new NPC with existing query functions', () => {
       ALL_NPCS.push(TEST_NPC);
 
@@ -122,21 +104,8 @@ describe('NPC System Extensibility', () => {
   });
 
   describe('Dialogue Tree Integration', () => {
-    it('should create new dialogue tree following required structure', () => {
+    it('should accept a new dialogue tree with the required structure', () => {
       expect(() => validateDialogueTree(TEST_DIALOGUE_TREE)).not.toThrow();
-
-      expect(TEST_DIALOGUE_TREE.greeting).toBeDefined();
-      expect(Array.isArray(TEST_DIALOGUE_TREE.greeting.choices)).toBe(true);
-      expect(TEST_DIALOGUE_TREE.greeting.choices).toHaveLength(2);
-
-      const firstChoice = TEST_DIALOGUE_TREE.greeting.choices[0];
-      expect(firstChoice.next).toBe(null);
-
-      const secondChoice = TEST_DIALOGUE_TREE.greeting.choices[1];
-      expect(secondChoice.next).toBe('goods_talk');
-      expect(secondChoice.repGain).toBe(1);
-
-      expect(TEST_DIALOGUE_TREE.goods_talk).toBeDefined();
     });
 
     it('should integrate new dialogue tree with validation system', () => {
