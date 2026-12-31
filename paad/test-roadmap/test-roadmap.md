@@ -164,7 +164,7 @@ Catches:  the Tanaka quest never installing the Range Extender or Advanced Senso
           text or swapped totals; an 8-day wait where the dialogue says 7.
 Produces: tests/unit/quest-upgrade-rewards.test.js, tests/unit/achievements-unlock.test.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 d477b61d (alter a constant five times, drop a state transition twice, off-by-one a boundary: all 8 caught)
 
 Fixes 11 weak tests (W114–W124). Unlock each achievement by bringing the state behind it to its target. Pins today's behavior for finding F5 (goods sold back where they were bought count as earned and hauled).
 
