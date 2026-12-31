@@ -77,7 +77,7 @@ Catches:  a late passenger job charged its fee twice; Cole's cut taken from the 
           the cargo aboard.
 Produces: tests/unit/job-settlement.test.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 6a74ea9a (drop a state transition, one per behavior: all 4 caught)
 
 Rules R4, R5, R6. Fixes 16 weak tests (W25–W40).
 
