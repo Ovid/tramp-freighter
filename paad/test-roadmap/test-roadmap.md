@@ -151,7 +151,7 @@ Catches:  a repeatable story losing its rest period when its choice leads to ano
           when it fired; an expired economic event still blocking its system.
 Produces: tests/unit/story-cooldown-chain.test.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 9e9b4284 (drop a state transition three times: all 3 caught)
 
 Rules R13, R16. Fixes 9 weak tests (W105–W113). Two backlog entries question how often economic events roll, so pin what happens now and don't call it right. Pins today's behavior for finding F7 (an unanswered story doesn't stop a jump).
 
