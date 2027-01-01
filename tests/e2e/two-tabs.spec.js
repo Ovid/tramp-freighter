@@ -41,7 +41,9 @@ async function startSavedGame(page) {
 async function openSecondTab(page, problems) {
   const second = await page.context().newPage();
   watchForErrors(second, problems);
-  await second.clock.setFixedTime(new Date('2026-01-01T00:00:00Z'));
+  // Not the first tab's time: a save holds the time it was written, and a
+  // browser doesn't tell the other tabs about a write that changes nothing
+  await second.clock.setFixedTime(new Date('2026-01-01T00:01:00Z'));
   await second.goto('/');
   await expect(button(second, 'Continue Game')).toBeVisible();
   return second;
@@ -82,10 +84,9 @@ test.describe('two tabs', () => {
 
     const second = await openSecondTab(page, problems);
     await button(second, 'Continue Game').click();
-    await expect(otherTabDialog(page)).toBeHidden();
-    await jumpAndSave(second);
-
     await expect(otherTabDialog(page)).toBeVisible();
+
+    await jumpAndSave(second);
     await expect(otherTabDialog(second)).toBeHidden();
 
     await changeGameAndLeave(page);
@@ -118,6 +119,7 @@ test.describe('two tabs', () => {
 
     const second = await openSecondTab(page, problems);
     await letSavesLand(second);
+    await expect(otherTabDialog(page)).toBeHidden();
 
     await jumpAndSave(page);
     await expect(otherTabDialog(page)).toBeHidden();
