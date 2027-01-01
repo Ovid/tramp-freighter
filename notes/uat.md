@@ -192,3 +192,5 @@
 - **Use a random high port, not 5174, 5197, or 5231:** those hold saves from earlier sessions. Pick an unused one (`npx vite --port 47319 --strictPort`), check that its `localStorage` is empty, and clear it when you finish.
 - **Un-awaited scripts fail silently:** a long run started without `await` needs `.catch(e => log.push(e.message))` and `.finally(() => log.push('DONE'))`, or an error looks the same as a slow run.
 - **Reaching Whisper's pirate hints:** "outlaw dealings" appears only at Friendly or better when the *authorities* trust you, not the outlaws. Plant `player.factions.authorities` 80 and `currentSystem` 7.
+- **Proving that a tab didn't write the save:** keep `localStorage.trampFreighterSave` in a `window` variable in the other tab, add a `storage` listener there that records `e.key`, wait 4 seconds, then compare the strings. To make a story due without queuing it, set Fuel to 5 in Dev Admin and close the panel: it is queued at the next load.
+- **A kept copy of a bad save moves the title buttons:** while `trampFreighterSave.rejected` exists, its notice pushes Continue Game down, so take a fresh screenshot before clicking by coordinates.
