@@ -2278,3 +2278,16 @@ One whole finding was rejected, the first below. The rest are rejected parts of 
 | Spec Compliance | `src/components/ErrorBoundary.jsx:70` and `src/features/danger/OutcomePanel.jsx:265` (part of S4) | Two buttons named only "Close" are never checked | They show the word "Close", so their name matches what the player sees. The rule is for "×" buttons. |
 | Contract & Integration | `DEVELOPMENT.md:47` (part of S9) | It says `make all` runs everything | It says "everything above", and the browser suite's line, below it, says "Not in make all". |
 | Contract & Integration | `AGENTS.md:70-78` and `.github/copilot-instructions.md` (part of S9) | They list only the older kinds of test | They are summaries, and nothing in them is false. |
+
+## ovid/test-roadmap at 6ca3bd51, 2027-01-01
+
+Report: `paad/code-reviews/ovid-test-roadmap-2027-01-01-00-47-39-6ca3bd51.md`
+
+One whole finding was rejected, the first below. The rest are rejected parts of findings that were kept.
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Concurrency & State | `docs/backlog.md:920` | The delayed save that fires after a test file ends happened again, so "Seen once" is out of date | It repeats that entry, which already gives the cause and the fix. Nothing shows that this branch causes it. The sighting is real, so the entry now mentions it. |
+| Concurrency & State | `tests/e2e/two-tabs.spec.js:85` (part of I1) | Deleting the line would do as well as changing it | `toBeVisible()` passed 5 of 5 runs, and checks that Continue alone stops the first tab. |
+| Spec Compliance | `tests/integration/panel-animation-hide.integration.test.jsx:90` (part of S1) | The test could be deleted as a duplicate | Two more assertions make it catch what W163 names, and W163 asked for this test on the real screen. |
+| Logic & Correctness | `tests/unit/test-setup-console-outside.test.js:8` (part of OOSS1) | The rewritten test is newly exposed to the 5-second language limit | That was reasoned, not seen. The cause is in `tests/setup.js`, from main, and the fix there covers this test too. |
