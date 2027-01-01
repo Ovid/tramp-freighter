@@ -74,6 +74,7 @@ endif
 	@commit=$$(git rev-parse HEAD) && \
 	bash scripts/check-deployable.sh && \
 	$(MAKE) cover && \
+	$(MAKE) e2e && \
 	CODE_MAP_COVERAGE=1 $(MAKE) build BASE_PATH=$(BASE_PATH) && \
 	bash scripts/check-deployable.sh "$$commit"
 	@mkdir -p $(DEPLOY_DIR)

@@ -46,7 +46,7 @@ npm run dup              # jscpd: fail if duplication in src rises above today's
 npm run all              # clean + typecheck + test + knip + dup (no CSS lints, no build, no coverage floors, no browser suite)
 make all                 # everything above plus the CSS lints, the build, the coverage floors and the browser suite: run once the work is finished, and it must pass before the work is done
 make audit               # List known advisories for the installed packages. Needs the network, so not in make all; fails while any are open
-make deploy              # Check that the commit is on GitHub, run the tests with coverage, build, and copy to DEPLOY_DIR (see Code viewer)
+make deploy              # Check that the commit is on GitHub, run the tests with coverage and the browser suite, build, and copy to DEPLOY_DIR (see Code viewer)
 make e2e                 # Browser suite (tests/e2e/): builds the game and plays it in Chromium (npm run test:e2e). In make all; the first run needs `npx playwright install chromium`
 npm run balance          # Balance bots play 30 careers each (tests/balance/); fails on a missed band. Slow, so not in make all (also: make balance)
 
