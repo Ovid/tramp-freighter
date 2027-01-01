@@ -19,7 +19,7 @@ Tramp Freighter Blues is a single-player space trading survival game built with 
 - Run tests: `npm test`
 - Run linter: `npm run lint`
 - Run the full gate, once the work is finished: `make all`
-- Run the browser suite, which `make all` skips, after changes to the star map, saving across tabs, layering, or focus: `npm run test:e2e`
+- Run the browser suite alone, for work on the star map, saving across tabs, layering, or focus (`make all` includes it): `make e2e`
 - Build for production: `npm run build`
 - Preview production build: `npm run preview`
 

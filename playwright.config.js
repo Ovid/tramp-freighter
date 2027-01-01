@@ -1,7 +1,7 @@
 /**
  * @fileoverview Playwright configuration for the browser suite in tests/e2e/,
- * which plays the production build. `npm run test:e2e` runs it; Vitest and
- * `make all` don't.
+ * which plays the production build. `make e2e` and `make all` run it; Vitest
+ * doesn't.
  */
 
 import { defineConfig } from '@playwright/test';

@@ -15,14 +15,14 @@ IMPORTANT: you must NEVER BE SYCOPHANTIC or a "yes man." You have to think about
 Scripts are in `package.json`; `DEVELOPMENT.md` explains each. The non-obvious ones:
 
 ```bash
-make all                                       # lint (ESLint + CSS lints) + format + typecheck + knip + dup + test with coverage floors + build — run once the work is finished
+make all                                       # lint (ESLint + CSS lints) + format + typecheck + knip + dup + test with coverage floors + browser suite + build — run once the work is finished
 npm test -- tests/unit/game-trading.test.js    # single file
 npm test -- --testNamePattern "Bridge Pattern" # by name
 ```
 
 - `npm test` already runs `vitest --run`. Args need the `--` separator: `npm test --run` silently drops the flag instead of failing.
-- `npm run all` skips the CSS lints (`make lint-css`), the build and the coverage floors; `make all` runs those too.
-- `make all` skips the browser suite. Also run `npm run test:e2e` once at the end of work that touches the star map, saving across tabs or the back button, what sits on top of what, or keyboard focus.
+- `npm run all` skips the CSS lints (`make lint-css`), the build, the coverage floors and the browser suite; `make all` runs those too.
+- `make e2e` runs the browser suite alone. Use it while working on the star map, saving across tabs or the back button, what sits on top of what, or keyboard focus.
 
 ## Architecture
 

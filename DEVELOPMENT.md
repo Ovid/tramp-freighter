@@ -43,11 +43,11 @@ npm run clean            # lint:fix + format:write across the repo
 npm run knip             # Find unused exports; a second pass ignores tests, so an export only tests use needs `@internal`
 npm run typecheck        # tsc type check over jsconfig.json
 npm run dup              # jscpd: fail if duplication in src rises above today's level
-npm run all              # clean + typecheck + test + knip + dup (no CSS lints, no build, no coverage floors)
-make all                 # everything above plus the CSS lints, the build and the coverage floors: run once the work is finished, and it must pass before the work is done
+npm run all              # clean + typecheck + test + knip + dup (no CSS lints, no build, no coverage floors, no browser suite)
+make all                 # everything above plus the CSS lints, the build, the coverage floors and the browser suite: run once the work is finished, and it must pass before the work is done
 make audit               # List known advisories for the installed packages. Needs the network, so not in make all; fails while any are open
 make deploy              # Check that the commit is on GitHub, run the tests with coverage, build, and copy to DEPLOY_DIR (see Code viewer)
-npm run test:e2e         # Browser suite (tests/e2e/): builds the game and plays it in Chromium. Not in make all; the first run needs `npx playwright install chromium`
+make e2e                 # Browser suite (tests/e2e/): builds the game and plays it in Chromium (npm run test:e2e). In make all; the first run needs `npx playwright install chromium`
 npm run balance          # Balance bots play 30 careers each (tests/balance/); fails on a missed band. Slow, so not in make all (also: make balance)
 
 # Run a single test file
@@ -667,7 +667,7 @@ See [`CLAUDE.md`](./CLAUDE.md) — it is the single source of truth for constant
 2. Edit files under `src/`.
 3. `npm run test:watch` — keep tests running in the background while editing.
 4. `npm run lint` and `npm run format:check` before committing.
-5. Run `make all` (lint, CSS lints, format, typecheck, knip, dup, test with coverage floors, build) before opening a PR.
+5. Run `make all` (lint, CSS lints, format, typecheck, knip, dup, test with coverage floors, browser suite, build) before opening a PR.
 
 ## Testing
 
