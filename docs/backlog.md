@@ -916,11 +916,3 @@ Found while planning the test roadmap (2026-12-31).
 Possible fix: work out "the map is open" from `mapOpen && docked` instead of resetting it during render.
 
 Found while carrying out the test roadmap (2026-12-31).
-
-## A delayed save can print an error after its test file has ended
-
-First seen on 2026-12-31, in a coverage run with the type check, knip, and the duplicate check running beside it. Four "Save failed" messages, "localStorage is not defined", were printed and no test failed. A coverage run on its own straight afterwards was clean. Seen again on 2027-01-01, in a full `make all`: three messages, and no failed test.
-
-The save that `SaveLoadManager` delays fired after a jsdom test file (`*.test.jsx`) had been taken down, `localStorage` included. `tests/setup.js` can't fail a test for it, because the file's tests are over. Which file it came from is not known.
-
-Possible fix: cancel the delayed save of every game a jsdom test makes when its file ends.

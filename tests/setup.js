@@ -79,6 +79,17 @@ afterEach(() => {
 // inside a describe but not one at the top of a test file.
 afterAll(failOnUnexpectedConsole);
 
+// A game saves a moment after it changes. A save still waiting when its file
+// ends could run once jsdom has taken localStorage away, and print an error.
+const startTimer = globalThis.setTimeout;
+const timers = new Set();
+globalThis.setTimeout = (...args) => {
+  const timer = startTimer(...args);
+  timers.add(timer);
+  return timer;
+};
+afterAll(() => timers.forEach((timer) => clearTimeout(timer)));
+
 // jsdom has no matchMedia, which useMobileLayout reads
 if (typeof window !== 'undefined' && !window.matchMedia) {
   window.matchMedia = () => ({
