@@ -87,17 +87,24 @@ describe('panels open when the ship jumps', () => {
     await screen.findByText('Undock', BUTTON);
   }
 
+  // The open map hides the station and its panel from a docked ship too, and
+  // only then offers the way back
+  function expectAwayFromDock() {
+    expect(game.isDocked()).toBe(false);
+    expect(screen.queryByText('Back to station', BUTTON)).toBeNull();
+    expect(station()).toBeNull();
+    expect(tradePanel()).toBeNull();
+  }
+
   it('a jump from the dock leaves the station and its trade panel', async () => {
     await startInOrbit();
     await dockWithTradeOpen();
 
     const finishJump = await jumpFromRoutes();
-    expect(station()).toBeNull();
-    expect(tradePanel()).toBeNull();
+    expectAwayFromDock();
 
     await finishJump();
-    expect(station()).toBeNull();
-    expect(tradePanel()).toBeNull();
+    expectAwayFromDock();
   });
 
   // F8 in paad/test-roadmap/test-roadmap-findings.md
