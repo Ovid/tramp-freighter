@@ -124,6 +124,8 @@ describe('opening the title screen in a second tab', () => {
       lastInterestDay: 0,
       nextCheckpoint: 7,
     });
+    // With no debt this story is due, and queuing it marks the game as changed
+    game.state.world.narrativeEvents.fired.push('cond_debt_free');
     expect(game.saveGame()).toBe(true);
 
     expect(openSecondTab()).toBe(false);
