@@ -52,10 +52,16 @@ describe('Property 22: HUD condition updates', () => {
 
           await waitFor(
             () => {
-              const text = container.textContent;
-              expect(text).toContain(`${Math.round(newHull)}%`);
-              expect(text).toContain(`${Math.round(newEngine)}%`);
-              expect(text).toContain(`${Math.round(newLifeSupport)}%`);
+              const shown = Array.from(
+                container.querySelectorAll('.condition-text'),
+                (el) => el.textContent
+              );
+              // In the order the HUD lists them, after the fuel
+              expect(shown.slice(1)).toEqual([
+                `${Math.round(newHull)}%`,
+                `${Math.round(newEngine)}%`,
+                `${Math.round(newLifeSupport)}%`,
+              ]);
             },
             { timeout: 1000 }
           );

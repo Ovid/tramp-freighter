@@ -199,11 +199,6 @@ describe('Quick Access Buttons Integration (React)', () => {
   });
 
   describe('Button State Synchronization', () => {
-    it('should update Dock button state when moving to system without station', async () => {
-      // XXX: empty, so it can't fail; quick-access-integration checks this on the
-      // buttons alone
-    });
-
     it('should keep Routes button enabled across all systems', async () => {
       game.initNewGame();
       game.updateFuel(100);
@@ -241,50 +236,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       await waitFor(() => {
         const systemInfoBtn = screen.getByText('Routes');
         expect(systemInfoBtn).not.toBeDisabled();
-      });
-    });
-
-    it('should disable Dock button during animation', async () => {
-      game.initNewGame();
-      game.updateFuel(100);
-
-      render(
-        <GameProvider game={game}>
-          <App />
-        </GameProvider>
-      );
-
-      const newGameBtn = screen.getByText('New Game');
-      fireEvent.click(newGameBtn);
-
-      await waitFor(() => {
-        expect(screen.getByText('Confirm')).toBeInTheDocument();
-      });
-      const confirmBtn = screen.getByText('Confirm');
-      fireEvent.click(confirmBtn);
-
-      await waitFor(() => {
-        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
-      });
-      fireEvent.click(screen.getByText('Skip tutorial'));
-
-      await waitFor(() => {
-        expect(screen.getByText('Dock')).toBeInTheDocument();
-      });
-
-      if (window.StarmapBridge?.selectStarById) {
-        window.StarmapBridge.selectStarById(1);
-      }
-
-      await waitFor(() => {
-        const jumpBtn = screen.queryByText('Jump to System');
-        if (jumpBtn) {
-          fireEvent.click(jumpBtn);
-
-          // XXX: never reached, since nothing sets window.StarmapBridge and so
-          // no system panel opens
-          screen.getByText('Dock');
-        }
       });
     });
   });
@@ -483,11 +434,6 @@ describe('Quick Access Buttons Integration (React)', () => {
       expect(dockBtn.textContent).toBe('Dock');
     });
 
-    it('should properly disable Dock button when no station available', async () => {
-      // XXX: empty, so it can't fail; quick-access-integration checks this on the
-      // buttons alone
-    });
-
     it('should keep Routes button enabled at all times', async () => {
       game.initNewGame();
 
@@ -515,85 +461,6 @@ describe('Quick Access Buttons Integration (React)', () => {
         const systemInfoBtn = screen.getByText('Routes');
         expect(systemInfoBtn).not.toBeDisabled();
         expect(systemInfoBtn.disabled).toBe(false);
-      });
-    });
-  });
-
-  describe('Animation Lock Integration', () => {
-    it('should disable Dock button during jump animation', async () => {
-      game.initNewGame();
-      game.updateFuel(100);
-
-      render(
-        <GameProvider game={game}>
-          <App />
-        </GameProvider>
-      );
-
-      const newGameBtn = screen.getByText('New Game');
-      fireEvent.click(newGameBtn);
-
-      await waitFor(() => {
-        expect(screen.getByText('Confirm')).toBeInTheDocument();
-      });
-      const confirmBtn = screen.getByText('Confirm');
-      fireEvent.click(confirmBtn);
-
-      await waitFor(() => {
-        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
-      });
-      fireEvent.click(screen.getByText('Skip tutorial'));
-
-      await waitFor(() => {
-        expect(screen.getByText('Dock')).toBeInTheDocument();
-      });
-
-      const dockBtn = screen.getByText('Dock');
-      expect(dockBtn).not.toBeDisabled();
-
-      // XXX: covers the idle state only; animation-lock-disables-quick-access
-      // covers the locked one
-    });
-
-    it('should keep Routes button enabled during animations', async () => {
-      game.initNewGame();
-      game.updateFuel(100);
-
-      render(
-        <GameProvider game={game}>
-          <App />
-        </GameProvider>
-      );
-
-      const newGameBtn = screen.getByText('New Game');
-      fireEvent.click(newGameBtn);
-
-      await waitFor(() => {
-        expect(screen.getByText('Confirm')).toBeInTheDocument();
-      });
-      const confirmBtn = screen.getByText('Confirm');
-      fireEvent.click(confirmBtn);
-
-      await waitFor(() => {
-        expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
-      });
-      fireEvent.click(screen.getByText('Skip tutorial'));
-
-      await waitFor(() => {
-        expect(screen.getByText('Routes')).toBeInTheDocument();
-      });
-
-      const systemInfoBtn = screen.getByText('Routes');
-      expect(systemInfoBtn).not.toBeDisabled();
-
-      // A fixed roll: a clock-seeded game can open an encounter on arrival,
-      // which rightly disables Routes
-      game.state.meta.seed = '';
-      await game.executeJump(1);
-
-      await waitFor(() => {
-        const systemInfoBtn = screen.getByText('Routes');
-        expect(systemInfoBtn).not.toBeDisabled();
       });
     });
   });

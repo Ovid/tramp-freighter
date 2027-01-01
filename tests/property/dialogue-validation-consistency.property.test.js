@@ -167,11 +167,6 @@ describe('Dialogue Validation Consistency Properties', () => {
   });
 
   it('should validate required constants without throwing errors', () => {
-    fc.assert(
-      fc.property(fc.constant(true), () => {
-        expect(() => validateRequiredConstants()).not.toThrow();
-      }),
-      { numRuns: 100 }
-    );
+    expect(() => validateRequiredConstants()).not.toThrow();
   });
 });

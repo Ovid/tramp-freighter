@@ -103,7 +103,8 @@ describe('Property: System Panel', () => {
         </GameProvider>
       );
 
-      expect(screen.queryByText(/Dock at Station/i)).not.toBeInTheDocument();
+      expect(screen.getByText(/Station:/i)).toBeInTheDocument();
+      expect(screen.queryByText(/dock/i)).not.toBeInTheDocument();
     });
 
     it('should call selectStarById when connected system is clicked', () => {
@@ -144,26 +145,44 @@ describe('Property: System Panel', () => {
       expect(mockSelectStarById).toHaveBeenCalledWith(connectedIds[0]);
     });
 
-    it('should not display economic event info when Advanced Sensors not installed', () => {
-      const currentSystemId = game.getState().player.currentSystem;
+    it.each([
+      ['hides', [], 0],
+      ['shows', ['advanced_sensors'], 1],
+    ])(
+      '%s an event in a connected system with upgrades %j',
+      (_verb, upgrades, shown) => {
+        const currentSystemId = game.getState().player.currentSystem;
+        const [target] = navigationSystem.getConnectedSystems(currentSystemId);
+        game.state.ship.upgrades.push(...upgrades);
+        game.updateActiveEvents([
+          {
+            id: 'mining_strike_test',
+            type: 'mining_strike',
+            systemId: target,
+            startDay: 0,
+            endDay: 10,
+            modifiers: { ore: 1.5 },
+          },
+        ]);
 
-      render(
-        <GameProvider game={game}>
-          <StarmapProvider value={noopStarmap}>
-            <SystemPanel
-              viewingSystemId={currentSystemId}
-              onClose={() => {}}
-              onJumpStart={() => {}}
-              onJumpComplete={() => {}}
-            />
-          </StarmapProvider>
-        </GameProvider>
-      );
+        render(
+          <GameProvider game={game}>
+            <StarmapProvider value={noopStarmap}>
+              <SystemPanel
+                viewingSystemId={currentSystemId}
+                onClose={() => {}}
+                onJumpStart={() => {}}
+                onJumpComplete={() => {}}
+              />
+            </StarmapProvider>
+          </GameProvider>
+        );
 
-      // XXX: no panel draws this icon, so this can't fail; look for the event
-      // section's text instead
-      expect(screen.queryByText(/📊/)).not.toBeInTheDocument();
-    });
+        expect(
+          screen.queryAllByText(`Mining Strike at ${starName(target)}`)
+        ).toHaveLength(shown);
+      }
+    );
   });
 
   describe('Different System View (Jump Info)', () => {
@@ -202,7 +221,7 @@ describe('Property: System Panel', () => {
 
       expect(screen.getByText(/Jump to System/i)).toBeInTheDocument();
 
-      expect(screen.queryByText(/Dock at Station/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/dock/i)).not.toBeInTheDocument();
     });
 
     it('should disable jump button when fuel is insufficient', () => {

@@ -57,10 +57,15 @@ describe('MobileCameraToolbar', () => {
     );
   });
 
-  it('should call onZoomIn when pressed', () => {
+  it('zooms the way each button says', () => {
     render(<MobileCameraToolbar {...defaultProps} />);
     fireEvent.click(screen.getByRole('button', { name: /zoom in/i }));
-    expect(defaultProps.onZoomIn).toHaveBeenCalled();
+    expect(defaultProps.onZoomIn).toHaveBeenCalledOnce();
+    expect(defaultProps.onZoomOut).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /zoom out/i }));
+    expect(defaultProps.onZoomIn).toHaveBeenCalledOnce();
+    expect(defaultProps.onZoomOut).toHaveBeenCalledOnce();
   });
 
   it('shows a rotation slider in settings and reports changes', () => {

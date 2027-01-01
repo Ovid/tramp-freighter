@@ -33,10 +33,6 @@ describe('GameCoordinator', () => {
     expect(handler).toHaveBeenCalledWith(500);
   });
 
-  it('markDirty does not throw', () => {
-    expect(() => coordinator.markDirty()).not.toThrow();
-  });
-
   it('exposes expected public API', () => {
     expect(coordinator.tradingManager).toBeDefined();
     expect(coordinator.shipManager).toBeDefined();

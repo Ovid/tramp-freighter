@@ -388,17 +388,6 @@ describe('EconomicEventsSystem', () => {
       expect(system0Events[0].id).toBe('existing');
     });
 
-    it('returns an array', () => {
-      const state = makeGameState(10);
-      const starData = [{ id: 0, type: 'G2V' }];
-      const result = EconomicEventsSystem.updateEvents(
-        state,
-        starData,
-        WORMHOLE_DATA
-      );
-      expect(Array.isArray(result)).toBe(true);
-    });
-
     it('does not trigger second event on system with active event', () => {
       const starData = [{ id: 0, type: 'M3V' }];
       const state = {

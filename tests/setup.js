@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
+import { CATALOG_LOADERS } from '@i18n/catalog-loaders.js';
 import { LOCALES, setLocale } from '@i18n/index.js';
 
 import { FakeAudioContext } from './fake-audio-context.js';
@@ -29,6 +30,9 @@ class LocalStorageMock {
 
 global.localStorage = new LocalStorageMock();
 
+// Loaded here first, because setLocale gives up on a slow load, as a busy
+// machine's can be
+await Promise.all(Object.values(CATALOG_LOADERS).map((load) => load()));
 // All languages load, so a test can switch without waiting
 for (const code of Object.keys(LOCALES)) await setLocale(code);
 // Tests query English text, but the loop leaves its last language active
@@ -74,6 +78,17 @@ afterEach(() => {
 // Vitest 1 runs same-level hooks in parallel, so this catches an afterAll
 // inside a describe but not one at the top of a test file.
 afterAll(failOnUnexpectedConsole);
+
+// A game saves a moment after it changes. A save still waiting when its file
+// ends could run once jsdom has taken localStorage away, and print an error.
+const startTimer = globalThis.setTimeout;
+const timers = new Set();
+globalThis.setTimeout = (...args) => {
+  const timer = startTimer(...args);
+  timers.add(timer);
+  return timer;
+};
+afterAll(() => timers.forEach((timer) => clearTimeout(timer)));
 
 // jsdom has no matchMedia, which useMobileLayout reads
 if (typeof window !== 'undefined' && !window.matchMedia) {

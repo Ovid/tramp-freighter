@@ -1,5 +1,11 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+import {
+  act,
+  render,
+  screen,
+  fireEvent,
+  cleanup,
+} from '@testing-library/react';
 import * as fc from 'fast-check';
 import { RefuelPanel } from '../../src/features/refuel/RefuelPanel.jsx';
 import { createWrapper } from '../react-test-utils.jsx';
@@ -11,15 +17,6 @@ import { createRealGame } from '../test-utils.js';
  * Validates: Requirements 27.1, 27.2
  */
 describe('Property 25: Refuel panel manages local state', () => {
-  // XXX: nothing here logs an error, so this mock can only hide a new one
-  beforeEach(() => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('should maintain slider value in local state without affecting game state', () => {
     fc.assert(
       fc.property(
@@ -164,70 +161,72 @@ describe('Property 25: Refuel panel manages local state', () => {
     );
   });
 
-  it('should display validation messages based on local state', () => {
+  it('sells any amount up to what fits and what the player can pay for', () => {
     fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
+      fc.property(
+        fc.integer({ min: 0, max: 100 }),
+        fc.integer({ min: 0, max: 3000 }),
+        fc.nat(),
+        fc.boolean(),
+        (fuel, credits, pick, max) => {
+          cleanup();
+          const game = createRealGame();
+          game.updateCredits(credits);
+          game.setFuel(fuel);
+          const price = game.getFuelPrice(0);
+          const most = Math.min(100 - fuel, Math.floor(credits / price));
+          const amount = max ? most : pick % (most + 1);
+          const { container } = render(<RefuelPanel onClose={() => {}} />, {
+            wrapper: createWrapper(game),
+          });
+          expect(container).toHaveTextContent(`${fuel} / 100`);
 
-        const game = createRealGame();
+          const slider = container.querySelector('#refuel-amount');
+          expect(Number(slider.max)).toBe(most);
+          if (max) fireEvent.click(screen.getByText(`Max (${most} fuel)`));
+          else fireEvent.change(slider, { target: { value: amount } });
 
-        // A full tank leaves nothing to refuel
-        game.state.player.credits = 10000;
-        game.state.ship.fuel = 100;
-        game.state.player.currentSystem = 0; // Sol
+          expect(
+            container.querySelector('.validation-message')?.textContent
+          ).toBe(amount === 0 ? 'Enter an amount to refuel' : undefined);
+          const confirmButton = screen.getByText('Confirm Refuel');
+          expect(confirmButton.disabled).toBe(amount === 0);
+          fireEvent.click(confirmButton);
 
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<RefuelPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        const slider = container.querySelector('#refuel-amount');
-        expect(Number(slider.max)).toBe(0);
-        expect(Number(slider.value)).toBe(0);
-
-        const validationMessage = container.querySelector(
-          '.validation-message.info'
-        );
-        expect(validationMessage).toBeTruthy();
-        expect(validationMessage.textContent).toContain('Enter an amount');
-
-        return true;
-      }),
+          expect(game.state.ship.fuel).toBe(fuel + amount);
+          expect(game.state.player.credits).toBe(credits - amount * price);
+        }
+      ),
       { numRuns: 100 }
     );
   });
 
-  it('should not update game state when validation fails', () => {
+  it('refuses the chosen amount once the player can no longer pay', () => {
     fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
+      fc.property(
+        fc.integer({ min: 1, max: 100 }),
+        fc.nat(),
+        (amount, pick) => {
+          cleanup();
+          const game = createRealGame();
+          game.updateCredits(100000);
+          game.setFuel(0);
+          const { container } = render(<RefuelPanel onClose={() => {}} />, {
+            wrapper: createWrapper(game),
+          });
+          fireEvent.change(container.querySelector('#refuel-amount'), {
+            target: { value: amount },
+          });
 
-        const game = createRealGame();
+          const cost = amount * game.getFuelPrice(0);
+          act(() => game.updateCredits(pick % cost));
 
-        game.state.player.credits = 10000;
-        game.state.ship.fuel = 100;
-        game.state.player.currentSystem = 0; // Sol
-
-        const initialFuel = game.state.ship.fuel;
-        const initialCredits = game.state.player.credits;
-
-        const wrapper = createWrapper(game);
-
-        render(<RefuelPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        const confirmButton = screen.getByText('Confirm Refuel');
-        expect(confirmButton.disabled).toBe(true);
-
-        fireEvent.click(confirmButton);
-
-        expect(game.state.ship.fuel).toBe(initialFuel);
-        expect(game.state.player.credits).toBe(initialCredits);
-
-        return true;
-      }),
+          expect(
+            container.querySelector('.validation-message.error')
+          ).toHaveTextContent('Insufficient credits');
+          expect(screen.getByText('Confirm Refuel')).toBeDisabled();
+        }
+      ),
       { numRuns: 100 }
     );
   });

@@ -9,18 +9,8 @@ import { noopStarmap } from '../react-test-utils';
 import { createRealGame } from '../test-utils.js';
 
 function createMockSceneComponents(THREE) {
-  const mockGeometry = {
-    dispose: vi.fn(),
-  };
-
-  const mockMaterial = {
-    dispose: vi.fn(),
-  };
-
-  const mockObject = {
-    geometry: mockGeometry,
-    material: mockMaterial,
-  };
+  // What the scene holds; each test puts in its own
+  const sceneObjects = [];
 
   const mockRenderer = {
     domElement: document.createElement('canvas'),
@@ -40,7 +30,7 @@ function createMockSceneComponents(THREE) {
     fog: null,
     add: vi.fn(),
     traverse: vi.fn((callback) => {
-      callback(mockObject);
+      sceneObjects.forEach(callback);
     }),
   };
 
@@ -74,8 +64,7 @@ function createMockSceneComponents(THREE) {
     lights: mockLights,
     stars: mockStars,
     sectorBoundary: { visible: true },
-    mockGeometry,
-    mockMaterial,
+    sceneObjects,
   };
 }
 
@@ -88,6 +77,17 @@ vi.mock('../../src/game/engine/scene', async (importOriginal) => {
     _mockComponents: mockComponents,
   };
 });
+
+const renderStarMap = () =>
+  render(
+    <GameProvider game={createRealGame()}>
+      <MobileProvider isMobile={false}>
+        <StarmapProvider value={noopStarmap}>
+          <StarMapCanvas />
+        </StarmapProvider>
+      </MobileProvider>
+    </GameProvider>
+  );
 
 describe('Property: Resource cleanup', () => {
   let initSceneMock;
@@ -106,8 +106,7 @@ describe('Property: Resource cleanup', () => {
     }
     if (mockComponents) {
       mockComponents.renderer.dispose.mockClear();
-      mockComponents.mockGeometry.dispose.mockClear();
-      mockComponents.mockMaterial.dispose.mockClear();
+      mockComponents.sceneObjects.length = 0;
     }
   });
 
@@ -118,15 +117,7 @@ describe('Property: Resource cleanup', () => {
   it('should dispose of the camera controls on unmount', () => {
     const { controls } = mockComponents;
     controls.dispose.mockClear();
-    const { unmount } = render(
-      <GameProvider game={createRealGame()}>
-        <MobileProvider isMobile={false}>
-          <StarmapProvider value={noopStarmap}>
-            <StarMapCanvas />
-          </StarmapProvider>
-        </MobileProvider>
-      </GameProvider>
-    );
+    const { unmount } = renderStarMap();
     expect(controls.dispose).not.toHaveBeenCalled();
     unmount();
     // They listen on the document, which would keep the whole map alive
@@ -137,114 +128,56 @@ describe('Property: Resource cleanup', () => {
    * Feature: react-migration, Property 18: Resource cleanup on unmount
    * Validates: Requirements 14.4
    */
-  it('should dispose of renderer on unmount', async () => {
-    await fc.assert(
-      fc.asyncProperty(fc.constant(null), async () => {
-        cleanup();
-
-        mockComponents.renderer.dispose.mockClear();
-
-        const game = createRealGame();
-
-        const { unmount } = render(
-          <GameProvider game={game}>
-            <MobileProvider isMobile={false}>
-              <StarmapProvider value={noopStarmap}>
-                <StarMapCanvas />
-              </StarmapProvider>
-            </MobileProvider>
-          </GameProvider>
-        );
-
-        await new Promise((resolve) => setTimeout(resolve, 10));
-
-        expect(mockComponents.renderer.dispose).not.toHaveBeenCalled();
-
-        unmount();
-
-        await new Promise((resolve) => setTimeout(resolve, 10));
-
-        expect(mockComponents.renderer.dispose).toHaveBeenCalled();
-
-        return true;
-      }),
-      { numRuns: 100 }
+  it('should dispose of the renderer and take its canvas away on unmount', () => {
+    const { unmount, container } = renderStarMap();
+    const { renderer } = mockComponents;
+    expect(renderer.dispose).not.toHaveBeenCalled();
+    expect(container.querySelector('.starmap-container canvas')).toBe(
+      renderer.domElement
     );
+
+    unmount();
+
+    expect(renderer.dispose).toHaveBeenCalledOnce();
+    expect(renderer.domElement.parentElement).toBeNull();
   });
 
-  it('should dispose of geometries and materials on unmount', async () => {
-    await fc.assert(
-      fc.asyncProperty(fc.constant(null), async () => {
-        cleanup();
+  it('should dispose of every geometry, material, and texture on unmount', () => {
+    const arbMaterial = fc.record({ textured: fc.boolean() });
+    const arbObject = fc.record({
+      geometry: fc.boolean(),
+      // None, one, or a list, as Three.js allows
+      material: fc.oneof(
+        fc.constant(null),
+        arbMaterial,
+        fc.array(arbMaterial, { minLength: 1, maxLength: 3 })
+      ),
+    });
 
-        mockComponents.mockGeometry.dispose.mockClear();
-        mockComponents.mockMaterial.dispose.mockClear();
+    fc.assert(
+      fc.property(fc.array(arbObject, { maxLength: 6 }), (plan) => {
+        const disposals = [];
+        const disposable = (extra = {}) => {
+          const dispose = vi.fn();
+          disposals.push(dispose);
+          return { dispose, ...extra };
+        };
+        const material = ({ textured }) =>
+          disposable({ map: textured ? disposable() : null });
+        const objects = plan.map((object) => ({
+          ...(object.geometry && { geometry: disposable() }),
+          ...(object.material && {
+            material: Array.isArray(object.material)
+              ? object.material.map(material)
+              : material(object.material),
+          }),
+        }));
+        mockComponents.sceneObjects.splice(0, Infinity, ...objects);
 
-        const game = createRealGame();
-
-        const { unmount } = render(
-          <GameProvider game={game}>
-            <MobileProvider isMobile={false}>
-              <StarmapProvider value={noopStarmap}>
-                <StarMapCanvas />
-              </StarmapProvider>
-            </MobileProvider>
-          </GameProvider>
-        );
-
-        await new Promise((resolve) => setTimeout(resolve, 10));
-
-        expect(mockComponents.mockGeometry.dispose).not.toHaveBeenCalled();
-        expect(mockComponents.mockMaterial.dispose).not.toHaveBeenCalled();
-
+        const { unmount } = renderStarMap();
+        for (const dispose of disposals) expect(dispose).not.toBeCalled();
         unmount();
-
-        await new Promise((resolve) => setTimeout(resolve, 10));
-
-        expect(mockComponents.scene.traverse).toHaveBeenCalled();
-
-        expect(mockComponents.mockGeometry.dispose).toHaveBeenCalled();
-        expect(mockComponents.mockMaterial.dispose).toHaveBeenCalled();
-
-        return true;
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should remove renderer DOM element on unmount', async () => {
-    await fc.assert(
-      fc.asyncProperty(fc.constant(null), async () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        const { unmount, container } = render(
-          <GameProvider game={game}>
-            <MobileProvider isMobile={false}>
-              <StarmapProvider value={noopStarmap}>
-                <StarMapCanvas />
-              </StarmapProvider>
-            </MobileProvider>
-          </GameProvider>
-        );
-
-        await new Promise((resolve) => setTimeout(resolve, 10));
-
-        const starmapContainer = container.querySelector('.starmap-container');
-        expect(starmapContainer).toBeTruthy();
-
-        const canvasElement = starmapContainer.querySelector('canvas');
-        expect(canvasElement).toBeTruthy();
-
-        unmount();
-
-        await new Promise((resolve) => setTimeout(resolve, 10));
-
-        const canvasAfterUnmount = container.querySelector('canvas');
-        expect(canvasAfterUnmount).toBeNull();
-
-        return true;
+        for (const dispose of disposals) expect(dispose).toBeCalledTimes(1);
       }),
       { numRuns: 100 }
     );

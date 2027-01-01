@@ -275,6 +275,7 @@ npm run format:write     # Prettier format
 npm run clean            # Lint + format all files
 npm run all              # Clean, typecheck, test, knip, and duplicate check
 make all                 # The full gate: also the CSS lints, coverage floors, and build
+npm run test:e2e         # Browser suite, not in make all: for the star map, saving across tabs, layering, and focus
 
 # Run a single test file
 npm test -- tests/unit/game-trading.test.js

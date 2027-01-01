@@ -1,46 +1,48 @@
-import { describe, it, expect } from 'vitest';
-import { VISUAL_CONFIG } from '../../src/game/render-config.js';
+// @vitest-environment jsdom
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { Vector3 } from 'three';
+import { initScene } from '../../src/game/engine/scene.js';
+import { TEST_STAR_DATA, TEST_WORMHOLE_DATA } from '../test-data.js';
 
-describe('Initial Camera Position', () => {
-  it('should define initialCameraDistance in VISUAL_CONFIG', () => {
-    expect(VISUAL_CONFIG.initialCameraDistance).toBeDefined();
-    expect(typeof VISUAL_CONFIG.initialCameraDistance).toBe('number');
-    expect(VISUAL_CONFIG.initialCameraDistance).toBeGreaterThan(0);
-  });
+// jsdom has no WebGL, so the renderer is stubbed
+vi.mock('three', async (importOriginal) => ({
+  ...(await importOriginal()),
+  WebGLRenderer: vi.fn(() => ({
+    domElement: document.createElement('canvas'),
+    setSize: vi.fn(),
+    setPixelRatio: vi.fn(),
+    setTransparentSort: vi.fn(),
+    dispose: vi.fn(),
+  })),
+}));
 
-  it('should set initialCameraDistance closer than default 500 units', () => {
-    const defaultDistance = Math.sqrt(500 * 500 + 500 * 500 + 500 * 500);
-
-    expect(VISUAL_CONFIG.initialCameraDistance).toBeLessThan(defaultDistance);
-  });
-
-  it('should set initialCameraDistance to approximately 700 units (2 zoom clicks)', () => {
-    // Two zoom clicks in from the default: 866 * 0.9 * 0.9 ~ 701
-    expect(VISUAL_CONFIG.initialCameraDistance).toBe(700);
-  });
-
-  it('should calculate camera position components correctly for diagonal view', () => {
-    const expectedComponent =
-      VISUAL_CONFIG.initialCameraDistance / Math.sqrt(3);
-
-    const actualDistance = Math.sqrt(
-      expectedComponent * expectedComponent +
-        expectedComponent * expectedComponent +
-        expectedComponent * expectedComponent
+describe('the star map camera at the start', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
+      function (type) {
+        return type === '2d' ? getContext.call(this, type) : {};
+      }
     );
-
-    expect(actualDistance).toBeCloseTo(VISUAL_CONFIG.initialCameraDistance, 1);
   });
+  afterEach(() => vi.restoreAllMocks());
 
-  it('should position camera within min/max distance bounds', () => {
-    const minDistance = 50;
-    const maxDistance = 2000;
+  it('looks at Sol from 700 units away on the diagonal, with room to zoom', () => {
+    const { camera, controls } = initScene(TEST_STAR_DATA, TEST_WORMHOLE_DATA);
 
-    expect(VISUAL_CONFIG.initialCameraDistance).toBeGreaterThanOrEqual(
-      minDistance
-    );
-    expect(VISUAL_CONFIG.initialCameraDistance).toBeLessThanOrEqual(
-      maxDistance
-    );
+    // The controls place the camera again, so not exactly
+    expect(camera.position.length()).toBeCloseTo(700, 3);
+    expect(camera.position.x).toBeCloseTo(camera.position.y, 3);
+    expect(camera.position.y).toBeCloseTo(camera.position.z, 3);
+    expect(camera.position.x).toBeGreaterThan(0);
+
+    const towardSol = camera.position.clone().negate().normalize();
+    expect(
+      camera.getWorldDirection(new Vector3()).distanceTo(towardSol)
+    ).toBeCloseTo(0, 5);
+
+    expect(controls.minDistance).toBe(50);
+    expect(controls.maxDistance).toBe(2000);
   });
 });

@@ -9,52 +9,6 @@ import { createRealGame } from '../test-utils.js';
  * Validates: Requirements 42.2
  */
 describe('Property: Modals block underlying UI', () => {
-  it('should block clicks on underlying elements when modal is open', () => {
-    fc.assert(
-      fc.property(
-        fc
-          .string({ minLength: 2, maxLength: 50 })
-          .filter((s) => s.trim().length >= 2),
-        (modalTitle) => {
-          cleanup();
-
-          let modalClicked = false;
-
-          render(
-            <div>
-              <button data-testid="underlying-button" onClick={() => {}}>
-                Underlying Button
-              </button>
-              <Modal isOpen={true} onClose={() => {}} title={modalTitle}>
-                <button
-                  data-testid="modal-button"
-                  onClick={() => {
-                    modalClicked = true;
-                  }}
-                >
-                  Modal Button
-                </button>
-              </Modal>
-            </div>
-          );
-
-          const modalButton = screen.getByTestId('modal-button');
-          fireEvent.click(modalButton);
-          expect(modalClicked).toBe(true);
-
-          const underlyingButton = screen.getByTestId('underlying-button');
-          expect(underlyingButton).toBeInTheDocument();
-
-          const overlay = document.querySelector('.modal-overlay');
-          expect(overlay).toBeInTheDocument();
-
-          return true;
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
   it('should prevent body scroll when modal is open', () => {
     fc.assert(
       fc.property(

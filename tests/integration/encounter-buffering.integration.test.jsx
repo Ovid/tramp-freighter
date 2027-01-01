@@ -9,6 +9,7 @@ import {
 import { GameProvider } from '../../src/context/GameContext';
 import { NotificationProvider } from '../../src/context/NotificationContext';
 import { EVENT_NAMES } from '../../src/game/event-names.js';
+import { initScene } from '../../src/game/engine/scene';
 import App from '../../src/App';
 import { createRealGame, holdJump } from '../test-utils.js';
 
@@ -305,6 +306,8 @@ describe('Encounter Buffering During Jump Animations', () => {
         screen.getByRole('region', { name: 'Alpha Centauri' })
       ).toBeInTheDocument();
     });
+    const [destination] = initScene.mock.results.at(-1).value.stars;
+    expect(destination.selectionRing.visible).toBe(true);
 
     await act(async () => finishAnimation());
 
@@ -313,6 +316,7 @@ describe('Encounter Buffering During Jump Animations', () => {
         screen.queryByRole('region', { name: 'Alpha Centauri' })
       ).not.toBeInTheDocument();
     });
+    expect(destination.selectionRing.visible).toBe(false);
   }, 15000);
 
   it('should reveal buffered encounter on jump complete as safety fallback', async () => {

@@ -188,9 +188,9 @@ Catches:  a trade panel left open at a jump coming back at the next dock; the de
           being there after docking and undocking.
 Produces: no new file expected; repairs in tests/integration/
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 86d4e45c (drop a state transition, one per behavior: all 3 caught)
 
-Fixes 21 weak tests (W148–W168). The tests that should cover this look for `window.StarmapBridge`, which doesn't exist, and skip the jump. Use the Routes panel and `holdJump()`. Delete `trade-panel-animation-hide` once its rule is covered.
+Fixes 21 weak tests (W148–W168). Pins today's behavior for finding F8 (in the simulated browser, docking after a jump from the map leaves the station undrawn; a real browser draws it). The tests that should cover this look for `window.StarmapBridge`, which doesn't exist, and skip the jump. Use the Routes panel and `holdJump()`. Delete `trade-panel-animation-hide` once its rule is covered.
 
 ## Phase 14: Star map drawing and clicking
 
@@ -199,7 +199,7 @@ Catches:  clicking a star no longer opening its panel; lanes drawn between the w
           the camera starting in the wrong place; a phone's Zoom Out wired to Zoom In.
 Produces: no new file expected; repairs in tests/unit/, tests/property/, and tests/integration/
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 1be9e5c0 (drop a state transition, alter a constant three times: all 4 caught)
 
 Fixes 18 weak tests (W169–W186). Uses a simulated renderer with a real star in view. Phase 16 checks the same click in a real browser.
 
@@ -211,7 +211,7 @@ Catches:  the HUD cargo count going stale after a purchase; the Repair panel not
           refused info-broker purchase showing no message.
 Produces: tests/unit/info-broker-refusals.test.jsx
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 f34be558 (drop a state transition four times, alter a constant: all 5 caught)
 
 Fixes 15 weak tests (W187–W201). Don't call `rerender`: that hides the missing event subscription. The info-broker refusal and arrow-key tab switching have no test at all (`InfoBrokerPanel.jsx:76-92`, `:114-124`).
 
@@ -223,7 +223,7 @@ Catches:  a production build that won't start or that its security policy blocks
           trip, from New Game to docking at the next system, that can't be finished.
 Produces: tests/e2e/, playwright.config.js
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 523f8c2c (alter a constant, drop a state transition, flip a comparison twice: all 4 caught)
 
 Sets up Playwright, so it changes `package.json` and the lockfile, and may need entries in the lint, unused-code (`knip`), and typecheck settings: ask before committing those. Run against `npm run build` and `vite preview`, not the dev server. Name files `*.spec.js`, which Vitest doesn't collect. Add an `npm run test:e2e` script and keep it out of `make all`. Assert on what the player sees, never only that the page loaded.
 
@@ -234,9 +234,11 @@ Catches:  two tabs overwriting each other's save; no warning in the tab that sto
           page restored by the back button refusing to save, or overwriting a newer save.
 Produces: tests/e2e/
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 a43b7160 (drop a state transition three times, flip a comparison: 3 of 4 caught at first, all 4 after a new test)
 
 The only place real `storage` events and the back/forward cache exist. Playwright turns that cache off by default, so launch with `launchOptions: { ignoreDefaultArgs: ['--disable-back-forward-cache'] }`, and assert that `pageshow` has `event.persisted === true` before checking anything else. Only if the page still isn't cached with that setting, say so in a skipped test instead of faking the event. Also check finding F6 here, which so far has been seen only with simulated events: a tab that only opened the title screen can stop the first tab from saving.
+
+Confirmed finding F6 (`test-roadmap-findings.md`): the title screen can write the save, which stops another tab from saving.
 
 ## Phase 18: Browser suite: what sits on top, and the keyboard
 
@@ -246,9 +248,11 @@ Catches:  on a phone, the station menu covering its own sub-panels or the map sh
           Tab leaving an open dialog.
 Produces: tests/e2e/
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 6a7bc959 (alter a constant twice, drop a state transition, negate a condition twice: all 5 caught)
 
 Check with the browser's own hit test (`elementFromPoint`) at phone and desktop sizes. The backlog lists two encounter panels believed to sit under others, and focus lost between encounter screens, both from reading the code. If a browser confirms them, pin what happens now and log it.
+
+Found F9 (an open settings menu covers two encounter screens) and F10 (focus is lost between encounter screens); see `test-roadmap-findings.md`.
 
 ## Phase 19: Tests that check themselves
 
@@ -257,7 +261,7 @@ Catches:  the focus ring or the Abandon button's danger color removed; a close b
           only "Close"; tests/setup.js no longer failing on unexpected console output.
 Produces: no new file expected; repairs in tests/unit/ and tests/property/
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 9bfa0af7 (alter a constant three times, flip a comparison: all 4 caught)
 
 Fixes 12 weak tests (W202–W213). Many run a copy of the code written in the test. Point each at the real code, or delete it where the analysis names a better test. Also from the backlog: the dead `Math.random` mock in `state-ownership-safety-net`, `...overrides` dropping defaults in `createTestGameState`, and three console mocks that can only hide a new error.
 
@@ -268,6 +272,6 @@ Catches:  a screen that is right for the one starting game and wrong for any oth
           condition, or name; a saved NPC record that survives only at its default values.
 Produces: no new file expected; repairs in tests/property/
 Branch:   ovid/test-roadmap
-Landed:
+Landed:   2026-12-31 9dd7dc80 (off by one at a boundary three times, alter a constant three times, negate a condition, drop a state transition: 7 of 8 caught at first, all 8 after a new test)
 
 72 properties in 19 files use `fc.constant(...)`, so they replay one identical case 100 times, which also slows the suite (backlog, "UI tests time out"). Give each a real input to vary, or make it an ordinary test. List them with `grep -rlE "roperty\(\s*fc\.constant\(" tests`.

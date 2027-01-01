@@ -14,8 +14,9 @@ import {
 import { createRealGame } from '../test-utils.js';
 
 /**
- * Returns `baseState` with an empty hold and neutral factions. A `ship` or
- * `player` in `overrides` replaces that whole section, these defaults included.
+ * Returns `baseState` with an empty hold and neutral factions. A `ship`,
+ * `player`, or `player.factions` in `overrides` is merged over these defaults;
+ * any other section replaces the whole one.
  *
  * @param {Object} baseState
  * @param {Object} overrides
@@ -24,6 +25,7 @@ import { createRealGame } from '../test-utils.js';
 function createTestGameState(baseState, overrides = {}) {
   return {
     ...baseState,
+    ...overrides,
     ship: {
       ...baseState.ship,
       cargo: [],
@@ -31,6 +33,7 @@ function createTestGameState(baseState, overrides = {}) {
     },
     player: {
       ...baseState.player,
+      ...overrides.player,
       factions: {
         authorities: 0,
         traders: 0,
@@ -38,9 +41,7 @@ function createTestGameState(baseState, overrides = {}) {
         civilians: 0,
         ...overrides.player?.factions,
       },
-      ...overrides.player,
     },
-    ...overrides,
   };
 }
 

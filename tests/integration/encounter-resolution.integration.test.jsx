@@ -170,6 +170,8 @@ describe('Encounter Resolution Integration', () => {
 
     await navigateToOrbit();
 
+    game.updateCargo([{ good: 'grain', qty: 20, buyPrice: 100 }]);
+    const creditsBefore = game.getState().player.credits;
     await triggerPirateEncounter();
 
     const surrenderOption = screen.getByText('Surrender');
@@ -179,7 +181,10 @@ describe('Encounter Resolution Integration', () => {
       expect(screen.getByText('Encounter Outcome')).toBeInTheDocument();
     });
 
-    const state = game.getState();
-    expect(state).toBeDefined();
+    // Pirates take a fifth of the cargo and no money
+    expect(game.getState().ship.cargo).toEqual([
+      expect.objectContaining({ good: 'grain', qty: 16 }),
+    ]);
+    expect(game.getState().player.credits).toBe(creditsBefore);
   });
 });

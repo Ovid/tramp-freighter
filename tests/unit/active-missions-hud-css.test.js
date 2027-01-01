@@ -18,14 +18,11 @@ describe('ActiveMissions HUD CSS', () => {
     expect(jsx).not.toMatch(/<h[3-6]>/);
   });
 
-  it('should style the mission-abandon-btn with game fonts and colors', () => {
-    expect(css).toMatch(/\.mission-abandon-btn/);
-    expect(css).toMatch(/\.mission-abandon-btn[\s\S]*?font-family/);
-    expect(css).toMatch(/\.mission-abandon-btn[\s\S]*?cursor:\s*pointer/);
-  });
-
-  it('should use danger color styling for the abandon button', () => {
-    expect(css).toMatch(/\.mission-abandon-btn[\s\S]*?border/);
-    expect(css).toMatch(/\.mission-abandon-btn[\s\S]*?background/);
+  it('styles the Abandon button as a dangerous one, in the game font', () => {
+    const [, rule] = css.match(/^\.mission-abandon-btn \{([^}]*)\}/m);
+    expect(rule).toMatch(/^\s*color: var\(--color-danger\);/m);
+    expect(rule).toMatch(/^\s*border: .*var\(--border-danger\);/m);
+    expect(rule).toMatch(/font-family: var\(--font-family-mono\);/);
+    expect(rule).toMatch(/cursor: pointer;/);
   });
 });

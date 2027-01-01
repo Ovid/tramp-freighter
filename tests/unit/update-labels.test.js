@@ -39,6 +39,15 @@ describe('updateLabels', () => {
     expect(s.label.material.opacity).toBeCloseTo(LABEL_CONFIG.minOpacity);
   });
 
+  it('fades a label halfway between near and far to the middle opacity', () => {
+    const middle = (LABEL_CONFIG.nearDistance + LABEL_CONFIG.farDistance) / 2;
+    const s = labelledStar(-middle);
+    updateLabels([s], camera, unitsPerPx, viewport);
+    expect(s.label.material.opacity).toBeCloseTo(
+      (LABEL_CONFIG.maxOpacity + LABEL_CONFIG.minOpacity) / 2
+    );
+  });
+
   it('label size does not depend on distance', () => {
     const near = labelledStar(-LABEL_CONFIG.nearDistance);
     const far = labelledStar(-LABEL_CONFIG.farDistance);

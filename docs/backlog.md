@@ -388,10 +388,8 @@ went from 4.5 s to 0.2 s and from 21 s to 0.2 s. `overlay-crash-recovery`,
 `tutorial`, and `app-endgame-flow` were changed the same way.
 
 A second cause: properties over `fc.constant(...)` replay one identical case 100
-times. `app-view-modes` did, and now runs each case once. Several other files
-still do, `info-broker-panel-delegation` and `trade-panel-delegation` among them
-(`grep -rn "roperty(fc.constant(" tests`). Give each a real input to vary, or
-make it an ordinary test.
+times. `app-view-modes` did, and now runs each case once. The other files that
+did were fixed on 2026-12-31.
 
 Where a label sits in a `<span>` inside its button, use `selector: 'button *'`.
 `selector: 'button'` never matches it, so a check that the button is absent
@@ -532,12 +530,6 @@ are safe today only because the conversation is. Some may also run away from
 a station, such as quest progress on arrival, so each needs checking before
 it is gated.
 
-## Jump tests that skip the jump: `window.StarmapBridge` doesn't exist
-
-Found while fixing architecture flaw F-23 (2026-12-20). `tests/integration/panel-animation-hide.integration.test.jsx` (around `:88`) and `tests/integration/quick-access-buttons.integration.test.jsx` (around `:325-339`) select a star through `window.StarmapBridge?.selectStarById`, which nothing in `src` defines. They then click "Jump to System" only `if (jumpBtn)`, so no jump happens and the assertions inside never run. These tests pass without testing anything.
-
-Possible fix: select the star through the real connected-system button in the Routes panel (or the starmap context's `selectStarById`), drop the `if`, and hold the jump with `game.setJumpAnimator` so the in-animation checks run.
-
 ## A held-back encounter is revealed even if it has closed
 
 Found while fixing architecture flaw F-23 (2026-12-20). An encounter that opens during a jump sets `revealPendingRef` (`src/hooks/useEncounterOrchestration.js:201`), and the jump's near-end or end calls `reveal()` (`:92-97`), which switches the view to `ENCOUNTER` without checking `game.getOpenEncounter()`. If the encounter closed in between, the player gets an empty encounter view and the system panel hides. No known player path closes an encounter mid-jump (`abandonEncounter` is called only from the encounter screen, `:118` and `:193`), but a test that abandons one mid-jump reaches it.
@@ -571,7 +563,7 @@ Possible fix: focus the text on the first step too.
 
 ## Keyboard focus is lost between the screens of an encounter
 
-Found during the same rethink (2026-12-23). `App.jsx` moves focus only when the view mode changes. Going from the pirate screen to combat or negotiation, or from any encounter to its outcome, removes the focused button and leaves focus on the page body. A keyboard player has to tab in from the top of the page, and a screen reader doesn't announce the new screen.
+Found during the same rethink (2026-12-23), and confirmed in a browser (2026-12-31): F10 in `paad/test-roadmap/test-roadmap-findings.md`. `App.jsx` moves focus only when the view mode changes. Going from the pirate screen to combat or negotiation, or from any encounter to its outcome, removes the focused button and leaves focus on the page body. A keyboard player has to tab in from the top of the page, and a screen reader doesn't announce the new screen.
 
 Possible fix: focus the new panel's title whenever the encounter's phase changes or an outcome appears, as is done when an encounter opens.
 
@@ -607,24 +599,6 @@ Possible fix: refuse unless `Number.isFinite(hullDamagePercent)`.
 
 Found while checking the source comments (2026-12-24), by reading. While `DevPanelPreview` shows `DangerWarningDialog`, that dialog handles Escape itself and stops the event, and the preview gives it an `onCancel` that does nothing. Development builds only; Close Preview still works.
 
-## Tests that can't fail, or that check a copy of the code
-
-Found while checking the source comments (2026-12-24), by reading:
-
-- `tests/unit/modal-dialog.test.js` tests a `showModal` function defined in the test itself, not the game's `Modal`.
-- `tests/property/css-animations-preserved.property.test.jsx`: three of its five tests check class names on a `div` the test creates.
-- `tests/property/repair-panel-delegation*`: the two places marked `XXX` never check the re-render.
-- `tests/integration/state-ownership-safety-net.integration.test.js` mocks `Math.random` so that two games start the same, but only `scene.js` calls it, so the mock does nothing.
-- `createTestGameState` in `tests/property/inspection-probability-scaling.property.test.js` and `inspection-outcomes.property.test.js` ends with `...overrides`, which replaces the merged `ship` and `player` with the bare override, so the defaults above it are lost.
-
-Update 2026-12-31: every test file has now been graded. `paad/test-roadmap/test-suite-analysis.md` lists 213 weak tests, these included, and `paad/test-roadmap/test-roadmap.md` plans the fixes. Narrow this entry as its phases land.
-
-More turned up when every inline comment in `tests/` was checked against the code. Each is marked `XXX` at the spot, with the reason: `grep -rn XXX tests` lists them. Fix the test and remove its `XXX` together.
-
-Not marked, but also weak:
-
-- `tests/unit/station-mobile-layering.test.js`: "below sub-panels" checks only that a z-index exists.
-
 ## Wei Chen's story can pay its reputation twice
 
 Found while checking the source comments (2026-12-24), by reading. The two ways through Wei Chen's story (`backstory_2` and `bad_deal`) share `AFTER_THE_STORY_CHOICES`, and the comment there said sharing the texts meant each choice's +2 reputation was paid once. The claim key in `game-dialogue.js` includes the node as well as the text, so each way pays separately.
@@ -639,7 +613,7 @@ Possible fix: leave the panel's trap on. `useFocusTrap` already lets only the to
 
 ## Two encounter panels can sit under other panels
 
-Found while checking the source comments (2026-12-24), from the CSS, not seen in a browser. `CombatPanel.module.css` and `MechanicalFailurePanel.module.css` don't set `z-index` and `--z-fullscreen-mobile` to `--z-modal`, as the other encounter panels do. An open settings menu, or a phone's expanded HUD, would cover them.
+Found while checking the source comments (2026-12-24), and confirmed in a browser (2026-12-31): F9 in `paad/test-roadmap/test-roadmap-findings.md`. `CombatPanel.module.css` and `MechanicalFailurePanel.module.css` don't set `z-index` and `--z-fullscreen-mobile` to `--z-modal`, as the other encounter panels do. An open settings menu covers them in a narrow window. A phone's HUD can't be opened during an encounter, so it doesn't.
 
 Possible fix: add the two declarations, and add both files to `MODAL_PANELS` in `tests/unit/danger-warning-mobile-zindex.test.js`.
 
@@ -921,7 +895,7 @@ Found while planning the test roadmap (2026-12-31).
 
 ## Opening the title screen in a second tab can stop the first tab from saving
 
-The page loads the save when it opens. If a story is due, loading queues it and writes the save before the player clicks Continue, so a first tab sees another tab's write and stops saving. Decided 2026-12-31: the title screen must not write the save. Seen only with simulated storage events. Details: F6 in `paad/test-roadmap/test-roadmap-findings.md`.
+The page loads the save when it opens. If a story is due, loading queues it and writes the save before the player clicks Continue, so a first tab sees another tab's write and stops saving. Decided 2026-12-31: the title screen must not write the save. Confirmed in Chromium with two real tabs. Details: F6 in `paad/test-roadmap/test-roadmap-findings.md`.
 
 Possible fix: hold the write, or the queued story, until the player continues or starts a new game, without losing the story.
 
@@ -935,10 +909,10 @@ Possible fix: refuse in `previewJump` (`src/game/state/managers/navigation.js`),
 
 Found while planning the test roadmap (2026-12-31).
 
-## A delayed save can print an error after its test file has ended
+## `App` resets the open map while it renders
 
-Seen once (2026-12-31), in a coverage run with the type check, knip, and the duplicate check running beside it. Four "Save failed" messages, "localStorage is not defined", were printed and no test failed. A coverage run on its own straight afterwards was clean.
+`App.jsx` calls `setMapOpen(false)` during render, and React 18.3 can then lose track of the docked flag it last drew. In the simulated browser, a ship that jumps from the map and docks again doesn't get its station drawn until something else redraws the screen. Real Chromium drew it every time, so no player is known to have met this. Details: F8 in `paad/test-roadmap/test-roadmap-findings.md`.
 
-The save that `SaveLoadManager` delays fired after a jsdom test file (`*.test.jsx`) had been taken down, `localStorage` included. `tests/setup.js` can't fail a test for it, because the file's tests are over. Which file it came from is not known.
+Possible fix: work out "the map is open" from `mapOpen && docked` instead of resetting it during render.
 
-Possible fix: cancel the delayed save of every game a jsdom test makes when its file ends.
+Found while carrying out the test roadmap (2026-12-31).

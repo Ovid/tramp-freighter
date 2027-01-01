@@ -1,338 +1,234 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import App from '../../src/App';
-import { GameCoordinator } from '@game/state/game-coordinator.js';
-import { STAR_DATA } from '../../src/game/data/star-data';
-import { WORMHOLE_DATA } from '../../src/game/data/wormhole-data';
-import { GameProvider } from '../../src/context/GameContext';
+import { NotificationProvider } from '../../src/context/NotificationContext';
+import { createWrapper } from '../react-test-utils.jsx';
+import { createRealGame } from '../test-utils.js';
 
-describe('Panel Animation Hide Integration (React)', () => {
+// Not role queries: each one computes styles across the whole App
+const BUTTON = { selector: 'button' };
+// The name of a service is a span inside its button
+const IN_BUTTON = { selector: 'button *' };
+
+const tradePanel = () => document.querySelector('#trade-panel');
+const systemPanel = () => screen.queryByText('Spectral Class:');
+const station = () => document.querySelector('#station-interface');
+
+describe('panels open when the ship jumps', () => {
   let game;
 
   beforeEach(() => {
-    localStorage.clear();
-
-    game = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
-
-    // jsdom has no WebGL, and the errors it logs are expected
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
+    // jsdom has no WebGL, and the errors it logs are expected
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   afterEach(() => {
-    localStorage.clear();
     vi.restoreAllMocks();
   });
 
-  it('should hide station menu when jump starts and not restore it after animation', async () => {
-    game.initNewGame();
-    game.updateFuel(100);
-
+  async function startInOrbit() {
+    game = createRealGame();
     render(
-      <GameProvider game={game}>
+      <NotificationProvider>
         <App />
-      </GameProvider>
+      </NotificationProvider>,
+      { wrapper: createWrapper(game) }
     );
+    fireEvent.click(screen.getByText('New Game'));
+    fireEvent.click(await screen.findByText('Confirm'));
+    fireEvent.click(await screen.findByText('Skip tutorial'));
+    // New Game seeds the encounters from the clock; one on arrival would
+    // cover the station
+    game.state.meta.seed = '';
+  }
 
-    const newGameBtn = screen.getByText('New Game');
-    fireEvent.click(newGameBtn);
+  function onPhone() {
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+  }
 
-    await waitFor(() => {
-      expect(screen.getByText('Confirm')).toBeInTheDocument();
+  async function dockWithTradeOpen() {
+    fireEvent.click(screen.getByText('Dock', BUTTON));
+    fireEvent.click(await screen.findByText('Trade', IN_BUTTON));
+    expect(tradePanel()).toBeInTheDocument();
+  }
+
+  /**
+   * Jumps to Alpha Centauri through the Routes panel.
+   *
+   * @returns {Promise<() => Promise<void>>} Ends the jump's animation
+   */
+  async function jumpFromRoutes() {
+    fireEvent.click(screen.getByText('Routes', BUTTON));
+    fireEvent.click(screen.getByText('Alpha Centauri', IN_BUTTON));
+    let finish = () => {};
+    game.setJumpAnimator(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        })
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByText('Jump to System', BUTTON));
     });
-    const confirmBtn = screen.getByText('Confirm');
-    fireEvent.click(confirmBtn);
+    expect(game.isJumping()).toBe(true);
+    return () => act(async () => finish());
+  }
 
-    await waitFor(() => {
-      expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
-    });
-    fireEvent.click(screen.getByText('Skip tutorial'));
+  async function dockOnArrival() {
+    expect(game.isJumping()).toBe(false);
+    expect(game.getPlayer().currentSystem).toBe(1);
+    fireEvent.click(screen.getByText('Dock', BUTTON));
+    await screen.findByText('Undock', BUTTON);
+  }
 
-    await waitFor(() => {
-      expect(screen.getByText('Routes')).toBeInTheDocument();
-    });
+  // The open map hides the station and its panel from a docked ship too, and
+  // only then offers the way back
+  function expectAwayFromDock() {
+    expect(game.isDocked()).toBe(false);
+    expect(screen.queryByText('Back to station', BUTTON)).toBeNull();
+    expect(station()).toBeNull();
+    expect(tradePanel()).toBeNull();
+  }
 
-    const dockBtn = screen.getByText('Dock');
-    fireEvent.click(dockBtn);
+  it('a jump from the dock leaves the station and its trade panel', async () => {
+    await startInOrbit();
+    await dockWithTradeOpen();
 
-    await waitFor(() => {
-      expect(screen.getByText('Trade')).toBeInTheDocument();
-      expect(screen.getByText('Refuel')).toBeInTheDocument();
-    });
+    const finishJump = await jumpFromRoutes();
+    expectAwayFromDock();
 
-    if (window.StarmapBridge?.selectStarById) {
-      window.StarmapBridge.selectStarById(1);
-    }
-
-    await waitFor(() => {
-      const jumpBtn = screen.queryByText('Jump to System');
-      if (jumpBtn) {
-        expect(jumpBtn).toBeInTheDocument();
-      }
-    });
-
-    const jumpBtn = screen.queryByText('Jump to System');
-    if (jumpBtn) {
-      fireEvent.click(jumpBtn);
-
-      await waitFor(() => {
-        expect(screen.queryByText('Refuel')).not.toBeInTheDocument();
-      });
-
-      // XXX: never reached, since nothing sets window.StarmapBridge and so no
-      // system panel opens; the other jumps made through the system panel are
-      // skipped the same way
-      await waitFor(
-        () => {
-          expect(screen.queryByText('Refuel')).not.toBeInTheDocument();
-        },
-        { timeout: 3000 }
-      );
-    }
+    await finishJump();
+    expectAwayFromDock();
   });
 
-  it('should not show station menu after jump if it was not visible before', async () => {
-    game.initNewGame();
-    game.updateFuel(100);
+  // F8 in paad/test-roadmap/test-roadmap-findings.md
+  it('after a jump from the map, the station shows only once something else redraws the screen', async () => {
+    await startInOrbit();
+    await dockWithTradeOpen();
+    const finishJump = await jumpFromRoutes();
+    await finishJump();
 
-    render(
-      <GameProvider game={game}>
-        <App />
-      </GameProvider>
-    );
+    fireEvent.click(screen.getByText('Dock', BUTTON));
+    expect(game.isDocked()).toBe(true);
+    expect(station()).toBeNull();
 
-    const newGameBtn = screen.getByText('New Game');
-    fireEvent.click(newGameBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText('Confirm')).toBeInTheDocument();
-    });
-    const confirmBtn = screen.getByText('Confirm');
-    fireEvent.click(confirmBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
-    });
-    fireEvent.click(screen.getByText('Skip tutorial'));
-
-    await waitFor(() => {
-      expect(screen.getByText('Routes')).toBeInTheDocument();
-    });
-
-    expect(screen.queryByText('Refuel')).not.toBeInTheDocument();
-
-    if (window.StarmapBridge?.selectStarById) {
-      window.StarmapBridge.selectStarById(1);
-    }
-
-    await waitFor(() => {
-      const jumpBtn = screen.queryByText('Jump to System');
-      if (jumpBtn) {
-        fireEvent.click(jumpBtn);
-      }
-    });
-
-    await waitFor(
-      () => {
-        expect(screen.queryByText('Refuel')).not.toBeInTheDocument();
-      },
-      { timeout: 3000 }
-    );
+    fireEvent.click(screen.getByText('Routes', BUTTON));
+    expect(station()).toBeInTheDocument();
+    expect(tradePanel()).toBeNull();
   });
 
-  it('should hide trade panel when jump starts', async () => {
-    game.initNewGame();
-    game.updateFuel(100);
+  it('opening the map closes the trade panel', async () => {
+    await startInOrbit();
+    await dockWithTradeOpen();
 
-    render(
-      <GameProvider game={game}>
-        <App />
-      </GameProvider>
-    );
+    fireEvent.click(screen.getByText('Routes', BUTTON));
+    await screen.findByText('Back to station', BUTTON);
+    expect(tradePanel()).toBeNull();
 
-    const newGameBtn = screen.getByText('New Game');
-    fireEvent.click(newGameBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText('Confirm')).toBeInTheDocument();
-    });
-    const confirmBtn = screen.getByText('Confirm');
-    fireEvent.click(confirmBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
-    });
-    fireEvent.click(screen.getByText('Skip tutorial'));
-
-    await waitFor(() => {
-      expect(screen.getByText('Routes')).toBeInTheDocument();
-    });
-
-    const dockBtn = screen.getByText('Dock');
-    fireEvent.click(dockBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText('Trade')).toBeInTheDocument();
-    });
-    const tradeBtn = screen.getByText('Trade');
-    fireEvent.click(tradeBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText(/Market Goods/i)).toBeInTheDocument();
-    });
-
-    if (window.StarmapBridge?.selectStarById) {
-      window.StarmapBridge.selectStarById(1);
-    }
-
-    await waitFor(() => {
-      const jumpBtn = screen.queryByText('Jump to System');
-      if (jumpBtn) {
-        fireEvent.click(jumpBtn);
-
-        waitFor(() => {
-          expect(screen.queryByText(/Market Goods/i)).not.toBeInTheDocument();
-        });
-      }
-    });
+    fireEvent.click(screen.getByText('Back to station', BUTTON));
+    expect(tradePanel()).toBeNull();
   });
 
-  it('should handle jump without animation system gracefully', async () => {
-    game.initNewGame();
-    game.updateFuel(100);
-
-    render(
-      <GameProvider game={game}>
-        <App />
-      </GameProvider>
-    );
-
-    const newGameBtn = screen.getByText('New Game');
-    fireEvent.click(newGameBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText('Confirm')).toBeInTheDocument();
-    });
-    const confirmBtn = screen.getByText('Confirm');
-    fireEvent.click(confirmBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
-    });
-    fireEvent.click(screen.getByText('Skip tutorial'));
-
-    await waitFor(() => {
-      expect(screen.getByText('Routes')).toBeInTheDocument();
+  // Undocked by the game, not by the Undock button or the map, which both
+  // close the panel themselves and would hide a jump that doesn't
+  it('a jump closes a panel the station took with it', async () => {
+    await startInOrbit();
+    await dockWithTradeOpen();
+    act(() => {
+      game.undock();
     });
 
-    // Called on the coordinator, so there is no animation
-    const result = await game.executeJump(1);
+    const finishJump = await jumpFromRoutes();
+    await finishJump();
 
-    expect(result.success).toBe(true);
-    expect(game.state.player.currentSystem).toBe(1);
+    await dockOnArrival();
+    expect(tradePanel()).toBeNull();
   });
 
-  it('should maintain view mode state across failed jumps', async () => {
-    game.initNewGame();
-    game.updateFuel(100);
+  it('a jump from orbit does not open the station on arrival', async () => {
+    await startInOrbit();
 
-    render(
-      <GameProvider game={game}>
-        <App />
-      </GameProvider>
-    );
+    const finishJump = await jumpFromRoutes();
+    expect(station()).toBeNull();
+    await finishJump();
 
-    const newGameBtn = screen.getByText('New Game');
-    fireEvent.click(newGameBtn);
+    expect(game.getPlayer().currentSystem).toBe(1);
+    expect(station()).toBeNull();
+  });
 
-    await waitFor(() => {
-      expect(screen.getByText('Confirm')).toBeInTheDocument();
+  it('a refused jump leaves the station and its trade panel open', async () => {
+    await startInOrbit();
+    await dockWithTradeOpen();
+
+    let result;
+    await act(async () => {
+      // No wormhole joins Sol to this system
+      result = await game.executeJump(50);
     });
-    const confirmBtn = screen.getByText('Confirm');
-    fireEvent.click(confirmBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
-    });
-    fireEvent.click(screen.getByText('Skip tutorial'));
-
-    await waitFor(() => {
-      expect(screen.getByText('Routes')).toBeInTheDocument();
-    });
-
-    const dockBtn = screen.getByText('Dock');
-    fireEvent.click(dockBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText('Trade')).toBeInTheDocument();
-    });
-
-    // No wormhole joins Sol to this system
-    const result = await game.executeJump(50);
 
     expect(result.success).toBe(false);
-    expect(result.reason).toContain('No wormhole connection');
-
-    expect(screen.getByText('Trade')).toBeInTheDocument();
+    expect(station()).toBeInTheDocument();
+    expect(tradePanel()).toBeInTheDocument();
   });
 
-  it('should handle view mode transitions correctly during jump sequence', async () => {
-    game.initNewGame();
-    game.updateFuel(100);
+  // The ship leaves by the game, for the reason given above
+  it('on a desktop, docking keeps the system panel for the map', async () => {
+    await startInOrbit();
+    fireEvent.click(screen.getByText('Routes', BUTTON));
+    expect(systemPanel()).toBeInTheDocument();
 
-    render(
-      <GameProvider game={game}>
-        <App />
-      </GameProvider>
-    );
-
-    const newGameBtn = screen.getByText('New Game');
-    fireEvent.click(newGameBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText('Confirm')).toBeInTheDocument();
-    });
-    const confirmBtn = screen.getByText('Confirm');
-    fireEvent.click(confirmBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText('Skip tutorial')).toBeInTheDocument();
-    });
-    fireEvent.click(screen.getByText('Skip tutorial'));
-
-    await waitFor(() => {
-      expect(screen.getByText('Routes')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Dock', BUTTON));
+    await screen.findByText('Undock', BUTTON);
+    expect(systemPanel()).toBeNull();
+    act(() => {
+      game.undock();
     });
 
-    const dockBtn = screen.getByText('Dock');
-    fireEvent.click(dockBtn);
+    expect(systemPanel()).toBeInTheDocument();
+  });
 
-    await waitFor(() => {
-      expect(screen.getByText('Trade')).toBeInTheDocument();
+  it('on a phone, docking closes the system panel', async () => {
+    onPhone();
+    await startInOrbit();
+    fireEvent.click(screen.getByLabelText('Expand HUD'));
+    const routes = screen.getByText('Routes', BUTTON);
+    const dock = screen.getByText('Dock', BUTTON);
+
+    // In one act, because the panel locks the phone's HUD as soon as it shows
+    act(() => {
+      fireEvent.click(routes);
+      fireEvent.click(dock);
+    });
+    await screen.findByText('Undock', BUTTON);
+    act(() => {
+      game.undock();
     });
 
-    const tradeBtn = screen.getByText('Trade');
-    fireEvent.click(tradeBtn);
+    expect(station()).toBeNull();
+    expect(systemPanel()).toBeNull();
+  });
 
-    await waitFor(() => {
-      expect(screen.getByText(/Market Goods/i)).toBeInTheDocument();
-    });
+  it('on a phone, undocking closes a system panel opened from the dock', async () => {
+    onPhone();
+    await startInOrbit();
+    const pressInHud = (name) => {
+      fireEvent.click(screen.getByLabelText('Expand HUD'));
+      fireEvent.click(screen.getByText(name, BUTTON));
+    };
+    pressInHud('Dock');
+    await screen.findByText('Undock', BUTTON);
+    pressInHud('Routes');
+    fireEvent.click(await screen.findByText('Back to station', BUTTON));
 
-    if (window.StarmapBridge?.selectStarById) {
-      window.StarmapBridge.selectStarById(1);
-    }
+    fireEvent.click(await screen.findByText('Undock', BUTTON));
 
-    await waitFor(() => {
-      const jumpBtn = screen.queryByText('Jump to System');
-      if (jumpBtn) {
-        fireEvent.click(jumpBtn);
-
-        waitFor(() => {
-          expect(screen.queryByText('Trade')).not.toBeInTheDocument();
-          expect(screen.queryByText(/Market Goods/i)).not.toBeInTheDocument();
-        });
-      }
-    });
+    expect(game.isDocked()).toBe(false);
+    expect(systemPanel()).toBeNull();
   });
 });

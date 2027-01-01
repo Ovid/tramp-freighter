@@ -294,20 +294,6 @@ describe('EconomicEventsSystem Lifecycle', () => {
       }
       expect(foundNewEvent).toBe(true);
     });
-
-    it('returns updated activeEvents array', () => {
-      const currentDay = 10;
-      const gameState = makeGameState({
-        daysElapsed: currentDay,
-        activeEvents: [],
-      });
-      const result = EconomicEventsSystem.updateEvents(
-        gameState,
-        testStarData,
-        WORMHOLE_DATA
-      );
-      expect(Array.isArray(result)).toBe(true);
-    });
   });
 
   describe('removeExpiredEvents', () => {

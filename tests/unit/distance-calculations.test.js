@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { NAVIGATION_CONFIG } from '../../src/game/constants/navigation.js';
 import { calculateDistanceFromSol } from '../../src/game/utils/navigation-formulas.js';
 import { NavigationSystem } from '../../src/game/game-navigation.js';
+import { STAR_DATA } from '../../src/game/data/star-data.js';
+import { starName } from '../../src/game/utils/display-names.js';
 
 // Pre-Gaia distances from Sol, in light-years: Gaia puts Wolf 1481 just past 20
 const KNOWN_DISTANCES = {
@@ -140,48 +142,20 @@ describe('Distance Calculations', () => {
     });
   });
 
-  describe('Catalog bounds verification', () => {
-    it('should have all stars within 20 light-years of Sol', () => {
-      TEST_STAR_DATA.forEach((star) => {
-        const distance = calculateDistanceFromSol(star);
-        expect(distance).toBeLessThanOrEqual(20.1); // Small tolerance for rounding
-      });
+  describe('the star catalog', () => {
+    it('has every star within 20 light-years of Sol', () => {
+      for (const star of STAR_DATA) {
+        // Wolf 1481 is a hair past 20 in the coordinates
+        expect(calculateDistanceFromSol(star)).toBeLessThanOrEqual(20.05);
+      }
     });
 
-    it('should have Wolf 1481 as the farthest star', () => {
-      let maxDistance = 0;
-      let farthestStar = null;
-
-      TEST_STAR_DATA.forEach((star) => {
-        const distance = calculateDistanceFromSol(star);
-        if (distance > maxDistance) {
-          maxDistance = distance;
-          farthestStar = star;
-        }
-      });
-
-      expect(farthestStar.name).toBe('Wolf 1481');
-      expect(maxDistance).toBeCloseTo(20.0, 1);
-    });
-  });
-
-  describe('Old vs New calculation comparison', () => {
-    it('should show the difference between old (÷10) and new (×NAVIGATION_CONFIG.LY_PER_UNIT) methods', () => {
-      const alphaCen = TEST_STAR_DATA.find(
-        (s) => s.name === 'Alpha Centauri A'
+    it('has Wolf 1481 as the farthest star', () => {
+      const byDistance = [...STAR_DATA].sort(
+        (a, b) => calculateDistanceFromSol(b) - calculateDistanceFromSol(a)
       );
-
-      const oldDistance =
-        Math.sqrt(
-          alphaCen.x * alphaCen.x +
-            alphaCen.y * alphaCen.y +
-            alphaCen.z * alphaCen.z
-        ) / 10;
-
-      const newDistance = calculateDistanceFromSol(alphaCen);
-
-      expect(oldDistance).toBeGreaterThan(newDistance);
-      expect(oldDistance / newDistance).toBeCloseTo(1.398, 1);
+      expect(starName(byDistance[0].id)).toBe('Wolf 1481');
+      expect(calculateDistanceFromSol(byDistance[0])).toBeCloseTo(20.0, 1);
     });
   });
 });

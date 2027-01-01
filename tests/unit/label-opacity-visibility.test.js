@@ -42,36 +42,6 @@ describe('Label Opacity Visibility', () => {
     expect(LABEL_CONFIG.minOpacity).toBeLessThan(LABEL_CONFIG.maxOpacity);
   });
 
-  it.each([
-    ['near distance', LABEL_CONFIG.nearDistance, LABEL_CONFIG.maxOpacity],
-    ['far distance', LABEL_CONFIG.farDistance, LABEL_CONFIG.minOpacity],
-    [
-      'mid-range distance',
-      (LABEL_CONFIG.nearDistance + LABEL_CONFIG.farDistance) / 2,
-      (LABEL_CONFIG.maxOpacity + LABEL_CONFIG.minOpacity) / 2,
-    ],
-  ])(
-    'should calculate opacity correctly at %s',
-    (label, distance, expectedOpacity) => {
-      const clampedDistance = Math.max(
-        LABEL_CONFIG.nearDistance,
-        Math.min(distance, LABEL_CONFIG.farDistance)
-      );
-
-      const t =
-        (clampedDistance - LABEL_CONFIG.nearDistance) /
-        (LABEL_CONFIG.farDistance - LABEL_CONFIG.nearDistance);
-
-      const opacity =
-        LABEL_CONFIG.maxOpacity -
-        (LABEL_CONFIG.maxOpacity - LABEL_CONFIG.minOpacity) * t;
-
-      expect(opacity).toBeCloseTo(expectedOpacity, 2);
-      expect(opacity).toBeGreaterThanOrEqual(LABEL_CONFIG.minOpacity);
-      expect(opacity).toBeLessThanOrEqual(LABEL_CONFIG.maxOpacity);
-    }
-  );
-
   it('should provide better visibility at far distance compared to old minOpacity', () => {
     expect(LABEL_CONFIG.minOpacity).toBeGreaterThan(0.1);
   });

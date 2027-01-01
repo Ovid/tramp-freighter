@@ -75,13 +75,13 @@ Opening the Trade panel corrects the record in all three.
 
 **Where:** `src/main.jsx:36` (loads at startup) and `src/game/state/managers/event-engine.js:292` (`queueNarrative` marks the game as changed)
 
-**Behavior:** the save is loaded as soon as the page opens. If a story is due, loading queues it, and the game is written about half a second later, before the player clicks Continue. If the game is also open in another tab, that tab stops saving and shows "Game open in another tab". Reproduced with seed `tabs7`, 14 operations ending with fuel at 0 and the low-fuel story due. The storage events were simulated, so this has not been seen in a browser.
+**Behavior:** the save is loaded as soon as the page opens. If a story is due, loading queues it, and the game is written about half a second later, before the player clicks Continue. If the game is also open in another tab, that tab stops saving and shows "Game open in another tab". Reproduced with seed `tabs7`, 14 operations ending with fuel at 0 and the low-fuel story due. Also confirmed in Chromium with two real tabs.
 
 **Contradicts:** the developer's decision of 2026-12-31 that the title screen must not write the save, and `suspendSaves()` (`src/game/state/managers/save-load.js:84`), which assumes that the tab that wrote "then holds the newer game".
 
 **Action:** hold the write, or the queued story, until the player continues or starts a new game, without losing the story. Not checked: whether `repairStalePeriods()` in `debt.js` can cause the same write.
 
-**Pinned by:** `tests/integration/persistence-page-lifecycle.integration.test.js` ("writes the save when a story is due"), with a simulated storage event. Phase 17 checks it in a real browser.
+**Pinned by:** `tests/integration/persistence-page-lifecycle.integration.test.js` ("writes the save when a story is due"), with a simulated storage event, and `tests/e2e/two-tabs.spec.js` ("a second tab on the title screen stops the first one if a story is due"), in a real browser.
 
 ## F7 — An unanswered story doesn't stop a jump
 
@@ -94,3 +94,43 @@ Opening the Trade panel corrects the record in all three.
 **Action:** first let the player close a story whose window crashed (backlog, "A narrative event that crashes its panel crashes it again after Reload"). Only then refuse the jump. In the other order, a crashed story would trap the player at that star for good.
 
 **Pinned by:** `tests/unit/story-cooldown-chain.test.js` ("lets the ship jump with a story unanswered"). The jump succeeds, and the story is still open afterwards.
+
+## F8 — In the simulated browser, docking after a jump from the map leaves the station undrawn
+
+**Status:** not seen in a real browser. Chromium drew the station at once in all 8 tries on the built game: with and without reduced motion, the trade panel opened first, and WebGL. Treat this as a fragile spot in the code, not as a bug players meet.
+
+**Where:** `src/App.jsx:114` (`if (mapOpen && !docked) setMapOpen(false)`), with `useGameEvent` (`src/hooks/useGameEvent.js`)
+
+**Behavior:** in jsdom, dock, open the map with Routes, jump from it, and dock on arrival. The game docks the ship, but the station appears only when something else redraws `App`.
+
+`App` sets its own state while it renders, so React renders it twice in a row. In React 18.3.1, `useSyncExternalStore` compares the second pass with the first, sees no change, and never records that the docked flag went to false. The next dock sends true, which equals the old record, so React skips the redraw. Any other redraw of `App` in between corrects the record, which is probably what happens in a browser; that part was not traced.
+
+**Contradicts:** `useGameEvent`'s own contract, "Re-renders the caller only when an emit brings a value that is not Object.is-equal to the last", and the comment above the station's view mode in `App.jsx`: "The game owns docking, so the station is orbit with the ship docked".
+
+**Action:** don't set state during render there. Treat the map as open only while `mapOpen && docked`, and clear `mapOpen` in the handlers that dock. `MobileHUD.jsx` also sets state while it renders and reads game events, so check it too.
+
+**Pinned by:** `tests/integration/panel-animation-hide.integration.test.jsx` ("after a jump from the map, the station shows only once something else redraws the screen"). `tests/e2e/star-map.spec.js` ("docking after a jump from the map shows the station") checks that the browser gets it right.
+
+## F9 — An open settings menu covers the combat and mechanical failure screens
+
+**Where:** `src/features/danger/CombatPanel.module.css` and `src/features/danger/MechanicalFailurePanel.module.css` (`.panel`)
+
+**Behavior:** in a window 760 pixels wide, open the settings menu while either screen shows. The menu is drawn over the screen and takes its clicks: the screen sits on layer 300, and the open menu on 311. Confirmed in Chromium with the browser's own hit test. On a phone nothing covers them, because the HUD can't be opened during an encounter.
+
+**Contradicts:** the other encounter screens, which set `z-index` to `--z-modal`. The first pirate screen stays on top of the same menu.
+
+**Action:** set `z-index` and `--z-fullscreen-mobile` to `--z-modal` in both files, and add them to `MODAL_PANELS` in `tests/unit/danger-warning-mobile-zindex.test.js`.
+
+**Pinned by:** `tests/e2e/layers-and-focus.spec.js` ("the combat screen is under it" and "the mechanical failure screen is under it").
+
+## F10 — Keyboard focus is lost between the screens of an encounter
+
+**Where:** `src/hooks/usePageForView.js` (moves the focus only when the view mode or the map changes)
+
+**Behavior:** choose Fight, Negotiate, or Surrender on the pirate screen. The next screen opens, but the focus falls to the page's body, so a keyboard player starts again from the top of the page and a screen reader announces nothing. Confirmed in Chromium.
+
+**Contradicts:** the hook's own comment, "Otherwise a view change drops keyboard focus to the page body", and what it does when an encounter opens: it focuses the new screen's title.
+
+**Action:** focus the new screen's title whenever the encounter's phase changes or an outcome appears.
+
+**Pinned by:** `tests/e2e/layers-and-focus.spec.js` ("... drops the focus on the page's body", for each of the three choices).

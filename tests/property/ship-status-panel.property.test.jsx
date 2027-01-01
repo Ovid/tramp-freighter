@@ -1,392 +1,181 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { quirkText, upgradeText } from '@game/utils/display-names.js';
-import { render, cleanup, waitFor } from '@testing-library/react';
+import { act, render, cleanup } from '@testing-library/react';
 import * as fc from 'fast-check';
 import { ShipStatusPanel } from '../../src/features/ship-status/ShipStatusPanel.jsx';
 import { SHIP_CONFIG } from '../../src/game/constants/ship.js';
-import { readShipName } from '../../src/game/utils/ship-name.js';
 import { createWrapper } from '../react-test-utils.jsx';
 import { createRealGame } from '../test-utils.js';
+
+const percent = fc.integer({ min: 0, max: 100 });
+const conditionArb = fc.record({
+  hull: percent,
+  engine: percent,
+  lifeSupport: percent,
+});
+const nameArb = fc.stringMatching(/^[A-Z][a-z]{2,17}$/);
+const upgradesArb = fc.subarray(Object.keys(SHIP_CONFIG.UPGRADES));
+const quirksArb = fc.subarray(Object.keys(SHIP_CONFIG.QUIRKS));
+
+function renderPanel(setUp = () => {}) {
+  cleanup();
+  const game = createRealGame();
+  setUp(game);
+  const { container } = render(<ShipStatusPanel onClose={() => {}} />, {
+    wrapper: createWrapper(game),
+  });
+  return { game, container };
+}
+
+/** What each labelled bar shows: its figure, width, and own HUD bar class */
+function shownConditions(container) {
+  return Array.from(
+    container.querySelectorAll('.ship-status-condition-item'),
+    (item) => {
+      const fill = item.querySelector('.condition-fill');
+      return {
+        label: item.querySelector('.info-label').textContent,
+        text: item.querySelector('.condition-value').textContent,
+        width: fill.style.width,
+        bar: Array.from(fill.classList).find((c) => c.endsWith('-bar')),
+      };
+    }
+  );
+}
+
+const asShown = ({ hull, engine, lifeSupport }) =>
+  [
+    ['Hull', hull, 'hull-bar'],
+    ['Engine', engine, 'engine-bar'],
+    ['Life Support', lifeSupport, 'life-support-bar'],
+  ].map(([label, value, bar]) => ({
+    label,
+    text: `${value}%`,
+    width: `${value}%`,
+    bar,
+  }));
+
+const section = (container, title) =>
+  Array.from(container.querySelectorAll('.ship-status-section')).find(
+    (el) => el.querySelector('h3').textContent === title
+  );
+
+const listedNames = (container, title) =>
+  Array.from(
+    section(container, title).querySelectorAll('.quirk-item .quirk-name'),
+    (el) => el.textContent
+  );
 
 /**
  * Feature: react-migration, Property 23: Panels rendered as React components
  * Validates: Requirements 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7
  */
 describe('ShipStatusPanel Property Tests', () => {
-  // Suppress React act() warnings for property tests
-  beforeEach(() => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('should render as a React component with all sections', () => {
+  it('shows the ship name in its header, and follows a new one', () => {
     fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<ShipStatusPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        const panel = container.querySelector('#ship-status-panel');
-        expect(panel).toBeTruthy();
-        expect(panel.classList.contains('panel')).toBe(true);
-
-        expect(panel.querySelector('h2')).toBeTruthy();
-        expect(panel.querySelector('.close-btn')).toBeTruthy();
-
-        const conditionSection = Array.from(
-          panel.querySelectorAll('.ship-status-section')
-        ).find((section) => section.textContent.includes('Condition'));
-        expect(conditionSection).toBeTruthy();
-
-        const upgradesSection = Array.from(
-          panel.querySelectorAll('.ship-status-section')
-        ).find((section) => section.textContent.includes('Upgrades'));
-        expect(upgradesSection).toBeTruthy();
-
-        const quirksSection = Array.from(
-          panel.querySelectorAll('.ship-status-section')
-        ).find((section) => section.textContent.includes('Ship Quirks'));
-        expect(quirksSection).toBeTruthy();
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should display ship name in header', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        const shipName = game.getShip().name;
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<ShipStatusPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        const header = container.querySelector('h2');
-        expect(header.textContent).toContain(shipName);
+      fc.property(nameArb, nameArb, (first, second) => {
+        const { game, container } = renderPanel((g) => g.updateShipName(first));
+        const header = container.querySelector('#ship-status-panel h2');
+        expect(header.textContent).toContain(first);
         expect(header.textContent).toContain('SHIP STATUS');
+
+        act(() => {
+          game.updateShipName(second);
+        });
+
+        expect(header.textContent).toContain(second);
       }),
       { numRuns: 100 }
     );
   });
 
-  it('should display all three condition bars', () => {
+  it('shows each condition beside its own label, and follows a change', () => {
     fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
+      fc.property(conditionArb, conditionArb, (before, after) => {
+        const update = (g, c) =>
+          g.updateShipCondition(c.hull, c.engine, c.lifeSupport);
+        const { game, container } = renderPanel((g) => update(g, before));
+        expect(shownConditions(container)).toEqual(asShown(before));
 
-        const game = createRealGame();
+        act(() => update(game, after));
 
-        const wrapper = createWrapper(game);
+        expect(shownConditions(container)).toEqual(asShown(after));
+      }),
+      { numRuns: 100 }
+    );
+  });
 
-        const { container } = render(<ShipStatusPanel onClose={() => {}} />, {
-          wrapper,
+  it('lists every quirk with its details, and skips one it does not know', () => {
+    fc.assert(
+      fc.property(quirksArb, fc.boolean(), (quirks, withUnknown) => {
+        const { container } = renderPanel((g) => {
+          g.state.ship.quirks = withUnknown
+            ? [...quirks, 'invalid_quirk_id']
+            : quirks;
         });
-
-        const conditionItems = container.querySelectorAll(
-          '.ship-status-condition-item'
+        expect(listedNames(container, 'Ship Quirks')).toEqual(
+          quirks.map((id) => quirkText(id).name)
         );
-        expect(conditionItems.length).toBe(3);
-
-        conditionItems.forEach((item) => {
-          expect(item.querySelector('.info-label')).toBeTruthy();
-          expect(item.querySelector('.condition-bar')).toBeTruthy();
-          expect(item.querySelector('.condition-fill')).toBeTruthy();
-          expect(item.querySelector('.condition-value')).toBeTruthy();
-        });
-
-        const labels = Array.from(
-          container.querySelectorAll('.ship-status-condition-item .info-label')
-        ).map((el) => el.textContent);
-        expect(labels).toContain('Hull');
-        expect(labels).toContain('Engine');
-        expect(labels).toContain('Life Support');
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should display ship quirks with all details', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        const ship = game.getShip();
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<ShipStatusPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        const quirksSection = Array.from(
-          container.querySelectorAll('.ship-status-section')
-        ).find((section) => section.textContent.includes('Ship Quirks'));
-
-        if (ship.quirks.length === 0) {
-          expect(quirksSection.textContent).toContain('No quirks');
-        } else {
-          const quirkItems = quirksSection.querySelectorAll('.quirk-item');
-          expect(quirkItems.length).toBe(ship.quirks.length);
-
-          quirkItems.forEach((item, index) => {
-            const quirkId = ship.quirks[index];
-
-            expect(item.querySelector('.quirk-header')).toBeTruthy();
-            expect(item.querySelector('.portrait-thumb')).toBeTruthy();
-            expect(item.querySelector('.quirk-name')).toBeTruthy();
-            expect(item.querySelector('.quirk-description')).toBeTruthy();
-            expect(item.querySelector('.quirk-flavor')).toBeTruthy();
-
-            expect(item.textContent).toContain(quirkText(quirkId).name);
-            expect(item.textContent).toContain(quirkText(quirkId).description);
-            expect(item.textContent).toContain(quirkText(quirkId).flavor);
-          });
+        const { textContent } = section(container, 'Ship Quirks');
+        for (const id of quirks) {
+          expect(textContent).toContain(quirkText(id).description);
+          expect(textContent).toContain(quirkText(id).flavor);
         }
+        expect(textContent.includes('No quirks')).toBe(
+          quirks.length === 0 && !withUnknown
+        );
       }),
       { numRuns: 100 }
     );
   });
 
-  it('should display upgrades or empty message', () => {
+  it('lists every upgrade with its details, and skips one it does not know', () => {
     fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        const ship = game.getShip();
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<ShipStatusPanel onClose={() => {}} />, {
-          wrapper,
+      fc.property(upgradesArb, fc.boolean(), (upgrades, withUnknown) => {
+        const { container } = renderPanel((g) => {
+          g.state.ship.upgrades = withUnknown
+            ? [...upgrades, 'invalid_upgrade_id']
+            : upgrades;
         });
-
-        const upgradesSection = Array.from(
-          container.querySelectorAll('.ship-status-section')
-        ).find((section) => section.textContent.includes('Upgrades'));
-
-        if (ship.upgrades.length === 0) {
-          expect(upgradesSection.textContent).toContain(
-            'No upgrades installed'
-          );
-        } else {
-          const upgradeItems = upgradesSection.querySelectorAll('.quirk-item');
-          expect(upgradeItems.length).toBe(ship.upgrades.length);
-
-          upgradeItems.forEach((item, index) => {
-            const upgradeId = ship.upgrades[index];
-
-            expect(item.querySelector('.quirk-header')).toBeTruthy();
-            expect(item.querySelector('.portrait-thumb')).toBeTruthy();
-            expect(item.querySelector('.quirk-name')).toBeTruthy();
-            expect(item.querySelector('.quirk-description')).toBeTruthy();
-
-            expect(item.textContent).toContain(upgradeText(upgradeId).name);
-            expect(item.textContent).toContain(
-              upgradeText(upgradeId).description
-            );
-          });
+        expect(listedNames(container, 'Upgrades')).toEqual(
+          upgrades.map((id) => upgradeText(id).name)
+        );
+        const { textContent } = section(container, 'Upgrades');
+        for (const id of upgrades) {
+          expect(textContent).toContain(upgradeText(id).description);
         }
+        expect(textContent.includes('No upgrades installed')).toBe(
+          upgrades.length === 0 && !withUnknown
+        );
       }),
       { numRuns: 100 }
     );
   });
 
-  it('should update ship name when shipNameChanged event fires', async () => {
-    await fc.assert(
-      fc.asyncProperty(
-        fc
-          .string({ minLength: 3, maxLength: SHIP_CONFIG.MAX_NAME_LENGTH })
-          .filter((s) => readShipName(s).name !== SHIP_CONFIG.DEFAULT_NAME),
-        async (newName) => {
-          cleanup();
-
-          const game = createRealGame();
-
-          const wrapper = createWrapper(game);
-
-          const { container } = render(<ShipStatusPanel onClose={() => {}} />, {
-            wrapper,
-          });
-
-          const initialHeader = container.querySelector('h2');
-          const initialName = game.getShip().name;
-          expect(initialHeader.textContent).toContain(initialName);
-
-          game.updateShipName(newName);
-
-          await waitFor(() => {
-            const header = container.querySelector('h2');
-            const sanitizedName = game.getShip().name;
-            expect(header.textContent).toContain(sanitizedName);
-            expect(header.textContent).not.toContain(initialName);
-          });
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should update condition bars when shipConditionChanged event fires', async () => {
-    await fc.assert(
-      fc.asyncProperty(
-        fc.integer({ min: 0, max: 100 }),
-        fc.integer({ min: 0, max: 100 }),
-        fc.integer({ min: 0, max: 100 }),
-        async (newHull, newEngine, newLifeSupport) => {
-          cleanup();
-
-          const game = createRealGame();
-
-          const wrapper = createWrapper(game);
-
-          const { container } = render(<ShipStatusPanel onClose={() => {}} />, {
-            wrapper,
-          });
-
-          game.state.ship.hull = newHull;
-          game.state.ship.engine = newEngine;
-          game.state.ship.lifeSupport = newLifeSupport;
-
-          game.emit('shipConditionChanged', {
-            hull: newHull,
-            engine: newEngine,
-            lifeSupport: newLifeSupport,
-          });
-
-          await waitFor(() => {
-            const conditionValues = Array.from(
-              container.querySelectorAll('.condition-value')
-            ).map((el) => parseInt(el.textContent));
-
-            expect(conditionValues).toContain(newHull);
-            expect(conditionValues).toContain(newEngine);
-            expect(conditionValues).toContain(newLifeSupport);
-          });
-        }
-      ),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should apply per-system color classes matching the HUD', () => {
+  it('lists an upgrade bought while it is open', () => {
     fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
+      fc.property(fc.constantFrom(...purchasable()), (upgradeId) => {
+        const { game, container } = renderPanel((g) => g.updateCredits(1e6));
+        expect(listedNames(container, 'Upgrades')).toEqual([]);
 
-        const game = createRealGame();
-
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<ShipStatusPanel onClose={() => {}} />, {
-          wrapper,
+        act(() => {
+          expect(game.purchaseUpgrade(upgradeId).success).toBe(true);
         });
 
-        const fills = container.querySelectorAll('.condition-fill');
-        expect(fills.length).toBe(3);
-
-        // Fills use the HUD's own bar classes, so the colours can't drift
-        expect(fills[0].classList.contains('hull-bar')).toBe(true);
-        expect(fills[1].classList.contains('engine-bar')).toBe(true);
-        expect(fills[2].classList.contains('life-support-bar')).toBe(true);
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should handle missing quirk definitions gracefully', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.ship.quirks.push('invalid_quirk_id');
-
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<ShipStatusPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        expect(container.querySelector('#ship-status-panel')).toBeTruthy();
-
-        const quirksSection = Array.from(
-          container.querySelectorAll('.ship-status-section')
-        ).find((section) => section.textContent.includes('Ship Quirks'));
-
-        const quirkItems = quirksSection.querySelectorAll('.quirk-item');
-        expect(quirkItems.length).toBe(game.state.ship.quirks.length - 1);
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should handle missing upgrade definitions gracefully', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        game.state.ship.upgrades.push('invalid_upgrade_id');
-
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<ShipStatusPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        expect(container.querySelector('#ship-status-panel')).toBeTruthy();
-
-        const upgradesSection = Array.from(
-          container.querySelectorAll('.ship-status-section')
-        ).find((section) => section.textContent.includes('Upgrades'));
-
-        const upgradeItems = upgradesSection.querySelectorAll('.quirk-item');
-        expect(upgradeItems.length).toBe(game.state.ship.upgrades.length - 1);
-      }),
-      { numRuns: 100 }
-    );
-  });
-
-  it('should subscribe to upgradesChanged event', () => {
-    fc.assert(
-      fc.property(fc.constant(null), () => {
-        cleanup();
-
-        const game = createRealGame();
-
-        const wrapper = createWrapper(game);
-
-        const { container } = render(<ShipStatusPanel onClose={() => {}} />, {
-          wrapper,
-        });
-
-        const upgradesSection = Array.from(
-          container.querySelectorAll('.ship-status-section')
-        ).find((section) => section.textContent.includes('Upgrades'));
-        expect(upgradesSection.textContent).toContain('No upgrades installed');
-
-        const subscriberCount = game.subscribers.upgradesChanged.length;
-        expect(subscriberCount).toBeGreaterThan(0);
+        expect(listedNames(container, 'Upgrades')).toEqual([
+          upgradeText(upgradeId).name,
+        ]);
       }),
       { numRuns: 100 }
     );
   });
 });
+
+/** The upgrades a rich captain can buy at Sol on the first day */
+function purchasable() {
+  const game = createRealGame();
+  game.updateCredits(1e6);
+  return Object.keys(SHIP_CONFIG.UPGRADES).filter(
+    (id) => game.validateUpgradePurchase(id).valid
+  );
+}

@@ -121,14 +121,19 @@ describe('Wormhole Rendering', () => {
       expect(wormholes).toHaveLength(1);
     });
 
-    it('should create LineSegments with correct geometry', () => {
+    it('draws each lane from one of its stars to the other', () => {
+      starObjects[1].position = { x: 100, y: 20, z: -30 };
+      starObjects[2].position = { x: -5, y: 100, z: 60 };
       const wormholes = createWormholeLines(scene, connections, starObjects);
 
-      wormholes.forEach((conn) => {
-        expect(conn.line).toBeInstanceOf(THREE.LineSegments);
-        expect(conn.line.geometry).toBeInstanceOf(THREE.BufferGeometry);
-        expect(conn.line.material).toBeInstanceOf(THREE.LineBasicMaterial);
-      });
+      const ends = wormholes.map((conn) =>
+        Array.from(conn.line.geometry.attributes.position.array)
+      );
+      expect(ends).toEqual([
+        [0, 0, 0, 100, 20, -30],
+        [0, 0, 0, -5, 100, 60],
+      ]);
+      expect(scene.children).toEqual(wormholes.map((conn) => conn.line));
     });
   });
 
@@ -155,19 +160,6 @@ describe('Wormhole Rendering', () => {
   });
 
   describe('updateConnectionColors', () => {
-    it('should update connection colors based on current fuel', () => {
-      const wormholes = createWormholeLines(scene, connections, starObjects);
-
-      const mockGameCoordinator = mockGame(0, 50);
-
-      updateConnectionColors(mockGameCoordinator);
-
-      wormholes.forEach((conn) => {
-        expect(conn.line.material.color).toBeDefined();
-        expect(conn.line.material.opacity).toBeDefined();
-      });
-    });
-
     it('should set default color for connections not from current system', () => {
       const wormholes = createWormholeLines(scene, connections, starObjects);
 
@@ -176,7 +168,12 @@ describe('Wormhole Rendering', () => {
       updateConnectionColors(mockGameCoordinator);
 
       wormholes.forEach((conn) => {
-        expect(conn.line.material.opacity).toBeLessThan(1);
+        expect(conn.line.material.color.getHex()).toBe(
+          VISUAL_CONFIG.connectionColors.default
+        );
+        expect(conn.line.material.opacity).toBe(
+          VISUAL_CONFIG.connectionOpacity.default
+        );
       });
     });
 
