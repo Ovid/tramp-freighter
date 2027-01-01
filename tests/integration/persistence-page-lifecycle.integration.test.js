@@ -104,20 +104,55 @@ describe('opening the title screen in a second tab', () => {
     expect(stored().ship.name).toBe('First Tab');
   });
 
-  // Today's behavior, not the rule: the title screen should never write the
-  // save (F6 in paad/test-roadmap/test-roadmap-findings.md)
-  it('writes the save when a story is due, which stops the first tab from saving', () => {
+  it('leaves the save alone when a story is due, and the first tab goes on saving', () => {
     const game = openTab();
     game.setFuel(5);
     expect(game.getCurrentNarrative()).toBeNull();
     expect(game.saveGame()).toBe(true);
 
-    expect(openSecondTab()).toBe(true);
+    expect(openSecondTab()).toBe(false);
 
-    expect(stored().world.narrativeEvents.pending).toEqual(['cond_low_fuel']);
     game.updateShipName('First Tab');
     letSavesLand();
-    expect(game.saveGame()).toBe(false);
-    expect(stored().ship.name).not.toBe('First Tab');
+    expect(stored().ship.name).toBe('First Tab');
+  });
+
+  it('leaves the save alone when a debt-free save holds old due dates', () => {
+    const game = openTab();
+    Object.assign(game.state.player, { debt: 0, daysElapsed: 100 });
+    Object.assign(game.state.player.finance, {
+      lastInterestDay: 0,
+      nextCheckpoint: 7,
+    });
+    expect(game.saveGame()).toBe(true);
+
+    expect(openSecondTab()).toBe(false);
+  });
+
+  it('keeps the due story, and saves it once the player continues', () => {
+    const game = openTab();
+    game.setFuel(5);
+    expect(game.saveGame()).toBe(true);
+    const other = openTitleScreen();
+
+    other.resumeGame();
+    letSavesLand();
+
+    expect(other.getCurrentNarrative()?.id).toBe('cond_low_fuel');
+    expect(stored().world.narrativeEvents.pending).toEqual(['cond_low_fuel']);
+  });
+
+  it('leaves a save it cannot load alone', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    openTab();
+    localStorage.setItem(SAVE_KEY, 'not a save');
+    const other = new GameCoordinator(STAR_DATA, WORMHOLE_DATA);
+    expect(other.loadGame()).toBeNull();
+
+    // As main.jsx does when a load fails
+    other.initNewGame();
+    letSavesLand();
+
+    expect(localStorage.getItem(SAVE_KEY)).toBe('not a save');
   });
 });

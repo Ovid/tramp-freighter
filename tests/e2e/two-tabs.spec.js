@@ -126,9 +126,7 @@ test.describe('two tabs', () => {
     expect(problems).toEqual([]);
   });
 
-  // Today's behavior, not the rule: the title screen should never write the
-  // save (F6 in paad/test-roadmap/test-roadmap-findings.md)
-  test('a second tab on the title screen stops the first one if a story is due', async ({
+  test('a second tab on the title screen leaves the first one saving when a story is due', async ({
     page,
   }) => {
     const problems = [];
@@ -141,11 +139,17 @@ test.describe('two tabs', () => {
     }, SAVE_KEY);
 
     const second = await openSecondTab(page, problems);
+    await letSavesLand(second);
 
-    await expect(otherTabDialog(page)).toBeVisible();
-    await expect(button(second, 'Continue Game')).toBeVisible();
+    await expect(otherTabDialog(page)).toBeHidden();
     const { pending } = (await readSave(second)).world.narrativeEvents;
-    expect(pending).toEqual(['cond_low_fuel']);
+    expect(pending).toEqual([]);
+
+    await button(second, 'Continue Game').click();
+    await expect(otherTabDialog(page)).toBeVisible();
+    await expect
+      .poll(async () => (await readSave(second)).world.narrativeEvents.pending)
+      .toEqual(['cond_low_fuel']);
     expect(problems).toEqual([]);
   });
 });
