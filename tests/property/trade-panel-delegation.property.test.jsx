@@ -131,12 +131,14 @@ describe('Property 24: Trade panel delegates to GameCoordinator', () => {
       fc.property(fc.integer({ min: 0, max: 1000 }), (credits) => {
         const { game, container } = renderTrade({ credits });
         const prices = game.getCurrentSystemPrices();
-        const refused = Array.from(
+        const reasons = Array.from(
           container.querySelectorAll('.good-item'),
-          (item) => item.querySelector('.validation-message.error') !== null
+          (item) => item.querySelector('.validation-message.error')?.textContent
         );
-        expect(refused).toEqual(
-          COMMODITY_TYPES.map((good) => prices[good] > credits)
+        expect(reasons).toEqual(
+          COMMODITY_TYPES.map((good) =>
+            prices[good] > credits ? 'Insufficient credits' : undefined
+          )
         );
       }),
       { numRuns: 100 }
