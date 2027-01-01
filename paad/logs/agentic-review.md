@@ -2291,3 +2291,16 @@ One whole finding was rejected, the first below. The rest are rejected parts of 
 | Concurrency & State | `tests/e2e/two-tabs.spec.js:85` (part of I1) | Deleting the line would do as well as changing it | `toBeVisible()` passed 5 of 5 runs, and checks that Continue alone stops the first tab. |
 | Spec Compliance | `tests/integration/panel-animation-hide.integration.test.jsx:90` (part of S1) | The test could be deleted as a duplicate | Two more assertions make it catch what W163 names, and W163 asked for this test on the real screen. |
 | Logic & Correctness | `tests/unit/test-setup-console-outside.test.js:8` (part of OOSS1) | The rewritten test is newly exposed to the 5-second language limit | That was reasoned, not seen. The cause is in `tests/setup.js`, from main, and the fix there covers this test too. |
+
+## ovid/test-roadmap at 3f0dab33, 2027-01-01
+
+Report: `paad/code-reviews/ovid-test-roadmap-2027-01-01-10-34-06-3f0dab33.md`
+
+No whole finding was rejected. The verifier dropped these parts of S1:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Concurrency & State | `tests/property/info-broker-panel-delegation.property.test.jsx:20` (part of S1) | The saves still waiting at the end of each file (1307 on main, 2522 on this branch) measure how many can print the error | They overstate it. Saves already overdue run before Vitest takes jsdom down, so only those from about the last 500 ms can print it: about 130 for this file, not 401. |
+| Concurrency & State | `tests/property/repair-panel-delegation.property.test.jsx` and `tests/property/panels-as-react-components.property.test.jsx` (part of S1) | The branch makes these two files worse | Not when measured: repair went from 92 and 100 messages to 87 and 91, and panels from 114 and 114 to 91 and 93. |
+| Concurrency & State | `tests/property/info-broker-panel-delegation.property.test.jsx:20` (part of S1) | The file ends in under 500 ms | Its tests take about 2.8 seconds. What matters is that its last saves are less than 500 ms old when it ends. |
+| Concurrency & State | `docs/backlog.md:920` (part of S1) | Adding that these files leave hundreds of saves waiting would help to say where the two sightings came from | The number is too high, and it points the wrong way: three or four messages fit small integration files better. |
