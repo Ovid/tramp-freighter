@@ -17,7 +17,7 @@ Tiers (run | coverage):
 
 Picked by the developer on 2026-12-31:
 - **Weak tests:** fix all 213, not only those hiding a gap. Each is fixed in the phase for its area. Phase 20 adds the properties that replay a single case.
-- **Browser tests:** a small Playwright suite, Phases 16 to 18, kept out of `make all`.
+- **Browser tests:** a small Playwright suite, Phases 16 to 18, at first kept out of `make all`; part of it since 2027-01-01.
 - **Order:** biggest risk first: saves, money, travel, quests, screens, browser, then cleanup.
 
 Recorded defaults:

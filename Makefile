@@ -1,8 +1,10 @@
-.PHONY: all build test balance cover lint lint-css format typecheck dup audit clean open dev preview knip deploy loc help
+.PHONY: all build test balance cover e2e lint lint-css format typecheck dup audit clean open dev preview knip deploy loc help
 
-all: lint format typecheck knip dup ## Lint, format, typecheck, knip, dup check, test with coverage floors, and build
-	@# In this order, so the code viewer shows the figures the tests just measured
+all: lint format typecheck knip dup ## Lint, format, typecheck, knip, dup check, test with coverage floors, browser suite, and build
+	@# In this order, so the code viewer shows the figures the tests just measured.
+	@# The browser suite makes its own build without them, so ours comes last
 	$(MAKE) cover
+	$(MAKE) e2e
 	CODE_MAP_COVERAGE=1 $(MAKE) build
 
 build: ## Build production bundle to dist/
@@ -16,6 +18,9 @@ balance: ## Run the balance bots (slow; not in make all)
 
 cover: ## Run the full test suite with coverage; fails below the floors in vitest.config.js
 	npm run test:coverage -- --run
+
+e2e: ## Build the game and play it in Chromium (Playwright); the first run needs npx playwright install chromium
+	npm run test:e2e
 
 lint: lint-css ## Run ESLint with autofix
 	npm run lint:fix
@@ -69,6 +74,7 @@ endif
 	@commit=$$(git rev-parse HEAD) && \
 	bash scripts/check-deployable.sh && \
 	$(MAKE) cover && \
+	$(MAKE) e2e && \
 	CODE_MAP_COVERAGE=1 $(MAKE) build BASE_PATH=$(BASE_PATH) && \
 	bash scripts/check-deployable.sh "$$commit"
 	@mkdir -p $(DEPLOY_DIR)
@@ -85,4 +91,4 @@ loc: ## Count lines of code (main, tests, total) in our own tracked files
 	printf "  %-6s %7d\n" Main "$$main" Tests "$$test" Total "$$((main + test))"
 
 help: ## Show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-10s %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-10s %s\n", $$1, $$2}'

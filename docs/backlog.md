@@ -893,14 +893,6 @@ Possible fix: in `_completeSale` (`src/game/state/managers/trading.js`), add to 
 
 Found while planning the test roadmap (2026-12-31).
 
-## Opening the title screen in a second tab can stop the first tab from saving
-
-The page loads the save when it opens. If a story is due, loading queues it and writes the save before the player clicks Continue, so a first tab sees another tab's write and stops saving. Decided 2026-12-31: the title screen must not write the save. Confirmed in Chromium with two real tabs. Details: F6 in `paad/test-roadmap/test-roadmap-findings.md`.
-
-Possible fix: hold the write, or the queued story, until the player continues or starts a new game, without losing the story.
-
-Found while planning the test roadmap (2026-12-31).
-
 ## An unanswered story doesn't stop a jump
 
 Only the story window stops the player from jumping; the game's own jump check ignores a waiting story. Decided 2026-12-31: the game should refuse the jump, but only after "A narrative event that crashes its panel crashes it again after Reload" above is fixed. Otherwise a crashed story would trap the player at that star. Details: F7 in `paad/test-roadmap/test-roadmap-findings.md`.

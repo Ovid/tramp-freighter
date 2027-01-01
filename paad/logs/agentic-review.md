@@ -2304,3 +2304,14 @@ No whole finding was rejected. The verifier dropped these parts of S1:
 | Concurrency & State | `tests/property/repair-panel-delegation.property.test.jsx` and `tests/property/panels-as-react-components.property.test.jsx` (part of S1) | The branch makes these two files worse | Not when measured: repair went from 92 and 100 messages to 87 and 91, and panels from 114 and 114 to 91 and 93. |
 | Concurrency & State | `tests/property/info-broker-panel-delegation.property.test.jsx:20` (part of S1) | The file ends in under 500 ms | Its tests take about 2.8 seconds. What matters is that its last saves are less than 500 ms old when it ends. |
 | Concurrency & State | `docs/backlog.md:920` (part of S1) | Adding that these files leave hundreds of saves waiting would help to say where the two sightings came from | The number is too high, and it points the wrong way: three or four messages fit small integration files better. |
+
+## ovid/fix-two-tab-save at b7f1ec61, 2027-01-01
+
+Report: `paad/code-reviews/ovid-fix-two-tab-save-2027-01-01-13-01-11-b7f1ec61.md`
+
+No whole finding was rejected. The verifier dropped these parts of S2:
+
+| Lens | Location | Claim | Why rejected |
+|---|---|---|---|
+| Contract & Integration | `paad/test-roadmap/test-roadmap.md:20` (part of S2) | An agent running a later phase could take the Makefile for breaking a recorded decision, or assume that its final `make all` doesn't start Chromium | There is no later phase: all 20 have a `Landed:` line. |
+| Contract & Integration | `paad/test-roadmap/test-roadmap.md:228` (part of S2) | "Add an `npm run test:e2e` script and keep it out of `make all`" contradicts the Makefile | It is an instruction inside Phase 16, which landed on 2026-12-31, and records what that phase was told to do. |

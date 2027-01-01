@@ -43,11 +43,11 @@ npm run clean            # lint:fix + format:write across the repo
 npm run knip             # Find unused exports; a second pass ignores tests, so an export only tests use needs `@internal`
 npm run typecheck        # tsc type check over jsconfig.json
 npm run dup              # jscpd: fail if duplication in src rises above today's level
-npm run all              # clean + typecheck + test + knip + dup (no CSS lints, no build, no coverage floors)
-make all                 # everything above plus the CSS lints, the build and the coverage floors: run once the work is finished, and it must pass before the work is done
+npm run all              # clean + typecheck + test + knip + dup (no CSS lints, no build, no coverage floors, no browser suite)
+make all                 # everything above plus the CSS lints, the build, the coverage floors and the browser suite: run once the work is finished, and it must pass before the work is done
 make audit               # List known advisories for the installed packages. Needs the network, so not in make all; fails while any are open
-make deploy              # Check that the commit is on GitHub, run the tests with coverage, build, and copy to DEPLOY_DIR (see Code viewer)
-npm run test:e2e         # Browser suite (tests/e2e/): builds the game and plays it in Chromium. Not in make all; the first run needs `npx playwright install chromium`
+make deploy              # Check that the commit is on GitHub, run the tests with coverage and the browser suite, build, and copy to DEPLOY_DIR (see Code viewer)
+make e2e                 # Browser suite (tests/e2e/): builds the game and plays it in Chromium (npm run test:e2e). In make all; the first run needs `npx playwright install chromium`
 npm run balance          # Balance bots play 30 careers each (tests/balance/); fails on a missed band. Slow, so not in make all (also: make balance)
 
 # Run a single test file
@@ -300,7 +300,7 @@ Shared top-level keys:
 
 A manager constructor stores its capabilities but never calls one, because a capability may name a manager the coordinator builds later. Work that needs capabilities at startup, such as subscribing to events, goes in a `start()` method the coordinator calls once every manager exists. `tests/unit/manager-constructors-call-no-capability.test.js` enforces this.
 
-Managers call `this.capabilities.markDirty()` after mutations. They never call `saveGame()` directly. `SaveLoadManager` debounces all dirty marks with a 500ms trailing write (`MARK_DIRTY_DEBOUNCE_MS`), so a burst of mutations produces a single `localStorage` write.
+Managers call `this.capabilities.markDirty()` after mutations. They never call `saveGame()` directly. `SaveLoadManager` debounces all dirty marks with a 500ms trailing write (`MARK_DIRTY_DEBOUNCE_MS`), so a burst of mutations produces a single `localStorage` write. Marks made while a save loads are ignored, so the title screen never writes the save, which would stop another tab from saving; `resumeGame()` marks the game dirty when the player continues.
 
 A pending write is flushed when the page is hidden (`pagehide`, or `visibilitychange` to hidden), since mobile browsers often skip `beforeunload`; `src/persistence-lifecycle.js` wires this up from `main.jsx`. If another tab writes or removes the save (a `storage` event), this tab calls `game.suspendSaves()`: it stops writing for the rest of the page's life and App shows a dialog asking the player to reload. A page restored from the back/forward cache missed any storage events sent while it was away, so `pagehide` records the stored save after flushing and a persisted `pageshow` suspends saves if it has changed since.
 
@@ -667,7 +667,7 @@ See [`CLAUDE.md`](./CLAUDE.md) — it is the single source of truth for constant
 2. Edit files under `src/`.
 3. `npm run test:watch` — keep tests running in the background while editing.
 4. `npm run lint` and `npm run format:check` before committing.
-5. Run `make all` (lint, CSS lints, format, typecheck, knip, dup, test with coverage floors, build) before opening a PR.
+5. Run `make all` (lint, CSS lints, format, typecheck, knip, dup, test with coverage floors, browser suite, build) before opening a PR.
 
 ## Testing
 

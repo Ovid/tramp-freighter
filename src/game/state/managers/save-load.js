@@ -54,6 +54,7 @@ export class SaveLoadManager extends BaseManager {
     this._suspended = false;
     // Separate from _suspended, which tells the player another tab has the save
     this._careerEnded = false;
+    this._loading = false;
   }
 
   /**
@@ -143,7 +144,10 @@ export class SaveLoadManager extends BaseManager {
 
   /**
    * Schedules a save MARK_DIRTY_DEBOUNCE_MS after the last call. Once saves are
-   * suspended, announces that instead.
+   * suspended, announces that instead. Does nothing during a load: the title
+   * screen loads the save, and a write there would stop another tab from
+   * saving. What the load changed, such as a story it queued, is written once
+   * the player continues, because resumeGame marks the game dirty.
    */
   markDirty() {
     if (this._suspended) {
@@ -152,7 +156,7 @@ export class SaveLoadManager extends BaseManager {
       this._announceSuspended();
       return;
     }
-    if (this._careerEnded) return;
+    if (this._careerEnded || this._loading) return;
     this._isDirty = true;
 
     if (this._dirtyTimer) {
@@ -237,6 +241,7 @@ export class SaveLoadManager extends BaseManager {
     this.flushSave();
     // Only a failed write leaves it dirty
     if (this._isDirty) return this.capabilities.getState();
+    this._loading = true;
     try {
       this._loadError = null;
       this._loadErrorKind = null;
@@ -270,6 +275,8 @@ export class SaveLoadManager extends BaseManager {
       // The raw engine error goes to the log, not into the reason
       this._failLoad(SAVE_UNREADABLE, 'unreadable');
       return null;
+    } finally {
+      this._loading = false;
     }
   }
 

@@ -111,6 +111,8 @@ describe('make deploy', () => {
     const steps = [
       'scripts/check-deployable.sh',
       '$(MAKE) cover',
+      // Before the build: the suite leaves its own build in dist/
+      '$(MAKE) e2e',
       'CODE_MAP_COVERAGE=1 $(MAKE) build',
       // Again, in case the code changed while the tests ran
       'scripts/check-deployable.sh "$$commit"',
