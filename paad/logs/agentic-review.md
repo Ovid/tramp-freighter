@@ -2305,9 +2305,9 @@ No whole finding was rejected. The verifier dropped these parts of S1:
 | Concurrency & State | `tests/property/info-broker-panel-delegation.property.test.jsx:20` (part of S1) | The file ends in under 500 ms | Its tests take about 2.8 seconds. What matters is that its last saves are less than 500 ms old when it ends. |
 | Concurrency & State | `docs/backlog.md:920` (part of S1) | Adding that these files leave hundreds of saves waiting would help to say where the two sightings came from | The number is too high, and it points the wrong way: three or four messages fit small integration files better. |
 
-## ovid/fix-two-tab-save at b846e735, 2027-01-01
+## ovid/fix-two-tab-save at b7f1ec61, 2027-01-01
 
-Report: `paad/code-reviews/ovid-fix-two-tab-save-2027-01-01-13-01-11-b846e735.md`
+Report: `paad/code-reviews/ovid-fix-two-tab-save-2027-01-01-13-01-11-b7f1ec61.md`
 
 No whole finding was rejected. The verifier dropped these parts of S2:
 

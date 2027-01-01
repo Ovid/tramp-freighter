@@ -4,7 +4,7 @@
 * **Model:** claude-opus-5-6
 * **PAAD version:** 2.1.0
 * **Branch:** ovid/fix-two-tab-save -> main
-* **Commit:** b846e73550b0c282f53f92023865c8db24d56848
+* **Commit:** b7f1ec619f7b073a91e32dadb90cc5583157e277
 * **Files changed:** 13 | **Lines changed:** +92 / -42
 * **Diff size category:** Medium
 
@@ -47,7 +47,7 @@ Spec Compliance got the same four results with the `save-load.js` from main, bef
 1. In `test-roadmap-findings.md:76`, replace "`repairStalePeriods()` did cause the same write, and the same fix covers it." with "`repairStalePeriods()` never caused the write: with no debt, it changes the dates without marking the game as changed."
 2. Delete the test. Or, to guard against the repair starting to write, keep it and add `game.state.world.narrativeEvents.fired.push('cond_debt_free');` before its `game.saveGame()`. It would then test only the repair, and would have passed before the fix too.
 
-The message of commit `c5b339ba` makes the same claim ("or restart old debt dates, which marked the game as changed"). Correcting the log is enough; changing the message would mean rewriting history.
+The message of the fix's commit made the same claim. It was corrected after this review (`885e99e6`), which changed the hashes of every commit on the branch. This report gives the new ones.
 
 ### More on S2
 

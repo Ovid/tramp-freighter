@@ -73,7 +73,7 @@ Opening the Trade panel corrects the record in all three.
 
 ## F6 — The title screen can write the save, which stops another tab from saving
 
-**Status:** fixed 2027-01-01 in `c5b339ba`. `SaveLoadManager` ignores changes marked while a save loads, and Continue saves them. `repairStalePeriods()` never caused the write: with no debt, it changes the dates without marking the game as changed. The rest of this entry describes the game before the fix.
+**Status:** fixed 2027-01-01 in `885e99e6`. `SaveLoadManager` ignores changes marked while a save loads, and Continue saves them. `repairStalePeriods()` never caused the write: with no debt, it changes the dates without marking the game as changed. The rest of this entry describes the game before the fix.
 
 **Where:** `src/main.jsx:36` (loads at startup) and `src/game/state/managers/event-engine.js:292` (`queueNarrative` marks the game as changed)
 
