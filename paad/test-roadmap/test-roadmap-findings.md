@@ -73,6 +73,8 @@ Opening the Trade panel corrects the record in all three.
 
 ## F6 — The title screen can write the save, which stops another tab from saving
 
+**Status:** fixed 2027-01-01 in `c5b339ba`. `SaveLoadManager` ignores changes marked while a save loads, and Continue saves them. `repairStalePeriods()` did cause the same write, and the same fix covers it. The rest of this entry describes the game before the fix.
+
 **Where:** `src/main.jsx:36` (loads at startup) and `src/game/state/managers/event-engine.js:292` (`queueNarrative` marks the game as changed)
 
 **Behavior:** the save is loaded as soon as the page opens. If a story is due, loading queues it, and the game is written about half a second later, before the player clicks Continue. If the game is also open in another tab, that tab stops saving and shows "Game open in another tab". Reproduced with seed `tabs7`, 14 operations ending with fuel at 0 and the low-fuel story due. Also confirmed in Chromium with two real tabs.
@@ -81,7 +83,7 @@ Opening the Trade panel corrects the record in all three.
 
 **Action:** hold the write, or the queued story, until the player continues or starts a new game, without losing the story. Not checked: whether `repairStalePeriods()` in `debt.js` can cause the same write.
 
-**Pinned by:** `tests/integration/persistence-page-lifecycle.integration.test.js` ("writes the save when a story is due"), with a simulated storage event, and `tests/e2e/two-tabs.spec.js` ("a second tab on the title screen stops the first one if a story is due"), in a real browser.
+**Tested by:** `tests/integration/persistence-page-lifecycle.integration.test.js` ("opening the title screen in a second tab"), with a simulated storage event, and `tests/e2e/two-tabs.spec.js` ("a second tab on the title screen leaves the first one saving when a story is due"), in a real browser. Both pinned the bug until it was fixed.
 
 ## F7 — An unanswered story doesn't stop a jump
 
