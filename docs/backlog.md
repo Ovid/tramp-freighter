@@ -924,11 +924,3 @@ First seen on 2026-12-31, in a coverage run with the type check, knip, and the d
 The save that `SaveLoadManager` delays fired after a jsdom test file (`*.test.jsx`) had been taken down, `localStorage` included. `tests/setup.js` can't fail a test for it, because the file's tests are over. Which file it came from is not known.
 
 Possible fix: cancel the delayed save of every game a jsdom test makes when its file ends.
-
-## Test setup can time out loading the languages on a very busy machine
-
-`tests/setup.js` loads every language under the game's own download limit of 5 seconds (`LANGUAGE_TIMEOUT_MS`). When a load takes longer, the whole test file fails with "Download timed out" and "(0 test)". Seen once, with many agents running tests at the same time.
-
-Possible fix: before the loop, `await Promise.all(Object.values(CATALOG_LOADERS).map((load) => load()))`. Tried in a scratch copy, and it works. Don't raise the limit, which is a game setting.
-
-Found by `/agentic-review` (2027-01-01); `5e3f32b9` in `paad/code-reviews/backlog.md`.

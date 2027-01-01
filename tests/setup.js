@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
+import { CATALOG_LOADERS } from '@i18n/catalog-loaders.js';
 import { LOCALES, setLocale } from '@i18n/index.js';
 
 import { FakeAudioContext } from './fake-audio-context.js';
@@ -29,6 +30,9 @@ class LocalStorageMock {
 
 global.localStorage = new LocalStorageMock();
 
+// Loaded here first, because setLocale gives up on a slow load, as a busy
+// machine's can be
+await Promise.all(Object.values(CATALOG_LOADERS).map((load) => load()));
 // All languages load, so a test can switch without waiting
 for (const code of Object.keys(LOCALES)) await setLocale(code);
 // Tests query English text, but the loop leaves its last language active
